@@ -1,0 +1,1718 @@
+# ============================================================================
+# 项目交付收款管理本体 · v2.0
+#
+# 依据：《项目交付收款管理需求说明书 v2.0》（requirement-spec.html）
+# 原则：只按需求文档复原，不引用任何既有业务模型文件。
+#       需求文档里没有的东西，这里不出现；需求文档里写"不做"的，这里也没有。
+#
+# 分区（按语义性质，不按文件）：
+#   §1  类与层级          事实：业务里存在哪几类东西（三支线：业务实体 / 值域 / 机制）
+#   §2  对象属性          事实：它们怎么连
+#   §3  数据属性          事实：每类东西记哪些字段
+#   §4  值域与状态迁移    事理：允许哪些取值、允许怎么变
+#   §5  术语表（SKOS）    事理：同一个东西的多种叫法
+#   §6  OWL 结构约束      事理：结构上必须成立的事
+#   §7  SHACL 数据校验    事理：数据必须合法
+#   §8  ODRL 权限策略     行动：谁能做、凭什么做
+#   §9  动作契约          行动：做什么、要什么、改什么
+#   §10 待确认            需求文档 §8 的五个问题
+#
+# 与 v1.0 的差异（对应需求变更 CR-01 ~ CR-06）：
+#   · 删除 毛利额 / 收款完成 / 可归档 三个派生项，连带删除全部 SWRL 规则
+#   · 收款状态由四态改三态（作废不在收款状态上）
+#   · 新增 项目阶段 三态，作废只允许发生在商机阶段
+#   · 新增 项目类型（委托/一般），委托项目验收金额可为 0
+#   · 凭证新增 文件地址 / 媒体类型，必须可打开
+#   · 季度报告由定时任务改为按需动作，删除"系统"角色
+#
+# v3.1（2026-11-26）：引入两条跨实例关系推导 SWRL 规则（§6.1）。
+#   · 原版本"不用 SWRL"的理由是"没有跨实例推导需求"；本版补上了这个需求本身：
+#     凭证归属项目、计划先后链——台账里不存、但业务恒真的两条隐含关系。
+#   · 规则只推"对象之间怎么连"，不推数值、不推结论型字段。
+#     被取消的三个派生项与"收够了没有"仍未复活。
+#   · 推理结果在建模期由 HermiT / Pellet 显式导出为隐含关系表，运行期三工具只查表。
+#
+# v3.0（2026-11-26）：三层友好版。按建模态设计方案重组类树与属性树，
+#   · 顶层分组类：事实 / 事理 / 行动；属性分组：事实关系 / 事理关系 / 行动关系等六个
+#   · 参数、状态迁移归事理；角色、动作归行动；撤销旧的「机制」分组
+#   · 校验形状 / 权限策略 / 术语补本地父类，让它们在 Protégé 里出现在三层的正确位置
+#   · 业务语义一字未改，仅新增分组声明与个体第二类型
+#
+# v2.1（2026-11-26）：只调层次与写法，业务语义一字未改
+#   · 新增两个分组类「值域」「机制」，本地类由 5 个平铺顶层收敛为 3 支线
+#     —— 实体记什么 / 值域能取什么 / 机制怎么改，类树一眼分得开
+#   · 动作与角色改为个体多类型（a :Action, odrl:Action），不再让 :Action/:Role
+#     去继承外部类。原写法在 Protégé 里会让这两类同时出现在外部词汇和本地树两处，
+#     看起来像重复；改后 ODRL 语义也更准：action/assignee 要求的本来就是个体，不是子类
+#   · 去掉 appliesTo / appliesToProperty / guardedBy 三处指向元模型的 rdfs:range
+#     （range 填 owl:Class / owl:ObjectProperty / sh:NodeShape 属元建模，推理机用不上，
+#     且会被判为 OWL 2 DL 越界）。取值要求改写进注释，执行段照旧按注释校验
+# ============================================================================
+
+@prefix :        <http://example.org/pmg#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix odrl:    <http://www.w3.org/ns/odrl/2/> .
+@prefix swrl:    <http://www.w3.org/2003/11/swrl#> .
+@prefix swrlb:   <http://www.w3.org/2003/11/swrlb#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+
+# ── 本体声明 ────────────────────────────────────────────────────────────────
+<http://example.org/pmg>
+    a owl:Ontology ;
+    dcterms:title "项目交付收款管理本体"@zh ;
+    dcterms:description "按需求说明书 v2.0 复原的三层友好版。业务范围：一家乙方按签约与验收两个节点分两笔收取项目款。类树与属性树顶层均为事实 / 事理 / 行动。"@zh ;
+    owl:versionInfo "3.1.0" ;
+    rdfs:comment """
+不写 owl:imports：本文件自包含，导入链指向不存在的本体比不写更糟。
+SWRL 只用于两条跨实例关系推导（§6.1）：凭证归属项目、计划先后链。
+不推数值、不推结论型字段；需求文档 §7 取消的三个派生判定仍然不做。
+状态码用个体而非字符串：字符串无法被策略与迁移表引用，改一个字就静默失配。
+"""@zh .
+
+
+# ============================================================================
+# §0　分层总览（v3.0 新增）
+#
+# 本版按《建模态设计方案》的三层重组。Protégé 打开后：
+#   Classes 页签顶层：事实 / 事理 / 行动  ← 三个本地分组类
+#   Object properties 顶层：事实关系 / 事理关系 / 行动关系
+#   Data properties 顶层：事实字段 / 事理字段 / 行动字段
+#   Individuals 按类分组：状态取值、迁移、参数、校验形状、术语都在事理下；
+#                        角色、动作、权限策略都在行动下。
+#
+# 顶层仍会看到 odrl:* / skos:* / sh:NodeShape 等外部词表节点。
+# 它们是个体类型的第二标签（如 a :Action, odrl:Action），展开恒为空，忽略即可。
+# ============================================================================
+
+:Fact
+    a owl:Class ;
+    rdfs:label "事实"@zh ;
+    rdfs:comment """
+第一层：业务里有什么、怎么连、记什么字段。
+业务实体（项目 / 计划 / 事件 / 凭证）全在这一支，有台账、可增删改。
+"""@zh .
+
+:Reason
+    a owl:Class ;
+    rdfs:label "事理"@zh ;
+    rdfs:comment """
+第二层：什么算对。值域、状态迁移、参数、校验形状、术语全在这一支。
+它们描述规则，不落业务台账；改口径只动这里。
+"""@zh .
+
+:ActionLayer
+    a owl:Class ;
+    rdfs:label "行动"@zh ;
+    rdfs:comment """
+第三层：谁能做、凭什么做、做什么。角色、动作契约、权限策略全在这一支。
+命名用 ActionLayer 而非 Action：Action 已被动作类占用。
+"""@zh .
+
+:ValidationShape
+    a owl:Class ;
+    rdfs:subClassOf :Reason ;
+    rdfs:label "校验形状"@zh ;
+    rdfs:comment "SHACL 形状的本地类。个体同时声明 a :ValidationShape, sh:NodeShape，让形状在事理层可见"@zh .
+
+:Policy
+    a owl:Class ;
+    rdfs:subClassOf :ActionLayer ;
+    rdfs:label "权限策略"@zh ;
+    rdfs:comment "ODRL 策略的本地类。个体同时声明 a :Policy, odrl:Permission 等，让策略在行动层可见"@zh .
+
+:Term
+    a owl:Class ;
+    rdfs:subClassOf :Reason ;
+    rdfs:label "术语"@zh ;
+    rdfs:comment "SKOS 概念的本地类。个体同时声明 a :Term, skos:Concept"@zh .
+
+:TermScheme
+    a owl:Class ;
+    rdfs:subClassOf :Reason ;
+    rdfs:label "术语表"@zh .
+
+:factRelation
+    a owl:ObjectProperty ;
+    rdfs:label "事实关系"@zh ;
+    rdfs:comment "对象属性分组：对象之间在业务里的连接"@zh .
+
+:reasonRelation
+    a owl:ObjectProperty ;
+    rdfs:label "事理关系"@zh ;
+    rdfs:comment "对象属性分组：状态取值、迁移表的构成关系"@zh .
+
+:actionRelation
+    a owl:ObjectProperty ;
+    rdfs:label "行动关系"@zh ;
+    rdfs:comment "对象属性分组：动作契约与权限策略的构成关系"@zh .
+
+:factField
+    a owl:DatatypeProperty ;
+    rdfs:label "事实字段"@zh ;
+    rdfs:comment "数据属性分组：真正记在台账上的字段"@zh .
+
+:reasonField
+    a owl:DatatypeProperty ;
+    rdfs:label "事理字段"@zh ;
+    rdfs:comment "数据属性分组：规则与参数的描述字段"@zh .
+
+:actionField
+    a owl:DatatypeProperty ;
+    rdfs:label "行动字段"@zh ;
+    rdfs:comment "数据属性分组：动作怎么调、怎么防重的字段"@zh .
+
+
+# ============================================================================
+# §1　类与层级（按三层归位）
+#
+# 类树顶层只有三个本地节点：事实 / 事理 / 行动（定义在 §0）。
+#   事实 → 业务实体 → 项目 / 计划（四类） / 跟踪事件 / 业务凭证（三类）
+#   事理 → 值域（状态取值三类 + 项目类型） / 状态迁移 / 参数 / 校验形状 / 术语 / 术语表
+#   行动 → 动作 / 角色 / 权限策略
+# v3.0 去掉了旧的「机制」分组：它把"怎么判"（参数、迁移）与"谁能做"（角色、动作）
+# 混在一处，与三层口径冲突。四个子类已按语义直接挂到事理或行动。
+# ============================================================================
+
+:Entity
+    a owl:Class ;
+    rdfs:subClassOf :Fact ;
+    rdfs:label "业务实体"@zh ;
+    rdfs:comment "顶层类。权限策略用它统一圈定范围，避免逐类授权"@zh .
+
+:ValueSet
+    a owl:Class ;
+    rdfs:subClassOf :Reason ;
+    rdfs:label "值域"@zh ;
+    rdfs:comment """
+第二支线：允许取哪些值。字典类的东西全在这里。
+与业务实体的差别：实体有实例台账、可增删改；值域只有取值清单，改的是一张枚举，不是一条业务记录。
+所以权限策略圈 :Entity 时不圈它——出纳不该因为收了一笔款就有权改"收款状态"这个值域。
+"""@zh .
+
+:Project
+    a owl:Class ;
+    rdfs:subClassOf :Entity ;
+    rdfs:label "项目"@zh ;
+    rdfs:comment "跨商机、签约、验收、收款四个阶段的共享根。所有计划最终挂在这里"@zh .
+
+:Plan
+    a owl:Class ;
+    rdfs:subClassOf :Entity ;
+    rdfs:label "计划"@zh ;
+    rdfs:comment """
+四类计划的共同上位类。业务上它们是"同一类东西"：都有金额、日期、状态，都归同一个项目。
+有了这一层，归属关系只声明一次，加第五类计划（如质保金）不必改四处。
+OWL 无抽象类语法，此处靠注释约定：不直接实例化，只实例化其四个子类。
+"""@zh .
+
+:ContractPlan
+    a owl:Class ;
+    rdfs:subClassOf :Plan ;
+    rdfs:label "签约计划"@zh ;
+    rdfs:comment "签约立项时创建。记签约金额、签约日期、毛利率、工作量。完成时触发首付计划"@zh .
+
+:AcceptancePlan
+    a owl:Class ;
+    rdfs:subClassOf :Plan ;
+    rdfs:label "验收计划"@zh ;
+    rdfs:comment "验收启动时创建。记验收金额、验收日期、实际上会日期。完成时触发尾款计划"@zh .
+
+:DownPaymentPlan
+    a owl:Class ;
+    rdfs:subClassOf :Plan ;
+    rdfs:label "首付计划"@zh ;
+    rdfs:comment "签约完成时自动生成。默认金额为签约金额的 30%，默认日期为签约日期 + 1 个月，均可覆盖"@zh .
+
+:FinalPaymentPlan
+    a owl:Class ;
+    rdfs:subClassOf :Plan ;
+    rdfs:label "尾款计划"@zh ;
+    rdfs:comment "验收完成时自动生成。默认金额为签约金额的 70%，默认日期为验收日期 + 4 个月，均可覆盖"@zh .
+
+:PaymentEvent
+    a owl:Class ;
+    rdfs:subClassOf :Entity ;
+    rdfs:label "跟踪事件"@zh ;
+    rdfs:comment "追加型流水，只增不改。每一次状态变更追加一条，用于回答'这笔钱什么时候到的'"@zh .
+
+:Document
+    a owl:Class ;
+    rdfs:subClassOf :Entity ;
+    rdfs:label "业务凭证"@zh ;
+    rdfs:comment "举证材料。不带金额与状态，只挂载在某个计划上，并且必须能打开"@zh .
+
+:ContractDocument
+    a owl:Class ;
+    rdfs:subClassOf :Document ;
+    rdfs:label "合同"@zh .
+
+:AcceptanceReport
+    a owl:Class ;
+    rdfs:subClassOf :Document ;
+    rdfs:label "验收报告"@zh .
+
+:PaymentVoucher
+    a owl:Class ;
+    rdfs:subClassOf :Document ;
+    rdfs:label "收款凭证"@zh ;
+    rdfs:comment "银行回单、到账截图等。一笔计划可挂多份，用来拼出整笔金额"@zh .
+
+:StateValue
+    a owl:Class ;
+    rdfs:subClassOf :ValueSet ;
+    rdfs:label "状态取值"@zh ;
+    rdfs:comment "状态类个体的上位类。三个状态值域都是它的子类，迁移表因此可以统一声明取值域"@zh .
+
+:ProjectStage
+    a owl:Class ;
+    rdfs:subClassOf :StateValue ;
+    rdfs:label "项目阶段"@zh .
+
+:ProjectType
+    a owl:Class ;
+    rdfs:subClassOf :ValueSet ;
+    rdfs:label "项目类型"@zh ;
+    rdfs:comment "决定验收金额能否为 0。委托项目允许为 0，一般项目不允许"@zh .
+
+:PaymentStatus
+    a owl:Class ;
+    rdfs:subClassOf :StateValue ;
+    rdfs:label "收款状态"@zh ;
+    rdfs:comment "三态。作废不在这里——作废只发生在项目阶段，不对应任何一笔收款"@zh .
+
+:ProgressStatus
+    a owl:Class ;
+    rdfs:subClassOf :StateValue ;
+    rdfs:label "履约状态"@zh ;
+    rdfs:comment "签约状态与验收状态取值相同，合并为一个值域。差异在谁能改，不在有哪些值"@zh .
+
+:Role
+    a owl:Class ;
+    rdfs:subClassOf :ActionLayer ;
+    rdfs:label "角色"@zh ;
+    rdfs:comment """
+不继承 odrl:Party。ODRL 要求的是 odrl:assignee 的取值属于 odrl:Party 这个类，
+也就是个体多类型（见 §8 三个角色个体 a :Role, odrl:Party），不是让角色类去当 Party 的子类。
+按子类写，Protégé 的类树里"角色"会同时出现在机制支和 odrl:Party 下，同一类读成两处。
+"""@zh .
+
+:Action
+    a owl:Class ;
+    rdfs:subClassOf :ActionLayer ;
+    rdfs:label "动作"@zh ;
+    rdfs:comment """
+动作类不继承 odrl:Action：ODRL 要的是 odrl:action 的取值是个体且属于 odrl:Action，
+所以十一个动作个体同时声明 a :Action, odrl:Action（见 §9）。
+既是权限策略的行动项，也是能力契约的载体——两处共用同一批个体，避免两套定义漂移。
+"""@zh .
+
+:Parameter
+    a owl:Class ;
+    rdfs:subClassOf :Reason ;
+    rdfs:label "参数"@zh ;
+    rdfs:comment "可复用的参数定义。多个动作用同一参数时指向同一个个体"@zh .
+
+:StateTransition
+    a owl:Class ;
+    rdfs:subClassOf :Reason ;
+    rdfs:label "状态迁移"@zh ;
+    rdfs:comment """
+声明式迁移表：从哪个值、到哪个值、由哪个动作触发。
+不用 owl:Restriction 表达迁移——OWL 只有"当前值属于某集合"，没有"只能从哪来"。
+执行段按本表比对前后值，比对不通过即拒绝写入。
+"""@zh .
+
+
+# ============================================================================
+# §2　对象属性
+# ============================================================================
+
+:belongsToProject
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factRelation ;
+    rdfs:label "归属项目"@zh ;
+    rdfs:domain :Plan ;
+    rdfs:range  :Project ;
+    rdfs:comment "四类计划共用一条。原模型每条关系都要单写，这里是 OWL 相对逐条关系的实质收益"@zh .
+
+:projectHasPlans
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :factRelation ;
+    rdfs:label "项目下的计划"@zh ;
+    owl:inverseOf :belongsToProject ;
+    rdfs:comment "逆属性，由推理机生成，不单独赋值"@zh .
+
+:evolvedBy
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :factRelation ;
+    rdfs:label "由事件演进"@zh ;
+    rdfs:domain :Plan ;
+    rdfs:range  :PaymentEvent ;
+    rdfs:comment "计划的状态变化由事件记录。计划可改写，事件不可改写"@zh .
+
+:triggersNext
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :factRelation ;
+    rdfs:label "触发下一计划"@zh ;
+    rdfs:domain :PaymentEvent ;
+    rdfs:range  :Plan ;
+    rdfs:comment "签约完成事件触发首付计划；验收完成事件触发尾款计划"@zh .
+
+:attachedTo
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factRelation ;
+    rdfs:label "挂载于"@zh ;
+    rdfs:domain :Document ;
+    rdfs:range  :Plan .
+
+:hasDocument
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :factRelation ;
+    rdfs:label "持有凭证"@zh ;
+    owl:inverseOf :attachedTo .
+
+:performedBy
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :factRelation ;
+    rdfs:label "由谁执行"@zh ;
+    rdfs:domain :PaymentEvent ;
+    rdfs:range  :Role .
+
+:uploadedBy
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :factRelation ;
+    rdfs:label "由谁上传"@zh ;
+    rdfs:domain :Document ;
+    rdfs:range  :Role ;
+    rdfs:comment "凭证的追责字段。谁传的必须留痕，否则'凭证不对'时找不到人"@zh .
+
+:appliesTo
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :actionRelation ;
+    rdfs:label "作用于"@zh ;
+    rdfs:domain :Action ;
+    rdfs:comment """
+动作作用于哪一类对象。取值必须是 §1 里的类 IRI，不是实例：能力声明到类层，实例级校验在执行段做。
+不写 rdfs:range —— range 只能填类表达式，填 owl:Class 属于元建模，会被判为 OWL 2 DL 越界，
+而且推理机推不出任何有用的东西。这条约束由本注释与执行段承担。
+"""@zh .
+
+:hasParameter
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :actionRelation ;
+    rdfs:label "需要参数"@zh ;
+    rdfs:domain :Action ;
+    rdfs:range  :Parameter .
+
+:triggersTransition
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :actionRelation ;
+    rdfs:label "触发迁移"@zh ;
+    rdfs:domain :Action ;
+    rdfs:range  :StateTransition .
+
+:guardedBy
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :actionRelation ;
+    rdfs:label "受哪条校验约束"@zh ;
+    rdfs:domain :Action ;
+    rdfs:comment """
+动作执行前必须先跑的 SHACL 形状，取值是 §7 的形状 IRI。这把事理层的校验挂到了行动层，不必两处维护。
+不写 rdfs:range sh:NodeShape：同 appliesTo，属元建模。形状是否真存在由执行段解析确认，缺失即拒绝执行。
+"""@zh .
+
+:appliesToProperty
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :reasonRelation ;
+    rdfs:label "迁移的属性"@zh ;
+    rdfs:domain :StateTransition ;
+    rdfs:comment "迁移作用在哪条属性上，取值必须是 §3 的数据属性或对象属性 IRI。不写 range，理由同 appliesTo"@zh .
+
+:fromState
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :reasonRelation ;
+    rdfs:label "起始值"@zh ;
+    rdfs:domain :StateTransition ;
+    rdfs:range  :StateValue .
+
+:toState
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :reasonRelation ;
+    rdfs:label "目标值"@zh ;
+    rdfs:domain :StateTransition ;
+    rdfs:range  :StateValue .
+
+:onAction
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :reasonRelation ;
+    rdfs:label "由哪个动作触发"@zh ;
+    rdfs:domain :StateTransition ;
+    rdfs:range  :Action .
+
+
+# ============================================================================
+# §3　数据属性
+#
+# 只有"记在纸上"的字段在这里。算出来的东西一个都没有——需求 §7 明确不做派生。
+# ============================================================================
+
+# ── 项目 ────────────────────────────────────────────────────────────────────
+:projectNo
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "项目编号"@zh ;
+    rdfs:domain :Project ;
+    rdfs:range  xsd:string ;
+    rdfs:comment "业务主键。商机阶段可暂填'商机'，立项时补正式编号"@zh .
+
+:projectName
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "项目名称"@zh ;
+    rdfs:domain :Project ;
+    rdfs:range  xsd:string .
+
+:requirementCategory
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "需求分类"@zh ;
+    rdfs:domain :Project ;
+    rdfs:range  xsd:string ;
+    rdfs:comment "客户侧的需求归类，例如'总行推分-科技'。用于统计，不参与任何判定"@zh .
+
+:projectStage
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :reasonRelation ;
+    rdfs:label "项目阶段"@zh ;
+    rdfs:domain :Project ;
+    rdfs:range  :ProjectStage ;
+    rdfs:comment "商机 / 已签约 / 已作废。作废只能从商机迁出，见 :tr-opp-voided"@zh .
+
+:projectType
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :reasonRelation ;
+    rdfs:label "项目类型"@zh ;
+    rdfs:domain :Project ;
+    rdfs:range  :ProjectType .
+
+:voidReason
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "作废理由"@zh ;
+    rdfs:domain :Project ;
+    rdfs:range  xsd:string ;
+    rdfs:comment "作废时必填，由 :ProjectStageShape 校验。作废是不可逆决定，必须留下依据"@zh .
+
+# ── 签约计划 ────────────────────────────────────────────────────────────────
+:workload
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "工作量"@zh ;
+    rdfs:domain :ContractPlan ;
+    rdfs:range  xsd:decimal ;
+    rdfs:comment "人月或人天，口径由业务定。挂在签约计划而不是项目：换一份合同就可能不同"@zh .
+
+:supplementaryWorkload
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "补记工作量"@zh ;
+    rdfs:domain :ContractPlan ;
+    rdfs:range  xsd:decimal .
+
+:contractAmount
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "签约金额"@zh ;
+    rdfs:domain :ContractPlan ;
+    rdfs:range  xsd:decimal .
+
+:contractDate
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "签约日期"@zh ;
+    rdfs:domain :ContractPlan ;
+    rdfs:range  xsd:date .
+
+:contractStatus
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :reasonRelation ;
+    rdfs:label "签约状态"@zh ;
+    rdfs:domain :ContractPlan ;
+    rdfs:range  :ProgressStatus .
+
+:contractTracking
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "签约跟踪"@zh ;
+    rdfs:domain :ContractPlan ;
+    rdfs:range  xsd:string .
+
+:grossMarginRate
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "毛利率"@zh ;
+    rdfs:domain :ContractPlan ;
+    rdfs:range  xsd:decimal ;
+    rdfs:comment "签约时定价，验收时不重算。只记比率，不记毛利额——毛利额属派生，需求 §7 不做"@zh .
+
+# ── 验收计划 ────────────────────────────────────────────────────────────────
+:acceptanceAmount
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "验收金额"@zh ;
+    rdfs:domain :AcceptancePlan ;
+    rdfs:range  xsd:decimal ;
+    rdfs:comment "委托项目允许为 0，一般项目必须大于 0。见 :EntrustedAcceptanceShape"@zh .
+
+:acceptanceDate
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "验收日期"@zh ;
+    rdfs:domain :AcceptancePlan ;
+    rdfs:range  xsd:date .
+
+:reviewMeetingDate
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "实际上会日期"@zh ;
+    rdfs:domain :AcceptancePlan ;
+    rdfs:range  xsd:date ;
+    rdfs:comment "验收的起点，不是签约的。与验收日期不同：先上会，后出结论"@zh .
+
+:acceptanceTracking
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "验收跟踪"@zh ;
+    rdfs:domain :AcceptancePlan ;
+    rdfs:range  xsd:string .
+
+:acceptanceStatus
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :reasonRelation ;
+    rdfs:label "验收状态"@zh ;
+    rdfs:domain :AcceptancePlan ;
+    rdfs:range  :ProgressStatus .
+
+# ── 收款计划（首付与尾款共用）──────────────────────────────────────────────
+:paymentAmount
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "收款金额"@zh ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :DownPaymentPlan :FinalPaymentPlan ) ] ;
+    rdfs:range  xsd:decimal ;
+    rdfs:comment "首付与尾款共用一条。源表里是两列（first_pay_amt / final_pay_amt），映射期归到一处"@zh .
+
+:paymentDate
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "收款日期"@zh ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :DownPaymentPlan :FinalPaymentPlan ) ] ;
+    rdfs:range  xsd:date ;
+    rdfs:comment "计划收款日与实际到账日未分离，是当前已知的能力边界（需求 §7）"@zh .
+
+:paymentStatus
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :reasonRelation ;
+    rdfs:label "收款状态"@zh ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :DownPaymentPlan :FinalPaymentPlan ) ] ;
+    rdfs:range  :PaymentStatus .
+
+:installmentNo
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "期次"@zh ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :DownPaymentPlan :FinalPaymentPlan ) ] ;
+    rdfs:range  xsd:integer .
+
+:paymentType
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "收款类型"@zh ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :DownPaymentPlan :FinalPaymentPlan ) ] ;
+    rdfs:range  xsd:string .
+
+# ── 凭证 ────────────────────────────────────────────────────────────────────
+:docTitle
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "凭证名称"@zh ;
+    rdfs:domain :Document ;
+    rdfs:range  xsd:string .
+
+:docFileRef
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "文件地址"@zh ;
+    rdfs:domain :Document ;
+    rdfs:range  xsd:anyURI ;
+    rdfs:comment """
+能否打开，取决于这一个字段。取值必须是 file: 或 http(s): 的可解析地址。
+只写'已上传'而没有地址，等于没有凭证——验收时打不开，等于举证失败。
+"""@zh .
+
+:docMediaType
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "媒体类型"@zh ;
+    rdfs:domain :Document ;
+    rdfs:range  xsd:string ;
+    rdfs:comment "application/pdf、image/png 等。没有类型，宿主不知道该用什么打开，只能猜扩展名"@zh .
+
+:docUploadedAt
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "上传时间"@zh ;
+    rdfs:domain :Document ;
+    rdfs:range  xsd:dateTime .
+
+:docSizeBytes
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "文件大小"@zh ;
+    rdfs:domain :Document ;
+    rdfs:range  xsd:integer .
+
+# ── 跟踪事件 ────────────────────────────────────────────────────────────────
+:eventTime
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "发生时间"@zh ;
+    rdfs:domain :PaymentEvent ;
+    rdfs:range  xsd:dateTime .
+
+:eventType
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "事件类型"@zh ;
+    rdfs:domain :PaymentEvent ;
+    rdfs:range  xsd:string ;
+    rdfs:comment "立项、签约完成、收款登记、验收完成、作废，取值见 SKOS 词表"@zh .
+
+:eventNote
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :factField ;
+    rdfs:label "事件说明"@zh ;
+    rdfs:domain :PaymentEvent ;
+    rdfs:range  xsd:string .
+
+# ── 动作与参数 ──────────────────────────────────────────────────────────────
+:operationId
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :actionField ;
+    rdfs:label "操作标识"@zh ;
+    rdfs:domain :Action ;
+    rdfs:range  xsd:string ;
+    rdfs:comment "与 OpenAPI 的 operationId 一致。下游改字段名时只改绑定，不改能力声明"@zh .
+
+:httpMethod
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :actionField ;
+    rdfs:label "HTTP 方法"@zh ;
+    rdfs:domain :Action ;
+    rdfs:range  xsd:string .
+
+:pathTemplate
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :actionField ;
+    rdfs:label "路径模板"@zh ;
+    rdfs:domain :Action ;
+    rdfs:range  xsd:string .
+
+:idempotencyTemplate
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :actionField ;
+    rdfs:label "幂等键模板"@zh ;
+    rdfs:domain :Action ;
+    rdfs:range  xsd:string ;
+    rdfs:comment """
+只允许引用业务键与参数，禁止引用时间戳——含时间戳的键等于没有幂等键。
+缺这一项，网络重试就是重复记账。
+"""@zh .
+
+:isReadOnly
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :actionField ;
+    rdfs:label "是否只读"@zh ;
+    rdfs:domain :Action ;
+    rdfs:range  xsd:boolean .
+
+:paramName
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :reasonField ;
+    rdfs:label "参数名"@zh ;
+    rdfs:domain :Parameter ;
+    rdfs:range  xsd:string .
+
+:paramType
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :reasonField ;
+    rdfs:label "参数类型"@zh ;
+    rdfs:domain :Parameter ;
+    rdfs:range  xsd:string .
+
+:paramRequired
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :reasonField ;
+    rdfs:label "是否必填"@zh ;
+    rdfs:domain :Parameter ;
+    rdfs:range  xsd:boolean .
+
+:transitionNote
+    a owl:DatatypeProperty ;
+    rdfs:subPropertyOf :reasonField ;
+    rdfs:label "迁移说明"@zh ;
+    rdfs:domain :StateTransition ;
+    rdfs:range  xsd:string .
+
+
+# ============================================================================
+# §4　值域与状态迁移
+#
+# 状态用个体而非字符串。理由：策略要写"只在商机阶段可作废"、迁移表要写"从哪到哪"，
+# 字符串只能靠比对文本，改一个字就静默失配，且无法被 SPARQL 当主体引用。
+# ============================================================================
+
+:stage-opportunity a owl:NamedIndividual, :ProjectStage ; rdfs:label "商机"@zh ;
+    rdfs:comment "只有意向、未签约。此时可作废，作废后不得再签"@zh .
+:stage-contracted a owl:NamedIndividual, :ProjectStage ; rdfs:label "已签约"@zh .
+:stage-voided     a owl:NamedIndividual, :ProjectStage ; rdfs:label "已作废"@zh ;
+    rdfs:comment "终态。只能从商机进入，进入后不得有任何签约计划"@zh .
+
+:pay-unpaid  a owl:NamedIndividual, :PaymentStatus ; rdfs:label "未收款"@zh .
+:pay-partial a owl:NamedIndividual, :PaymentStatus ; rdfs:label "部分收款"@zh .
+:pay-paid    a owl:NamedIndividual, :PaymentStatus ; rdfs:label "已收款"@zh .
+
+:prog-ongoing   a owl:NamedIndividual, :ProgressStatus ; rdfs:label "进行中"@zh .
+:prog-completed a owl:NamedIndividual, :ProgressStatus ; rdfs:label "已完成"@zh .
+
+:type-entrusted a owl:NamedIndividual, :ProjectType ; rdfs:label "委托项目"@zh ;
+    rdfs:comment "验收金额允许为 0 的项目。少量存在"@zh .
+:type-general   a owl:NamedIndividual, :ProjectType ; rdfs:label "一般项目"@zh ;
+    rdfs:comment "验收金额必须大于 0"@zh .
+
+# ── 迁移表：七条，覆盖全部允许的变化 ────────────────────────────────────────
+:tr-opp-contracted
+    a owl:NamedIndividual, :StateTransition ;
+    rdfs:label "商机 → 已签约"@zh ;
+    :appliesToProperty :projectStage ;
+    :fromState :stage-opportunity ;
+    :toState   :stage-contracted ;
+    :onAction  :act-create-contract-plan ;
+    :transitionNote "签约立项时发生。实施要点：项目阶段与签约计划必须同一次事务内写入，否则会短暂出现'已签约但无合同'"@zh .
+
+:tr-opp-voided
+    a owl:NamedIndividual, :StateTransition ;
+    rdfs:label "商机 → 已作废"@zh ;
+    :appliesToProperty :projectStage ;
+    :fromState :stage-opportunity ;
+    :toState   :stage-voided ;
+    :onAction  :act-void-opportunity ;
+    :transitionNote "唯一允许作废的迁移。已签约项目没有任何出口到作废，这是需求 §2.1 的硬要求"@zh .
+
+:tr-contract-complete
+    a owl:NamedIndividual, :StateTransition ;
+    rdfs:label "签约进行中 → 已完成"@zh ;
+    :appliesToProperty :contractStatus ;
+    :fromState :prog-ongoing ;
+    :toState   :prog-completed ;
+    :onAction  :act-complete-contract ;
+    :transitionNote "完成后自动生成首付计划。前置：必须已挂合同，且合同可打开"@zh .
+
+:tr-acceptance-complete
+    a owl:NamedIndividual, :StateTransition ;
+    rdfs:label "验收进行中 → 已完成"@zh ;
+    :appliesToProperty :acceptanceStatus ;
+    :fromState :prog-ongoing ;
+    :toState   :prog-completed ;
+    :onAction  :act-complete-acceptance ;
+    :transitionNote "完成后自动生成尾款计划。前置：必须已挂验收报告"@zh .
+
+:tr-pay-unpaid-partial
+    a owl:NamedIndividual, :StateTransition ;
+    rdfs:label "未收款 → 部分收款"@zh ;
+    :appliesToProperty :paymentStatus ;
+    :fromState :pay-unpaid ;
+    :toState   :pay-partial ;
+    :onAction  :act-record-down-payment , :act-record-final-payment ;
+    :transitionNote "首付或尾款均可。到账金额小于应收金额时进入此态"@zh .
+
+:tr-pay-partial-paid
+    a owl:NamedIndividual, :StateTransition ;
+    rdfs:label "部分收款 → 已收款"@zh ;
+    :appliesToProperty :paymentStatus ;
+    :fromState :pay-partial ;
+    :toState   :pay-paid ;
+    :onAction  :act-record-down-payment , :act-record-final-payment ;
+    :transitionNote "补齐后进入。'应收多少'本版不判定，由经办人确认"@zh .
+
+:tr-pay-unpaid-paid
+    a owl:NamedIndividual, :StateTransition ;
+    rdfs:label "未收款 → 已收款"@zh ;
+    :appliesToProperty :paymentStatus ;
+    :fromState :pay-unpaid ;
+    :toState   :pay-paid ;
+    :onAction  :act-record-down-payment , :act-record-final-payment ;
+    :transitionNote "一次性全额到账。允许跳过部分收款态"@zh .
+
+
+# ============================================================================
+# §5　术语表（SKOS）
+#
+# 作用只有一个：把同一个东西的多种叫法收到一个 IRI。
+# 源系统物理列名必须收进 altLabel，否则映射时对不上，症状是"查出来是空的但不报错"。
+# ============================================================================
+
+:scheme-business a :TermScheme, skos:ConceptScheme ;
+    skos:prefLabel "业务要素术语表"@zh ;
+    rdfs:comment "每个要素一个概念，prefLabel 取业务名，altLabel 收别名与物理列名"@zh .
+
+:scheme-payment-status a :TermScheme, skos:ConceptScheme ; skos:prefLabel "收款状态值域"@zh .
+:scheme-project-stage  a :TermScheme, skos:ConceptScheme ; skos:prefLabel "项目阶段值域"@zh .
+:scheme-doc-type       a :TermScheme, skos:ConceptScheme ; skos:prefLabel "凭证类型值域"@zh .
+
+:term-project a :Term, skos:Concept ;
+    skos:inScheme :scheme-business ;
+    skos:prefLabel "项目"@zh ;
+    skos:altLabel "project"@en , "项目信息"@zh ;
+    skos:definition "跨四个阶段的共享根对象"@zh ;
+    skos:exactMatch :Project .
+
+:term-contract-plan a :Term, skos:Concept ;
+    skos:inScheme :scheme-business ;
+    skos:prefLabel "签约计划"@zh ;
+    skos:altLabel "contract_plan"@en , "合同计划"@zh ;
+    skos:exactMatch :ContractPlan .
+
+:term-acceptance-plan a :Term, skos:Concept ;
+    skos:inScheme :scheme-business ;
+    skos:prefLabel "验收计划"@zh ;
+    skos:altLabel "acceptance_plan"@en , "验收"@zh ;
+    skos:exactMatch :AcceptancePlan .
+
+:term-down-payment a :Term, skos:Concept ;
+    skos:inScheme :scheme-business ;
+    skos:prefLabel "首付计划"@zh ;
+    skos:altLabel "down_payment_plan"@en , "首付款"@zh , "first_pay_amt"@en ;
+    skos:exactMatch :DownPaymentPlan .
+
+:term-final-payment a :Term, skos:Concept ;
+    skos:inScheme :scheme-business ;
+    skos:prefLabel "尾款计划"@zh ;
+    skos:altLabel "final_payment_plan"@en , "尾款"@zh , "终验款"@zh , "final_pay_amt"@en ;
+    skos:exactMatch :FinalPaymentPlan .
+
+:term-payment-event a :Term, skos:Concept ;
+    skos:inScheme :scheme-business ;
+    skos:prefLabel "跟踪事件"@zh ;
+    skos:altLabel "payment_tracking_event"@en , "收款流水"@zh , "变更记录"@zh ;
+    skos:exactMatch :PaymentEvent .
+
+:term-document a :Term, skos:Concept ;
+    skos:inScheme :scheme-business ;
+    skos:prefLabel "业务凭证"@zh ;
+    skos:altLabel "attachment"@en , "附件"@zh ;
+    skos:exactMatch :Document .
+
+:term-contract-doc a :Term, skos:Concept ;
+    skos:inScheme :scheme-doc-type ;
+    skos:prefLabel "合同"@zh ;
+    skos:altLabel "contract"@en ;
+    skos:exactMatch :ContractDocument .
+
+:term-acceptance-report a :Term, skos:Concept ;
+    skos:inScheme :scheme-doc-type ;
+    skos:prefLabel "验收报告"@zh ;
+    skos:altLabel "acceptance_report"@en , "验收单"@zh ;
+    skos:exactMatch :AcceptanceReport .
+
+:term-payment-voucher a :Term, skos:Concept ;
+    skos:inScheme :scheme-doc-type ;
+    skos:prefLabel "收款凭证"@zh ;
+    skos:altLabel "payment_voucher"@en , "银行回单"@zh , "到账截图"@zh ;
+    skos:exactMatch :PaymentVoucher .
+
+:term-payment-amount a :Term, skos:Concept ;
+    skos:inScheme :scheme-business ;
+    skos:prefLabel "收款金额"@zh ;
+    skos:altLabel "payment_amount"@en , "first_pay_amt"@en , "final_pay_amt"@en ;
+    skos:exactMatch :paymentAmount ;
+    skos:note "首付与尾款在源表里是两列，业务上是同一个概念，这是必须合并为一条属性的直接原因"@zh .
+
+:term-payment-date a :Term, skos:Concept ;
+    skos:inScheme :scheme-business ;
+    skos:prefLabel "收款日期"@zh ;
+    skos:altLabel "payment_date"@en , "first_pay_date"@en , "final_pay_date"@en ;
+    skos:exactMatch :paymentDate .
+
+:term-payment-status a :Term, skos:Concept ;
+    skos:inScheme :scheme-business ;
+    skos:prefLabel "收款状态"@zh ;
+    skos:altLabel "payment_status"@en , "first_pay_status"@en , "final_pay_status"@en ;
+    skos:exactMatch :paymentStatus .
+
+:stage-opportunity a :Term, skos:Concept ;
+    skos:inScheme :scheme-project-stage ;
+    skos:prefLabel "商机"@zh ;
+    skos:altLabel "opportunity"@en , "意向"@zh ;
+    skos:notation "opportunity" .
+
+:stage-contracted a :Term, skos:Concept ;
+    skos:inScheme :scheme-project-stage ;
+    skos:prefLabel "已签约"@zh ;
+    skos:altLabel "contracted"@en ;
+    skos:notation "contracted" .
+
+:stage-voided a :Term, skos:Concept ;
+    skos:inScheme :scheme-project-stage ;
+    skos:prefLabel "已作废"@zh ;
+    skos:altLabel "void"@en , "取消"@zh ;
+    skos:notation "void" ;
+    skos:note "只能从商机进入。旧模型把它放在收款状态上，本版移出——作废的是项目，不是某一笔收款"@zh .
+
+:pay-unpaid a :Term, skos:Concept ;
+    skos:inScheme :scheme-payment-status ;
+    skos:prefLabel "未收款"@zh ; skos:altLabel "unpaid"@en ; skos:notation "unpaid" .
+
+:pay-partial a :Term, skos:Concept ;
+    skos:inScheme :scheme-payment-status ;
+    skos:prefLabel "部分收款"@zh ; skos:altLabel "partial"@en ; skos:notation "partial" .
+
+:pay-paid a :Term, skos:Concept ;
+    skos:inScheme :scheme-payment-status ;
+    skos:prefLabel "已收款"@zh ; skos:altLabel "paid"@en ; skos:notation "paid" .
+
+
+# ============================================================================
+# §6　OWL 结构约束
+#
+# 只放开放世界语义能保证的部分。数值、日期、跨实例比较一律交给 SHACL（§7）。
+# ============================================================================
+
+# 计划、事件、凭证三类互斥：计划可改写，事件只增，凭证是外部文件
+:Plan         owl:disjointWith :PaymentEvent , :Document .
+:PaymentEvent owl:disjointWith :Document .
+:Project      owl:disjointWith :Plan , :PaymentEvent , :Document .
+
+# 四类计划互斥：一笔记录不可能同时是首付和尾款，否则按阶段汇总会重复计数
+:ContractPlan     owl:disjointWith :AcceptancePlan , :DownPaymentPlan , :FinalPaymentPlan .
+:AcceptancePlan   owl:disjointWith :DownPaymentPlan , :FinalPaymentPlan .
+:DownPaymentPlan  owl:disjointWith :FinalPaymentPlan .
+
+# 三类凭证互斥
+:ContractDocument owl:disjointWith :AcceptanceReport , :PaymentVoucher .
+:AcceptanceReport owl:disjointWith :PaymentVoucher .
+
+# 每个项目至少有一笔计划。只有项目、没有计划，等于立了项却没人去收
+:Project rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :projectHasPlans ;
+    owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :Plan
+] .
+
+# 合同只能挂签约计划，验收报告只能挂验收计划
+:ContractDocument rdfs:subClassOf [
+    a owl:Restriction ; owl:onProperty :attachedTo ; owl:someValuesFrom :ContractPlan
+] .
+:AcceptanceReport rdfs:subClassOf [
+    a owl:Restriction ; owl:onProperty :attachedTo ; owl:someValuesFrom :AcceptancePlan
+] .
+:PaymentVoucher rdfs:subClassOf [
+    a owl:Restriction ; owl:onProperty :attachedTo ;
+    owl:someValuesFrom [ a owl:Class ; owl:unionOf ( :DownPaymentPlan :FinalPaymentPlan ) ]
+] .
+
+# 三个状态值域互不重叠
+:ProjectStage  owl:disjointWith :PaymentStatus , :ProgressStatus .
+:PaymentStatus owl:disjointWith :ProgressStatus .
+
+
+# ============================================================================
+# §6.1　SWRL 跨实例关系推导（v3.1 新增）
+#
+# 为什么这里又有 SWRL：旧版"不用 SWRL"的理由是"没有跨实例推导需求"。
+# 本版把需求本身补上——台账里不存、但业务恒真的两条隐含关系：
+#   ① 凭证挂在计划上、计划属于项目 ⇒ 凭证属于该项目；
+#   ② 计划被事件推进、事件触发下一计划 ⇒ 前一计划先于后一计划。
+#
+# 边界（与需求 §7 一致）：
+#   · 规则只推"对象之间怎么连"，不推数值、不推结论型字段；
+#   · 被取消的三个派生项（毛利额 / 收款完成 / 可归档）没有复活；
+#   · "收够了没有"没有分母，任何规则都不回答它。
+#
+# 编译解释执行约定（三工具的标准处理）：
+#   · 推理在建模期跑（HermiT / Pellet），结果显式导出到 concept_rel 隐含关系表；
+#   · 运行期工具 1（Context_Discover）直接查表供给语义，不启动推理机；
+#   · 规则变量类型由属性的 domain / range 约束，规则为 DL-safe。
+# ============================================================================
+
+# ── 推导属性（隐含关系，台账不直接存）────────────────────────────────────
+:documentOfProject
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf :factRelation ;
+    rdfs:label "凭证所属项目"@zh ;
+    rdfs:domain :Document ;
+    rdfs:range  :Project ;
+    rdfs:comment """
+由 §6.1 规则 swrl-document-of-project 推导，不是台账字段。
+合同 / 验收报告 / 收款凭证虽然挂在计划上，但证明的是整个项目；
+把这条关系显式导出后，"这个项目的凭证有哪些"不必运行期多跳 JOIN。
+"""@zh .
+
+:precedesPlan
+    a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:subPropertyOf :factRelation ;
+    rdfs:label "先于计划"@zh ;
+    rdfs:domain :Plan ;
+    rdfs:range  :Plan ;
+    rdfs:comment """
+由 §6.1 规则 swrl-plan-precedence 推导，不是台账字段。
+声明为传递属性：签约计划先于首付计划、验收计划先于尾款计划，
+传递闭包由建模期推理机算出并导出，运行期只查表。
+"""@zh .
+
+# ── 规则变量（swrl:Variable，argument 由属性 domain/range 定类型）─────────
+:v-doc   a swrl:Variable .
+:v-plan  a swrl:Variable .
+:v-proj  a swrl:Variable .
+:v-p1    a swrl:Variable .
+:v-evt   a swrl:Variable .
+:v-p2    a swrl:Variable .
+
+# ── 规则 1：凭证归属上卷 ─────────────────────────────────────────────────
+:swrl-document-of-project a swrl:Imp ;
+    rdfs:label "凭证归属上卷"@zh ;
+    rdfs:comment "attachedTo(凭证, 计划) ∧ belongsToProject(计划, 项目) → documentOfProject(凭证, 项目)"@zh ;
+    swrl:body [ a swrl:AtomList ;
+        rdf:first [ a swrl:IndividualPropertyAtom ;
+            swrl:propertyPredicate :attachedTo ;
+            swrl:argument1 :v-doc ; swrl:argument2 :v-plan ] ;
+        rdf:rest [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                swrl:propertyPredicate :belongsToProject ;
+                swrl:argument1 :v-plan ; swrl:argument2 :v-proj ] ;
+            rdf:rest rdf:nil ] ] ;
+    swrl:head [ a swrl:IndividualPropertyAtom ;
+        swrl:propertyPredicate :documentOfProject ;
+        swrl:argument1 :v-doc ; swrl:argument2 :v-proj ] .
+
+# ── 规则 2：计划先后链贯通 ───────────────────────────────────────────────
+:swrl-plan-precedence a swrl:Imp ;
+    rdfs:label "计划先后链贯通"@zh ;
+    rdfs:comment "evolvedBy(计划1, 事件) ∧ triggersNext(事件, 计划2) → precedesPlan(计划1, 计划2)"@zh ;
+    swrl:body [ a swrl:AtomList ;
+        rdf:first [ a swrl:IndividualPropertyAtom ;
+            swrl:propertyPredicate :evolvedBy ;
+            swrl:argument1 :v-p1 ; swrl:argument2 :v-evt ] ;
+        rdf:rest [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                swrl:propertyPredicate :triggersNext ;
+                swrl:argument1 :v-evt ; swrl:argument2 :v-p2 ] ;
+            rdf:rest rdf:nil ] ] ;
+    swrl:head [ a swrl:IndividualPropertyAtom ;
+        swrl:propertyPredicate :precedesPlan ;
+        swrl:argument1 :v-p1 ; swrl:argument2 :v-p2 ] .
+
+
+# ============================================================================
+# §7　SHACL 数据校验
+#
+# 这些是业务硬约束。OWL 表达不了：开放世界下断言"金额是 -5"不会导致不一致。
+# severity：Violation 阻断入库；Warning 提示但放行。
+# ============================================================================
+
+:ProjectShape
+    a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :Project ;
+    rdfs:label "项目必填与阶段校验"@zh ;
+    sh:property [
+        sh:path :projectNo ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "项目必须有且只有一个项目编号"@zh
+    ] ;
+    sh:property [
+        sh:path :projectName ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "项目必须有名称"@zh
+    ] ;
+    sh:property [
+        sh:path :projectStage ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class :ProjectStage ;
+        sh:message "项目必须有阶段，且只能取商机 / 已签约 / 已作废之一"@zh
+    ] ;
+    sh:property [
+        sh:path :projectType ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class :ProjectType ;
+        sh:message "项目必须声明类型（委托 / 一般），否则验收金额能否为 0 无从判断"@zh
+    ] .
+
+:PlanShape
+    a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :Plan ;
+    rdfs:label "计划必须归属项目"@zh ;
+    sh:property [
+        sh:path :belongsToProject ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "每笔计划必须且只能挂在一个项目下。缺了就是孤儿账——钱收了，但不知道是哪个项目的"@zh
+    ] .
+
+:DocumentShape
+    a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :Document ;
+    rdfs:label "凭证必须可打开"@zh ;
+    sh:property [
+        sh:path :docTitle ; sh:minCount 1 ;
+        sh:message "凭证必须有名称，否则列表里无法辨认"@zh
+    ] ;
+    sh:property [
+        sh:path :docFileRef ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:anyURI ;
+        sh:pattern "^(file:|https?://)" ;
+        sh:message "凭证必须有可解析的文件地址（file: 或 http(s):）。只有'已上传'而没有地址，等于打不开"@zh
+    ] ;
+    sh:property [
+        sh:path :docMediaType ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:pattern "^(application|text|image|audio|video)/" ;
+        sh:message "凭证必须声明媒体类型，否则宿主不知道该用什么打开"@zh
+    ] ;
+    sh:property [
+        sh:path :attachedTo ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "凭证必须挂在某一笔计划上，否则不知道它证明的是哪一笔"@zh
+    ] .
+
+:ContractCreationShape
+    a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :ContractPlan ;
+    rdfs:label "签约立项必须同时挂合同"@zh ;
+    sh:sparql [
+        sh:message "签约计划必须挂一份合同。合同与立项同一次事务写入，缺合同则整个立项回滚"@zh ;
+        sh:select """
+            PREFIX pmg: <http://example.org/pmg#>
+            SELECT $this WHERE {
+                FILTER NOT EXISTS {
+                    $this pmg:hasDocument ?d .
+                    ?d a pmg:ContractDocument .
+                    ?d pmg:docFileRef ?f .
+                }
+            }
+        """
+    ] .
+
+:AcceptanceCreationShape
+    a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :AcceptancePlan ;
+    rdfs:label "登记验收必须同时挂验收报告"@zh ;
+    sh:sparql [
+        sh:message "验收计划必须挂验收报告。验收金额与验收日期都要靠这份报告举证"@zh ;
+        sh:select """
+            PREFIX pmg: <http://example.org/pmg#>
+            SELECT $this WHERE {
+                FILTER NOT EXISTS {
+                    $this pmg:hasDocument ?d .
+                    ?d a pmg:AcceptanceReport .
+                    ?d pmg:docFileRef ?f .
+                }
+            }
+        """
+    ] .
+
+:ProjectStageShape
+    a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :Project ;
+    rdfs:label "作废只能发生在商机阶段"@zh ;
+    sh:sparql [
+        sh:message "已签约的项目不能作废。作废只允许出现在商机阶段——即尚未签约的情况"@zh ;
+        sh:select """
+            PREFIX pmg: <http://example.org/pmg#>
+            SELECT $this WHERE {
+                $this pmg:projectStage pmg:stage-voided .
+                ?plan pmg:belongsToProject $this .
+                ?plan a pmg:ContractPlan .
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "商机阶段的项目不能已有签约计划。有了合同就不再是商机"@zh ;
+        sh:select """
+            PREFIX pmg: <http://example.org/pmg#>
+            SELECT $this WHERE {
+                $this pmg:projectStage pmg:stage-opportunity .
+                ?plan pmg:belongsToProject $this .
+                ?plan a pmg:ContractPlan .
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "已签约的项目必须有签约计划。没有合同的'已签约'是脏数据"@zh ;
+        sh:select """
+            PREFIX pmg: <http://example.org/pmg#>
+            SELECT $this WHERE {
+                $this pmg:projectStage pmg:stage-contracted .
+                FILTER NOT EXISTS {
+                    ?plan pmg:belongsToProject $this .
+                    ?plan a pmg:ContractPlan .
+                }
+            }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "作废必须填理由。作废是不可逆决定，没有理由的事后无从追溯"@zh ;
+        sh:select """
+            PREFIX pmg: <http://example.org/pmg#>
+            SELECT $this WHERE {
+                $this pmg:projectStage pmg:stage-voided .
+                FILTER NOT EXISTS {
+                    $this pmg:voidReason ?r .
+                    FILTER (STRLEN(STR(?r)) > 0)
+                }
+            }
+        """
+    ] .
+
+:ContractCompletionShape
+    a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :ContractPlan ;
+    rdfs:label "签约完成必须有合同"@zh ;
+    sh:sparql [
+        sh:message "签约状态改为已完成时，必须已挂合同且合同有可解析地址"@zh ;
+        sh:select """
+            PREFIX pmg: <http://example.org/pmg#>
+            SELECT $this WHERE {
+                $this pmg:contractStatus pmg:prog-completed .
+                FILTER NOT EXISTS {
+                    $this pmg:hasDocument ?d .
+                    ?d a pmg:ContractDocument .
+                    ?d pmg:docFileRef ?f .
+                }
+            }
+        """
+    ] .
+
+:AcceptanceShape
+    a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :AcceptancePlan ;
+    rdfs:label "验收金额与验收报告校验"@zh ;
+    sh:property [
+        sh:path :acceptanceAmount ; sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "验收金额不得为负"@zh
+    ] ;
+    sh:sparql [
+        sh:message "验收状态改为已完成时，必须已挂验收报告"@zh ;
+        sh:select """
+            PREFIX pmg: <http://example.org/pmg#>
+            SELECT $this WHERE {
+                $this pmg:acceptanceStatus pmg:prog-completed .
+                FILTER NOT EXISTS {
+                    $this pmg:hasDocument ?d .
+                    ?d a pmg:AcceptanceReport .
+                    ?d pmg:docFileRef ?f .
+                }
+            }
+        """
+    ] .
+
+:EntrustedAcceptanceShape
+    a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :AcceptancePlan ;
+    rdfs:label "委托项目验收金额可为 0"@zh ;
+    sh:sparql [
+        sh:message "非委托项目的验收金额必须大于 0；委托项目允许为 0。先确认项目类型，再填金额"@zh ;
+        sh:select """
+            PREFIX pmg: <http://example.org/pmg#>
+            SELECT $this WHERE {
+                $this pmg:acceptanceAmount ?a .
+                $this pmg:belongsToProject ?p .
+                ?p pmg:projectType ?t .
+                FILTER (?t != pmg:type-entrusted && ?a <= 0)
+            }
+        """
+    ] .
+
+:PaymentShape
+    a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :DownPaymentPlan , :FinalPaymentPlan ;
+    rdfs:label "收款金额与到账信息校验"@zh ;
+    sh:property [
+        sh:path :paymentAmount ; sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "收款金额不得为负。负数等于退款，但业务上没有退款这个动作"@zh
+    ] ;
+    sh:sparql [
+        sh:message "状态改为已收款时必须填收款日期，否则无法确认到账时间"@zh ;
+        sh:select """
+            PREFIX pmg: <http://example.org/pmg#>
+            SELECT $this WHERE {
+                $this pmg:paymentStatus pmg:pay-paid .
+                FILTER NOT EXISTS { $this pmg:paymentDate ?d . }
+            }
+        """
+    ] .
+
+:PaymentVoucherShape
+    a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :DownPaymentPlan , :FinalPaymentPlan ;
+    sh:severity sh:Warning ;
+    rdfs:label "已收款应挂收款凭证（提示级）"@zh ;
+    sh:sparql [
+        sh:message "状态已收款但没有收款凭证。本版不阻断，但举证链是断的"@zh ;
+        sh:select """
+            PREFIX pmg: <http://example.org/pmg#>
+            SELECT $this WHERE {
+                $this pmg:paymentStatus pmg:pay-paid .
+                FILTER NOT EXISTS {
+                    $this pmg:hasDocument ?d .
+                    ?d a pmg:PaymentVoucher .
+                }
+            }
+        """
+    ] .
+
+:FinalPaymentDateShape
+    a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :FinalPaymentPlan ;
+    rdfs:label "尾款不得早于验收"@zh ;
+    sh:sparql [
+        sh:message "尾款收款日期不得早于同一项目的验收日期。倒挂说明要么日期填错，要么验收没做就先收了钱"@zh ;
+        sh:select """
+            PREFIX pmg: <http://example.org/pmg#>
+            SELECT $this WHERE {
+                $this pmg:paymentDate ?pd .
+                $this pmg:belongsToProject ?p .
+                ?ap pmg:belongsToProject ?p .
+                ?ap a pmg:AcceptancePlan .
+                ?ap pmg:acceptanceDate ?ad .
+                FILTER (?pd < ?ad)
+            }
+        """
+    ] .
+
+
+# ============================================================================
+# §8　ODRL 权限策略
+#
+# 关键区分：谁可以发起（assignee）与凭什么通过（duty 的凭证）是两件事。
+# 授权码是凭据，不是角色——混写等于把一次性通行证做成永久门禁卡。
+# ============================================================================
+
+:role-owner   a owl:NamedIndividual, :Role, odrl:Party ; rdfs:label "项目负责人（A）"@zh ;
+    rdfs:comment "全流程经手。删除需授权码"@zh .
+:role-manager a owl:NamedIndividual, :Role, odrl:Party ; rdfs:label "管理者（B，只读）"@zh ;
+    rdfs:comment "看数不改数。可以生成报告——报告是只读产出"@zh .
+:role-cashier a owl:NamedIndividual, :Role, odrl:Party ; rdfs:label "出纳（C，仅收款）"@zh ;
+    rdfs:comment "只管钱到没到，不改合同与验收"@zh .
+
+:policy-role-matrix
+    a :Policy, odrl:Set ;
+    odrl:uid :policy-role-matrix ;
+    rdfs:label "角色权限矩阵"@zh ;
+    rdfs:comment "目标为类而不是实例。策略在类层圈定范围，某一条能不能改在执行段按归属再判一次"@zh ;
+    odrl:permission :perm-owner-contract , :perm-owner-acceptance ,
+                    :perm-owner-down , :perm-owner-final ,
+                    :perm-owner-void , :perm-owner-report ,
+                    :perm-owner-delete ,
+                    :perm-cashier-down , :perm-cashier-final ,
+                    :perm-manager-report ;
+    odrl:prohibition :proh-manager-write , :proh-cashier-contract .
+
+:perm-owner-contract a :Policy, odrl:Permission ;
+    odrl:assignee :role-owner ;
+    odrl:action :act-register-opportunity , :act-create-contract-plan , :act-complete-contract ;
+    odrl:target :Project , :ContractPlan .
+
+:perm-owner-acceptance a :Policy, odrl:Permission ;
+    odrl:assignee :role-owner ;
+    odrl:action :act-create-acceptance-plan , :act-complete-acceptance ;
+    odrl:target :AcceptancePlan .
+
+:perm-owner-down a :Policy, odrl:Permission ;
+    odrl:assignee :role-owner ;
+    odrl:action :act-record-down-payment ;
+    odrl:target :DownPaymentPlan ;
+    odrl:constraint [
+        a odrl:Constraint ;
+        odrl:leftOperand :paymentAmount ;
+        odrl:operator odrl:gteq ;
+        odrl:rightOperand 0 ;
+        rdfs:comment "执行闸门，管动作发生前；存量数据的合法性归 SHACL"@zh
+    ] .
+
+:perm-owner-final a :Policy, odrl:Permission ;
+    odrl:assignee :role-owner ;
+    odrl:action :act-record-final-payment ;
+    odrl:target :FinalPaymentPlan ;
+    odrl:constraint [
+        a odrl:Constraint ;
+        odrl:leftOperand :paymentDate ;
+        odrl:operator odrl:gteq ;
+        odrl:rightOperand [ a odrl:Constraint ; odrl:leftOperand :acceptanceDate ] ;
+        rdfs:comment "尾款不得早于验收。rightOperand 引用另一属性，执行段解析"@zh
+    ] .
+
+# 作废：唯一的约束型许可——不看角色够不够，还要看项目当前阶段
+:perm-owner-void a :Policy, odrl:Permission ;
+    odrl:assignee :role-owner ;
+    odrl:action :act-void-opportunity ;
+    odrl:target :Project ;
+    odrl:constraint [
+        a odrl:Constraint ;
+        odrl:leftOperand :projectStage ;
+        odrl:operator odrl:eq ;
+        odrl:rightOperand :stage-opportunity ;
+        rdfs:comment "这是'作废只能是商机阶段'的强制落点。角色对、阶段不对，仍拒绝执行"@zh
+    ] .
+
+:perm-owner-report a :Policy, odrl:Permission ;
+    odrl:assignee :role-owner ;
+    odrl:action :act-generate-quarter-report ;
+    odrl:target :Project .
+
+:perm-manager-report a :Policy, odrl:Permission ;
+    odrl:assignee :role-manager ;
+    odrl:action :act-generate-quarter-report ;
+    odrl:target :Project ;
+    rdfs:comment "只读角色可以生成报告：它不改业务数据"@zh .
+
+:perm-cashier-down a :Policy, odrl:Permission ;
+    odrl:assignee :role-cashier ;
+    odrl:action :act-record-down-payment ;
+    odrl:target :DownPaymentPlan .
+
+:perm-cashier-final a :Policy, odrl:Permission ;
+    odrl:assignee :role-cashier ;
+    odrl:action :act-record-final-payment ;
+    odrl:target :FinalPaymentPlan ;
+    odrl:constraint [
+        a odrl:Constraint ;
+        odrl:leftOperand :paymentDate ;
+        odrl:operator odrl:gteq ;
+        odrl:rightOperand [ a odrl:Constraint ; odrl:leftOperand :acceptanceDate ]
+    ] .
+
+# 删除：允许发起，但必须先履行举证义务
+:perm-owner-delete a :Policy, odrl:Permission ;
+    odrl:assignee :role-owner ;
+    odrl:action odrl:delete ;
+    odrl:target :Entity ;
+    odrl:duty :duty-auth-code .
+
+:duty-auth-code a :Policy, odrl:Duty ;
+    odrl:action :act-provide-auth-code ;
+    odrl:target :Entity ;
+    rdfs:comment """
+一次性凭证，绑定单次请求，用后即废。
+它绑在 duty 上而不是 assignee 上：前者是"这一次凭什么通过"，后者是"他是什么身份"，生命周期完全不同。
+"""@zh .
+
+:proh-manager-write a :Policy, odrl:Prohibition ;
+    odrl:assignee :role-manager ;
+    odrl:action odrl:modify , odrl:delete ,
+                :act-register-opportunity , :act-create-contract-plan , :act-complete-contract ,
+                :act-create-acceptance-plan , :act-complete-acceptance ,
+                :act-record-down-payment , :act-record-final-payment , :act-void-opportunity ;
+    odrl:target :Entity ;
+    rdfs:comment "只读角色不得写。报告生成不在禁止列表里，因为它不产生业务数据"@zh .
+
+:proh-cashier-contract a :Policy, odrl:Prohibition ;
+    odrl:assignee :role-cashier ;
+    odrl:action odrl:modify ,
+                :act-create-contract-plan , :act-complete-contract ,
+                :act-create-acceptance-plan , :act-complete-acceptance ,
+                :act-void-opportunity ;
+    odrl:target :Project , :ContractPlan , :AcceptancePlan ;
+    rdfs:comment "出纳不得改合同与验收，只能收款"@zh .
+
+
+# ============================================================================
+# §9　动作契约
+#
+# 一个动作 = 作用于谁（appliesTo）+ 要什么（hasParameter）+ 改什么（triggersTransition）
+#            + 怎么调（operationId / method / path）+ 重试凭什么不重复（idempotencyTemplate）
+#            + 执行前查什么（guardedBy）
+# 权限不写在这里，在 §8。两处分开的理由：谁会变、谁易变不同频。
+# ============================================================================
+
+:act-register-opportunity
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "登记商机"@zh ;
+    rdfs:comment "只有意向、未签约。项目阶段为商机，可作废"@zh ;
+    :appliesTo :Project ;
+    :hasParameter :p-project-no , :p-project-name , :p-req-category , :p-project-type ;
+    :operationId "registerOpportunity" ;
+    :httpMethod "POST" ;
+    :pathTemplate "/api/actions/register_opportunity" ;
+    :idempotencyTemplate "{projectNo}:{projectName}" ;
+    :guardedBy :ProjectShape .
+
+:act-create-contract-plan
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "签约立项"@zh ;
+    rdfs:comment "创建项目与签约计划，同时挂合同，项目阶段由商机转已签约"@zh ;
+    :appliesTo :ContractPlan ;
+    :hasParameter :p-project-no , :p-contract-amount , :p-contract-date , :p-workload ,
+                  :p-gross-margin , :p-doc-file , :p-doc-title ;
+    :triggersTransition :tr-opp-contracted ;
+    :operationId "createContractPlan" ;
+    :httpMethod "POST" ;
+    :pathTemplate "/api/actions/create_contract_plan" ;
+    :idempotencyTemplate "{projectNo}:{contractDate}" ;
+    :guardedBy :ContractCreationShape , :ProjectShape .
+
+:act-complete-contract
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "完成签约"@zh ;
+    rdfs:comment "签约状态置已完成，自动生成首付计划（默认 30%，日期 +1 月）"@zh ;
+    :appliesTo :ContractPlan ;
+    :hasParameter :p-plan-id ;
+    :triggersTransition :tr-contract-complete ;
+    :operationId "completeContract" ;
+    :httpMethod "POST" ;
+    :pathTemplate "/api/actions/complete_contract" ;
+    :idempotencyTemplate "{planId}:completed" ;
+    :guardedBy :ContractCompletionShape .
+
+:act-create-acceptance-plan
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "登记验收"@zh ;
+    rdfs:comment "创建验收计划，记验收金额、验收日期、实际上会日期并挂验收报告"@zh ;
+    :appliesTo :AcceptancePlan ;
+    :hasParameter :p-project-no , :p-acceptance-amount , :p-acceptance-date ,
+                  :p-review-date , :p-doc-file , :p-doc-title ;
+    :operationId "createAcceptancePlan" ;
+    :httpMethod "POST" ;
+    :pathTemplate "/api/actions/create_acceptance_plan" ;
+    :idempotencyTemplate "{projectNo}:{acceptanceDate}" ;
+    :guardedBy :AcceptanceCreationShape , :EntrustedAcceptanceShape .
+
+:act-complete-acceptance
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "完成验收"@zh ;
+    rdfs:comment "验收状态置已完成，自动生成尾款计划（默认 70%，日期 +4 月）"@zh ;
+    :appliesTo :AcceptancePlan ;
+    :hasParameter :p-plan-id ;
+    :triggersTransition :tr-acceptance-complete ;
+    :operationId "completeAcceptance" ;
+    :httpMethod "POST" ;
+    :pathTemplate "/api/actions/complete_acceptance" ;
+    :idempotencyTemplate "{planId}:completed" ;
+    :guardedBy :AcceptanceShape .
+
+:act-record-down-payment
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "登记首付收款"@zh ;
+    rdfs:comment "记金额、日期、状态并挂收款凭证。不触发验收——验收独立进行"@zh ;
+    :appliesTo :DownPaymentPlan ;
+    :hasParameter :p-plan-id , :p-amount , :p-date , :p-payment-status ,
+                  :p-doc-file , :p-doc-title ;
+    :triggersTransition :tr-pay-unpaid-partial , :tr-pay-partial-paid , :tr-pay-unpaid-paid ;
+    :operationId "recordDownPayment" ;
+    :httpMethod "POST" ;
+    :pathTemplate "/api/actions/record_down_payment" ;
+    :idempotencyTemplate "{planId}:{date}:{amount}" ;
+    :guardedBy :PaymentShape .
+
+:act-record-final-payment
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "登记尾款收款"@zh ;
+    rdfs:comment "同首付，但日期不得早于验收日期"@zh ;
+    :appliesTo :FinalPaymentPlan ;
+    :hasParameter :p-plan-id , :p-amount , :p-date , :p-payment-status ,
+                  :p-doc-file , :p-doc-title ;
+    :triggersTransition :tr-pay-unpaid-partial , :tr-pay-partial-paid , :tr-pay-unpaid-paid ;
+    :operationId "recordFinalPayment" ;
+    :httpMethod "POST" ;
+    :pathTemplate "/api/actions/record_final_payment" ;
+    :idempotencyTemplate "{planId}:{date}:{amount}" ;
+    :guardedBy :FinalPaymentDateShape .
+
+:act-void-opportunity
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "作废商机"@zh ;
+    rdfs:comment "只能作用于商机阶段的项目。作废后不得再签约，理由必填"@zh ;
+    :appliesTo :Project ;
+    :hasParameter :p-project-no , :p-void-reason ;
+    :triggersTransition :tr-opp-voided ;
+    :operationId "voidOpportunity" ;
+    :httpMethod "POST" ;
+    :pathTemplate "/api/actions/void_opportunity" ;
+    :idempotencyTemplate "{projectNo}:void" ;
+    :guardedBy :ProjectStageShape .
+
+:act-generate-quarter-report
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "生成季度报告（按需）"@zh ;
+    rdfs:comment """
+由人发起，不是定时任务。同一期间重复生成只覆盖同一份报告，不产生重复记录，也不自动分发。
+不改任何业务数据，因此只读角色也可发起。
+"""@zh ;
+    :appliesTo :Project ;
+    :hasParameter :p-report-period ;
+    :isReadOnly true ;
+    :operationId "generateQuarterReport" ;
+    :httpMethod "POST" ;
+    :pathTemplate "/api/actions/generate_quarter_report" ;
+    :idempotencyTemplate "{reportPeriod}" .
+
+:act-delete-record
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "删除记录"@zh ;
+    rdfs:comment "风险最高。删掉一条收款记录等于让一笔钱从账上消失，因此必须带一次性授权码"@zh ;
+    :appliesTo :Entity ;
+    :hasParameter :p-plan-id , :p-auth-code ;
+    :operationId "deleteRecord" ;
+    :httpMethod "DELETE" ;
+    :pathTemplate "/api/actions/delete_record" ;
+    :idempotencyTemplate "{planId}:{authCode}" .
+
+:act-provide-auth-code
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "提供一次性授权码"@zh ;
+    rdfs:comment "义务型动作，不单独调用；作为删除的前置举证挂在 duty 上"@zh ;
+    :appliesTo :Entity ;
+    :hasParameter :p-auth-code ;
+    :isReadOnly false .
+
+# ── 参数（可复用，多个动作指向同一个体）────────────────────────────────────
+:p-project-no      a owl:NamedIndividual, :Parameter ; :paramName "projectNo" ; :paramType "string" ; :paramRequired true ; rdfs:label "项目编号"@zh .
+:p-project-name    a owl:NamedIndividual, :Parameter ; :paramName "projectName" ; :paramType "string" ; :paramRequired true ; rdfs:label "项目名称"@zh .
+:p-req-category    a owl:NamedIndividual, :Parameter ; :paramName "requirementCategory" ; :paramType "string" ; :paramRequired false ; rdfs:label "需求分类"@zh .
+:p-project-type    a owl:NamedIndividual, :Parameter ; :paramName "projectType" ; :paramType "ProjectType" ; :paramRequired true ; rdfs:label "项目类型"@zh .
+:p-contract-amount a owl:NamedIndividual, :Parameter ; :paramName "contractAmount" ; :paramType "decimal" ; :paramRequired true ; rdfs:label "签约金额"@zh .
+:p-contract-date   a owl:NamedIndividual, :Parameter ; :paramName "contractDate" ; :paramType "date" ; :paramRequired true ; rdfs:label "签约日期"@zh .
+:p-workload        a owl:NamedIndividual, :Parameter ; :paramName "workload" ; :paramType "decimal" ; :paramRequired false ; rdfs:label "工作量"@zh .
+:p-gross-margin    a owl:NamedIndividual, :Parameter ; :paramName "grossMarginRate" ; :paramType "decimal" ; :paramRequired false ; rdfs:label "毛利率"@zh .
+:p-plan-id         a owl:NamedIndividual, :Parameter ; :paramName "planId" ; :paramType "string" ; :paramRequired true ; rdfs:label "计划标识"@zh .
+:p-amount          a owl:NamedIndividual, :Parameter ; :paramName "paymentAmount" ; :paramType "decimal" ; :paramRequired true ; rdfs:label "收款金额"@zh .
+:p-date            a owl:NamedIndividual, :Parameter ; :paramName "paymentDate" ; :paramType "date" ; :paramRequired true ; rdfs:label "收款日期"@zh .
+:p-payment-status  a owl:NamedIndividual, :Parameter ; :paramName "paymentStatus" ; :paramType "PaymentStatus" ; :paramRequired true ; rdfs:label "收款状态"@zh .
+:p-acceptance-amount a owl:NamedIndividual, :Parameter ; :paramName "acceptanceAmount" ; :paramType "decimal" ; :paramRequired true ; rdfs:label "验收金额"@zh .
+:p-acceptance-date a owl:NamedIndividual, :Parameter ; :paramName "acceptanceDate" ; :paramType "date" ; :paramRequired true ; rdfs:label "验收日期"@zh .
+:p-review-date     a owl:NamedIndividual, :Parameter ; :paramName "reviewMeetingDate" ; :paramType "date" ; :paramRequired false ; rdfs:label "实际上会日期"@zh .
+:p-doc-file        a owl:NamedIndividual, :Parameter ; :paramName "docFileRef" ; :paramType "anyURI" ; :paramRequired true ; rdfs:label "凭证文件地址"@zh .
+:p-doc-title       a owl:NamedIndividual, :Parameter ; :paramName "docTitle" ; :paramType "string" ; :paramRequired true ; rdfs:label "凭证名称"@zh .
+:p-report-period   a owl:NamedIndividual, :Parameter ; :paramName "reportPeriod" ; :paramType "gYearMonth" ; :paramRequired true ; rdfs:label "报告期间"@zh .
+:p-void-reason     a owl:NamedIndividual, :Parameter ; :paramName "voidReason" ; :paramType "string" ; :paramRequired true ; rdfs:label "作废理由"@zh .
+:p-auth-code       a owl:NamedIndividual, :Parameter ; :paramName "authCode" ; :paramType "string" ; :paramRequired true ; rdfs:label "一次性授权码"@zh .
+
+
+# ============================================================================
+# §10　待确认（对应需求说明书 §8）
+#
+# 这五条不影响本体可加载，但影响实现。写在这里是为了让它们跟着本体走，
+# 而不是留在某个人的聊天记录里。
+# ============================================================================
+#
+# Q-01 委托项目的判定口径：谁填 projectType？是否只有"委托/一般"两类？
+#      → 本体现按两类建模（:type-entrusted / :type-general）
+# Q-02 委托项目是否生成尾款计划？若生成，金额为 0 时收款状态如何置？
+#      → 本体现不强制生成，也不禁止；未加约束，待定后再补形状
+# Q-03 作废是否必须填理由？本版按"必填"设计（:ProjectStageShape 校验）
+# Q-04 凭证份数：合同与验收报告各 1 份，收款凭证可多份。本版按此建模
+#      （:attachedTo 是单值，但 :hasDocument 可多值，故一计划多凭证成立）
+# Q-05 季度报告口径：自然季度还是滚动 3 个月？是否含跨期项目？
+#      → 本体现只声明参数 reportPeriod，口径留待实现
