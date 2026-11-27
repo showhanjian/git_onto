@@ -102,21 +102,21 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
       <span data-page-node-id="A76YaYOs6qe8g3el1cdDCi" class="no" style="box-sizing:border-box;position:absolute;right:10px;top:9px;font-size:10px;color:#64748b">TOOL 1</span>
       <h3 data-page-node-id="jzZaYB2hbGlYXb1mAgxsXD" style="box-sizing:border-box;font-size:13px;font-weight:600;margin:0 24px 4px 0">语义供给 · Context_Discover</h3>
       <div data-page-node-id="MJHXx5jdkjzVbB9y1luOV5" class="sig" style="box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#0c447c;margin-bottom:6px">Context_Discover(intent) → 相关语义</div>
-      <div data-page-node-id="ejbaUjqZfQTIMPBkPiF7oP" class="proc" style="box-sizing:border-box;border-top:1px dashed #cbd5e1;padding-top:6px;margin-top:6px"><b data-page-node-id="xLoVhCAEYv17klmU3nDF6p" style="box-sizing:border-box;font-weight:600">程序化：</b>采用符号预计算 + 分层检索供给的思路，通过 SQLite 制品库实现——精确层查 term_exact 表（label/altLabel → IRI）做 O(1) 精确对齐；模糊层用 FTS5 全文索引（BM25 相关性排序）对意图宽召回，再以精确别名表重排兜底（<b>本期决策 P1</b>：暂不加同义词表与向量召回，中文分词精度低即靠精确表兜底，口语化召不回列为已知边界）；隐含关系表由建模期 HermiT / Pellet 显式导出入库，<b>运行期永不推理（P2）</b>，只查表；能力索引编译自 OWL-S Profile，按相关度 top-N 返回工具名与 schema。一次装载事实 / 事理 / 行动上下文——<b>能用尽用（P4）</b>：SKOS 术语、SWRL 隐含关系、ODRL 策略摘要、OWL-S 能力定义全部消费。</div>
+      <div data-page-node-id="ejbaUjqZfQTIMPBkPiF7oP" class="proc" style="box-sizing:border-box;border-top:1px dashed #cbd5e1;padding-top:6px;margin-top:6px"><b data-page-node-id="xLoVhCAEYv17klmU3nDF6p" style="box-sizing:border-box;font-weight:600">程序化：</b>采用符号预计算 + 分层检索供给的思路，通过 SQLite 制品库实现——精确层查 term_exact 表（label/altLabel → IRI）做 O(1) 精确对齐；模糊层用 FTS5 全文索引（BM25 相关性排序）对意图宽召回，再以精确别名表重排兜底（<b data-page-node-id="BKHSyMOoIdIDkaD7Gz2hIc">本期决策 P1</b>：暂不加同义词表与向量召回，中文分词精度低即靠精确表兜底，口语化召不回列为已知边界）；隐含关系表由建模期 HermiT / Pellet 显式导出入库，<b data-page-node-id="GtbhIjmb2R3djTOSTkGaet">运行期永不推理（P2）</b>，只查表；能力索引取自 OWL-S Profile，按相关度 top-N 返回工具名与 schema。一次装载事实 / 事理 / 行动上下文——<b data-page-node-id="cDZlFkZynSpthmnjGug9vR">能用尽用（P4）</b>：SKOS 术语、SWRL 隐含关系、ODRL 策略摘要、OWL-S 能力定义全部消费。</div>
       <span data-page-node-id="FlSPIPOBxEHAQk1ExwVlDc" class="tag" style="box-sizing:border-box;display:inline-block;margin-top:7px;font-size:10.5px;border-radius:4px;padding:2px 7px;background:#e6f1fb;color:#0c447c">只读 · 毫秒级 · 不跑推理机</span>
     </div>
     <div data-page-node-id="z7tvzkN6QtzNBYKAEMNIWd" class="cap" style="box-sizing:border-box;background:#fff;border:1px solid #3b82c4;border-radius:10px;padding:11px 12px;font-size:11.5px;line-height:1.65;position:relative">
       <span data-page-node-id="CSxVJZDpTOHZJIXWadyGPV" class="no" style="box-sizing:border-box;position:absolute;right:10px;top:9px;font-size:10px;color:#64748b">TOOL 2</span>
       <h3 data-page-node-id="ZxzMZ7MzUGrbMN38gdPejj" style="box-sizing:border-box;font-size:13px;font-weight:600;margin:0 24px 4px 0">实例查询 · Instances_Query</h3>
       <div data-page-node-id="SYs912NyIPrNvHmzARqrc2" class="sig" style="box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#0c447c;margin-bottom:6px">Instances_Query(pattern) → 实例</div>
-      <div data-page-node-id="sBLb3fXYaGg6mrM3i47N6m" class="proc" style="box-sizing:border-box;border-top:1px dashed #cbd5e1;padding-top:6px;margin-top:6px"><b data-page-node-id="xzdDq3raPBeQ2CqgFvdGmB" style="box-sizing:border-box;font-weight:600">程序化：</b>采用 OBDA 虚拟化（数据零搬运）的思路，通过 Ontop + R2RML 映射实现——投影② 的 QL 本体与 R2RML 存于 SQLite 制品库，部署时导出文件供 Ontop 加载（SQLite 是制品源，Ontop 运行时不查投影库）；Python 侧把本体 IRI 与查询模式转成 SPARQL，httpx 发往 Ontop endpoint；Ontop 重写为 SQL 直查业务 MySQL，只回传结果集；查询前做 IRI 白名单校验防注入，返回后二次校验防映射漂移。<b>SHACL 跨字段 / 跨实例约束（P3）</b>如尾款日期 ≥ 验收日期、委托项目金额为 0 编译成参数化 SPARQL 模板，由本工具的只读查询通道执行。<b>能用尽用（P4）</b>：SKOS 的 altLabel 物理列名作为 R2RML 映射输入，术语表是事实层到 OBDA 的桥梁。</div>
+      <div data-page-node-id="sBLb3fXYaGg6mrM3i47N6m" class="proc" style="box-sizing:border-box;border-top:1px dashed #cbd5e1;padding-top:6px;margin-top:6px"><b data-page-node-id="xzdDq3raPBeQ2CqgFvdGmB" style="box-sizing:border-box;font-weight:600">程序化：</b>采用 OBDA 虚拟化（数据零搬运）的思路，通过 Ontop + R2RML 映射实现——投影② 的 QL 本体与 R2RML 存于 SQLite 制品库，部署时导出文件供 Ontop 加载（SQLite 是制品源，Ontop 运行时不查投影库）；Python 侧把本体 IRI 与查询模式转成 SPARQL，httpx 发往 Ontop endpoint；Ontop 重写为 SQL 直查业务 MySQL，只回传结果集；查询前做 IRI 白名单校验防注入，返回后二次校验防映射漂移。<b data-page-node-id="oHoz2JCwo9VipuTHSHZqbV">SHACL 跨字段 / 跨实例约束（P3）</b>如尾款日期 ≥ 验收日期、委托项目金额为 0 转成参数化 SPARQL 模板，由本工具的只读查询通道执行。<b data-page-node-id="sotJ1uY9XrJDo6TvYKiuzv">能用尽用（P4）</b>：SKOS 的 altLabel 物理列名作为 R2RML 映射输入，术语表是事实层到 OBDA 的桥梁。</div>
       <span data-page-node-id="SN81BGzVXAzNhIEQi8AMGQ" class="tag" style="box-sizing:border-box;display:inline-block;margin-top:7px;font-size:10.5px;border-radius:4px;padding:2px 7px;background:#e6f1fb;color:#0c447c">只读 · 虚拟化</span>
     </div>
     <div data-page-node-id="OqwEIvlInNbdcfEmmGGIPf" class="cap" style="box-sizing:border-box;background:#fff;border:1px solid #3b82c4;border-radius:10px;padding:11px 12px;font-size:11.5px;line-height:1.65;position:relative">
       <span data-page-node-id="Qx48DgNk3jkRAEWVMgHfCi" class="no" style="box-sizing:border-box;position:absolute;right:10px;top:9px;font-size:10px;color:#64748b">TOOL 3</span>
       <h3 data-page-node-id="27CHDeK6wQMpeOSbruhwsp" style="box-sizing:border-box;font-size:13px;font-weight:600;margin:0 24px 4px 0">执行控制 · Action_Control</h3>
       <div data-page-node-id="pEYxR1V9DgKBpS3PTfZZr6" class="sig" style="box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#0c447c;margin-bottom:6px">Action_Control(tool, params) → 回执</div>
-      <div data-page-node-id="DFuxeQuO6xrvEIqEMD134o" class="proc" style="box-sizing:border-box;border-top:1px dashed #cbd5e1;padding-top:6px;margin-top:6px"><b data-page-node-id="oQDqp61ySAijNumCQNZa1R" style="box-sizing:border-box;font-weight:600">程序化：</b>采用定义驱动、策略前置的统一闸门思路，通过 OWL-S + ODRL 编译判定表实现——判定表（tool → inputSchema、tool → {method, path, paramMap}、{role, action, resource} → allow/deny）存于 SQLite，启动加载、支持策略热更新；运行期 jsonschema 校验参数、查表裁定权限与前置条件、Grounding 绑定端点后由 httpx 转发 API 网关。<b>SHACL 字段级约束（P3）</b>如 minCount / datatype / pattern 编译进 guard_map，转发前查表校验；operator 由宿主在 MCP 边界注入可信 token，不通过即 fail-closed；记录级归属校验按 :appliesTo 类层判定后再按归属复核一次。本体不落业务数据，写转发由源系统执行。</div>
+      <div data-page-node-id="DFuxeQuO6xrvEIqEMD134o" class="proc" style="box-sizing:border-box;border-top:1px dashed #cbd5e1;padding-top:6px;margin-top:6px"><b data-page-node-id="oQDqp61ySAijNumCQNZa1R" style="box-sizing:border-box;font-weight:600">程序化：</b>采用定义驱动、策略前置的统一闸门思路，通过 OWL-S + ODRL 生成判定表实现——判定表（tool → inputSchema、tool → {method, path, paramMap}、{role, action, resource} → allow/deny）存于 SQLite，启动加载、支持策略热更新；运行期 jsonschema 校验参数、查表裁定权限与前置条件、Grounding 绑定端点后由 httpx 转发 API 网关。<b data-page-node-id="G8pEAVCDkD2CPpwZMN1aTa">SHACL 字段级约束（P3）</b>如 minCount / datatype / pattern 落到 guard_map 表，转发前查表校验；operator 由宿主在 MCP 边界注入可信 token，不通过即 fail-closed；记录级归属校验按 :appliesTo 类层判定后再按归属复核一次。本体不落业务数据，写转发由源系统执行。</div>
       <span data-page-node-id="l4NW8ke40ewtyvcoZ3u591" class="tag w" style="box-sizing:border-box;display:inline-block;margin-top:7px;font-size:10.5px;border-radius:4px;padding:2px 7px;background:#faece7;color:#c2410c">裁定只读 · 转发属写（本体不落业务数据）</span>
     </div>
   </div>
@@ -141,9 +141,9 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <div data-page-node-id="EpqdbMMsNfIs3WCUiwtR5T" class="paths" style="box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:11.5px;text-align:center;color:#64748b;padding:6px 0 0"><span data-page-node-id="umHYqwmm7REdWsH04DNJOv" style="box-sizing:border-box;color:#c2410c;font-weight:600;line-height:1.5">↓ 启下（制品库 ↔ 建模态）<br data-page-node-id="MyvCGUVKf3kktWN2YS4LoA"></span><span data-page-node-id="Hw5ciQSmX796q7asfBnWn5" style="box-sizing:border-box"></span><span data-page-node-id="T5FVcwGfhp9DsQGMqxgToy" style="box-sizing:border-box"></span></div>
 <div data-page-node-id="doKp6citclT9NlEeqYS2XQ" class="foot" style="box-sizing:border-box;margin-top:6px">
   <div data-page-node-id="HHAny8usnvCcZMYfP6PnwN" class="panel build" style="box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:11.5px;line-height:1.7;background:#fdf4e3;border-color:#c98a1e;color:#854f0b">
-    <h3 data-page-node-id="cwqkEqQELzlfqeyWviEL3S" style="box-sizing:border-box;font-size:12px;font-weight:600;margin:0 0 4px">建模态 · 一次性（资产生产）　｜　三个层面：与运行态融合 · 语义规范 · 建模实施流程</h3>
-    <div data-page-node-id="L1-rel" style="box-sizing:border-box;font-size:11px;font-weight:600;color:#854f0b;margin:8px 0 4px;border-left:3px solid #c98a1e;padding-left:8px">层面 1 · 与运行态融合（投影驱动三工具）</div>
-    <div data-page-node-id="hFa1FKkAL7coEu252IjFXj" class="rel" style="box-sizing:border-box;font-size:11px;opacity:.9"><b data-page-node-id="tiPJHkBN5qh0AwyLdzI7DS" style="box-sizing:border-box">三投影 → 三工具：</b><br data-page-node-id="Wx5pk5Fazm7V0D5G6tojDh"><b data-page-node-id="hljZWnaCGfn0mpFpgxo7uX" style="font-weight:600">投影①</b> 符号索引 + 隐含关系表 + 能力索引（term_exact / concept_rel / capability_fts + FTS5）→ 工具 1 Context_Discover 精确查表 + BM25 宽召回，装载事实 / 事理 / 行动上下文；本期不上向量 / 同义词，口语召不回为已知边界。<br data-page-node-id="ejmB0ZnhLv1hTmYgDwZEFo"><b data-page-node-id="NtrpM2K7DHHq0ofbCPqHEd" style="font-weight:600">投影②</b> OWL 2 QL 本体 + R2RML（制品存储、部署导出）→ 工具 2 Instances_Query 交由 Ontop 加载、重写 SQL 查业务库，非运行时直读制品库；SHACL 跨字段 / 跨实例约束编成参数化 SPARQL 模板由此通道执行。<br data-page-node-id="BZuCHmyV9hYWlUX0yULi9v"><b data-page-node-id="b3BJMRkKxjZcSMYeH2J7ab" style="font-weight:600">投影③</b> OWL-S Profile/Grounding + ODRL 判定表（支持策略热更新）→ 工具 3 Action_Control 查表裁定与路由转发；SHACL 字段级约束编进 guard_map 于转发前校验。<br data-page-node-id="bQ5BV5YZzZbCRiz32k82TV"><b data-page-node-id="paDp5PZxNpJt2NAON0IB6n" style="font-weight:600">运行期：</b>三工具只读查表或转发，不回写本体、不重算定义；本体是唯一权威源，SQLite 是统一编译产物（制品库 ≠ 业务库，业务数据仍在原系统 MySQL）。本体变更 → 三投影重算 → 版本化发布 → 服务同步重载，否则读到旧快照。</div>
+    <h3 data-page-node-id="cwqkEqQELzlfqeyWviEL3S" style="box-sizing:border-box;font-size:12px;font-weight:600;margin:0 0 4px">建模态 · 三个层面：与运行态融合 · 语义规范 · 建模实施流程</h3>
+    <div data-page-node-id="L1-rel" style="box-sizing:border-box;font-size:11px;font-weight:600;color:#854f0b;margin:8px 0 4px;border-left:3px solid #c98a1e;padding-left:8px">层面 1 · 与运行态融合（投影支持三工具）</div>
+    <div data-page-node-id="hFa1FKkAL7coEu252IjFXj" class="rel" style="box-sizing:border-box;font-size:11px;opacity:.9"><b data-page-node-id="hljZWnaCGfn0mpFpgxo7uX" style="font-weight:600">投影①</b> 符号索引 + 隐含关系表 + 能力索引（term_exact / concept_rel / capability_fts + FTS5）→ 工具 1 Context_Discover 精确查表 + BM25 宽召回，装载事实 / 事理 / 行动上下文；本期不上向量 / 同义词，口语召不回为已知边界。<br data-page-node-id="ejmB0ZnhLv1hTmYgDwZEFo"><b data-page-node-id="NtrpM2K7DHHq0ofbCPqHEd" style="font-weight:600">投影②</b> OWL 2 QL 本体 + R2RML（制品存储、部署导出）→ 工具 2 Instances_Query 交由 Ontop 加载、重写 SQL 查业务库，非运行时直读制品库；SHACL 跨字段 / 跨实例约束转成参数化 SPARQL 模板由此通道执行。<br data-page-node-id="BZuCHmyV9hYWlUX0yULi9v"><b data-page-node-id="b3BJMRkKxjZcSMYeH2J7ab" style="font-weight:600">投影③</b> OWL-S Profile/Grounding + ODRL 判定表→ 工具 3 Action_Control 查表裁定与路由转发；SHACL 字段级约束落到 guard_map 表于转发前校验。<br data-page-node-id="bQ5BV5YZzZbCRiz32k82TV"><b data-page-node-id="paDp5PZxNpJt2NAON0IB6n" style="font-weight:600">运行期：</b>三工具只读查表或转发，不回写本体、不重算定义；本体是唯一权威源，SQLite 是统一定义载体（制品库 ≠ 业务库，业务数据仍在原系统 MySQL）。本体变更 → SQLite 三投影改写 → 版本化发布 → 服务同步重载，否则读到旧快照。</div>
     <div data-page-node-id="AcQNHuYI9tnqiQopqOBLZf" style="box-sizing:border-box;font-size:11px;font-weight:600;color:#854f0b;margin:8px 0 4px;border-left:3px solid #c98a1e;padding-left:8px">层面 2 · 语义规范（写入本体的 6 项）</div>
     <div data-page-node-id="lGnwy6RTG7z27c7nnurUbH" class="projmap" style="box-sizing:border-box;background:rgba(255,255,255,.66);border-radius:7px;padding:8px 10px;font-size:11px;line-height:1.8;margin-bottom:8px">
       <b data-page-node-id="ASwkpipDFXtKfIYp2yGvaN" style="box-sizing:border-box;font-weight:600">语义规范按语义性质归纳为三类——事实 / 事理 / 行动（均为写入本体的规范）：</b><br data-page-node-id="86PvGeDG3K3fpK96oV5Ft0" style="box-sizing:border-box">
@@ -167,100 +167,91 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
   <span data-page-node-id="3XgqnLsGO6pBTdLABWKzJe" style="box-sizing:border-box"><i data-page-node-id="Zfsgdm45S74amevxc03Xj8" style="box-sizing:border-box;display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle;background:#c98a1e"></i>建模期产物</span>
 </div>
 
-<div class="tech">
-<h2>附　三个工具如何基于统一本体标准化通用化执行 · 技术方案</h2>
-<p class="lead2">核心命题：<b>三个工具不是三个独立系统，而是同一份本体的三种"编译—解释"通道</b>。工具本身不含业务知识，业务差异全部沉淀在编译制品里。所谓"标准化、通用化"，就是固定三种编译器的输出契约——换一个业务本体，只重新编译，三个工具的程序一行不改。</p>
+<div data-page-node-id="NTdXQpcuwBDjP0Ju9TMCUQ" class="tech">
+<h2 data-page-node-id="W1apr6qYzAvhQECA5uVJxg">附　三个工具如何基于统一本体标准化通用化执行 · 技术方案</h2>
+<p data-page-node-id="eUtT12QyM6bg0jnrrPyNDF" class="lead2">核心命题：<b data-page-node-id="XVxDSLnE2tLzIwbGPGQzYb">三个工具不是三个独立系统，而是同一份本体的三种"定义—解释"通道</b>。工具本身不含业务知识，业务差异全部沉淀在制品库里。所谓"标准化、通用化"，就是固定制品库的结构契约——换一个业务本体，只重新生成 SQLite 制品，三个工具的程序一行不改。</p>
 
-<h3>一、编译层：三个投影的规格（标准化的真正落点）</h3>
-<p>三段编译器的输入都是同一个 <code>.ttl</code>，输出是固定 schema 的制品。业务变了只重编译，工具代码不动。</p>
+<div class="tn ok"><b>关于"三个投影能否都用 SQLite 统一承载"——能。</b>投影①符号索引、投影③行为契约本就是 SQLite 表；投影②的 OWL 2 QL 本体与 R2RML 映射本质是定义数据，同样以三元组表 + 映射规则表存入 SQLite，Ontop 运行时所需的文件由 SQLite 导出生成。结论：<b>定义层 100% 统一在 SQLite，单一权威源；文件只是 Ontop 的运行时格式，不是第二份定义</b>。</div>
+
+<h3>一、本体 ttl 定义结构（唯一权威源 · 单文件自包含）</h3>
+<p>一份 <code>pmg-ontology-layered.ttl</code>（v3.1）描述全部业务语义，无 <code>owl:imports</code>。按"事实 / 事理 / 行动"三层组织，六类语义规范各归其位：</p>
 <table>
-<thead><tr><th style="width:13%">编译器</th><th style="width:24%">消费本体的哪部分</th><th style="width:30%">输出制品（固定 schema）</th><th>关键编译规则</th></tr></thead>
+<thead><tr><th style="width:10%">层</th><th style="width:22%">语义规范</th><th style="width:12%">构件</th><th>在 ttl 里怎么定义</th></tr></thead>
 <tbody>
-<tr><td><b>C1 语义索引</b></td><td>全部 <code>rdfs:label/comment</code>、SKOS 术语、SWRL 规则、状态迁移、ODRL 策略摘要、OWL-S 动作声明</td><td><code>term_exact</code> / <code>concept_fts</code> / <code>concept_rel</code> / <code>capability_index</code></td><td>label + altLabel → 精确表；comment → FTS5；推理机导出的隐含三元组 → <code>concept_rel</code>（含两条 SWRL 结论，记来源规则）；动作个体 → 能力索引</td></tr>
-<tr><td><b>C2 OBDA 映射</b></td><td>事实层类 / 属性 + SKOS 的 <code>altLabel</code>（物理列名）</td><td>OWL 2 QL 本体文件 + R2RML 文件</td><td>只抽 QL 子集；物理列名存于 <code>altLabel</code>，编译时据此生成映射（P4：术语表是事实层到 OBDA 的桥梁）；导出给 Ontop，运行期不查制品库</td></tr>
-<tr><td><b>C3 行为契约</b></td><td>OWL-S Profile/Grounding、ODRL 策略、SHACL 形状、状态迁移表、幂等模板</td><td><code>tool_input_schema</code> / <code>tool_route</code> / <code>auth_decision</code> / <code>guard_map</code> / <code>idempotency_rule</code> / <code>transition_index</code> / <code>guard_sparql_tpl</code></td><td>OWL-S → JSON Schema + 路由；ODRL → {role, action, resource} → allow/deny 判定表；<code>guardedBy</code> → 按 P3 分裂挂载；<code>triggersTransition</code> → 迁移索引</td></tr>
+<tr><td rowspan="2"><b>事实</b><br>业务里有什么</td><td>① 业务资源描述 RDF</td><td>35 类 / 26 对象属性 / 38 数据属性</td><td><code>rdfs:subClassOf</code> 建层级；<code>rdfs:domain/range</code> 限定两端；<code>owl:FunctionalProperty</code> 单值；<code>owl:inverseOf</code> 逆属性；收款字段域收窄为 <code>owl:unionOf (首付 ∪ 尾款)</code></td></tr>
+<tr><td>② 分层约束 RDFS / OWL</td><td>11 个抽象/分组类</td><td><code>:ValidationShape</code>、<code>:Fact</code>/<code>:Reason</code>/<code>:ActionLayer</code> 等；取值用个体不用字符串，不建派生字段</td></tr>
+<tr><td rowspan="3"><b>事理</b><br>什么算对</td><td>③ 业务术语 SKOS</td><td>24 概念</td><td><code>skos:prefLabel</code> 业务名、<code>skos:altLabel</code> 别名与物理列名、<code>skos:exactMatch</code> 指回本体类</td></tr>
+<tr><td>④ 控制规则 SWRL</td><td>2 条规则</td><td><code>swrl-document-of-project</code>（凭证归属上卷）、<code>swrl-plan-precedence</code>（计划先后链，传递）；只推对象关系、不推数值</td></tr>
+<tr><td>⑤ 校验与迁移 SHACL</td><td>12 业务形状 / 7 迁移 / 10 取值</td><td>字段级 <code>sh:minCount</code>/<code>sh:datatype</code>/<code>sh:pattern</code>，跨字段 12 处 <code>sh:sparql</code>；迁移用 <code>:fromState</code>/<code>:toState</code>/<code>:onAction</code> 声明式表</td></tr>
+<tr><td><b>行动</b><br>谁能做、怎么做</td><td>⑥ 权限与操作 ODRL / OWL-S</td><td>13 策略 / 11 动作 / 20 参数</td><td><code>odrl:Set</code> 装策略，Permission/Prohibition/Duty 分许可禁止义务；动作个体写 <code>:appliesTo</code>/<code>:hasParameter</code>/<code>:triggersTransition</code>/<code>:operationId</code>/<code>:pathTemplate</code>/<code>:idempotencyTemplate</code>/<code>:guardedBy</code></td></tr>
 </tbody>
 </table>
-<div class="tn warn"><b>P3 落地 · SHACL 分裂承载：</b>字段级约束（<code>minCount</code> / <code>datatype</code> / <code>pattern</code>）编译进 T3 的 <code>guard_map</code>，转发前查表；跨字段 / 跨实例约束（尾款日期 ≥ 验收日期、委托项目金额为 0、作废必填理由）编译成参数化 SPARQL 模板 <code>guard_sparql_tpl</code>，由 T2 的只读查询通道执行。SHACL 不新增第四种执行器，仍落在三个工具内。</div>
+<p><b>层间接口</b>：<code>:appliesTo</code>/<code>odrl:target</code>（行动→事实）、<code>:guardedBy</code>/<code>:triggersTransition</code>（行动→事理）、<code>sh:targetClass</code>（事理→事实）。51 个个体恰好分为事理层 17（10 取值 + 7 迁移）与行动层 34（3 角色 + 11 动作 + 20 参数）。</p>
 
-<h3>二、制品库 schema（SQLite ontology.db · 构建期产物）</h3>
-<p>三投影统一物化，主本体 <code>.ttl</code> 派生，同源同版本。制品库 ≠ 业务库，业务数据仍在原系统。</p>
+<h3>二、运行层制品库结构（ttl 转成 SQLite 后的承载结构）</h3>
+<p>转换是一次性的、可重复的动作：读一份 ttl，按固定结构写入 <code>ontology.db</code>。换业务时只需换 ttl 与映射源，重跑转换，制品表结构不变。</p>
 <table>
-<thead><tr><th style="width:20%">制品表</th><th style="width:13%">消费工具</th><th>关键字段</th></tr></thead>
+<thead><tr><th style="width:20%">SQLite 表</th><th style="width:12%">投影</th><th style="width:14%">服务工具</th><th>承载 ttl 里的什么</th></tr></thead>
 <tbody>
-<tr><td><code>term_exact</code></td><td>T1</td><td>label / altLabel / prefLabel → IRI 映射</td></tr>
-<tr><td><code>concept_fts</code></td><td>T1</td><td>IRI + comment 的 FTS5 全文索引（BM25）</td></tr>
-<tr><td><code>concept_rel</code></td><td>T1</td><td>subject / predicate / object / <b>来源规则</b>（<code>swrl-document-of-project</code> / <code>swrl-plan-precedence</code>）</td></tr>
-<tr><td><code>capability_index</code></td><td>T1</td><td>工具名 / 能力标签 / inputSchema 引用</td></tr>
-<tr><td><code>tool_input_schema</code></td><td>T3</td><td>tool → JSON Schema</td></tr>
-<tr><td><code>tool_route</code></td><td>T3</td><td>tool → {method, path, paramMap, appliesTo 类}</td></tr>
-<tr><td><code>auth_decision</code></td><td>T3</td><td>{role, action, resource 类} → allow / deny + 义务（duty）</td></tr>
-<tr><td><code>guard_map</code></td><td>T3</td><td>shape → 字段级约束项（minCount / datatype / pattern）</td></tr>
-<tr><td><code>guard_sparql_tpl</code></td><td>T2</td><td>shape → 参数化 SPARQL 模板</td></tr>
-<tr><td><code>transition_index</code></td><td>T3</td><td>{property, fromState, toState, onAction}</td></tr>
-<tr><td><code>idempotency_rule</code></td><td>T3</td><td>tool → 幂等键模板（只含业务键与入参）</td></tr>
-<tr><td><code>manifest</code></td><td>启动闸门</td><td>version + source_hash + 三投影各自 hash</td></tr>
+<tr><td><code>term_exact</code></td><td>① 语义索引</td><td>T1</td><td><code>rdfs:label</code> / <code>skos:prefLabel</code> / <code>skos:altLabel</code> → IRI 映射</td></tr>
+<tr><td><code>concept_fts</code></td><td>① 语义索引</td><td>T1</td><td>IRI + <code>rdfs:comment</code> 的 FTS5 全文索引（BM25）</td></tr>
+<tr><td><code>concept_rel</code></td><td>① 语义索引</td><td>T1</td><td>建模期推理导出的隐含三元组；subject / predicate / object / <b>来源规则</b>（两条 SWRL）</td></tr>
+<tr><td><code>capability_index</code></td><td>① 语义索引</td><td>T1</td><td>OWL-S 动作 → 工具名 / 能力标签 / inputSchema 引用</td></tr>
+<tr><td><code>ql_class</code></td><td>② OBDA 映射</td><td>工具 2 的导出源</td><td>事实层的类 / 对象属性 / 数据属性，按 OWL 2 QL 子集存三元组表</td></tr>
+<tr><td><code>r2rml_mapping</code></td><td>② OBDA 映射</td><td>工具 2 的导出源</td><td>逻辑 IRI ↔ 物理表名/列名映射规则；物理列名取自 <code>skos:altLabel</code>。部署时导出为 R2RML 文件供 Ontop 加载</td></tr>
+<tr><td><code>tool_input_schema</code></td><td>③ 行为契约</td><td>T3</td><td>OWL-S 动作 → JSON Schema（由 <code>:hasParameter</code> 生成）</td></tr>
+<tr><td><code>tool_route</code></td><td>③ 行为契约</td><td>T3</td><td><code>:operationId</code> / <code>:httpMethod</code> / <code>:pathTemplate</code> / <code>:appliesTo</code></td></tr>
+<tr><td><code>auth_decision</code></td><td>③ 行为契约</td><td>T3</td><td>ODRL 策略 → {role, action, resource 类} → allow/deny + 义务</td></tr>
+<tr><td><code>guard_map</code></td><td>③ 行为契约</td><td>T3</td><td>SHACL 字段级约束项（minCount / datatype / pattern），按 <code>:guardedBy</code> 挂载到动作</td></tr>
+<tr><td><code>guard_sparql_tpl</code></td><td>③ 行为契约</td><td>T2</td><td>SHACL 跨字段 / 跨实例 <code>sh:sparql</code> → 参数化 SPARQL 模板</td></tr>
+<tr><td><code>transition_index</code></td><td>③ 行为契约</td><td>T3</td><td>七条迁移 {property, fromState, toState, onAction}</td></tr>
+<tr><td><code>idempotency_rule</code></td><td>③ 行为契约</td><td>T3</td><td><code>:idempotencyTemplate</code> → 幂等键模板（只含业务键与入参）</td></tr>
+<tr><td><code>manifest</code></td><td>闸门</td><td>启动校验</td><td>version + source_hash + 三投影各自 hash</td></tr>
 </tbody>
 </table>
+<div class="tn warn"><b>一致性闸门：</b>服务启动时校验 <code>manifest</code> 里 source_hash 与三投影 hash 是否匹配，不一致即 fail-closed。ttl 改了、制品没更新，是这类架构最典型的静默失效，必须在启动闸门拦住。<b>制品库 ≠ 业务库</b>：这里只存定义，不存任何业务数据。</div>
 
-<h3>三、执行层：三个工具的标准算法</h3>
-<div class="flow">
-<span>C1 语义索引→T1</span><i>｜</i><span>C2 OBDA→T2</span><i>｜</i><span>C3 行为契约→T3</span><i>｜</i><span>本体改→重编译→版本发布→服务重载</span>
-</div>
+<h3>三、三个工具逐个说明</h3>
 
-<h4>T1 · Context_Discover(intent) → 三层语义包（纯查表装配）</h4>
-<ol>
-<li><b>精确层</b>：查 <code>term_exact</code>，label / altLabel 命中即 O(1) 对齐到 IRI。</li>
-<li><b>模糊层</b>：<code>concept_fts</code> 用 FTS5 BM25 宽召回，再以精确别名表重排兜底。<b>P1</b>：本期不加同义词表 / 向量召回，口语化召不回列为已知边界。</li>
-<li><b>关系扩展</b>：从 <code>concept_rel</code> 取一跳邻居，含两条 SWRL 导出的隐含关系；<b>P2</b>：运行期只查表、不启动推理机。</li>
-<li><b>能力装载</b>：<code>capability_index</code> 按相关度 top-N 返回工具名与 inputSchema。</li>
-<li>装配事实 / 事理 / 行动三段上下文，一次返回；<b>P4</b>：SKOS 术语、SWRL 结论、ODRL 摘要、OWL-S 能力能用尽用。</li>
-</ol>
+<h4>T1 · Context_Discover(intent) → 三层语义包</h4>
+<table>
+<tbody>
+<tr><td style="width:16%"><b>输入</b></td><td><code>intent</code>：用户意图文本（由 Agent 传入）</td></tr>
+<tr><td><b>消费 ttl 部分</b></td><td>全部标注语义：<code>rdfs:label/comment</code>、SKOS 术语、SWRL 导出的隐含关系、ODRL 策略摘要、OWL-S 动作声明——对应制品表 <code>term_exact</code> / <code>concept_fts</code> / <code>concept_rel</code> / <code>capability_index</code></td></tr>
+<tr><td><b>标准运行流程</b></td><td>① 精确层查 <code>term_exact</code>，label/altLabel 命中即 O(1) 对齐 IRI；② 未命中查 <code>concept_fts</code>，FTS5 BM25 宽召回 + 精确表重排兜底（P1：本期不加同义词/向量，口语召不回为已知边界）；③ 从 <code>concept_rel</code> 取一跳邻居（含两条 SWRL 结论，<b>P2：运行期永不推理</b>）；④ <code>capability_index</code> 按相关度 top-N 返回工具名与 schema；⑤ 装配事实/事理/行动三段上下文</td></tr>
+<tr><td><b>输出</b></td><td>三层语义包（事实 / 事理 / 行动）+ 相关工具名与 inputSchema。P4：SKOS、SWRL、ODRL、OWL-S 能用尽用</td></tr>
+</tbody>
+</table>
 <p class="small">确定性：符号预计算 + 查表，无 LLM、无推理机；同版本制品下输出稳定可复现。</p>
 
-<h4>T2 · Instances_Query(pattern) → 实例（只认 IRI，不认表名）</h4>
-<ol>
-<li>IRI 白名单校验（防注入，IRI 须在事实层定义内）。</li>
-<li>组装 SPARQL；跨字段 / 跨实例约束套用 <code>guard_sparql_tpl</code> 参数化模板（P3 的跨字段半边）。</li>
-<li>httpx 发往 Ontop endpoint。</li>
-<li>Ontop 重写为 SQL，直查业务 MySQL，数据零搬运。</li>
-<li>返回后二次校验，防映射漂移。</li>
-</ol>
-
-<h4>T3 · Action_Control(tool, params, operator) → 回执（查表驱动的八步闸门）</h4>
-<div class="flow">
-<span>1 工具识别</span>→<span>2 schema 校验</span>→<span>3 权限裁定</span>→<span>4 前置条件</span>→<span>5 字段守卫</span>→<span>6 幂等</span>→<span>7 路由绑定</span>→<span>8 转发回执</span>
-</div>
-<ol>
-<li><b>工具识别</b>：<code>tool_route</code> 查 OWL-S 动作定义。</li>
-<li><b>schema 校验</b>：<code>tool_input_schema</code> 以 jsonschema 校验参数，不通过即拒绝。</li>
-<li><b>权限裁定</b>：<code>auth_decision</code> 查 {role, action, resource 类}；operator 由宿主在 MCP 边界注入可信 token；不通过即 fail-closed。<b>类层圈定后按归属再判一次</b>（第二道记录级校验）。</li>
-<li><b>前置条件</b>：查 ODRL 义务（如一次性授权码 Duty），义务不满足即拒绝。</li>
-<li><b>字段守卫</b>：<code>guard_map</code> 查 <code>guardedBy</code> 挂载的字段级 SHACL；跨字段约束由 T2 侧模板承担（P3）。</li>
-<li><b>幂等</b>：<code>idempotency_rule</code> 按模板生成键，只含业务键与入参、不含时间戳。</li>
-<li><b>路由绑定</b>：OWL-S Grounding 绑定 endpoint。</li>
-<li><b>转发回执</b>：httpx 转发 API 网关，由源系统执行写；本体不落业务数据。</li>
-</ol>
-<div class="tn crit"><b>事务边界（本期不展开）：</b>签约立项要求同事务，但 Action_Control 是单请求转发，原子性依赖源系统 API 实现，本体里的 <code>ContractCreationShape</code> 管不到后端。按你的决策，本轮不纳入。</div>
-
-<h3>四、标准化的三个支点（决定这套方案是否"通用"）</h3>
-<ol>
-<li><b>制品 schema 固定</b>：三投影表结构一旦定义，永不随业务改。换业务本体时只换 <code>.ttl</code> 和映射源，重跑编译，三个工具一行代码不改——这是"通用"的技术保证。</li>
-<li><b>本体即唯一权威源</b>：规则改一处（如作废时机），C3 重编译 → <code>auth_decision</code> / <code>transition_index</code> 更新 → T3 行为立刻变。不存在"代码里还有一份规则"的漂移。</li>
-<li><b>版本 + 一致性闸门</b>：<code>manifest</code> 记 version + source_hash + 三投影各自 hash；工具启动时校验，不一致则 fail-closed。否则会出现"本体改了、制品没重编译"的静默错误——这是编译架构最典型的失效模式。</li>
-</ol>
-
-<h3>五、P1–P4 决策落点一览</h3>
+<h4>T2 · Instances_Query(pattern) → 实例</h4>
 <table>
-<thead><tr><th style="width:8%">决策</th><th style="width:30%">你的裁定</th><th>在方案中的落点</th></tr></thead>
 <tbody>
-<tr><td><b>P1</b></td><td>暂用纯 FTS5 BM25 + 精确表兜底，以后再说</td><td>T1 模糊层不加同义词表 / 向量召回；口语化召不回列为已知边界，制品 schema 预留扩展位</td></tr>
-<tr><td><b>P2</b></td><td>运行期工具永不推理</td><td>SWRL 只在建模期由 HermiT / Pellet 推理，结果显式导出 <code>concept_rel</code>；T1 查表</td></tr>
-<tr><td><b>P3</b></td><td>同意 SHACL 分裂承载</td><td>字段级 → <code>guard_map</code>（T3 转发前）；跨字段 / 跨实例 → <code>guard_sparql_tpl</code>（T2 只读通道）；不新增第四种执行器</td></tr>
-<tr><td><b>P4</b></td><td>各工具需要用哪些就用哪些，能用尽用</td><td>C1 消费全本体语义；SKOS altLabel 同时作 C2 映射输入；三工具按投影各取所需，不做"只用一部分"的裁剪</td></tr>
+<tr><td style="width:16%"><b>输入</b></td><td><code>pattern</code>：查询模式，只认本体 IRI、不认物理表名</td></tr>
+<tr><td><b>消费 ttl 部分</b></td><td>事实层类/属性（QL 子集）、SKOS <code>altLabel</code> 物理列名、SHACL 跨字段/跨实例约束——对应 <code>ql_class</code> / <code>r2rml_mapping</code>（导出给 Ontop）+ <code>guard_sparql_tpl</code></td></tr>
+<tr><td><b>标准运行流程</b></td><td>① IRI 白名单校验防注入；② 组装 SPARQL，跨字段约束套用 <code>guard_sparql_tpl</code> 参数化模板（P3 跨字段半边）；③ httpx 发往 Ontop endpoint；④ Ontop 按 R2RML 重写为 SQL 直查业务 MySQL，数据零搬运；⑤ 返回后二次校验防映射漂移</td></tr>
+<tr><td><b>输出</b></td><td>实例结果集（只读）。导出文件由 SQLite 的 <code>ql_class</code> / <code>r2rml_mapping</code> 生成，Ontop 运行时不查制品库</td></tr>
 </tbody>
 </table>
-<div class="tn ok"><b>通用性验收判据：</b>换一个业务 <code>.ttl</code> 与映射源，只重跑三个编译器、发布新版本制品，三个工具的程序不改一行即可工作。满足此条，即证明"标准化、通用化执行"成立。</div>
+
+<h4>T3 · Action_Control(tool, params, operator) → 回执</h4>
+<table>
+<tbody>
+<tr><td style="width:16%"><b>输入</b></td><td><code>tool</code> 工具名、<code>params</code> 参数、<code>operator</code> 由宿主在 MCP 边界注入的可信 token</td></tr>
+<tr><td><b>消费 ttl 部分</b></td><td>OWL-S Profile/Grounding、ODRL 策略、SHACL 字段级约束、状态迁移表、幂等模板——对应 <code>tool_route</code> / <code>tool_input_schema</code> / <code>auth_decision</code> / <code>guard_map</code> / <code>transition_index</code> / <code>idempotency_rule</code></td></tr>
+<tr><td><b>标准运行流程</b></td><td>八步闸门：① <code>tool_route</code> 识别工具 → ② <code>tool_input_schema</code> 以 jsonschema 校验参数 → ③ <code>auth_decision</code> 查 {role, action, resource 类}，不通过 fail-closed，类层圈定后按归属再判一次 → ④ 查 ODRL 义务（如一次性授权码 Duty）→ ⑤ <code>guard_map</code> 字段级 SHACL 校验（跨字段约束由 T2 模板承担）→ ⑥ <code>idempotency_rule</code> 生成幂等键（不含时间戳）→ ⑦ OWL-S Grounding 绑定 endpoint → ⑧ httpx 转发 API 网关，源系统执行写</td></tr>
+<tr><td><b>输出</b></td><td>执行回执。本体不落业务数据，写由源系统执行</td></tr>
+</tbody>
+</table>
+<div class="tn crit"><b>事务边界（本期不展开）：</b>签约立项要求同事务，但 Action_Control 是单请求转发，原子性依赖源系统 API 实现，本体里的 <code>ContractCreationShape</code> 管不到后端。按你的决策，本轮不纳入。</div>
+
+<h3>四、标准化的三个支点</h3>
+<ol>
+<li><b>制品结构固定</b>：上述表结构一旦定义，永不随业务改。换业务只换 ttl 和映射源，重跑转换生成 SQLite，三个工具一行代码不改——这是"通用"的技术保证。</li>
+<li><b>本体即唯一权威源</b>：规则改一处（如作废时机），SQLite 对应表更新 → T3 行为立刻变。不存在"代码里还有一份规则"的漂移。</li>
+<li><b>版本 + 一致性闸门</b>：<code>manifest</code> 记 version + source_hash + 三投影各自 hash；启动校验、不一致 fail-closed。</li>
+</ol>
+<div class="tn ok"><b>通用性验收判据：</b>换一个业务 ttl 与映射源，只重新生成 SQLite 制品、发布新版本，三个工具的程序不改一行即可工作。满足此条，即证明"标准化、通用化执行"成立。</div>
 </div>
 </div>
 
