@@ -19,17 +19,20 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 /* ---- 项目概述 ---- */
 .ov{margin:0 0 20px}
 .ov-h{font-size:15px;font-weight:600;margin:0 0 10px;padding-left:10px;border-left:4px solid var(--hostb);color:var(--hostt);line-height:1.3}
-.ov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ov-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .ov-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 13px 13px;position:relative;line-height:1.7;border-top:3px solid var(--hostb)}
-.ov-card:nth-child(2){border-top-color:var(--runb)}
-.ov-card:nth-child(3){border-top-color:var(--srcb)}
+.ov-card.c2{border-top-color:var(--runb)}
+.ov-card.c3{border-top-color:var(--srcb);grid-column:1/-1}
 .ov-card h3{font-size:12.5px;font-weight:600;margin:0 0 6px;color:var(--hostt);display:flex;align-items:center;gap:8px}
-.ov-card:nth-child(2) h3{color:var(--runt)}
-.ov-card:nth-child(3) h3{color:var(--srct)}
+.ov-card.c2 h3{color:var(--runt)}
+.ov-card.c3 h3{color:var(--srct)}
 .ov-card .no{font-size:10px;font-weight:600;border-radius:5px;padding:1px 6px;background:var(--host);color:var(--hostt)}
-.ov-card:nth-child(2) .no{background:var(--run);color:var(--runt)}
-.ov-card:nth-child(3) .no{background:var(--src);color:var(--srct)}
+.ov-card.c2 .no{background:var(--run);color:var(--runt)}
+.ov-card.c3 .no{background:var(--src);color:var(--srct)}
 .ov-card p{font-size:11.5px;margin:0;color:var(--ink)}
+.ov-card ul{margin:3px 0 0;padding:0;list-style:none}
+.ov-card li{font-size:11.5px;position:relative;padding-left:15px;margin:4px 0;color:var(--ink)}
+.ov-card li::before{content:"▸";position:absolute;left:1px;color:var(--srcb);font-size:10px}
 .ov-card kbd{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;background:#f1f5f9;border-radius:3px;padding:0 4px;color:var(--runt)}
 .band{border-radius:12px;padding:12px 14px;border:1px solid;font-size:12px;line-height:1.65}
 .host{background:var(--host);border-color:var(--hostb);color:var(--hostt)}
@@ -98,19 +101,23 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <div data-page-node-id="aSsoiH17jB1AworgcjiSZt" class="wrap" style="box-sizing:border-box;max-width:1080px;margin:0 auto">
 <h1 data-page-node-id="RqDIU6ArQIxaEC3LJGGk81" style="box-sizing:border-box;font-size:20px;font-weight:600;margin:0 0 6px">业务本体MCP服务融合方案</h1>
 <div data-page-node-id="pIRqvU0sB3PT5wCLxwV2mG" class="ov">
-  <div class="ov-h">项目概述</div>
+  <div class="ov-h">项目概述：</div>
   <div class="ov-grid">
     <div data-page-node-id="PLEQ5oQlY1GSrCQEyTh7uR" class="ov-card">
-      <h3><span class="no">01</span>目标</h3>
-      <p>优化目前 Agent 项目中由于上下文质量不高和确定约束性不强，导致系统不可解释、鲁棒性差、缺乏约束等问题。</p>
+      <h3><span class="no">1</span>问题</h3>
+      <p>目前 Agent 项目存在不可解释、鲁棒性差、安全等问题，究其原因是由于上下文质量不高和缺乏因果规则性硬约束。</p>
     </div>
-    <div data-page-node-id="NNj0bWz5EdRpLPF8NHwBRb" class="ov-card">
-      <h3><span class="no">02</span>思路</h3>
-      <p>采用符号本体 + 连接 LLM 分工组合——符号本体提供事实 / 事理 / 行动语义并约束读写；LLM 负责基于语义的感知、识别、组合推理与泛化决策。</p>
+    <div data-page-node-id="NNj0bWz5EdRpLPF8NHwBRb" class="ov-card c2">
+      <h3><span class="no">2</span>思路</h3>
+      <p>模型是基于上下文驱动，上下文即是语义语料，所以重点在业务世界语义结构化，及基于结构化语义进行建模治理、驱动使用、规则管控。</p>
     </div>
-    <div data-page-node-id="3L5vqD3p7petN2klu4OTTQ" class="ov-card">
-      <h3><span class="no">03</span>架构</h3>
-      <p>采用 MCP Server 方式，对外暴露三个确定性（非 LLM）工具能力：<kbd>语义供给 Context_Discover</kbd> / <kbd>实例查询 Instances_Query</kbd> / <kbd>执行控制 Action_Control</kbd>。</p>
+    <div data-page-node-id="3L5vqD3p7petN2klu4OTTQ" class="ov-card c3">
+      <h3><span class="no">3</span>架构</h3>
+      <ul>
+        <li>采用符号本体 + 连接 LLM 分工组合：符号本体负责提供业务语义，并约束行动；连接 LLM 负责基于语义感知识别、推理泛化决策。</li>
+        <li>基于 W3C 标准本体统一建模，通过事实、事理、行动 3 层模型构建与真实世界一致的业务语义模型。</li>
+        <li>采用 MCP Server 融合方式提供服务，对外暴露三个确定性（非 LLM）工具能力：<kbd>语义供给</kbd> / <kbd>实例查询</kbd> / <kbd>执行控制</kbd>。</li>
+      </ul>
     </div>
   </div>
 </div>
