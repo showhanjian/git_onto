@@ -274,6 +274,8 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 
 <div class="tn warn"><b>T2 的确定性与能力边界：</b>五道闸门全部是解析 + 查表 + AST 改写，不含 LLM、不含推理机，同一 sparql 输入必得同一处理结果或同一拒绝——这是工具的确定性。但闸门只能拦"不合法"（语法错、幻觉 IRI、不可重写构造、违反 SHACL），拦不住"合法但查错"（如把"项目"误映射到 :Plan 而非 :Project，SPARQL 合法且 IRI 在白名单内）。查询语义正确性由 T1 语义包质量兜底：<b>T1 是质量源头，T2 是安全底线</b>。同一用户意图两次可能生成不同 sparql、返回不同结果集，此为已知边界。</div>
 
+<div class="tn ok"><b>Ontop 部署形态与选型（决策：维持独立容器）：</b>Ontop 官方仅有 Java 实现（Apache 2.0），无 Python 版，也无等价的纯 Python SPARQL→SQL 重写器。故 MCP 服务（Python）与 Ontop（Java）分进程部署：Ontop 作为独立容器暴露标准 SPARQL HTTP 端点，工具只做 HTTP 调用；R2RML / QL 本体文件由 SQLite 本体运行库在部署时导出供其加载，Ontop 运行时不查运行库。Python 侧的替代路线（如 Morph-KGC）属物化派，需把业务数据 ETL 成 RDF 图，引入同步延迟与双份数据治理，与"数据零搬运"前提冲突，故不采用。分进程不影响三工具的确定性定位——闸门在 Python 侧完成，Ontop 只承担标准重写与直查。</div>
+
 <h4 data-page-node-id="72AW4zCqcGRpdebFhMG3Ol">T3 · Action_Control(tool, params, operator) → 回执</h4>
 <table data-page-node-id="bPcyuHlTFUpw7LnBcRE7Iy">
 <tbody data-page-node-id="uwC0sQt6yrAKCrMxNELemd">
