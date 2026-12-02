@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本体建模示例 · 项目交付管理</title>
+<style>
+:root{--ink:#1f2328;--ink2:#57606a;--ink3:#888780;--line:#e3e7ed;--soft:#f6f8fa;--accent:#185FA5;--teal:#0F6E56;--amber:#854F0B;--red:#A32D2D}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.72}
+.wrap{max-width:1080px;margin:0 auto;padding:52px 32px 100px}
+header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:22px}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--ink2);text-transform:uppercase}
+h1{font-size:26px;margin:8px 0 10px;font-weight:600;line-height:1.35}
+.meta{font-size:13px;color:var(--ink2)}
+.meta b{color:var(--ink);font-weight:500;margin-left:4px}
+h2{font-size:19px;font-weight:600;margin:44px 0 10px;padding-left:10px;border-left:3px solid var(--accent)}
+h3{font-size:15.5px;font-weight:600;margin:28px 0 8px;color:#24292f}
+h4{font-size:13.5px;font-weight:600;margin:18px 0 6px;color:var(--ink2)}
+p{margin:10px 0}
+figure{margin:0 0 26px;width:min(1600px,calc(100vw - 24px));margin-left:50%;transform:translateX(-50%)}
+figure svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fff}
+figcaption{font-size:12.5px;color:var(--ink2);margin-top:10px;text-align:center}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:12.8px}
+th{background:var(--soft);text-align:left;font-weight:600;padding:7px 9px;border:1px solid var(--line);vertical-align:top}
+td{padding:7px 9px;border:1px solid var(--line);vertical-align:top}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.2px;font-family:ui-monospace,Consolas,monospace}
+pre{background:#f6f8fa;border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:12px;line-height:1.65;font-family:ui-monospace,Consolas,monospace;color:#24292f}
+pre code{background:none;padding:0;font-size:inherit}
+ul,ol{padding-left:22px;margin:10px 0}
+li{margin:5px 0}
+.small{font-size:12.6px;color:var(--ink2)}
+.note{border-left:3px solid var(--accent);background:#f2f7fc;padding:12px 15px;margin:16px 0;font-size:13.4px;border-radius:0 6px 6px 0}
+.note.crit{border-left-color:var(--red);background:#fcf3f3}
+.note.ok{border-left-color:var(--teal);background:#f0f9f5}
+.note.warn{border-left-color:var(--amber);background:#fdf8ef}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;white-space:nowrap;font-weight:500}
+.t-fact{background:#e8f0f9;color:#185FA5}
+.t-reason{background:#e6f5ef;color:#0F6E56}
+.t-act{background:#fdf3e6;color:#854F0B}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 20px;margin:22px 0 8px;font-size:13px}
+.toc ol{margin:6px 0;padding-left:20px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid #cfd6df}
+.toc a:hover{color:var(--accent)}
+.lead{font-size:14.5px;background:#fbfcfd;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:18px 0}
+.lead b{color:var(--accent)}
+.q{font-size:13px;color:var(--ink2);margin:4px 0 10px}
+.cap{font-size:11.5px;color:var(--ink3);margin:2px 0 8px}
+</style></head><body><div class="wrap">
+
+<header>
+<div class="kicker">本体建模示例 · 可复用范例</div>
+<h1>项目交付管理<br><span style="font-size:17px;font-weight:500;color:#57606a">业务需求概要 → 三层划分应对问题 → 各层建模详情</span></h1>
+<div class="meta">提炼自<b>《业务需求建模态方案设计》</b>　·　代码对照<b>pmg-ontology-layered.ttl v3.1</b>　·　命名空间<b>http://example.org/pmg#</b></div>
+</header>
+
+<p class="lead">这份例子回答一个问题：<b>拿到一份业务需求，怎么把它落成一份三层本体？</b>全文按三段走——先用最短的话说清场景与要解决的问题；再用"事实 / 事理 / 行动"三层把问题分开承接；最后逐层给出建模构件与<b>可对照真实本体的代码</b>。例子里的每个 IRI、每条规则都来自现有本体，不是虚构示范。</p>
+
+<div class="toc">
+<h3 style="margin:0 0 4px">目录</h3>
+<ol>
+<li><a href="#c1">一、业务需求概要（什么场景，解决什么问题）</a></li>
+<li><a href="#c2">二、三层建模划分如何应对问题</a></li>
+<li><a href="#c3">三、各层建模详情（事实 / 事理 / 行动）</a></li>
+</ol>
+</div>
+
+<h2 id="c1">一、业务需求概要（什么场景，解决什么问题）</h2>
+
+<h3>1.1 场景一句话</h3>
+<p><b>一家给银行做科技项目交付的乙方，按「签约」和「验收」两个节点分两笔收钱</b>——签约收三成、验收收七成。业务上要管三件事：<b>什么时候该收、收了多少、这一步做完没有</b>。</p>
+
+<h3>1.2 要解决的三个问题</h3>
+<table>
+<tbody>
+<tr><th style="width:20%">业务问题</th><th style="width:44%">业务上靠什么回答</th><th style="width:36%">这份本体要提供的能力</th></tr>
+<tr><td><b>什么时候该收</b></td><td>四类计划（签约 / 首付 / 验收 / 尾款）及其日期；事件触发下一步</td><td>把"计划"建成类，把触发关系建成可查询的对象属性</td></tr>
+<tr><td><b>收了多少</b></td><td>计划的金额与收款状态（未收 / 部分 / 已收）</td><td>金额字段 + 状态取值个体，可汇总、可按状态筛选</td></tr>
+<tr><td><b>这一步做完没有</b></td><td>项目阶段、签约 / 验收状态，以及不可改的跟踪事件流水</td><td>状态迁移表约束"只能这么变"，事件流水记录"实际怎么变"</td></tr>
+</tbody>
+</table>
+
+<div class="note">
+<b>账与流水必须分开。</b>计划记当前值，事件记变化过程——财务对账要流水，管理看板要账。一份数据同时担两个用途，最后两个都不准。这是本例建成"计划 / 跟踪事件"两个类、而不是一个大宽表的直接原因。
+</div>
+
+<h3>1.3 五个业务对象</h3>
+<table>
+<tbody>
+<tr><th style="width:14%">对象</th><th style="width:30%">是什么</th><th style="width:26%">能不能改</th><th style="width:30%">回答什么问题</th></tr>
+<tr><td><b>项目</b></td><td>交付主体，商机 / 签约 / 验收 / 收款四阶段共用</td><td>可改（阶段、名称）</td><td>走到哪一步、还能不能作废</td></tr>
+<tr><td><b>计划</b></td><td>账：签约 / 首付 / 验收 / 尾款四类</td><td>可改，状态会走、金额可补记</td><td>该收的收了多少</td></tr>
+<tr><td><b>跟踪事件</b></td><td>流水：某时某计划发生了什么</td><td><b>不可改，只增</b></td><td>这笔钱什么时候到的、谁改的</td></tr>
+<tr><td><b>凭证</b></td><td>举证：合同 / 验收报告 / 收款凭证</td><td>可增，不建议删</td><td>凭什么说这笔成立</td></tr>
+<tr><td><b>动作</b></td><td>能对上述对象做什么、受谁管</td><td>随定义版本变</td><td>能不能改、改完变成什么</td></tr>
+</tbody>
+</table>
+
+<h3>1.4 业务主线与边界</h3>
+<pre>商机 ──签约立项──→ 已签约 ──完成签约──→ 首付计划 ──验收──→ 尾款计划
+ │                     │                   │
+ └──作废──→ 已作废      └──挂合同            └──挂收款凭证 / 验收报告
+
+例外一：作废只在商机阶段，理由必填；已签约项目没有通往作废的出口
+例外二：验收金额为 0 只在委托项目上合法，一般项目必须大于 0</pre>
+
+<p><b>明确不做（建模时必须显式排除）</b>：派生毛利额、收款完成判定、可归档判定、定时报告；范围外还有审批流、催收对账、账龄逾期、应收额校验。<b>没有"应收金额"这个确定值</b>——30% / 70% 只是可覆盖的默认值，因此不建"收完了没有"这个字段。</p>
+
+<div class="note crit">
+<b>边界不是省略，是决策。</b>需求说"不做"的东西，本体里不建类、不建字段、不建规则。把这些边界写进文档、不写进本体，才能避免后来有人凭"应该有"把它加回来。
+</div>
+
+<h3>1.5 规模决定建模取向</h3>
+<p>约 <b>50 个项目 / 年、200 笔计划、千级事件，一张台账约 21 列</b>。规模小，不需要分库分表或流程引擎；但正因为全在一张表里，<b>最常见的错误不是性能，而是"填错了但没人发现"</b>——所以本例把重心放在事理层（取值、迁移、校验）和行动层（谁能改、怎么留痕），而不是索引与分片。</p>
+
+<h2 id="c2">二、三层建模划分如何应对问题</h2>
+
+<h3>2.1 三层判别法</h3>
+<p>三层不是按名词分类，而是按<b>"这句话在业务里起什么作用"</b>分类。一句话判别：</p>
+<table>
+<tbody>
+<tr><th style="width:13%">层</th><th style="width:26%">一句话定义</th><th style="width:29%">判别问法</th><th style="width:32%">删掉它会怎样</th></tr>
+<tr><td><span class="tag t-fact">事实</span></td><td>业务里有什么、怎么连、记什么字段</td><td>去掉它，这个业务对象还成立吗？</td><td>对象不存在——连数据都没地方放</td></tr>
+<tr><td><span class="tag t-reason">事理</span></td><td>什么算对：取值、迁移、约束、叫法</td><td>去掉它，系统还能存，但会不会存错？</td><td>数据能写进去，但写错也没人拦</td></tr>
+<tr><td><span class="tag t-act">行动</span></td><td>谁能做、凭什么做、做什么、怎么留痕</td><td>去掉它，是不是谁都能任意改？</td><td>数据正确性与责任都失去依托</td></tr>
+</tbody>
+</table>
+
+<h3>2.2 业务问题 → 层 → 落脚点</h3>
+<figure>
+<svg viewBox="0 0 1040 430" xmlns="http://www.w3.org/2000/svg">
+<g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<text x="30" y="28" font-size="13" font-weight="600" fill="#1f2328">同一份业务，三层各自承接一类问题</text>
+<text x="30" y="48" font-size="11" fill="#888780">左侧是业务问题，中间是判别，右侧是建模落脚点</text>
+
+<rect x="30" y="70" width="980" height="100" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<rect x="30" y="70" width="6" height="100" rx="3" fill="#185FA5"/>
+<text x="52" y="98" font-size="14" font-weight="600" fill="#042C53">事实 · 业务里有什么</text>
+<text x="52" y="120" font-size="11.5" fill="#0C447C">什么时候该收 / 收了多少 → 对象、关系、字段</text>
+<text x="52" y="142" font-size="11.5" fill="#57606a">删掉它，对象不存在</text>
+<rect x="560" y="88" width="430" height="64" rx="6" fill="#fff" stroke="#85B7EB" stroke-width="0.6"/>
+<text x="575" y="110" font-size="11.5" fill="#0C447C">12 类 · 21 对象属性 · 35 数据属性</text>
+<text x="575" y="132" font-size="11.5" fill="#0C447C">OWL 2 class / subClassOf / domain / range</text>
+
+<rect x="30" y="180" width="980" height="100" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<rect x="30" y="180" width="6" height="100" rx="3" fill="#0F6E56"/>
+<text x="52" y="208" font-size="14" font-weight="600" fill="#04342C">事理 · 什么算对</text>
+<text x="52" y="230" font-size="11.5" fill="#0F6E56">收得对不对 → 取值、迁移、校验、叫法</text>
+<text x="52" y="252" font-size="11.5" fill="#57606a">删掉它，写错也没人拦</text>
+<rect x="560" y="198" width="430" height="64" rx="6" fill="#fff" stroke="#5DCAA5" stroke-width="0.6"/>
+<text x="575" y="220" font-size="11.5" fill="#0F6E56">10 取值 · 7 迁移 · 12 形状 · 19 术语</text>
+<text x="575" y="242" font-size="11.5" fill="#0F6E56">OWL 个体 · SHACL · SKOS · 不用 SWRL</text>
+
+<rect x="30" y="290" width="980" height="100" rx="8" fill="#FDF4E6" stroke="#854F0B" stroke-width="0.8"/>
+<rect x="30" y="290" width="6" height="100" rx="3" fill="#854F0B"/>
+<text x="52" y="318" font-size="14" font-weight="600" fill="#633806">行动 · 谁能做、凭什么</text>
+<text x="52" y="340" font-size="11.5" fill="#854F0B">做完没有、谁能改 → 角色、许可、义务、动作契约</text>
+<text x="52" y="362" font-size="11.5" fill="#57606a">删掉它，谁都能任意改</text>
+<rect x="560" y="308" width="430" height="64" rx="6" fill="#fff" stroke="#EF9F27" stroke-width="0.6"/>
+<text x="575" y="330" font-size="11.5" fill="#854F0B">3 角色 · 13 策略 · 11 动作 · 20 参数</text>
+<text x="575" y="352" font-size="11.5" fill="#854F0B">ODRL 2.2 Set / Permission / Duty</text>
+
+<rect x="30" y="402" width="980" height="20" rx="4" fill="#f6f8fa" stroke="#e3e7ed" stroke-width="0.6"/>
+<text x="46" y="416" font-size="11" fill="#57606a">层间接口：odrl:target / :appliesTo（行动→事实）　:guardedBy / :triggersTransition（行动→事理）　sh:targetClass（事理→事实）</text>
+</g>
+</svg>
+<figcaption>图 1　三层各自承接一类业务问题，落到不同的建模语言与构件上。</figcaption>
+</figure>
+
+<table>
+<tbody>
+<tr><th style="width:32%">业务需求（第一章）</th><th style="width:14%">归属层</th><th style="width:54%">建模落脚点</th></tr>
+<tr><td>五个业务对象、字段清单、账与流水分离</td><td><span class="tag t-fact">事实</span></td><td>类、对象属性、数据属性；"凭证可打开"写成字段约束</td></tr>
+<tr><td>状态取值与七条迁移、金额日期规则、凭证规则、术语别名</td><td><span class="tag t-reason">事理</span></td><td>取值个体、迁移表、SHACL 形状、SKOS 概念</td></tr>
+<tr><td>三角色权限、授权码、幂等、按需报告、删除留痕</td><td><span class="tag t-act">行动</span></td><td>ODRL 策略、动作契约、参数与幂等键模板</td></tr>
+<tr><td>不判定"收完没有"、不生成派生项、不用规则推理</td><td>—（显式排除）</td><td>不建对应类、字段、规则；边界写在文档，不写进本体</td></tr>
+</tbody>
+</table>
+
+<h3>2.3 为什么必须分开</h3>
+<table>
+<tbody>
+<tr><th style="width:24%">理由</th><th style="width:76%">混在一起会怎样</th></tr>
+<tr><td><b>变更频率不同</b></td><td>事实（项目、计划、凭证）几乎不变；事理随业务口径变；行动随组织分工变。混在一处，改一条金额规则要动数据定义</td></tr>
+<tr><td><b>判定与记录不同</b></td><td>把"收完了"写成一个字段，就没有分母可依——30% / 70% 只是默认值，业务上从没定义"应收金额"，字段会给出一个错的结论</td></tr>
+<tr><td><b>身份与凭据不同</b></td><td>把"删除需要授权码"写成角色权限，等于把一次性通行证做成永久门禁卡：拿到过码的人永久拥有删除权</td></tr>
+</tbody>
+</table>
+
+<div class="note crit">
+<b>分层的直接收益是能回答"这条规则改哪里"。</b>作废时机变了，去事理层的迁移表；出纳的收款权限变了，去行动层的许可；新增一类凭证，去事实层的类定义。三层各自只有一个改动点。
+</div>
+
+<h3>2.4 层间接口（三层如何咬合）</h3>
+<table>
+<tbody>
+<tr><th style="width:26%">接口</th><th style="width:20%">方向</th><th style="width:54%">作用</th></tr>
+<tr><td><code>:appliesTo</code> / <code>odrl:target</code></td><td>行动 → 事实</td><td>动作作用于哪类业务对象；策略在类层圈定范围</td></tr>
+<tr><td><code>:guardedBy</code></td><td>行动 → 事理</td><td>动作执行前先跑哪条 SHACL 形状；缺失即拒绝执行</td></tr>
+<tr><td><code>:triggersTransition</code></td><td>行动 → 事理</td><td>动作触发迁移表中的哪一条</td></tr>
+<tr><td><code>:fromState</code> / <code>:toState</code></td><td>事理内部</td><td>迁移前后取值，均引用取值域个体</td></tr>
+<tr><td><code>sh:targetClass</code></td><td>事理 → 事实</td><td>校验形状作用于哪类对象</td></tr>
+</tbody>
+</table>
+
+<h2 id="c3">三、各层建模详情（事实 / 事理 / 行动）</h2>
+
+<h3 id="c3-1">3.1 <span class="tag t-fact">事实层</span>　业务里有什么</h3>
+
+<h4>3.1.1 业务需求</h4>
+<ul>
+<li>项目是唯一的根，所有计划最终挂在它下面；</li>
+<li>四类计划是同一类东西——都有金额、日期、状态，共用一套字段定义；</li>
+<li>事件只增不改，记录变化过程；账（计划）与流水（事件）分离；</li>
+<li>三类凭证各自只能挂到对应计划：合同→签约，验收报告→验收，收款凭证→首付或尾款（可多份）；</li>
+<li>首付与尾款在源表里是两组列，但业务上是同一个概念，字段定义只写一遍。</li>
+</ul>
+
+<h4>3.1.2 建模决策</h4>
+<table>
+<tbody>
+<tr><th style="width:26%">决策</th><th style="width:74%">本体里的写法与理由</th></tr>
+<tr><td>一条归属关系复用四次</td><td><code>:belongsToProject</code> 的 domain 是 <code>:Plan</code>，四类计划共用。加第五类计划不必改四处</td></tr>
+<tr><td>账与流水分离</td><td><code>:evolvedBy</code> 从计划指向事件，<code>:triggersNext</code> 从事件指向下一计划</td></tr>
+<tr><td>凭证可打开</td><td><code>:docFileRef</code>（xsd:anyURI）+ <code>:docMediaType</code>（标准 MIME）+ 上传人；缺任一项视为凭证不存在</td></tr>
+<tr><td>首付 / 尾款同构</td><td>收款五个字段的 domain 收窄为"首付 ∪ 尾款"的匿名并集，不挂在 <code>:Plan</code> 上，避免签约 / 验收计划也出现收款字段</td></tr>
+</tbody>
+</table>
+
+<h4>3.1.3 建模代码（对照 §1–§3）</h4>
+<pre><code>@prefix :    &lt;http://example.org/pmg#&gt; .
+@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix rdfs:&lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+# 类层级：四类计划共用上位类 :Plan
+:Project a owl:Class ; rdfs:subClassOf :Entity ;
+    rdfs:label "项目"@zh .
+:Plan    a owl:Class ; rdfs:subClassOf :Entity ;
+    rdfs:label "计划"@zh .
+:ContractPlan     a owl:Class ; rdfs:subClassOf :Plan ; rdfs:label "签约计划"@zh .
+:DownPaymentPlan  a owl:Class ; rdfs:subClassOf :Plan ; rdfs:label "首付计划"@zh .
+:AcceptancePlan   a owl:Class ; rdfs:subClassOf :Plan ; rdfs:label "验收计划"@zh .
+:FinalPaymentPlan a owl:Class ; rdfs:subClassOf :Plan ; rdfs:label "尾款计划"@zh .
+
+# 对象属性：一条归属关系复用四次 + 逆属性
+:belongsToProject
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain :Plan ; rdfs:range :Project ;
+    rdfs:label "归属项目"@zh .
+:hasPlan a owl:ObjectProperty ;
+    owl:inverseOf :belongsToProject ; rdfs:label "项目下的计划"@zh .
+
+# 数据属性：首付 / 尾款共用，domain 收窄为匿名并集
+:paymentAmount
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :DownPaymentPlan :FinalPaymentPlan ) ] ;
+    rdfs:range  xsd:decimal ; rdfs:label "收款金额"@zh .</code></pre>
+
+<h4>3.1.4 使用技术</h4>
+<table>
+<tbody>
+<tr><th style="width:24%">技术</th><th style="width:76%">在本例中的用法</th></tr>
+<tr><td><b>OWL 2 Class</b></td><td><code>rdfs:subClassOf</code> 建层级；<code>:Plan</code> 作抽象上位类（OWL 无抽象类语法，靠注释约定不直接实例化）</td></tr>
+<tr><td><b>对象属性</b></td><td><code>rdfs:domain</code> / <code>rdfs:range</code> 限定两端；<code>owl:FunctionalProperty</code> 表达单值；<code>owl:inverseOf</code> 声明逆属性</td></tr>
+<tr><td><b>匿名并集</b></td><td><code>owl:unionOf ( :DownPaymentPlan :FinalPaymentPlan )</code> 作收款字段的 domain</td></tr>
+<tr><td><b>RDFS 标注 / Turtle</b></td><td>全中文 <code>rdfs:label</code>，Protégé 按 label 渲染；单文件自包含，无 <code>owl:imports</code></td></tr>
+</tbody>
+</table>
+
+<h3 id="c3-2">3.2 <span class="tag t-reason">事理层</span>　什么算对</h3>
+
+<h4>3.2.1 业务需求</h4>
+<ul>
+<li><b>状态取值</b>：项目阶段三态、收款状态三态、履约状态两态、项目类型两值，共 10 个取值；</li>
+<li><b>状态迁移</b>：全部允许的迁移只有 7 条，表外一律拒绝；"已收款改回未收款""已签约改成已作废"都不在表内；</li>
+<li><b>金额与日期</b>：签约金额&gt;0；首付 / 尾款 ≥0，30% / 70% 只是可覆盖默认值；一般项目验收金额&gt;0、委托项目可为 0；尾款日期 ≥ 验收日期；已收款必有日期；</li>
+<li><b>凭证与术语</b>：地址以 <code>file:</code> 或 <code>http(s):</code> 开头、标准 MIME、打开失败要明确报错；同一字段的多种叫法统一到一个 IRI。</li>
+</ul>
+
+<div class="note crit">
+<b>本层不判定"收够了没有"。</b>没有"应收金额"这个确定值——30% / 70% 只是默认值且可覆盖。没有分母，就不存在"收够了"的判定。看板只显示两笔各自的状态，由人判断。
+</div>
+
+<h4>3.2.2 建模决策</h4>
+<table>
+<tbody>
+<tr><th style="width:24%">决策</th><th style="width:76%">为什么这样建</th></tr>
+<tr><td><b>取值用个体不用字符串</b></td><td>策略要写"只在商机阶段可作废"、迁移表要写"从哪到哪"。字符串只能比对文本，改一个字就静默失配，且无法被 SPARQL 当主体引用</td></tr>
+<tr><td><b>迁移写成声明式表</b></td><td>每条写 <code>:appliesToProperty</code> + <code>:fromState</code> + <code>:toState</code> + <code>:onAction</code>。<b>不用 <code>owl:Restriction</code></b>：OWL 只能表达"当前值属于某集合"，表达不出"只能从某个值过来"</td></tr>
+<tr><td><b>跨字段规则用 SHACL</b></td><td>必填 / 类型 / 枚举用 <code>sh:property</code>；"尾款日期 ≥ 验收日期""签约必须挂合同"用 <code>sh:sparql</code> 约束</td></tr>
+<tr><td><b>别名进 SKOS altLabel</b></td><td>物理列名必须收进来，否则映射时"查出来是空的但不报错"</td></tr>
+</tbody>
+</table>
+
+<h4>3.2.3 建模代码（对照 §4–§7）</h4>
+<p class="cap">① 状态取值 —— 用 OWL 个体表达取值域</p>
+<pre><code>:stage-opportunity a owl:NamedIndividual, :ProjectStage ; rdfs:label "商机"@zh ;
+    rdfs:comment "只有意向、未签约。此时可作废，作废后不得再签"@zh .
+:stage-contracted  a owl:NamedIndividual, :ProjectStage ; rdfs:label "已签约"@zh .
+:stage-voided      a owl:NamedIndividual, :ProjectStage ; rdfs:label "已作废"@zh .
+:pay-unpaid  a owl:NamedIndividual, :PaymentStatus ; rdfs:label "未收款"@zh .
+:pay-partial a owl:NamedIndividual, :PaymentStatus ; rdfs:label "部分收款"@zh .
+:pay-paid    a owl:NamedIndividual, :PaymentStatus ; rdfs:label "已收款"@zh .</code></pre>
+
+<p class="cap">② 迁移表 —— 七条覆盖全部允许的变化，表外一律拒绝</p>
+<pre><code>:tr-opp-voided
+    a owl:NamedIndividual, :StateTransition ;
+    rdfs:label "商机 → 已作废"@zh ;
+    :appliesToProperty :projectStage ;
+    :fromState :stage-opportunity ;
+    :toState   :stage-voided ;
+    :onAction  :act-void-opportunity ;
+    rdfs:comment "唯一允许作废的迁移。已签约没有任何出口到作废"@zh .</code></pre>
+
+<p class="cap">③ SHACL 形状 —— 凭证必须可打开</p>
+<pre><code>:DocumentShape a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :Document ;
+    sh:property [
+        sh:path :docFileRef ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:anyURI ; sh:pattern "^(file:|https?://)" ;
+        sh:message "凭证必须有可解析的文件地址，只有'已上传'等于打不开"@zh
+    ] ;
+    sh:property [
+        sh:path :docMediaType ; sh:minCount 1 ;
+        sh:pattern "^(application|text|image|audio|video)/" ;
+        sh:message "凭证必须声明媒体类型"@zh
+    ] .</code></pre>
+
+<p class="cap">④ SKOS 术语 —— 把多种叫法收到一个 IRI</p>
+<pre><code>:term-down-payment a :Term, skos:Concept ;
+    skos:inScheme :scheme-business ;
+    skos:prefLabel "首付计划"@zh ;
+    skos:altLabel "down_payment_plan"@en , "首付款"@zh , "first_pay_amt"@en ;
+    skos:exactMatch :DownPaymentPlan .</code></pre>
+
+<h4>3.2.4 使用技术</h4>
+<table>
+<tbody>
+<tr><th style="width:24%">技术</th><th style="width:76%">为什么选它</th></tr>
+<tr><td><b>OWL NamedIndividual</b></td><td>表达取值域。三个状态值域共用上位类，迁移表可统一声明取值域</td></tr>
+<tr><td><b>声明式迁移表</b></td><td>用 OWL 对象属性写"从哪到哪、由哪个动作触发"，可被机器读取，也可被 SPARQL 查询</td></tr>
+<tr><td><b>SHACL</b></td><td><code>sh:targetClass</code> 圈对象、<code>sh:property</code> 写字段约束；跨字段规则用 <code>sh:sparql</code></td></tr>
+<tr><td><b>SKOS / 不用 SWRL</b></td><td>SKOS 做术语归一；三个派生项取消后没有跨实例推导需求，故不引入规则语言（见本节末注）</td></tr>
+</tbody>
+</table>
+
+<div class="note warn">
+<b>SHACL 形状在 Protégé 里只是带结构的个体，不会自动执行。</b>要真校验，须在写入链路接校验器（如 pyshacl / Jena shacl validate）；构建期与运行期各跑一次。本体负责把规则说清楚，不负责执行。
+</div>
+
+<h3 id="c3-3">3.3 <span class="tag t-act">行动层</span>　谁能做、凭什么</h3>
+
+<h4>3.3.1 业务需求</h4>
+<p>三个角色：<b>项目负责人 A</b>（全流程经手）、<b>管理者 B</b>（只读，但可生成报告）、<b>出纳 C</b>（只管两笔收款）。权限圈定到<b>类</b>而不是某一条记录；某条能不能改，执行时按归属再判一次。</p>
+<table>
+<tbody>
+<tr><th style="width:32%">决策点</th><th style="width:68%">真实业务口径</th></tr>
+<tr><td>只读角色能否生成报告</td><td><b>能</b>。报告是只读产出，判断标准是"改不改数据"，不是"像不像查询"</td></tr>
+<tr><td>删除凭什么</td><td>A 可发起，但必须先给一次性授权码。<b>授权码是凭据，不是角色</b></td></tr>
+<tr><td>重复提交</td><td>每个写动作有幂等键，只引用业务键与入参，禁止引用时间戳；含时间戳的键等于没有键</td></tr>
+</tbody>
+</table>
+
+<h4>3.3.2 建模决策</h4>
+<table>
+<tbody>
+<tr><th style="width:28%">决策</th><th style="width:72%">为什么这样建</th></tr>
+<tr><td><b>权限与契约分开</b></td><td>动作会变、谁会变更频，动作契约里不写权限，权限集中在 ODRL 策略集</td></tr>
+<tr><td><b>授权写成义务（Duty）</b></td><td>"A 可以删"是长期授权，写 Permission；"这次请求带了码"是一次性凭据，写 Duty。两者生命周期不同</td></tr>
+<tr><td><b>个体多类型</b></td><td>动作声明 <code>a :Action, odrl:Action</code>，角色声明 <code>a :Role, odrl:Party</code>。ODRL 要求取值为个体；写子类会让同一个类在 Protégé 树里出现两遍</td></tr>
+<tr><td><b>幂等键模板</b></td><td><code>:idempotencyTemplate "{planId}:{date}:{amount}"</code>，只引用业务键与入参</td></tr>
+</tbody>
+</table>
+
+<h4>3.3.3 建模代码（对照 §8–§9）</h4>
+<p class="cap">① 角色个体 —— 同时是本地 Role 与 ODRL Party</p>
+<pre><code>:role-owner   a owl:NamedIndividual, :Role, odrl:Party ; rdfs:label "项目负责人（A）"@zh .
+:role-manager a owl:NamedIndividual, :Role, odrl:Party ; rdfs:label "管理者（B，只读）"@zh .
+:role-cashier a owl:NamedIndividual, :Role, odrl:Party ; rdfs:label "出纳（C，仅收款）"@zh .</code></pre>
+
+<p class="cap">② ODRL 许可 —— 作废只能是商机阶段（角色对、阶段不对仍拒绝）</p>
+<pre><code>:policy-role-matrix a :Policy, odrl:Set ;
+    rdfs:label "角色权限矩阵"@zh ;
+    odrl:permission :perm-owner-contract , :perm-owner-void , :perm-cashier-final , ... ;
+    odrl:prohibition :proh-manager-write , :proh-cashier-contract .
+
+:perm-owner-void a :Policy, odrl:Permission ;
+    odrl:assignee :role-owner ;
+    odrl:action   :act-void-opportunity ;
+    odrl:target   :Project ;
+    odrl:constraint [
+        a odrl:Constraint ;
+        odrl:leftOperand  :projectStage ;
+        odrl:operator     odrl:eq ;
+        odrl:rightOperand :stage-opportunity
+    ] .</code></pre>
+
+<p class="cap">③ 动作契约 —— 一个动作写清七件事</p>
+<pre><code>:act-create-contract-plan
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "签约立项"@zh ;
+    :appliesTo   :ContractPlan ;                       # 作用于谁
+    :hasParameter :p-project-no , :p-contract-amount ,  # 要什么参数
+                  :p-contract-date , :p-doc-file ;
+    :triggersTransition :tr-opp-contracted ;           # 改什么状态
+    :operationId "createContractPlan" ;                # 怎么调
+    :httpMethod  "POST" ;
+    :pathTemplate "/api/actions/create_contract_plan" ;
+    :idempotencyTemplate "{projectNo}:{contractDate}" ; # 重试凭什么不重复
+    :guardedBy :ContractCreationShape , :ProjectShape . # 执行前查什么</code></pre>
+
+<h4>3.3.4 使用技术</h4>
+<table>
+<tbody>
+<tr><th style="width:24%">技术</th><th style="width:76%">为什么选它</th></tr>
+<tr><td><b>ODRL 2.2</b></td><td><code>odrl:Set</code> 装策略集；<code>Permission</code> / <code>Prohibition</code> / <code>Duty</code> 区分许可、禁止与义务；<code>Constraint</code> 写执行闸门</td></tr>
+<tr><td><b>个体多类型</b></td><td>动作 <code>a :Action, odrl:Action</code>，角色 <code>a :Role, odrl:Party</code>；满足 ODRL 取值要求，Protégé 树中不重复</td></tr>
+<tr><td><b>义务表达凭据</b></td><td>授权码挂在 <code>:duty-auth-code</code> 上，不挂在角色上——码不改变身份，只放行这一次</td></tr>
+<tr><td><b>参数复用</b></td><td>多个动作指向同一参数个体（共 20 个），字段定义只维护一处</td></tr>
+</tbody>
+</table>
+
+<div class="note ok">
+<b>授权与凭据分开写，是本层最值钱的一条。</b>"A 可以删"是长期授权；"这次请求带了码"是一次性凭据。写成同一个东西，安全模型就从"单次放行"退化成"永久提权"。
+</div>
+
+<h3>3.4 三层贯通校验：用一条写操作检查接口</h3>
+<p>以<b>登记尾款收款（FR-07）</b>为例，看三层如何咬合：出纳发起 → 事理校验 → 事实写入 → 事理校验迁移 → 行动幂等。</p>
+<table>
+<tbody>
+<tr><th style="width:8%">拍</th><th style="width:14%">层</th><th style="width:78%">发生什么</th></tr>
+<tr><td>1</td><td><span class="tag t-act">行动</span></td><td>出纳 C 发起"登记尾款收款"；ODRL 许可 <code>:perm-cashier-final</code> 检查 assignee、action、target 三者匹配</td></tr>
+<tr><td>2</td><td><span class="tag t-reason">事理</span></td><td>先跑 <code>:FinalPaymentDateShape</code>：尾款日期 ≥ 同一项目的验收日期，不满足直接拒绝</td></tr>
+<tr><td>3</td><td><span class="tag t-fact">事实</span></td><td>写入尾款计划的金额、日期、状态；挂收款凭证（地址 + 媒体类型 + 上传人）；追加一条不可改的事件</td></tr>
+<tr><td>4</td><td><span class="tag t-reason">事理</span></td><td>状态变化必须落在迁移表 T5 / T6 / T7 之内，表外变化拒绝写入</td></tr>
+<tr><td>5</td><td><span class="tag t-act">行动</span></td><td>幂等键 <code>{planId}:{date}:{amount}</code> 保证同一次请求重复提交只生效一次</td></tr>
+</tbody>
+</table>
+
+<p><b>反例：把已收款改回未收款。</b>角色可能对、凭证可能齐全，但事理层的迁移表里<b>不存在</b>这条边。规则写在迁移表里，改口径只改一条声明；写在动作代码里，改口径就要动代码——这正是分层建法的价值所在。</p>
+
+<div class="note crit">
+<b>最后一条边界：本体只声明，不执行。</b>迁移表是声明不是执行器；SHACL 形状不会被 Protégé 自动跑；ODRL 策略不会被推理机自动执行。约束真正生效的前提，是写入链路里有一个执行段去读它们。把本体当成交付物就以为约束已经生效，是这套方法最容易被忽略的边界。
+</div>
+
+<hr>
+<p class="small">关于 SWRL 的说明：本例以"三层建模"口径组织，事理层的跨字段校验用 SHACL、不引入规则语言。现有本体 v3.1 另在建模期用两条 SWRL 规则推导"凭证归属项目""计划先后链"这类跨实例关系，结论显式导出为关系表，运行期只读表、不推理——这与本例"运行期不推理"的边界一致，属于建模期的补充手段，不改变三层划分。</p>
+<p class="small">本例提炼自《业务需求建模态方案设计》，业务口径以需求说明书 v2.0 为准；所有代码片段均可在 <code>pmg-ontology-layered.ttl</code> v3.1 中对照找到。</p>
+
+</div></body></html>

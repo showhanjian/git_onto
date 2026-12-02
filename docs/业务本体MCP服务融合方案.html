@@ -96,6 +96,53 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 .tech .flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0;font-size:10.5px}
 .tech .flow span{border:1px solid var(--runb);border-radius:6px;padding:5px 9px;background:#fff;color:var(--runt)}
 .tech .flow i{color:var(--muted);font-style:normal}
+
+/* ---- 附一 建模示例 · 作用域隔离（.appx）· 对齐方案主体风格 ---- */
+.appx{
+  --ax-accent:#185FA5;--ax-teal:#2f9e75;--ax-amber:#c98a1e;--ax-red:#b91c1c;
+  max-width:1080px;margin:0 auto;margin-top:24px;
+  padding-top:18px;border-top:2px solid var(--ink);
+  color:var(--ink);font-size:12.5px;line-height:1.75;
+}
+.appx *{box-sizing:border-box}
+.appx header{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.appx .kicker{font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.appx h1{font-size:20px;margin:6px 0 8px;font-weight:600;line-height:1.4}
+.appx .meta{font-size:11.5px;color:var(--muted)}
+.appx .meta b{color:var(--ink);font-weight:600}
+.appx h2{font-size:15px;font-weight:600;margin:26px 0 10px;padding-left:10px;border-left:4px solid var(--runb);color:var(--runt)}
+.appx h3{font-size:13.5px;font-weight:600;margin:18px 0 7px;color:var(--ink)}
+.appx h4{font-size:12px;font-weight:600;margin:14px 0 5px;color:var(--muted)}
+.appx p{margin:8px 0}
+.appx figure{margin:12px 0 18px;width:100%}
+.appx figure svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}
+.appx figcaption{font-size:11px;color:var(--muted);margin-top:8px;text-align:center}
+.appx table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:11.8px}
+.appx th{background:#f1f5f9;text-align:left;font-weight:600;padding:6px 8px;border:1px solid var(--line);color:var(--runt);vertical-align:top}
+.appx td{padding:6px 8px;border:1px solid var(--line);vertical-align:top}
+.appx code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-size:11.3px;font-family:ui-monospace,Consolas,monospace;color:var(--runt)}
+.appx pre{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:11.3px;line-height:1.7;font-family:ui-monospace,Consolas,monospace;color:var(--ink)}
+.appx pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.appx ul,.appx ol{padding-left:20px;margin:8px 0}
+.appx li{margin:4px 0}
+.appx .small{font-size:11px;color:var(--muted)}
+.appx .note{border-left:3px solid var(--ax-accent);background:#eff6fb;padding:10px 13px;margin:12px 0;font-size:12px;border-radius:0 6px 6px 0}
+.appx .note.crit{border-left-color:#b91c1c;background:#fef2f2}
+.appx .note.ok{border-left-color:var(--srcb);background:#f0f9f5}
+.appx .note.warn{border-left-color:var(--buildb);background:#fdf8ef}
+.appx .tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:9px;white-space:nowrap;font-weight:500}
+.appx .t-fact{background:#e8f0f9;color:#185FA5}
+.appx .t-reason{background:#e6f5ef;color:#0F6E56}
+.appx .t-act{background:#fdf3e6;color:#854F0B}
+.appx hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.appx .toc{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px 16px;margin:14px 0 8px;font-size:12px}
+.appx .toc ol{margin:4px 0;padding-left:18px}
+.appx .toc h3{margin:0 0 4px}
+.appx .toc a{color:var(--runt);text-decoration:none;border-bottom:1px solid var(--line)}
+.appx .lead{font-size:12.5px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:11px 14px;margin:12px 0}
+.appx .lead b{color:var(--runt)}
+.appx .q{font-size:11.5px;color:var(--muted);margin:3px 0 8px}
+.appx .cap{font-size:11px;color:var(--muted);margin:2px 0 6px}
 </style>
 </head>
 <body data-page-node-id="BS1gzWA4TKmHqqMzNFiPrG" pingfang="" sc","microsoft="" yahei","segoe="" ui",sans-serif;-webkit-font-smoothing:antialiased"="" style="box-sizing:border-box;margin:0;padding:26px 20px 36px;background:#fff;color:#1f2937;font-family:;-webkit-font-smoothing:antialiased">
@@ -296,5 +343,399 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </div>
 
 
+<div data-page-node-id="DGsVgEcIkbwFJpd5itD8wJ" class="appx">
+<header data-page-node-id="MHfsHVfmx1TzwiBYmhYvfD">
+
+<h1 data-page-node-id="KD756fOYTB3TZMzH2u5qoi">四、本体建模示例 —— 项目交付管理<br data-page-node-id="0ZKG2BVWucvkq7qfoUhyT1"><span data-page-node-id="lw9vU57kmTMOnfevUtuZD1" style="font-size:13px;font-weight:500;color:var(--muted)">业务需求概要 → 三层划分应对问题 → 各层建模详情</span></h1>
+
+</header>
+
+
+
+
+
+<h2 data-page-node-id="KX7It4eN4XR4lvxAChd9HX" id="ex-c1">1、业务需求概要（什么场景，解决什么问题）</h2>
+
+<h3 data-page-node-id="H547AXpwLnR0QRvhu44gwe">1.1 场景一句话</h3>
+<p data-page-node-id="k6RayNBtydF8iwlloWhjso"><b data-page-node-id="SmAei5voSStG7nGLGI3Jjv">一家给银行做科技项目交付的乙方，按「签约」和「验收」两个节点分两笔收钱</b>——签约收三成、验收收七成。业务上要管三件事：<b data-page-node-id="VF0e0Wp17LC4NNbm5FRytJ">什么时候该收、收了多少、这一步做完没有</b>。</p>
+
+<h3 data-page-node-id="vUU76Fcj3garXLBjBC2stp">1.2 要解决的三个问题</h3>
+<table data-page-node-id="v38qDezBXQ3bLCkSNWHekI">
+<tbody data-page-node-id="rseQjWElFJDEgr2BVBFj8k">
+<tr data-page-node-id="CPEPIwwkJiiWYxD0GPXavC"><th data-page-node-id="vE7Z9ogDEkdnFflZslhE4y" style="width:20%">业务问题</th><th data-page-node-id="4ELotoXatDkh6BX4vvI0vb" style="width:44%">业务上靠什么回答</th><th data-page-node-id="8eGrc7W1LCL64Ux92lWlem" style="width:36%">这份本体要提供的能力</th></tr>
+<tr data-page-node-id="QwoaWKrX4cD3UWEbBfdE0f"><td data-page-node-id="Br8SV2AEHfQbnPaQLdCxUN"><b data-page-node-id="UrAnKPBInvDGPE9xisesjv">什么时候该收</b></td><td data-page-node-id="dmXkkRlNkmAe5FXZnM2CN4">四类计划（签约 / 首付 / 验收 / 尾款）及其日期；事件触发下一步</td><td data-page-node-id="CJLSO2NPMzwndHigQXaUTj">把"计划"建成类，把触发关系建成可查询的对象属性</td></tr>
+<tr data-page-node-id="Gphep9DL5OqToilZc7RVI8"><td data-page-node-id="MeO1PKlV1cuNnBALzABXnZ"><b data-page-node-id="6wXdoJ9An5t9KLaKiqfeuS">收了多少</b></td><td data-page-node-id="YdrSGc9h8dU9jv9hDXrI7a">计划的金额与收款状态（未收 / 部分 / 已收）</td><td data-page-node-id="8B8H8BSR9PG4X5wtngQ0Ts">金额字段 + 状态取值个体，可汇总、可按状态筛选</td></tr>
+<tr data-page-node-id="P8GpHQtwCdozsr0mQjq2bv"><td data-page-node-id="FiaIYW7bS2UVwidweOiiFJ"><b data-page-node-id="ecpbCYQBdyKQz1MuS8ZWnH">这一步做完没有</b></td><td data-page-node-id="HcCTXmBhB0ExriLsW5ULGS">项目阶段、签约 / 验收状态，以及不可改的跟踪事件流水</td><td data-page-node-id="qknYd0HWBjGBvDD0YxItqF">状态迁移表约束"只能这么变"，事件流水记录"实际怎么变"</td></tr>
+</tbody>
+</table>
+
+<div data-page-node-id="r8FXBcQlqHEGHoWri2PAfj" class="note">
+<b data-page-node-id="KrSbD3O4oY366vG8zkaw5q">账与流水必须分开。</b>计划记当前值，事件记变化过程——财务对账要流水，管理看板要账。一份数据同时担两个用途，最后两个都不准。这是本例建成"计划 / 跟踪事件"两个类、而不是一个大宽表的直接原因。
+</div>
+
+<h3 data-page-node-id="p1iJU5BY0rWcnde6hnIjEd">1.3 五个业务对象</h3>
+<table data-page-node-id="SjIN0nmuNSkwDSgtKFcWPh">
+<tbody data-page-node-id="eBCdjGfArKmKlrXI9Rp1k9">
+<tr data-page-node-id="owrHsTCcSKfDpoyeDJxrqj"><th data-page-node-id="Ia2ZMml8X25OlkE2GcpN56" style="width:14%">对象</th><th data-page-node-id="JlimWhJkcMgUWZZKTxpJq9" style="width:30%">是什么</th><th data-page-node-id="Yr0nF7l0ilxo26wv9vABDE" style="width:26%">能不能改</th><th data-page-node-id="BqPHVXbVd0lIZrMMNY7D0B" style="width:30%">回答什么问题</th></tr>
+<tr data-page-node-id="dJw8RVuuNBmeMRGd6nS9DW"><td data-page-node-id="rUEyCwQvjkYVVp9ADp6jSh"><b data-page-node-id="o0uja1oMZE5mrgYpedHTh5">项目</b></td><td data-page-node-id="CPi0qYUchGAqpbHMbBlFxt">交付主体，商机 / 签约 / 验收 / 收款四阶段共用</td><td data-page-node-id="LXASY72MrYwRjKtfMU7fXH">可改（阶段、名称）</td><td data-page-node-id="KFaGzN1tnKA6yvHJbTFAtJ">走到哪一步、还能不能作废</td></tr>
+<tr data-page-node-id="HW9K9kPV8sMpvtuw2xDIZE"><td data-page-node-id="DAwHBIMR7nOX0DA1l5paRr"><b data-page-node-id="DGlhUDh95X2PojAKHccHex">计划</b></td><td data-page-node-id="0wThbc11QnkZ41Afz2Nv6P">账：签约 / 首付 / 验收 / 尾款四类</td><td data-page-node-id="8s1uYAZvHQYB48nReknTl4">可改，状态会走、金额可补记</td><td data-page-node-id="za3k9Cjy74PzDxmAW7wjBt">该收的收了多少</td></tr>
+<tr data-page-node-id="qwNoLTFCcZljDRxUTRlJuk"><td data-page-node-id="ZjOVSBoD3IxRQolzKdkSXl"><b data-page-node-id="pbMu4Gf4kCbCxu4jUJcQ4k">跟踪事件</b></td><td data-page-node-id="LMW3D4Zw71vKj8dvmovvbV">流水：某时某计划发生了什么</td><td data-page-node-id="ZqJnpbr1MbxJbWKQ4nP4eu"><b data-page-node-id="mJi3lj98RGjFVnpKRUWv63">不可改，只增</b></td><td data-page-node-id="FGL2F4n1seGu0MHtfxwWvf">这笔钱什么时候到的、谁改的</td></tr>
+<tr data-page-node-id="qRxAJIybhq8loHNetPD5L1"><td data-page-node-id="R0V1lpLr0y6joE1Ho6uGFB"><b data-page-node-id="fAfaNyPSRYsPwEFGUNqHv2">凭证</b></td><td data-page-node-id="AxNznowcgYzksPg9Fe360f">举证：合同 / 验收报告 / 收款凭证</td><td data-page-node-id="D14TgCPOfk5gwMQYOd1nqI">可增，不建议删</td><td data-page-node-id="WDvNMH4RjXhyGe6aGACty8">凭什么说这笔成立</td></tr>
+<tr data-page-node-id="9pbodKqfE1seNN6tHcOSHF"><td data-page-node-id="Po42p8hGM37twaUGJpYCf6"><b data-page-node-id="pX3IIVPCQfVKc0PCwXsxqY">动作</b></td><td data-page-node-id="8Kjtp38RJ6Rp5v10kHFEgm">能对上述对象做什么、受谁管</td><td data-page-node-id="zAfy8mujCGu8vhdll69uau">随定义版本变</td><td data-page-node-id="yU2q5jb8kTbRB2kpf9Am9X">能不能改、改完变成什么</td></tr>
+</tbody>
+</table>
+
+<h3 data-page-node-id="dmVLH8o0sigWJpMEJ21LBv">1.4 业务主线与边界</h3>
+<pre data-page-node-id="saGPI4l6cEcQFwWY5WZfNx" data-pnid-children="paLmcOplK1c5SpYuRhDFgS">商机 ──签约立项──→ 已签约 ──完成签约──→ 首付计划 ──验收──→ 尾款计划
+ │                     │                   │
+ └──作废──→ 已作废      └──挂合同            └──挂收款凭证 / 验收报告
+
+例外一：作废只在商机阶段，理由必填；已签约项目没有通往作废的出口
+例外二：验收金额为 0 只在委托项目上合法，一般项目必须大于 0</pre>
+
+<p data-page-node-id="OF2YsWmH8xOlmM542pShnP"><b data-page-node-id="xZcc8Ym3yHHeMMx55u9MEa">明确不做（建模时必须显式排除）</b>：派生毛利额、收款完成判定、可归档判定、定时报告；范围外还有审批流、催收对账、账龄逾期、应收额校验。<b data-page-node-id="QjGLsSwsEKYxOMavamznj6">没有"应收金额"这个确定值</b>——30% / 70% 只是可覆盖的默认值，因此不建"收完了没有"这个字段。</p>
+
+<div data-page-node-id="EwY56mvbKjyHBgjtj2Y47C" class="note crit">
+<b data-page-node-id="wQzJtGINBjJSU9rkOQVq61">边界不是省略，是决策。</b>需求说"不做"的东西，本体里不建类、不建字段、不建规则。把这些边界写进文档、不写进本体，才能避免后来有人凭"应该有"把它加回来。
+</div>
+
+<h3 data-page-node-id="bpneFh8FE73HaBjKztRwho">1.5 规模决定建模取向</h3>
+<p data-page-node-id="wHIi2uKPDF4QHsmre46LK2">约 <b data-page-node-id="ipIQYqd9MQM9bc96iCLnLt">50 个项目 / 年、200 笔计划、千级事件，一张台账约 21 列</b>。规模小，不需要分库分表或流程引擎；但正因为全在一张表里，<b data-page-node-id="2Lqv3w6KelAkmU2f7W0uW9">最常见的错误不是性能，而是"填错了但没人发现"</b>——所以本例把重心放在事理层（取值、迁移、校验）和行动层（谁能改、怎么留痕），而不是索引与分片。</p>
+
+<h2 data-page-node-id="fynDR8Q4WrBCU7EfUVrDb8" id="ex-c2">二、三层建模划分如何应对问题</h2>
+
+<h3 data-page-node-id="EH8qVBt3tGE5ahTISD5lJr">2.1 三层判别法</h3>
+<p data-page-node-id="OVBgEp4F3Ia85e31fkDnG4">三层不是按名词分类，而是按<b data-page-node-id="Bz7H0tDP6qBFbumnYOd0nA">"这句话在业务里起什么作用"</b>分类。一句话判别：</p>
+<table data-page-node-id="oxvAoTDUz5nP1S6RHqOOOi">
+<tbody data-page-node-id="7Voew6PHuHcWUB1J7OYtYK">
+<tr data-page-node-id="nciYPnKrFTZ8DaZqlrxNrd"><th data-page-node-id="MQYrxTbS6yHYa361XmFUCG" style="width:13%">层</th><th data-page-node-id="gLazrvAyqYuMShuUg3E5tv" style="width:26%">一句话定义</th><th data-page-node-id="X2reNrCz3PXHBGYFMxCloB" style="width:29%">判别问法</th><th data-page-node-id="6shiSSQ9njFSS6YNTRjHhr" style="width:32%">删掉它会怎样</th></tr>
+<tr data-page-node-id="iDtmG3vur6hMxlm9bwTUOp"><td data-page-node-id="mCBHcQjRPXI9rSGSHJgNU7"><span data-page-node-id="yOLm8XG0zU4bezRXM8SKLR" class="tag t-fact">事实</span></td><td data-page-node-id="f4Kt7x1VqLsy6lqeQ2yYSE">业务里有什么、怎么连、记什么字段</td><td data-page-node-id="Xzl19HhfZc0PPwQ9QlZeZ2">去掉它，这个业务对象还成立吗？</td><td data-page-node-id="CLigxK2b962uzlY9xNFqql">对象不存在——连数据都没地方放</td></tr>
+<tr data-page-node-id="Ygp0EqlXmYAR9rGDmw0CG2"><td data-page-node-id="PHB004mxnUQj414CMNE3J0"><span data-page-node-id="jPEKJtvYefbdMwEZJZaWZ3" class="tag t-reason">事理</span></td><td data-page-node-id="pphcqIBRwMXXHT10iwTfIb">什么算对：取值、迁移、约束、叫法</td><td data-page-node-id="5NFtsG87h2nJlWqAxt5CsL">去掉它，系统还能存，但会不会存错？</td><td data-page-node-id="aCm4hsEGhJZGgeYWrfNxts">数据能写进去，但写错也没人拦</td></tr>
+<tr data-page-node-id="D1RTIuGoFgbcMGBR0UEdYU"><td data-page-node-id="Yi9o9mRTMaRQ1UGhOhAfef"><span data-page-node-id="Ls8hxeuEoOgerDMZ9vHWhP" class="tag t-act">行动</span></td><td data-page-node-id="qHoo3g5jBTkHr67I5fIHrV">谁能做、凭什么做、做什么、怎么留痕</td><td data-page-node-id="58jsKkbchzCGBHjsnxxN9H">去掉它，是不是谁都能任意改？</td><td data-page-node-id="CoaiXHN4z2KHwForTVVOXm">数据正确性与责任都失去依托</td></tr>
+</tbody>
+</table>
+
+<h3 data-page-node-id="EMz8vggGdFSKbWF8oP8ER6">2.2 业务问题 → 层 → 落脚点</h3>
+<figure data-page-node-id="QsUVcXrK9MgTMBWTqZcbqy">
+<svg data-page-node-id="zpHuPc64nZC6q5e1HAEhxT" viewBox="0 0 1040 430" xmlns="http://www.w3.org/2000/svg">
+<g data-page-node-id="NYB7y0nT7g4e5Jh3Af0TdH" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<text data-page-node-id="CJGDp9xe3OPLLoijs7MrXJ" x="30" y="28" font-size="13" font-weight="600" fill="#1f2328">同一份业务，三层各自承接一类问题</text>
+<text data-page-node-id="JGnx7JEdbjgUHbtD189kv7" x="30" y="48" font-size="11" fill="#888780">左侧是业务问题，中间是判别，右侧是建模落脚点</text>
+
+<rect data-page-node-id="bkyugFzJELVmNZQz3nRIJF" x="30" y="70" width="980" height="100" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"></rect>
+<rect data-page-node-id="BpF1JTgTMhR54DnCCSGTjj" x="30" y="70" width="6" height="100" rx="3" fill="#185FA5"></rect>
+<text data-page-node-id="Z7AsclYQkEJe1V8vwMWpTT" x="52" y="98" font-size="14" font-weight="600" fill="#042C53">事实 · 业务里有什么</text>
+<text data-page-node-id="NNrGWwzQRFIczEYuttQuBY" x="52" y="120" font-size="11.5" fill="#0C447C">什么时候该收 / 收了多少 → 对象、关系、字段</text>
+<text data-page-node-id="MO08i0yECNepqz7MCd12oV" x="52" y="142" font-size="11.5" fill="#57606a">删掉它，对象不存在</text>
+<rect data-page-node-id="cPUYiKyHychR5n2JsWJlvU" x="560" y="88" width="430" height="64" rx="6" fill="#fff" stroke="#85B7EB" stroke-width="0.6"></rect>
+<text data-page-node-id="9hfldGA5FkorLGrvegxQ6n" x="575" y="110" font-size="11.5" fill="#0C447C">12 类 · 21 对象属性 · 35 数据属性</text>
+<text data-page-node-id="oHzr8JSaanzG4oOvE5sSVA" x="575" y="132" font-size="11.5" fill="#0C447C">OWL 2 class / subClassOf / domain / range</text>
+
+<rect data-page-node-id="9zEg1DEQxlOTBqJbz2ZLaV" x="30" y="180" width="980" height="100" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"></rect>
+<rect data-page-node-id="m9lJhMFskqr9VgvnmayRtl" x="30" y="180" width="6" height="100" rx="3" fill="#0F6E56"></rect>
+<text data-page-node-id="qbEBdB0u7hbqpxX70Oz3KL" x="52" y="208" font-size="14" font-weight="600" fill="#04342C">事理 · 什么算对</text>
+<text data-page-node-id="XuFOnZKXS8krzQADpDhh7T" x="52" y="230" font-size="11.5" fill="#0F6E56">收得对不对 → 取值、迁移、校验、叫法</text>
+<text data-page-node-id="yNZNaHyqABtKY3Y3hGZ7Ap" x="52" y="252" font-size="11.5" fill="#57606a">删掉它，写错也没人拦</text>
+<rect data-page-node-id="rLNOhzeD851g1zADuLjpCL" x="560" y="198" width="430" height="64" rx="6" fill="#fff" stroke="#5DCAA5" stroke-width="0.6"></rect>
+<text data-page-node-id="ILgJJL0b8SSJl5npvueMsC" x="575" y="220" font-size="11.5" fill="#0F6E56">10 取值 · 7 迁移 · 12 形状 · 19 术语</text>
+<text data-page-node-id="I9Q8j7RajsAI0AwsmyiOlh" x="575" y="242" font-size="11.5" fill="#0F6E56">OWL 个体 · SHACL · SKOS · 不用 SWRL</text>
+
+<rect data-page-node-id="LXGgGdjif4wBu5I1lHcD8E" x="30" y="290" width="980" height="100" rx="8" fill="#FDF4E6" stroke="#854F0B" stroke-width="0.8"></rect>
+<rect data-page-node-id="XDMxTn2dG68JHu1xw5AiQ7" x="30" y="290" width="6" height="100" rx="3" fill="#854F0B"></rect>
+<text data-page-node-id="DMObykfkwEesfJYai2zyAs" x="52" y="318" font-size="14" font-weight="600" fill="#633806">行动 · 谁能做、凭什么</text>
+<text data-page-node-id="SfWeGFBxsfkcotE7WkEhl2" x="52" y="340" font-size="11.5" fill="#854F0B">做完没有、谁能改 → 角色、许可、义务、动作契约</text>
+<text data-page-node-id="jp3G1fQpTILgFmwhiwoRMD" x="52" y="362" font-size="11.5" fill="#57606a">删掉它，谁都能任意改</text>
+<rect data-page-node-id="B6aXz8Lx1KPIuvgYKTwVTl" x="560" y="308" width="430" height="64" rx="6" fill="#fff" stroke="#EF9F27" stroke-width="0.6"></rect>
+<text data-page-node-id="HqxZgP4cdjiceigaqp4pau" x="575" y="330" font-size="11.5" fill="#854F0B">3 角色 · 13 策略 · 11 动作 · 20 参数</text>
+<text data-page-node-id="zJBdqHH9UueXgjFJRSqh8j" x="575" y="352" font-size="11.5" fill="#854F0B">ODRL 2.2 Set / Permission / Duty</text>
+
+<rect data-page-node-id="kAYcLwAs8D3dnAFCn30dei" x="30" y="402" width="980" height="20" rx="4" fill="#f6f8fa" stroke="#e3e7ed" stroke-width="0.6"></rect>
+<text data-page-node-id="KH3myv6XvWBNZSnP9JK8aG" x="46" y="416" font-size="11" fill="#57606a">层间接口：odrl:target / :appliesTo（行动→事实）　:guardedBy / :triggersTransition（行动→事理）　sh:targetClass（事理→事实）</text>
+</g>
+</svg>
+<figcaption data-page-node-id="hVy2eyWbMG1TCltZFkqOZD">图 1　三层各自承接一类业务问题，落到不同的建模语言与构件上。</figcaption>
+</figure>
+
+<table data-page-node-id="05x1ZuiQkXUnigtTeyUtdW">
+<tbody data-page-node-id="NPvcK654jWVl2GEVPrOz9I">
+<tr data-page-node-id="N9BAY0HWIeMkmIcGkMKu6p"><th data-page-node-id="PaAe3jV7xGAnmrgKoQP4jk" style="width:32%">业务需求（第一章）</th><th data-page-node-id="udBRWGTsmeMtzv4hXPAWxu" style="width:14%">归属层</th><th data-page-node-id="ydXVHV8QaMgqxv9arl14OZ" style="width:54%">建模落脚点</th></tr>
+<tr data-page-node-id="DE12ZdF5PGeAPamb0QyiBE"><td data-page-node-id="KcX6zGCwMU7sh9saTO3PMq">五个业务对象、字段清单、账与流水分离</td><td data-page-node-id="nj45hFxwYev9C2OA8AlCWO"><span data-page-node-id="mBpFQEDLX3Uk0t6O4rZn72" class="tag t-fact">事实</span></td><td data-page-node-id="J7IP87oB8jYfhjG3IUCH4m">类、对象属性、数据属性；"凭证可打开"写成字段约束</td></tr>
+<tr data-page-node-id="Al54AGpS2Vzy6TFJ6f5FGC"><td data-page-node-id="lZah5ZIfwpBDtzZwvy9CqJ">状态取值与七条迁移、金额日期规则、凭证规则、术语别名</td><td data-page-node-id="GSJitvLZzJDGTtHdGqlGXf"><span data-page-node-id="PGiLMSaEf8ZQGlnRUGs45x" class="tag t-reason">事理</span></td><td data-page-node-id="xHArqOOCWBP7RsG5glzpvH">取值个体、迁移表、SHACL 形状、SKOS 概念</td></tr>
+<tr data-page-node-id="TCYOjHH6fHdcetTF9H0J7Q"><td data-page-node-id="nWHHdDv2eOZVsEPl2xxf90">三角色权限、授权码、幂等、按需报告、删除留痕</td><td data-page-node-id="RKlB6B6V4Ioh4szpiKjiE7"><span data-page-node-id="4IKy99wvtoKso8pmALYalX" class="tag t-act">行动</span></td><td data-page-node-id="oaLAOneyqmrVenBkBEFzuQ">ODRL 策略、动作契约、参数与幂等键模板</td></tr>
+<tr data-page-node-id="JyhobK5uuGWw8yCZg0AEeC"><td data-page-node-id="ixv5Vz2aS6Mll1oDBf66Gg">不判定"收完没有"、不生成派生项、不用规则推理</td><td data-page-node-id="r0VdUfPmZrhZdCYyJ3aSI1">—（显式排除）</td><td data-page-node-id="6463MDAQVJgGcBHjz9vumn">不建对应类、字段、规则；边界写在文档，不写进本体</td></tr>
+</tbody>
+</table>
+
+<h3 data-page-node-id="MYQHzS0QCbj07GGaWCReiO">2.3 为什么必须分开</h3>
+<table data-page-node-id="XHfaltTmxn4LoufoE7fDoD">
+<tbody data-page-node-id="TVWT0Wdtf6b3IanQ2IHBnM">
+<tr data-page-node-id="qUCi1A9YfbGYsgEC8gFrK2"><th data-page-node-id="qDbl6QMOmHJwE8yh6TJ2Hz" style="width:24%">理由</th><th data-page-node-id="PeiGDe86H1YVmsT0IJ0XEN" style="width:76%">混在一起会怎样</th></tr>
+<tr data-page-node-id="xbG1pUWZc3tBoOXloMxWkf"><td data-page-node-id="4khKIvEu0BnGJECAFKeXXi"><b data-page-node-id="EAKJLttWh205qxS9MoleKe">变更频率不同</b></td><td data-page-node-id="QTSV4ihN5DQ4t7IsSY55V4">事实（项目、计划、凭证）几乎不变；事理随业务口径变；行动随组织分工变。混在一处，改一条金额规则要动数据定义</td></tr>
+<tr data-page-node-id="swJmk7wB94hJaYa5xGaGSF"><td data-page-node-id="gBsHneHCHCyrnjCiH8N94w"><b data-page-node-id="xzHZOQB3J0xE0A3lrjYpkX">判定与记录不同</b></td><td data-page-node-id="PW3SS9bOG1xW1WqEm17Ew9">把"收完了"写成一个字段，就没有分母可依——30% / 70% 只是默认值，业务上从没定义"应收金额"，字段会给出一个错的结论</td></tr>
+<tr data-page-node-id="MoteE6AtbMGSY7O8876g5G"><td data-page-node-id="nj6oCzhjQaMqnVuMLDnDoa"><b data-page-node-id="Hm3WCfC38IqUcKsuFmfLJs">身份与凭据不同</b></td><td data-page-node-id="2UkbJQCKovEKzpGYlqVqZv">把"删除需要授权码"写成角色权限，等于把一次性通行证做成永久门禁卡：拿到过码的人永久拥有删除权</td></tr>
+</tbody>
+</table>
+
+<div data-page-node-id="qJ1GjlcUaaX1Sa4Ssg4OnA" class="note crit">
+<b data-page-node-id="AClZhZDHVG8pPu3A6D68Ov">分层的直接收益是能回答"这条规则改哪里"。</b>作废时机变了，去事理层的迁移表；出纳的收款权限变了，去行动层的许可；新增一类凭证，去事实层的类定义。三层各自只有一个改动点。
+</div>
+
+<h3 data-page-node-id="e43n75Mubs8XiHTNigg36W">2.4 层间接口（三层如何咬合）</h3>
+<table data-page-node-id="fjruaZW0Ie4hBv5qApPq9B">
+<tbody data-page-node-id="QygzZ9REh48u8QHHoGYwTm">
+<tr data-page-node-id="8oGsjpXNdXzfAgvWVqgidj"><th data-page-node-id="L6xA0MOAFqHX04zitlLt2u" style="width:26%">接口</th><th data-page-node-id="kxnV9YZAsFvqryVtnd9jW2" style="width:20%">方向</th><th data-page-node-id="VnXNRFiiFPyu4t0FWkk5h8" style="width:54%">作用</th></tr>
+<tr data-page-node-id="e59gyQYnS6BXpz0hL6r8Vf"><td data-page-node-id="zwJgovbIDGfOMNiFiveEkW"><code data-page-node-id="0SHbLEy3bAfl84vs2EN2Fh" data-pnid-children="IR0am0TiGkRTAmr9T3dYQz">:appliesTo</code> / <code data-page-node-id="dQZ9BO04vCpha2URq0pG13" data-pnid-children="F7TIBXEJTdElmt1SWjrNWU">odrl:target</code></td><td data-page-node-id="9vqqDGhD2AbwakPdMHqtt0">行动 → 事实</td><td data-page-node-id="nAmXzGGh4WAlAvAw8ClZub">动作作用于哪类业务对象；策略在类层圈定范围</td></tr>
+<tr data-page-node-id="V4knWEzU7th3jWn0fg86Z1"><td data-page-node-id="W6UsUEpIiFJHxsdUlR15Oo"><code data-page-node-id="fVNd09CjllPMU6niyOKf50" data-pnid-children="2N1lr3WgeqQI3Xi92KvO07">:guardedBy</code></td><td data-page-node-id="Bb78iKBDNOjeKCWjxpUFds">行动 → 事理</td><td data-page-node-id="6ASpPY05oVfuX0GMhgywrH">动作执行前先跑哪条 SHACL 形状；缺失即拒绝执行</td></tr>
+<tr data-page-node-id="pjLQD5Kza4grA6AIdKJxV0"><td data-page-node-id="ckKgUQNsi4IzSk1BKK0wuN"><code data-page-node-id="C8DkVM3KKObmIb15dXeO70" data-pnid-children="Je7k8M6EIeoxQ99nQmArur">:triggersTransition</code></td><td data-page-node-id="hXgDLKbs8Km38AK4QcMBns">行动 → 事理</td><td data-page-node-id="0NDGp2FHIEDynFZssWoAXa">动作触发迁移表中的哪一条</td></tr>
+<tr data-page-node-id="SQKy8kBb82KINTzqsv48ki"><td data-page-node-id="0NfUNWDmP0soe7FpBej0Fi"><code data-page-node-id="8mjGHDw1wI6AGvxNfWeiPu" data-pnid-children="RtVfWedH6E1O5Wds07BdFU">:fromState</code> / <code data-page-node-id="y9SWPnOBGevdcwKD1TnBDY" data-pnid-children="ulItJUW0cEnEY4zSbmLjoN">:toState</code></td><td data-page-node-id="5YeOwPOgLgL7ZLr1dnX1Gu">事理内部</td><td data-page-node-id="gFdli2ecrLTkIYrhj8HjFw">迁移前后取值，均引用取值域个体</td></tr>
+<tr data-page-node-id="SILUKNWXxttwfK7SdXApRM"><td data-page-node-id="0YFGfexGRoauBRNZMorzk1"><code data-page-node-id="jSmq5HrHGJ5fnzgcFmCAs1" data-pnid-children="WliURDvbv1oDaph0Jd8rCa">sh:targetClass</code></td><td data-page-node-id="gMPUvLQdbA7xyjLQ22Tvpf">事理 → 事实</td><td data-page-node-id="nNDAJDFyZsJ2SbqN226Pip">校验形状作用于哪类对象</td></tr>
+</tbody>
+</table>
+
+<h2 data-page-node-id="MEmzbi6E3YjL0zFXHoEfoC" id="ex-c3">三、各层建模详情（事实 / 事理 / 行动）</h2>
+
+<h3 data-page-node-id="BpDG4d94iGiAJVl7CQNcs6" id="ex-c3-1">3.1 <span data-page-node-id="7KOVkeBCLpfu3NQNC0hSVy" class="tag t-fact">事实层</span>　业务里有什么</h3>
+
+<h4 data-page-node-id="jU6rI1wIPcYfDw89zzh2yg">3.1.1 业务需求</h4>
+<ul data-page-node-id="fBxUwIU9XMQMrlLr5zPpll">
+<li data-page-node-id="w3WsnpeA5t7AeseU5XmqYw">项目是唯一的根，所有计划最终挂在它下面；</li>
+<li data-page-node-id="PsaCceoICQFJsJsrpgwrFz">四类计划是同一类东西——都有金额、日期、状态，共用一套字段定义；</li>
+<li data-page-node-id="D6onGVisTdjsnFKQuLUiET">事件只增不改，记录变化过程；账（计划）与流水（事件）分离；</li>
+<li data-page-node-id="45xhFiBHaslN485Me3CEoo">三类凭证各自只能挂到对应计划：合同→签约，验收报告→验收，收款凭证→首付或尾款（可多份）；</li>
+<li data-page-node-id="oDwrVDM339KtfwwJrIxUi1">首付与尾款在源表里是两组列，但业务上是同一个概念，字段定义只写一遍。</li>
+</ul>
+
+<h4 data-page-node-id="wiFo8QFm5sD60BhJJrhkve">3.1.2 建模决策</h4>
+<table data-page-node-id="4cyerlxlvOLBJR15dxoDPn">
+<tbody data-page-node-id="nrlDbdiDdOqBKz7D32dPrW">
+<tr data-page-node-id="N1UBHTWLzS8PYA9wn5EqKx"><th data-page-node-id="W4mXIuzdPvHMBk2cv60nHc" style="width:26%">决策</th><th data-page-node-id="5T6vpx5puCqOd1y0jFw1fZ" style="width:74%">本体里的写法与理由</th></tr>
+<tr data-page-node-id="uFJl13ZNXdnoMUDNmdV7W7"><td data-page-node-id="3GzaYHhIHIrJUq1EIxSzFk">一条归属关系复用四次</td><td data-page-node-id="vKA8XMPLub6W9E2NB8PvOe"><code data-page-node-id="PaoAPdRp2uSL1MVWl9NRsp" data-pnid-children="SHiPSA0EuRyAVHqJTyPtAZ">:belongsToProject</code> 的 domain 是 <code data-page-node-id="atUuwxSOGDZYhnED9pMGm3" data-pnid-children="t3Jvc3oV8zLnQcb9KQyu6h">:Plan</code>，四类计划共用。加第五类计划不必改四处</td></tr>
+<tr data-page-node-id="XAHaRQiCYnfyihQgDcvrEZ"><td data-page-node-id="xtrWKBhQJmcCAa7O6CGxdC">账与流水分离</td><td data-page-node-id="flsusAoOSJ5qItJafUpWDf"><code data-page-node-id="JvDDmFKYs18WJ0GriCX6SX" data-pnid-children="9CTS4vBUHsRlEgf4cSfqNY">:evolvedBy</code> 从计划指向事件，<code data-page-node-id="FQ1IdGWFJvT7Dtz0nRGyiz" data-pnid-children="5MVqUl64Shnyto1Z8v7ewv">:triggersNext</code> 从事件指向下一计划</td></tr>
+<tr data-page-node-id="gJBtzIGhFUnfNDjj3Rj5VV"><td data-page-node-id="fd1ipzAh49WlF0iG7Dg24a">凭证可打开</td><td data-page-node-id="7SHIKV7YlTGyjT2ZhfGPXu"><code data-page-node-id="JuHqxfMc8ED83sCUte18aU" data-pnid-children="TzYyHBGeEer3pdgx5FVfa6">:docFileRef</code>（xsd:anyURI）+ <code data-page-node-id="2aNrGT20OabfbJ1uAJaAC7" data-pnid-children="2abpBG9D2CP1Y1alGIVXWk">:docMediaType</code>（标准 MIME）+ 上传人；缺任一项视为凭证不存在</td></tr>
+<tr data-page-node-id="TiEpA0n4jzEAYlytHF82rU"><td data-page-node-id="VWDPqgO1kkp5viWiRt4Rb1">首付 / 尾款同构</td><td data-page-node-id="1rgfdljOtTWJgCd8cyD3in">收款五个字段的 domain 收窄为"首付 ∪ 尾款"的匿名并集，不挂在 <code data-page-node-id="8Z6BXzwFEa73tPubTlRkuV" data-pnid-children="knGsfZ861tswXbda9xRns1">:Plan</code> 上，避免签约 / 验收计划也出现收款字段</td></tr>
+</tbody>
+</table>
+
+<h4 data-page-node-id="UnFSrUjcZd9vFgeDAQGbVz">3.1.3 建模代码（对照 §1–§3）</h4>
+<pre data-page-node-id="ekcfqLV56DScBNFpfbFyL4"><code data-page-node-id="Y7F2rbs8Bq9MLThmVhVEhK" data-pnid-children="O7rHfnqHNItcvYUHfDRXGQ">@prefix :    &lt;http://example.org/pmg#&gt; .
+@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix rdfs:&lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+# 类层级：四类计划共用上位类 :Plan
+:Project a owl:Class ; rdfs:subClassOf :Entity ;
+    rdfs:label "项目"@zh .
+:Plan    a owl:Class ; rdfs:subClassOf :Entity ;
+    rdfs:label "计划"@zh .
+:ContractPlan     a owl:Class ; rdfs:subClassOf :Plan ; rdfs:label "签约计划"@zh .
+:DownPaymentPlan  a owl:Class ; rdfs:subClassOf :Plan ; rdfs:label "首付计划"@zh .
+:AcceptancePlan   a owl:Class ; rdfs:subClassOf :Plan ; rdfs:label "验收计划"@zh .
+:FinalPaymentPlan a owl:Class ; rdfs:subClassOf :Plan ; rdfs:label "尾款计划"@zh .
+
+# 对象属性：一条归属关系复用四次 + 逆属性
+:belongsToProject
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain :Plan ; rdfs:range :Project ;
+    rdfs:label "归属项目"@zh .
+:hasPlan a owl:ObjectProperty ;
+    owl:inverseOf :belongsToProject ; rdfs:label "项目下的计划"@zh .
+
+# 数据属性：首付 / 尾款共用，domain 收窄为匿名并集
+:paymentAmount
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :DownPaymentPlan :FinalPaymentPlan ) ] ;
+    rdfs:range  xsd:decimal ; rdfs:label "收款金额"@zh .</code></pre>
+
+<h4 data-page-node-id="O2BOP3ioaUd8F8KublNAQE">3.1.4 使用技术</h4>
+<table data-page-node-id="Quhv83BUIE5r42IB65u0t7">
+<tbody data-page-node-id="snuT9Dq76HJvlDHXAnGoSp">
+<tr data-page-node-id="7bUvkES6oPag6ohqtai7P3"><th data-page-node-id="dRronvHyv38qfGs70kMkLc" style="width:24%">技术</th><th data-page-node-id="IiBmkHfZaK50wB2QK5XAZ0" style="width:76%">在本例中的用法</th></tr>
+<tr data-page-node-id="40dlF9yvpcrKa4TOYp5WuG"><td data-page-node-id="Nh7jZYhjlE6BIWJlLJpC3o"><b data-page-node-id="uFl6dysEZPHr7CegGHxoZ9">OWL 2 Class</b></td><td data-page-node-id="7uh6280MJXNXzFf3WPTJos"><code data-page-node-id="RKwtcEFS1WPljx5z9GATeH" data-pnid-children="sHO4HuzimTflBo6vLGfHrH">rdfs:subClassOf</code> 建层级；<code data-page-node-id="GVkqdDdAYVYO9LPoOvq576" data-pnid-children="4oViEiHNvzypxxjmBLbvYB">:Plan</code> 作抽象上位类（OWL 无抽象类语法，靠注释约定不直接实例化）</td></tr>
+<tr data-page-node-id="CoDaCIMUbUBHA28yv7trbf"><td data-page-node-id="hgA5y48LEpjgcMcKPFWU8A"><b data-page-node-id="ctCmN2qfvGZVnUkzcuyNXU">对象属性</b></td><td data-page-node-id="OaBlsriphuuNZvabxkHawY"><code data-page-node-id="ZItJRurLskDl4Ng5WfKUaj" data-pnid-children="AfCrdhhFht88AJxeSZWnyG">rdfs:domain</code> / <code data-page-node-id="JyQceGFfmCXd9kIVKd75qT" data-pnid-children="DL018Xp7jTAvsOsNoDeGXp">rdfs:range</code> 限定两端；<code data-page-node-id="L4n9sfcgUNK23KfXBvBkvj" data-pnid-children="Osnhp2gEzWrucNeopF69lU">owl:FunctionalProperty</code> 表达单值；<code data-page-node-id="OCIoaHYxXyFsCWiGPDEnwC" data-pnid-children="9VpSEdcDXdklMTXWqcaOJD">owl:inverseOf</code> 声明逆属性</td></tr>
+<tr data-page-node-id="5NjROaNoAqEit0n0BH4nl1"><td data-page-node-id="lQmuPSm9v4FsDxpP48eCB2"><b data-page-node-id="BHStS26ODSURxoTetR5YrD">匿名并集</b></td><td data-page-node-id="6zH8Huv88Jmoers5abPt6Z"><code data-page-node-id="8bUMomZ7pFoQWqc4G4w0Wt" data-pnid-children="FjCNfx30XH3kB8tEbJIJ6I">owl:unionOf ( :DownPaymentPlan :FinalPaymentPlan )</code> 作收款字段的 domain</td></tr>
+<tr data-page-node-id="qy2hO9fhFNfeAjMzGzrXSq"><td data-page-node-id="L7uBrYkSR5Vhmzix8Hm90s"><b data-page-node-id="RcVsktZ6vzemvNiMQnCS65">RDFS 标注 / Turtle</b></td><td data-page-node-id="4MiuOkIVH2GNHhC4HXHH8N">全中文 <code data-page-node-id="qbrCqAxW2BSkTj3vUQBK2X" data-pnid-children="t0ZVoWfHgee0RElqiBh1jF">rdfs:label</code>，Protégé 按 label 渲染；单文件自包含，无 <code data-page-node-id="mUEyZ0yIYRxIb8yL5fAfp4" data-pnid-children="Q8Uo3FmZcWZW8gqvd04s8v">owl:imports</code></td></tr>
+</tbody>
+</table>
+
+<h3 data-page-node-id="54df0IQbris9fjeh89b3F9" id="ex-c3-2">3.2 <span data-page-node-id="Olk0aqvmU30rN78rBL4jBR" class="tag t-reason">事理层</span>　什么算对</h3>
+
+<h4 data-page-node-id="I1F9KJho3lRdoBCfsrqjEL">3.2.1 业务需求</h4>
+<ul data-page-node-id="346B0bB60dLstxvVoGsnUm">
+<li data-page-node-id="B1dXaR3YiovpKovwbIUzgp"><b data-page-node-id="9JNOxsUA6RIFwFUqZk0E2f">状态取值</b>：项目阶段三态、收款状态三态、履约状态两态、项目类型两值，共 10 个取值；</li>
+<li data-page-node-id="XvQUyzL1Ci0i3kWOBS29J3"><b data-page-node-id="rKzPC6jZN91eLjLVxEbLU1">状态迁移</b>：全部允许的迁移只有 7 条，表外一律拒绝；"已收款改回未收款""已签约改成已作废"都不在表内；</li>
+<li data-page-node-id="tpqWMRFslEPyDJJzv67E5a"><b data-page-node-id="LJ4hGv1DLaY7t4xsZmFBUT">金额与日期</b>：签约金额&gt;0；首付 / 尾款 ≥0，30% / 70% 只是可覆盖默认值；一般项目验收金额&gt;0、委托项目可为 0；尾款日期 ≥ 验收日期；已收款必有日期；</li>
+<li data-page-node-id="uehk5YDE5NXfFP7cfQxcNi"><b data-page-node-id="cD8btyo4ZO7dTzpyyVVBIe">凭证与术语</b>：地址以 <code data-page-node-id="lgkNMcmZvnVBhBdyiFCHdT" data-pnid-children="yOhkHYXHJHIWHXvyHVb1Wx">file:</code> 或 <code data-page-node-id="KvUQBMbzfx4ICxCXf397qr" data-pnid-children="VdMgMtUs088fSGqT5gTxBc">http(s):</code> 开头、标准 MIME、打开失败要明确报错；同一字段的多种叫法统一到一个 IRI。</li>
+</ul>
+
+<div data-page-node-id="W5D0GB72kLfIGmEODizd7c" class="note crit">
+<b data-page-node-id="rmZjO8BnOoGMUmnFk8JUXZ">本层不判定"收够了没有"。</b>没有"应收金额"这个确定值——30% / 70% 只是默认值且可覆盖。没有分母，就不存在"收够了"的判定。看板只显示两笔各自的状态，由人判断。
+</div>
+
+<h4 data-page-node-id="LdDaZaaHzVJ7vYAlCAcmhX">3.2.2 建模决策</h4>
+<table data-page-node-id="OWu08PCWFXcWAyGw5pXxlc">
+<tbody data-page-node-id="ERpFnAbfaMNJ17QoJej63B">
+<tr data-page-node-id="i8d8BgPTmnZYphySj2bUBx"><th data-page-node-id="mQuUAY4YI0lYjo6qBmL6S6" style="width:24%">决策</th><th data-page-node-id="BvecPStXKuJz0gvAD8DSay" style="width:76%">为什么这样建</th></tr>
+<tr data-page-node-id="kSKRvBNu8mE1GGqSRPFDee"><td data-page-node-id="PUFggKfENyrwySPu2fsmPo"><b data-page-node-id="FiOAzkvD6F2BLu9hntFEkF">取值用个体不用字符串</b></td><td data-page-node-id="X3NjcMhOXAMfCwIi97DnRe">策略要写"只在商机阶段可作废"、迁移表要写"从哪到哪"。字符串只能比对文本，改一个字就静默失配，且无法被 SPARQL 当主体引用</td></tr>
+<tr data-page-node-id="FL3DYRpCBLdUUGFMcDnoMq"><td data-page-node-id="rJCygQaTYA9m2cIvKFW5OC"><b data-page-node-id="ArDAacCtBUFHdtYokYFb8L">迁移写成声明式表</b></td><td data-page-node-id="4Un2uEAY89eeDwlftCFD80">每条写 <code data-page-node-id="8FLdomcY6LoJ9x0Y2AUeHa" data-pnid-children="yhVR5y7VvvZxEipi1UEKM1">:appliesToProperty</code> + <code data-page-node-id="JgVD1QM4LQLQdfTYkGqf0j" data-pnid-children="DGrMvxCz2wnwqPrZCdARD9">:fromState</code> + <code data-page-node-id="cUspeRfX9JkTvvQsZWddZQ" data-pnid-children="EMP1CrAqdwKjjEKh1MaMSq">:toState</code> + <code data-page-node-id="9mdOyLfiEa9ehL8hXjw4AD" data-pnid-children="mv9Zlf4wBaW4fmA51bUu0k">:onAction</code>。<b data-page-node-id="Fp7Pnu8rJwKqZmvEFspSAD">不用 <code data-page-node-id="bI97CW0IhBABFaDiAGUXIJ" data-pnid-children="IRF8zdtlpkNe89ckdABFAO">owl:Restriction</code></b>：OWL 只能表达"当前值属于某集合"，表达不出"只能从某个值过来"</td></tr>
+<tr data-page-node-id="QcXBuADJikaknJ9aZ7GRb2"><td data-page-node-id="mTSh03NV9Vp0MO4v4taKdn"><b data-page-node-id="5Vm3wuLMNbQdL6IpZZIXQW">跨字段规则用 SHACL</b></td><td data-page-node-id="pesj6nbaNhE5Qh8uezrbVH">必填 / 类型 / 枚举用 <code data-page-node-id="kSLljAnnLCde38b0L1pvIe" data-pnid-children="YcxdfBQwjbbZ8H7Nk6EQ1l">sh:property</code>；"尾款日期 ≥ 验收日期""签约必须挂合同"用 <code data-page-node-id="lyo4vWJK9EMd1xhsglsCPF" data-pnid-children="PacjcqiuvEnoG5ZHJ70bOj">sh:sparql</code> 约束</td></tr>
+<tr data-page-node-id="okkFisM4geIwiiNpInAxzX"><td data-page-node-id="V4xd25cLsS7xPWRRFCYxIA"><b data-page-node-id="NU2BcAJeE37Vy5A7PjFDhm">别名进 SKOS altLabel</b></td><td data-page-node-id="rgCpnGQ34Ef1CFxBVFOhWo">物理列名必须收进来，否则映射时"查出来是空的但不报错"</td></tr>
+</tbody>
+</table>
+
+<h4 data-page-node-id="VWfg7m8TZ7lhZF117Xg6j5">3.2.3 建模代码（对照 §4–§7）</h4>
+<p data-page-node-id="CYgQbj4T7Rr0PmCc8nrPDa" class="cap">① 状态取值 —— 用 OWL 个体表达取值域</p>
+<pre data-page-node-id="pHVC7bo3i8guxCrnNcnw2B"><code data-page-node-id="C1BnziZAc2nWdIqpAXCO68" data-pnid-children="89yGabm3hKzhDfmge0AIn4">:stage-opportunity a owl:NamedIndividual, :ProjectStage ; rdfs:label "商机"@zh ;
+    rdfs:comment "只有意向、未签约。此时可作废，作废后不得再签"@zh .
+:stage-contracted  a owl:NamedIndividual, :ProjectStage ; rdfs:label "已签约"@zh .
+:stage-voided      a owl:NamedIndividual, :ProjectStage ; rdfs:label "已作废"@zh .
+:pay-unpaid  a owl:NamedIndividual, :PaymentStatus ; rdfs:label "未收款"@zh .
+:pay-partial a owl:NamedIndividual, :PaymentStatus ; rdfs:label "部分收款"@zh .
+:pay-paid    a owl:NamedIndividual, :PaymentStatus ; rdfs:label "已收款"@zh .</code></pre>
+
+<p data-page-node-id="OvW8BHiwBiTjYm2nf2dUrp" class="cap">② 迁移表 —— 七条覆盖全部允许的变化，表外一律拒绝</p>
+<pre data-page-node-id="siYTAh4pdhkO24UFi3itJV"><code data-page-node-id="Yhac8PafIWbzZbjxLxGPg7" data-pnid-children="N1PZQOAErS6H1IZ1keWfVy">:tr-opp-voided
+    a owl:NamedIndividual, :StateTransition ;
+    rdfs:label "商机 → 已作废"@zh ;
+    :appliesToProperty :projectStage ;
+    :fromState :stage-opportunity ;
+    :toState   :stage-voided ;
+    :onAction  :act-void-opportunity ;
+    rdfs:comment "唯一允许作废的迁移。已签约没有任何出口到作废"@zh .</code></pre>
+
+<p data-page-node-id="cBPNnF1gdoAsm5LNJRYM2P" class="cap">③ SHACL 形状 —— 凭证必须可打开</p>
+<pre data-page-node-id="bxhxtIOumCUEsDQ26GV0Tf"><code data-page-node-id="lPlygLRkf94SagWXy4ydyL" data-pnid-children="iV1OZYLnxbXhAWRbsZW0hd">:DocumentShape a :ValidationShape, sh:NodeShape ;
+    sh:targetClass :Document ;
+    sh:property [
+        sh:path :docFileRef ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:anyURI ; sh:pattern "^(file:|https?://)" ;
+        sh:message "凭证必须有可解析的文件地址，只有'已上传'等于打不开"@zh
+    ] ;
+    sh:property [
+        sh:path :docMediaType ; sh:minCount 1 ;
+        sh:pattern "^(application|text|image|audio|video)/" ;
+        sh:message "凭证必须声明媒体类型"@zh
+    ] .</code></pre>
+
+<p data-page-node-id="ZozCYv5iHuzlSQ5EcNBiRq" class="cap">④ SKOS 术语 —— 把多种叫法收到一个 IRI</p>
+<pre data-page-node-id="tkaQBlSfAC0i3onygyLGMj"><code data-page-node-id="aX1u4k68wZKiioh7HaaHJE" data-pnid-children="qXJBedKubP7FUd8xEpDGMc">:term-down-payment a :Term, skos:Concept ;
+    skos:inScheme :scheme-business ;
+    skos:prefLabel "首付计划"@zh ;
+    skos:altLabel "down_payment_plan"@en , "首付款"@zh , "first_pay_amt"@en ;
+    skos:exactMatch :DownPaymentPlan .</code></pre>
+
+<h4 data-page-node-id="LLkSvwkwu6wbD3UREgsWaz">3.2.4 使用技术</h4>
+<table data-page-node-id="dUplVFtizrJsfjHOHVPduh">
+<tbody data-page-node-id="40xroQGwcBc3fft2Dhjvro">
+<tr data-page-node-id="8ClVDi1j8OD41QNdBBqL0W"><th data-page-node-id="0auSBWwAEmutwjjBvuXsdi" style="width:24%">技术</th><th data-page-node-id="fgvnBEyjrb79M3FhxuAAns" style="width:76%">为什么选它</th></tr>
+<tr data-page-node-id="XC9tHvDhhFpBb7cqNPW5xI"><td data-page-node-id="VYHJLa1l5NAGmjQHAae7RL"><b data-page-node-id="Cj0Xh23fxqkKhXbJHBs7Wq">OWL NamedIndividual</b></td><td data-page-node-id="nzzjvYbAsjo6W1sOahJuzO">表达取值域。三个状态值域共用上位类，迁移表可统一声明取值域</td></tr>
+<tr data-page-node-id="Iwthhn1J2FzjezeYwI38BS"><td data-page-node-id="xcbfus0IWJqHkJIJV9eLxZ"><b data-page-node-id="sXnhe18sz91xZd6LXAzay5">声明式迁移表</b></td><td data-page-node-id="M4PdCIh4E891VFCrIO5dhi">用 OWL 对象属性写"从哪到哪、由哪个动作触发"，可被机器读取，也可被 SPARQL 查询</td></tr>
+<tr data-page-node-id="SpwbxKDsLvqw7uhk7KyLgv"><td data-page-node-id="pvyYeboLbV30auaLqj6kzF"><b data-page-node-id="B1gnBIyO7gOl7XmU7HPfuR">SHACL</b></td><td data-page-node-id="1zQzWlnaE8M2g0mrjeLfIG"><code data-page-node-id="GfaX3n28wDwXw1CqvkQyMW" data-pnid-children="b5Vr9n9lg7YQ1tBMzX7BSA">sh:targetClass</code> 圈对象、<code data-page-node-id="wDeXTfGJoRqXGP6NgzKgNm" data-pnid-children="XHYzEYXa7j1i7lpORfZdET">sh:property</code> 写字段约束；跨字段规则用 <code data-page-node-id="I7UHMQo11GQEB4NpOYcuOB" data-pnid-children="MgZosRNr78DwinkyezhwGa">sh:sparql</code></td></tr>
+<tr data-page-node-id="Qqj1TY3V953vQ7WHEfqCHU"><td data-page-node-id="nCIC8WFw1lLaItddv8O12b"><b data-page-node-id="FQwFLP0Wa4gTkyTvQTnVKy">SKOS / 不用 SWRL</b></td><td data-page-node-id="QIgE5HMViY7YCaZGCczgje">SKOS 做术语归一；三个派生项取消后没有跨实例推导需求，故不引入规则语言（见本节末注）</td></tr>
+</tbody>
+</table>
+
+<div data-page-node-id="LisgtgtWGwkE4Kr4kk7zV9" class="note warn">
+<b data-page-node-id="8D0sippdEw6g5rnjXckXhu">SHACL 形状在 Protégé 里只是带结构的个体，不会自动执行。</b>要真校验，须在写入链路接校验器（如 pyshacl / Jena shacl validate）；构建期与运行期各跑一次。本体负责把规则说清楚，不负责执行。
+</div>
+
+<h3 data-page-node-id="mXKlWzUdCUQYctCI29nRUU" id="ex-c3-3">3.3 <span data-page-node-id="OQg7oNxJBnWEnyJolXTIdA" class="tag t-act">行动层</span>　谁能做、凭什么</h3>
+
+<h4 data-page-node-id="nQPBxYnsiu99h5eK2IrptV">3.3.1 业务需求</h4>
+<p data-page-node-id="3MNT9c31ynJ5YTxg0VuPbH">三个角色：<b data-page-node-id="GOBkyTcSzRQbfFHfwDR1D7">项目负责人 A</b>（全流程经手）、<b data-page-node-id="ReCiGWZjxrWWB7ocVCKqtu">管理者 B</b>（只读，但可生成报告）、<b data-page-node-id="fviKTZTy8f8hj87eFEY7LG">出纳 C</b>（只管两笔收款）。权限圈定到<b data-page-node-id="zEGZAre0QhkfKDH003mDZl">类</b>而不是某一条记录；某条能不能改，执行时按归属再判一次。</p>
+<table data-page-node-id="bRaNLGx2KsZen6Gi5XCXCu">
+<tbody data-page-node-id="QfEVIwYZtT5yt75jGcKbjn">
+<tr data-page-node-id="MoGTryT5AALyletKpz6xTg"><th data-page-node-id="7TIyDsMLRrRq9yklA7l5yI" style="width:32%">决策点</th><th data-page-node-id="CfUl3RlB9OVaQykrsnoJl2" style="width:68%">真实业务口径</th></tr>
+<tr data-page-node-id="gKJkXFWUrZsGIqtKawBHbX"><td data-page-node-id="vbIMpavhj4owEebfIiQJyk">只读角色能否生成报告</td><td data-page-node-id="Ksz98z0RBqtph96JHK0Bh8"><b data-page-node-id="quTO98ItG34EeJfE1VOE2h">能</b>。报告是只读产出，判断标准是"改不改数据"，不是"像不像查询"</td></tr>
+<tr data-page-node-id="xrE3CXptwBrHHoQzrLzgUU"><td data-page-node-id="igv265ATJZ1duY5DCCmRf5">删除凭什么</td><td data-page-node-id="Ik4qNobn4AjYRaIoDhJvDH">A 可发起，但必须先给一次性授权码。<b data-page-node-id="6bmSde8LoGDBCT8kbjv16k">授权码是凭据，不是角色</b></td></tr>
+<tr data-page-node-id="aVkrTPMwujJzwYTuyIZhf7"><td data-page-node-id="k5wu484DGnOnw0UEeLcHHk">重复提交</td><td data-page-node-id="eZEULZ9tgP0GfTfIA0xTFp">每个写动作有幂等键，只引用业务键与入参，禁止引用时间戳；含时间戳的键等于没有键</td></tr>
+</tbody>
+</table>
+
+<h4 data-page-node-id="97vQH7A25ieRv8VRhQZgxp">3.3.2 建模决策</h4>
+<table data-page-node-id="4bKzV62Fa0GMFTeXF7IZXN">
+<tbody data-page-node-id="FUV4D2ZmcoQmjIokxsCXha">
+<tr data-page-node-id="xBl5Tq7tIyRtmpIJpsdiUQ"><th data-page-node-id="Jxh2cOPXoThWwnWgXAz3U5" style="width:28%">决策</th><th data-page-node-id="N9jt39vc0XmTBOripbpNdp" style="width:72%">为什么这样建</th></tr>
+<tr data-page-node-id="lHyAucGaclHyS4OA7suwBB"><td data-page-node-id="VxLZwRZczMYY40uJ8UDyrT"><b data-page-node-id="GhwVdLZ976UEzc3H3VWgmP">权限与契约分开</b></td><td data-page-node-id="VFdNw5zMMEgjKYBBZItegQ">动作会变、谁会变更频，动作契约里不写权限，权限集中在 ODRL 策略集</td></tr>
+<tr data-page-node-id="8Dkn8FB7y1WdCkOcosNfAj"><td data-page-node-id="55DLtF1VvQD25ANA1folS2"><b data-page-node-id="eHftDVAPQwtYkihAPe3PBw">授权写成义务（Duty）</b></td><td data-page-node-id="tWDBHErMUxPj23bb9xbyU4">"A 可以删"是长期授权，写 Permission；"这次请求带了码"是一次性凭据，写 Duty。两者生命周期不同</td></tr>
+<tr data-page-node-id="dlEZp0ya0bsNOLMXq7TH1l"><td data-page-node-id="ZFQfvKCAUjt4dbpV8HROiC"><b data-page-node-id="6uLw81Bp2dqzYN0EA9aH7j">个体多类型</b></td><td data-page-node-id="fw9SR5tmT5IAwkvsAUFcpa">动作声明 <code data-page-node-id="BDmFdRs5fKsqE0ZATW7L5h" data-pnid-children="AWONeAK5Wg7W6mIV4qhmXs">a :Action, odrl:Action</code>，角色声明 <code data-page-node-id="FcHLDjXFb32krx2JUKG0C1" data-pnid-children="Hgmc1HpPtwl75E9D9QCZyB">a :Role, odrl:Party</code>。ODRL 要求取值为个体；写子类会让同一个类在 Protégé 树里出现两遍</td></tr>
+<tr data-page-node-id="zetPkCjZ3JBPAO19FofDq6"><td data-page-node-id="fB4wIXNx6oxQlL6OKUOH1N"><b data-page-node-id="lPTL2k8osnopnFKTqyNBzg">幂等键模板</b></td><td data-page-node-id="FcEBMZIW8Sk19SFvD2qt8A"><code data-page-node-id="3iIHhsdrs2rjYF2BBChxqj" data-pnid-children="JFPdmMLbNFmJ9lLi3cDN2k">:idempotencyTemplate "{planId}:{date}:{amount}"</code>，只引用业务键与入参</td></tr>
+</tbody>
+</table>
+
+<h4 data-page-node-id="AmJ5nCoCitchgiUHvgus8E">3.3.3 建模代码（对照 §8–§9）</h4>
+<p data-page-node-id="TRwAIhAucks8KIfAx6BNJm" class="cap">① 角色个体 —— 同时是本地 Role 与 ODRL Party</p>
+<pre data-page-node-id="8kFj39qwB9P6zpxjo74m8R"><code data-page-node-id="TYeQ3TD2RhO3BT5o5m0RRl" data-pnid-children="f1iV8PtnaHUljmFvE6mIyM">:role-owner   a owl:NamedIndividual, :Role, odrl:Party ; rdfs:label "项目负责人（A）"@zh .
+:role-manager a owl:NamedIndividual, :Role, odrl:Party ; rdfs:label "管理者（B，只读）"@zh .
+:role-cashier a owl:NamedIndividual, :Role, odrl:Party ; rdfs:label "出纳（C，仅收款）"@zh .</code></pre>
+
+<p data-page-node-id="hEilTgZjivH2T1vGtDlY1u" class="cap">② ODRL 许可 —— 作废只能是商机阶段（角色对、阶段不对仍拒绝）</p>
+<pre data-page-node-id="iBXG3r3jq4nkci0qxFPAEV"><code data-page-node-id="NAMurqmW8l2CrEt1jl9DFf" data-pnid-children="zPfCnSHpDYEMDJ7nSUgxGD">:policy-role-matrix a :Policy, odrl:Set ;
+    rdfs:label "角色权限矩阵"@zh ;
+    odrl:permission :perm-owner-contract , :perm-owner-void , :perm-cashier-final , ... ;
+    odrl:prohibition :proh-manager-write , :proh-cashier-contract .
+
+:perm-owner-void a :Policy, odrl:Permission ;
+    odrl:assignee :role-owner ;
+    odrl:action   :act-void-opportunity ;
+    odrl:target   :Project ;
+    odrl:constraint [
+        a odrl:Constraint ;
+        odrl:leftOperand  :projectStage ;
+        odrl:operator     odrl:eq ;
+        odrl:rightOperand :stage-opportunity
+    ] .</code></pre>
+
+<p data-page-node-id="MJbG22quxp7WzRKTyFuUCE" class="cap">③ 动作契约 —— 一个动作写清七件事</p>
+<pre data-page-node-id="1f2Ig7tia0lV7ACb8KhJ5I"><code data-page-node-id="wT2trrYlEYAk9NcdWm2IKW" data-pnid-children="5PuHisXdv17pOh2mVID8pr">:act-create-contract-plan
+    a owl:NamedIndividual, :Action, odrl:Action ;
+    rdfs:label "签约立项"@zh ;
+    :appliesTo   :ContractPlan ;                       # 作用于谁
+    :hasParameter :p-project-no , :p-contract-amount ,  # 要什么参数
+                  :p-contract-date , :p-doc-file ;
+    :triggersTransition :tr-opp-contracted ;           # 改什么状态
+    :operationId "createContractPlan" ;                # 怎么调
+    :httpMethod  "POST" ;
+    :pathTemplate "/api/actions/create_contract_plan" ;
+    :idempotencyTemplate "{projectNo}:{contractDate}" ; # 重试凭什么不重复
+    :guardedBy :ContractCreationShape , :ProjectShape . # 执行前查什么</code></pre>
+
+<h4 data-page-node-id="VYXbzYwhQGKRkcT6lfk76Y">3.3.4 使用技术</h4>
+<table data-page-node-id="QmI48yHihLHCKzsim5T0NN">
+<tbody data-page-node-id="D5VL8D63mpxoWqylWG5GNb">
+<tr data-page-node-id="HCGXcpsLxpFbrWzJMTG7P3"><th data-page-node-id="UYDucKZdXqiL4HnFQsIk19" style="width:24%">技术</th><th data-page-node-id="O49wE2XkkqQl5UPwtz1GC6" style="width:76%">为什么选它</th></tr>
+<tr data-page-node-id="taXFQc7Xnqwp7ZJgI39CX9"><td data-page-node-id="pLkRdlV2zUDWjBKQdayrcJ"><b data-page-node-id="aVGBl3Cyj0iEF883txT5lx">ODRL 2.2</b></td><td data-page-node-id="AmFCdUxKcWyWbq2h5CJfJB"><code data-page-node-id="gnZYlQMzDiK0jonzn3NKyu" data-pnid-children="ucCXHZKaUlka5g3egjhW2G">odrl:Set</code> 装策略集；<code data-page-node-id="Tt6Iz5dHBKO2XLrBF9UL0R" data-pnid-children="F1biWevbE7KN465tjZRtX5">Permission</code> / <code data-page-node-id="c567JPeWATBvsDDcAj3acQ" data-pnid-children="uDUTTmnosXtXm2F7C3g1xS">Prohibition</code> / <code data-page-node-id="TFQC67NFFv5otT7rIEb2JQ" data-pnid-children="46I44caZjZccIw1wWOYMMZ">Duty</code> 区分许可、禁止与义务；<code data-page-node-id="DvIUIornq2Eoasq47RSaZR" data-pnid-children="z4U0AQu7EPmNJIRvwcLDj6">Constraint</code> 写执行闸门</td></tr>
+<tr data-page-node-id="lZM42j3ujgdCBrgiAbndhr"><td data-page-node-id="hbSTD0mDeArXvu2u5B7CA4"><b data-page-node-id="eSC1YFegdk3KdvJ6PKdbXL">个体多类型</b></td><td data-page-node-id="aCMk7tFbv3RHQTTMl3qUIy">动作 <code data-page-node-id="GOOU9CnCmaBaqbabczGcUn" data-pnid-children="8PShYz8JKmX9lgOtxbIN0f">a :Action, odrl:Action</code>，角色 <code data-page-node-id="aZhwbL3VIzrXLDE5Rh4YF8" data-pnid-children="NCgMNU5mvlfFJe1U0tCCv1">a :Role, odrl:Party</code>；满足 ODRL 取值要求，Protégé 树中不重复</td></tr>
+<tr data-page-node-id="7G7W5cEhUbKGGZw8Bul19A"><td data-page-node-id="DGrBAOyOZFKnVtAvfBk38l"><b data-page-node-id="Lb8btwYopdayQXYfdGU8c0">义务表达凭据</b></td><td data-page-node-id="sPBVnpjHmrMfGWOgvCi4Sy">授权码挂在 <code data-page-node-id="N2pOQTsiJQGvbviRB6qF8T" data-pnid-children="wrxduCsVvyfFgTL5n9ajCt">:duty-auth-code</code> 上，不挂在角色上——码不改变身份，只放行这一次</td></tr>
+<tr data-page-node-id="pUFI3iwGnaDKQZ7EtecQlz"><td data-page-node-id="joolICnCILR7QycKO60D4m"><b data-page-node-id="Kxzirn6POe3090r4BrPCH0">参数复用</b></td><td data-page-node-id="hkksY5M1Vnn8r0U2tMDAC4">多个动作指向同一参数个体（共 20 个），字段定义只维护一处</td></tr>
+</tbody>
+</table>
+
+<div data-page-node-id="mWqlajtWXU6QPFfOLLpiqM" class="note ok">
+<b data-page-node-id="YSax3xYL6gDWRaaRYBNf4k">授权与凭据分开写，是本层最值钱的一条。</b>"A 可以删"是长期授权；"这次请求带了码"是一次性凭据。写成同一个东西，安全模型就从"单次放行"退化成"永久提权"。
+</div>
+
+<h3 data-page-node-id="0DCZEpojel25J91MC4TKqC">3.4 三层贯通校验：用一条写操作检查接口</h3>
+<p data-page-node-id="AjAMOeTz3mJoh41FsdZ04B">以<b data-page-node-id="s3MP1AZk2n7MbeZuVZ1A9E">登记尾款收款（FR-07）</b>为例，看三层如何咬合：出纳发起 → 事理校验 → 事实写入 → 事理校验迁移 → 行动幂等。</p>
+<table data-page-node-id="qYN7htof72N6lZl03HZJ4E">
+<tbody data-page-node-id="BLAc7TmfqcUMpvxG6VhVVJ">
+<tr data-page-node-id="PPosAwC4iTtbUICv2ohLGt"><th data-page-node-id="1OqT3OitAr97w6cS7ZYrlt" style="width:8%">拍</th><th data-page-node-id="eJiTm8QzTfIeiMNTMbIFQt" style="width:14%">层</th><th data-page-node-id="Y2fqPfRkiiHi74u1v0zLx9" style="width:78%">发生什么</th></tr>
+<tr data-page-node-id="JvFA3k2U7T43puUgUV6eFx"><td data-page-node-id="EnjOXddHYFvBmQCUHGpOjp">1</td><td data-page-node-id="cN1EaUCySaSHQEcQtSZv9S"><span data-page-node-id="2xbl6l62sAjLp7LWXYGBcl" class="tag t-act">行动</span></td><td data-page-node-id="Sv1T7k0jOl1DLO0Ux10TRs">出纳 C 发起"登记尾款收款"；ODRL 许可 <code data-page-node-id="E0auDRJU2YnhfYkO7WgsQH" data-pnid-children="N9J1nHGUV1qyFXGtRu72Hw">:perm-cashier-final</code> 检查 assignee、action、target 三者匹配</td></tr>
+<tr data-page-node-id="DWVXEy8WqwusBekb8OHyuc"><td data-page-node-id="xfXx8yoauCtivGGHDUsLLq">2</td><td data-page-node-id="pJ0TFLHG9px1rmd8pQPbGW"><span data-page-node-id="uriG9086AG49gmiUT1CL6Y" class="tag t-reason">事理</span></td><td data-page-node-id="Yo8HUIa24O83L9IME6FxTM">先跑 <code data-page-node-id="r0eq11VyVRDbtomtizDkRT" data-pnid-children="SImfaGNuM69jH2plScAfVi">:FinalPaymentDateShape</code>：尾款日期 ≥ 同一项目的验收日期，不满足直接拒绝</td></tr>
+<tr data-page-node-id="2klDQTqiNWPuqRsxFOXhh5"><td data-page-node-id="sVzkAd4PPGj8CFqGMZyqmz">3</td><td data-page-node-id="hB15G8xKIZ3LuZz9rZcuCk"><span data-page-node-id="7q1F8muqoi7A41uY1cz0DN" class="tag t-fact">事实</span></td><td data-page-node-id="kmSsBC7pNeLBU88GqxW0ML">写入尾款计划的金额、日期、状态；挂收款凭证（地址 + 媒体类型 + 上传人）；追加一条不可改的事件</td></tr>
+<tr data-page-node-id="nGiRWCMBtYOvEHPE2c7np3"><td data-page-node-id="u1LDMKfTbl5GX9IWxLAebB">4</td><td data-page-node-id="Fs3DVONxJrJZx9bTujq1ww"><span data-page-node-id="B3StwbroG6iCgQCUCnQaut" class="tag t-reason">事理</span></td><td data-page-node-id="qmGLk6FXVea6MSToH05R1y">状态变化必须落在迁移表 T5 / T6 / T7 之内，表外变化拒绝写入</td></tr>
+<tr data-page-node-id="MEeaZReB7MYG4KXbEYFxn2"><td data-page-node-id="nGgBwCKlDDJZnIciOV31Az">5</td><td data-page-node-id="ibFyWCyyShpehBcTZ1fm2g"><span data-page-node-id="v6w2b2fNd6EpqC4TqRLjD9" class="tag t-act">行动</span></td><td data-page-node-id="zE8kmVZbjOZfIeIjxHbSfA">幂等键 <code data-page-node-id="I4XMWEW3BB3uJpC0qcFUS5" data-pnid-children="6VDqSLGZL58uKjxTPfKFjs">{planId}:{date}:{amount}</code> 保证同一次请求重复提交只生效一次</td></tr>
+</tbody>
+</table>
+
+<p data-page-node-id="TlQphzA8ht8Yd1ZuhhX5Tm"><b data-page-node-id="WWprxrQ2LOPCYwwwluAy5E">反例：把已收款改回未收款。</b>角色可能对、凭证可能齐全，但事理层的迁移表里<b data-page-node-id="XcbqNGxd6M5bG1uKyTIrhJ">不存在</b>这条边。规则写在迁移表里，改口径只改一条声明；写在动作代码里，改口径就要动代码——这正是分层建法的价值所在。</p>
+
+<div data-page-node-id="UrbDtp6JguMhfuBcLZZwUc" class="note crit">
+<b data-page-node-id="gy05cVjtk5DNCtyEB8gQMx">最后一条边界：本体只声明，不执行。</b>迁移表是声明不是执行器；SHACL 形状不会被 Protégé 自动跑；ODRL 策略不会被推理机自动执行。约束真正生效的前提，是写入链路里有一个执行段去读它们。把本体当成交付物就以为约束已经生效，是这套方法最容易被忽略的边界。
+</div>
+
+<hr data-page-node-id="kd4Aw5iCwJl0XJk9Q9RhFK">
+<p data-page-node-id="sPT4PbX2EvizCtkcaixoqJ" class="small">关于 SWRL 的说明：本例以"三层建模"口径组织，事理层的跨字段校验用 SHACL、不引入规则语言。现有本体 v3.1 另在建模期用两条 SWRL 规则推导"凭证归属项目""计划先后链"这类跨实例关系，结论显式导出为关系表，运行期只读表、不推理——这与本例"运行期不推理"的边界一致，属于建模期的补充手段，不改变三层划分。</p>
+<p data-page-node-id="SBejtLgLMIo5ewrGRaxGPR" class="small">本例提炼自《业务需求建模态方案设计》，业务口径以需求说明书 v2.0 为准；所有代码片段均可在 <code data-page-node-id="EpSqMShtY40VA0JUO9F2W5" data-pnid-children="R1Qi9a2ntZ8ACbRgXX1R98">pmg-ontology-layered.ttl</code> v3.1 中对照找到。</p>
+</div>
 
 </body></html>
