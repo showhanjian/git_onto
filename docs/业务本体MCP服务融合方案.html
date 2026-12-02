@@ -102,7 +102,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <div data-page-node-id="aSsoiH17jB1AworgcjiSZt" class="wrap" style="box-sizing:border-box;max-width:1080px;margin:0 auto">
 <h1 data-page-node-id="RqDIU6ArQIxaEC3LJGGk81" style="box-sizing:border-box;font-size:24px;font-weight:600;margin:0 0 6px">湖北建行业务本体 · MCP服务融合方案</h1>
 <div data-page-node-id="pIRqvU0sB3PT5wCLxwV2mG" class="ov">
-  <div data-page-node-id="99KzNpZTDYekKoaz5yYDG0" class="ov-h" style="font-size:20px">项目概述：</div>
+  <div data-page-node-id="99KzNpZTDYekKoaz5yYDG0" class="ov-h" style="font-size:20px">一、项目概述：</div>
   <div data-page-node-id="9ccxDVUOBr2CE0dvcYV2Lv" class="ov-grid">
     <div data-page-node-id="PLEQ5oQlY1GSrCQEyTh7uR" class="ov-card">
       <h3 data-page-node-id="CypiiRUTzr0oC7FrdpXKCc" style="font-size:16px"><span data-page-node-id="pMKWoHZFGWopcKWKxyOxEj" class="no">1</span>问题</h3>
@@ -110,7 +110,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
     </div>
     <div data-page-node-id="NNj0bWz5EdRpLPF8NHwBRb" class="ov-card c2">
       <h3 data-page-node-id="sDVBroqlEOoBmDV7cx0s0n" style="font-size:16px"><span data-page-node-id="6mcv98gzRHcpqEGIZWU9zO" class="no">2</span>思路</h3>
-      <p data-page-node-id="ESGBe9JK0FSqhR1qxj0iaP" style="font-size:14px;font-weight:700">模型基于上下文环境驱动，上下文即世界语料，所以将现实业务世界语义结构化治理，并基于此驱动AI理解业务，推广经验，提升效率。</p>
+      <p data-page-node-id="ESGBe9JK0FSqhR1qxj0iaP" style="font-size:14px;font-weight:700">模型基于上下文环境驱动，上下文即AI世界语料，所以将现实业务世界语义结构化治理，并基于此驱动AI理解业务，推广经验，提升效率。</p>
     </div>
     <div data-page-node-id="3L5vqD3p7petN2klu4OTTQ" class="ov-card c3">
       <h3 data-page-node-id="Jzrw2iMCGYXr8EAsQDzIHo" style="font-size:16px;font-weight:700"><span data-page-node-id="vKXuI4H3dzwoudWdF1tOx4" class="no">3</span>架构</h3>
@@ -123,11 +123,11 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
   </div>
 </div>
 
-<div data-page-node-id="lH49UiG2ASDWzR7Pzm4vGt" class="ov-h" style="border-left-color:var(--runb);color:var(--runt);font-size:20px">整体方案：</div>
+<div data-page-node-id="lH49UiG2ASDWzR7Pzm4vGt" class="ov-h" style="border-left-color:var(--runb);color:var(--runt);font-size:20px">二、整体方案：</div>
 <section data-page-node-id="OtzUGP3aBMBMJ54mCpNb8E" class="band host" style="box-sizing:border-box;border-radius:12px;padding:12px 14px;border:1px solid;font-size:12px;line-height:1.65;background:#f3f0ff;border-color:#7c6bd6;color:#3c3489">
   <div data-page-node-id="JDkouvX75X5WyiWdFtjyHG" class="h2" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">宿主Agent可选用任意框架 · MCP Client ，也可基于目前AgentScope高代码开发。</div>
   
-  <div data-page-node-id="NPCCcqmbxVeYfGCKIf9tVA" class="prims" style="box-sizing:border-box;background:rgba(255,255,255,.72);border:1px solid #3b82c4;border-radius:8px;padding:8px 11px;font-size:11px;line-height:1.7;margin-top:9px;border-color:#7c6bd6;color:#3c3489"><b data-page-node-id="KEVHRDtQLFRCk6F8zVMSHk" style="box-sizing:border-box;font-weight:600">MCP 暴露原语：</b><br data-page-node-id="GHHAUwT6XJHqMZwFUVCSUx"><b data-page-node-id="dHDbcgwd1Si2uQEBThIxsy" style="font-weight:600">tools</b> = 三个确定性能力入口（Context_Discover / Instances_Query / 单一 Action_Control执行通道）<br data-page-node-id="AiHuYIKigvUQDWC74BK5P3"><b data-page-node-id="8zkqRdHIYmrU9TdQBuYDJ5" style="font-weight:600">resources</b> = 静态语义底座（manifest 版本与一致性 / 命名空间 / 核心术语字典 / 策略摘要），会话开始低代价装载；三工具的语义、推理与契约统一由 GraphDB承载（RDF + 推理物化 + 向量索引 + 命名图）<br data-page-node-id="dy8gvNxSc5RuOVXhWd9mUJ"><b data-page-node-id="CrFIqcAXgXfwm1iCjEbaQD" style="font-weight:600">prompts</b> = 配套使用模板（非业务流程）：① 规范证据化回答&nbsp; ② 裁定解释（ODRL 依据与前置条件）③ 默认调用顺序提示</div>
+  <div data-page-node-id="NPCCcqmbxVeYfGCKIf9tVA" class="prims" style="box-sizing:border-box;background:rgba(255,255,255,.72);border:1px solid #3b82c4;border-radius:8px;padding:8px 11px;line-height:1.7;margin-top:9px;border-color:#7c6bd6;color:#3c3489"><b data-page-node-id="KEVHRDtQLFRCk6F8zVMSHk" style="box-sizing:border-box;font-weight:600">MCP 暴露原语：</b><br data-page-node-id="GHHAUwT6XJHqMZwFUVCSUx"><b data-page-node-id="dHDbcgwd1Si2uQEBThIxsy" style="font-weight:600">tools</b> = 三个确定性能力入口（Context_Discover / Instances_Query / 单一 Action_Control执行通道）<br data-page-node-id="AiHuYIKigvUQDWC74BK5P3"><b data-page-node-id="8zkqRdHIYmrU9TdQBuYDJ5" style="font-weight:600">resources</b> = 静态语义底座（manifest 版本与一致性 / 命名空间 / 核心术语字典 / 策略摘要），会话开始低代价装载；三工具的语义、推理与契约统一由 GraphDB承载（RDF + 推理物化 + 向量索引 + 命名图）<br data-page-node-id="dy8gvNxSc5RuOVXhWd9mUJ"><b data-page-node-id="CrFIqcAXgXfwm1iCjEbaQD" style="font-weight:600">prompts</b> = 配套使用模板（非业务流程）：① 规范证据化回答&nbsp; ② 裁定解释（ODRL 依据与前置条件）③ 默认调用顺序提示</div>
 </section>
 <div data-page-node-id="9mWTKEMDUzLucxAEzuIqvU" class="arrow" style="box-sizing:border-box;text-align:center;font-size:11.5px;color:#64748b;padding:6px 0;font-weight:700">↓　标准 MCP 协议</div>
 
@@ -201,7 +201,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 
 
 <div data-page-node-id="NTdXQpcuwBDjP0Ju9TMCUQ" class="tech">
-<h2 data-page-node-id="W1apr6qYzAvhQECA5uVJxg" style="font-size:20px">概要设计：</h2>
+<h2 data-page-node-id="W1apr6qYzAvhQECA5uVJxg" style="font-size:20px">三、概要设计：</h2>
 <p data-page-node-id="eUtT12QyM6bg0jnrrPyNDF" class="lead2" style="font-weight:700;color:#C55A11"><b data-page-node-id="XVxDSLnE2tLzIwbGPGQzYb" style="color:#000000">三个工具是同一份本体的三种场景投影"定义—解释"通道，其目的是为了支持连接 LLM（它擅长语义理解），及做确定性执行边界的校验与约束</b></p>
 
 
@@ -209,7 +209,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 
 
 
-<h3 data-page-node-id="EhTbacZ0FOwQLj5aHxyvCN" style="font-size:18px">一、业务本体模型 ttl 定义结构（LLM辅助+Protégé工具构建）</h3>
+<h3 data-page-node-id="EhTbacZ0FOwQLj5aHxyvCN" style="font-size:18px">1-业务本体模型 ttl 定义结构（LLM辅助+Protégé工具构建）</h3>
 <p data-page-node-id="qLPTvK8A5ExxEQQkIC4Bmz">一份 <code data-page-node-id="WBY8CiOBvcnt263S3kDAoG" data-pnid-children="LTBtMSvdINH6udTdCWAjRN">pmg-ontology-layered.ttl</code><code data-page-node-id="4JhpVw1xaFWpZUAVXKZnOE" data-pnid-children="VAgEC4H4e77hwFwA3uLcLH">owl:imports</code>。按"事实 / 事理 / 行动"三层组织，六类语义规范各归其位：</p>
 <table data-page-node-id="rJiEGEPRYTgfBt3bKAzdPa">
 <thead data-page-node-id="PcYcJXUeywXBjqqF2yn0T4"><tr data-page-node-id="lVUCB29yfx5g3lOCsB1BEa"><th data-page-node-id="la57iJLJXFTSpBnKs0Qq1T" style="width:10%">层</th><th data-page-node-id="A9ChGC6Hxs0b9DPfxsyaS8" style="width:22%">语义规范</th><th data-page-node-id="qNClHqqwpW5mNWX0ImfkBz" style="width:12%">构件</th><th data-page-node-id="KrkbtIFI9VGWHHEQ1AkmVD">在 ttl 里怎么定义</th></tr></thead>
@@ -224,7 +224,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </table>
 <p data-page-node-id="G1kjke8iixqKJtnYvNCWrO"><b data-page-node-id="ZgPLO962ItdlgT60PMVt2U">层间接口</b>：<code data-page-node-id="3ieBRbNd7MefJjgP8l46iU" data-pnid-children="RXZTMwbYW7D2uzYspJwY7o">:appliesTo</code>/<code data-page-node-id="dGBFYsG2VkwFSrodAxKEyt" data-pnid-children="5i5GoZsI1V5dVkkY4M0bZp">odrl:target</code>（行动→事实）、<code data-page-node-id="BF2WnTQbCUETM7eLeCGGG5" data-pnid-children="U3dsmn4YIn0cvZ6JrJk4NI">:guardedBy</code>/<code data-page-node-id="XuBvo7rrrRX0JRCXq6ndrv" data-pnid-children="9qqeF12MBtxtEgG2dsYdPx">:triggersTransition</code>（行动→事理）、<code data-page-node-id="FJWV28ICQ9HNb5la21l6ML" data-pnid-children="rqY8VKu4LwuM0jSl0588oE">sh:targetClass</code>（事理→事实）。51 个个体恰好分为事理层 17（10 取值 + 7 迁移）与行动层 34（3 角色 + 11 动作 + 20 参数）。</p>
 
-<h3 data-page-node-id="8rhKYrYaX9dz1aAbMormoC" style="font-size:18px">二、本体定义库结构（ttl 导入 GraphDB 后的承载结构）</h3>
+<h3 data-page-node-id="8rhKYrYaX9dz1aAbMormoC" style="font-size:18px">2-本体定义库结构（ttl 导入 GraphDB 后的承载结构）</h3>
 <p data-page-node-id="gBt7RP2WHEHjHTD2lyMFpy">导入是一次性的、可重复的动作：读一份 ttl，全量导入 GraphDB——RDF 三元组 + 装载期规则物化 + 向量索引 + 命名图分区。换业务时只需换 ttl 与映射源，重跑导入，库内结构约定不变。</p>
 <table data-page-node-id="s8E0cXGj65CdslxMiNxKst">
 <thead data-page-node-id="OP4Lg9VEE3MnNwdPEwoHAC"><tr data-page-node-id="IunekfsZz3wYmCVz1CMlJN"><th data-page-node-id="QCgFvTTwHqhF5776BEVfdN" style="width:20%">承载视图（均在 GraphDB）</th><th data-page-node-id="WyJ6lylTg3KBXo7TQZlCgV" style="width:12%">投影</th><th data-page-node-id="BdHkFp7CEGDmkauHWSJiWg" style="width:14%">服务工具</th><th data-page-node-id="mbWOYZLT6OstCDtOa9A3Gb">承载 ttl 里的什么</th></tr></thead>
@@ -247,7 +247,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </table>
 <div data-page-node-id="Qa7CIb0joApjUXMo02etDy" class="tn warn"><b data-page-node-id="zmBjS8cZmAhTOLKwqs8YmY">一致性闸门：</b>服务启动时校验 <code data-page-node-id="hhunsej7PkTy7SeJParHFt" data-pnid-children="25mYQnKwcz6cRFMMHS3v7G">manifest</code> 里 source_hash、全库 hash 与 .pie 规则集 hash 是否匹配，不一致即 fail-closed。ttl 改了、运行库没更新，是这类架构最典型的静默失效，必须在启动闸门拦住。<b data-page-node-id="UOMpYnU81999vHGCJbb3qr">运行库 ≠ 业务库</b>：这里只存定义，不存任何业务数据。</div>
 
-<h3 data-page-node-id="GTibEomNMDzt0kRwnEBEZj" style="font-size:18px">三、三个工具逐个说明（语义供给 / 实例查询 / 执行控制）</h3>
+<h3 data-page-node-id="GTibEomNMDzt0kRwnEBEZj" style="font-size:18px">3-三个工具逐个说明（语义供给 / 实例查询 / 执行控制）</h3>
 
 <h4 data-page-node-id="BkGYA7ALB4mgpPcQMOPafI" style="font-size:16px">T1语义供给 · Context_Discover(intent) → 三层语义上下文（事实 / 事理 / 行动）支持Agent理解和推理</h4>
 <table data-page-node-id="XKMz3IrtJuvmauiQvuWz4c">
@@ -285,7 +285,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </table>
 <div data-page-node-id="lYzfh2owy9Gjr6ZpqYO4Pg" class="tn crit"><b data-page-node-id="fpHGRPmjgwtQryEWd6iEAL">事务边界（本期不展开）：</b><code data-page-node-id="7EzVRL11Oq1WFgPUoEo6IX" data-pnid-children="rI0v3KcmukxBbQtT2bSXZZ">ContractCreationShape</code> 管不到后端。</div>
 
-<h3 data-page-node-id="siavqJ2G9FIvVzPAZ8MAfr" style="font-size:18px">四、标准化通用化的三个支点</h3>
+<h3 data-page-node-id="siavqJ2G9FIvVzPAZ8MAfr" style="font-size:18px">4-标准化通用化的三个支点</h3>
 <ol data-page-node-id="jYveoK8Bb0reTCpo2RuZiQ">
 <li data-page-node-id="Uniovsw4HY4LxNcvukKkfy"><b data-page-node-id="j3L02ymvgwU6PNtzy8MPLJ">定义库结构固定</b>：GraphDB 的模式与查询模板一旦定义，永不随业务改。换业务只换 ttl 和映射源，重跑导入生成定义库，三个工具一行代码不改——这是"通用"的技术保证。</li>
 <li data-page-node-id="FpRocZLomOzkpmzQGuvoFr"><b data-page-node-id="1mSbijJ6pdhA0sc00aghU8">本体即唯一权威源</b>：规则改一处（如作废时机），重跑导入后 T3 行为立刻变；SWRL 改动重跑 .pie 转换，GraphDB 物化关系随之更新——ttl 仍是单一权威源。不存在"代码里还有一份规则"的漂移。</li>
