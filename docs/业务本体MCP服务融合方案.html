@@ -147,7 +147,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </head>
 <body data-page-node-id="BS1gzWA4TKmHqqMzNFiPrG" pingfang="" sc","microsoft="" yahei","segoe="" ui",sans-serif;-webkit-font-smoothing:antialiased"="" style="box-sizing:border-box;margin:0;padding:26px 20px 36px;background:#fff;color:#1f2937;font-family:;-webkit-font-smoothing:antialiased">
 <div data-page-node-id="aSsoiH17jB1AworgcjiSZt" class="wrap" style="box-sizing:border-box;max-width:1080px;margin:0 auto">
-<h1 data-page-node-id="RqDIU6ArQIxaEC3LJGGk81" style="box-sizing:border-box;font-size:24px;font-weight:600;margin:0 0 6px">湖北建行业务本体 · MCP服务融合方案</h1>
+<h1 data-page-node-id="RqDIU6ArQIxaEC3LJGGk81" style="box-sizing:border-box;font-size:24px;font-weight:600;margin:0 0 6px">业务本体 · MCP服务融合方案</h1>
 <div data-page-node-id="pIRqvU0sB3PT5wCLxwV2mG" class="ov">
   <div data-page-node-id="99KzNpZTDYekKoaz5yYDG0" class="ov-h" style="font-size:20px">一、项目概述：</div>
   <div data-page-node-id="9ccxDVUOBr2CE0dvcYV2Lv" class="ov-grid">
@@ -344,7 +344,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <div data-page-node-id="DGsVgEcIkbwFJpd5itD8wJ" class="appx">
 <header data-page-node-id="MHfsHVfmx1TzwiBYmhYvfD">
 
-<h1 data-page-node-id="KD756fOYTB3TZMzH2u5qoi">四、本体建模示例 —— 项目交付管理<br data-page-node-id="0ZKG2BVWucvkq7qfoUhyT1"><span data-page-node-id="lw9vU57kmTMOnfevUtuZD1" style="font-size:13px;font-weight:500;color:var(--muted)">业务需求概要 → 三层划分应对问题 → 各层建模详情</span></h1>
+<h1 data-page-node-id="KD756fOYTB3TZMzH2u5qoi">四、RDF/OWL本体建模学习示例 —— 项目交付管理<br data-page-node-id="0ZKG2BVWucvkq7qfoUhyT1"></h1>
 
 </header>
 
@@ -352,19 +352,16 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 
 
 
-<h2 data-page-node-id="KX7It4eN4XR4lvxAChd9HX" id="ex-c1">1、业务需求概要（什么场景，解决什么问题）</h2>
+<h2 data-page-node-id="KX7It4eN4XR4lvxAChd9HX" id="ex-c1" style="font-size:18px">1、业务需求概要（什么场景，解决什么问题）</h2>
 
-<h3 data-page-node-id="H547AXpwLnR0QRvhu44gwe">1.1 场景一句话</h3>
-<p data-page-node-id="k6RayNBtydF8iwlloWhjso"><b data-page-node-id="SmAei5voSStG7nGLGI3Jjv">项目管理是对项目商机、签约、首付款、验收、尾款、结项，整个业务流程的描述，实现对项目各维度状态的分析统计，并根据情况触发相关行动计划，跟踪改变状态</b></p>
+<h3 data-page-node-id="H547AXpwLnR0QRvhu44gwe" style="font-size:16px">1.1 场景一句话</h3>
+<p data-page-node-id="k6RayNBtydF8iwlloWhjso"><b data-page-node-id="SmAei5voSStG7nGLGI3Jjv">项目管理是对项目商机、签约、首付款、验收、尾款、结项，整个业务流程的描述，实现对项目各维度状态的分析统计，并根据情况触发相关行动工具，改变状态及触发下步流程。</b></p>
 
-<pre data-page-node-id="saGPI4l6cEcQFwWY5WZfNx" data-pnid-children="paLmcOplK1c5SpYuRhDFgS">商机 ──签约立项──→ 已签约 ──完成签约──→ 首付计划 ──验收──→ 尾款计划
+<pre data-page-node-id="saGPI4l6cEcQFwWY5WZfNx" data-pnid-children="paLmcOplK1c5SpYuRhDFgS" style="white-space:pre-wrap">商机 ──签约立项──→ 已签约 ──完成签约──→ 首付计划 ──验收──→ 尾款计划
  │                     │                   │
- └──作废──→ 已作废      └──挂合同            └──挂收款凭证 / 验收报告
+ └──作废──→ 已作废      └──挂合同            └──挂收款凭证 / 验收报告</pre>
 
-例外一：作废只在商机阶段，理由必填；已签约项目没有通往作废的出口
-例外二：验收金额为 0 只在委托项目上合法，一般项目必须大于 0</pre>
 
-<p data-page-node-id="OF2YsWmH8xOlmM542pShnP"><b data-page-node-id="xZcc8Ym3yHHeMMx55u9MEa">明确不做（建模时必须显式排除）</b>：派生毛利额、收款完成判定、可归档判定、定时报告；范围外还有审批流、催收对账、账龄逾期、应收额校验。<b data-page-node-id="QjGLsSwsEKYxOMavamznj6">没有"应收金额"这个确定值</b>——30% / 70% 只是可覆盖的默认值，因此不建"收完了没有"这个字段。</p>
 
 <div data-page-node-id="EwY56mvbKjyHBgjtj2Y47C" class="note crit">
 <b data-page-node-id="wQzJtGINBjJSU9rkOQVq61">边界不是省略，是决策。</b>需求说"不做"的东西，本体里不建类、不建字段、不建规则。把这些边界写进文档、不写进本体，才能避免后来有人凭"应该有"把它加回来。
@@ -377,7 +374,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 
 
 
-<h3 data-page-node-id="p1iJU5BY0rWcnde6hnIjEd">1.2 五个业务对象</h3>
+<h3 data-page-node-id="p1iJU5BY0rWcnde6hnIjEd" style="font-size:16px">1.2 五个业务对象</h3>
 <table data-page-node-id="SjIN0nmuNSkwDSgtKFcWPh">
 <tbody data-page-node-id="eBCdjGfArKmKlrXI9Rp1k9">
 <tr data-page-node-id="owrHsTCcSKfDpoyeDJxrqj"><th data-page-node-id="Ia2ZMml8X25OlkE2GcpN56" style="width:14%">对象</th><th data-page-node-id="JlimWhJkcMgUWZZKTxpJq9" style="width:30%">是什么</th><th data-page-node-id="Yr0nF7l0ilxo26wv9vABDE" style="width:26%">能不能改</th><th data-page-node-id="BqPHVXbVd0lIZrMMNY7D0B" style="width:30%">回答什么问题</th></tr>
@@ -389,12 +386,12 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </tbody>
 </table>
 
-<h3 data-page-node-id="bpneFh8FE73HaBjKztRwho">1.3 规模决定建模取向</h3>
-<p data-page-node-id="wHIi2uKPDF4QHsmre46LK2">约 <b data-page-node-id="ipIQYqd9MQM9bc96iCLnLt">50 个项目 / 年、200 笔计划、千级事件，一张台账约 21 列</b>。规模小，不需要分库分表或流程引擎；但正因为全在一张表里，<b data-page-node-id="2Lqv3w6KelAkmU2f7W0uW9">最常见的错误不是性能，而是"填错了但没人发现"</b>——所以本例把重心放在事理层（取值、迁移、校验）和行动层（谁能改、怎么留痕），而不是索引与分片。</p>
 
-<h2 data-page-node-id="fynDR8Q4WrBCU7EfUVrDb8" id="ex-c2">2、三层建模划分如何应对问题</h2>
 
-<h3 data-page-node-id="EH8qVBt3tGE5ahTISD5lJr">2.1 三层判别法</h3>
+
+<h2 data-page-node-id="fynDR8Q4WrBCU7EfUVrDb8" id="ex-c2" style="font-size:18px">2、三层建模划分如何应对问题</h2>
+
+<h3 data-page-node-id="EH8qVBt3tGE5ahTISD5lJr" style="font-size:16px">2.1 三层判别法</h3>
 <p data-page-node-id="OVBgEp4F3Ia85e31fkDnG4">三层不是按名词分类，而是按<b data-page-node-id="Bz7H0tDP6qBFbumnYOd0nA">"这句话在业务里起什么作用"</b>分类。一句话判别：</p>
 <table data-page-node-id="oxvAoTDUz5nP1S6RHqOOOi">
 <tbody data-page-node-id="7Voew6PHuHcWUB1J7OYtYK">
@@ -405,7 +402,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </tbody>
 </table>
 
-<h3 data-page-node-id="EMz8vggGdFSKbWF8oP8ER6">2.2 业务问题 → 层 → 落脚点</h3>
+<h3 data-page-node-id="EMz8vggGdFSKbWF8oP8ER6" style="font-size:16px">2.2 业务问题 → 层 → 落脚点</h3>
 <figure data-page-node-id="QsUVcXrK9MgTMBWTqZcbqy">
 <svg data-page-node-id="zpHuPc64nZC6q5e1HAEhxT" viewBox="0 0 1040 430" xmlns="http://www.w3.org/2000/svg">
 <g data-page-node-id="NYB7y0nT7g4e5Jh3Af0TdH" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
@@ -456,7 +453,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </tbody>
 </table>
 
-<h3 data-page-node-id="MYQHzS0QCbj07GGaWCReiO">2.3 为什么必须分开</h3>
+<h3 data-page-node-id="MYQHzS0QCbj07GGaWCReiO" style="font-size:16px">2.3 为什么必须分开</h3>
 <table data-page-node-id="XHfaltTmxn4LoufoE7fDoD">
 <tbody data-page-node-id="TVWT0Wdtf6b3IanQ2IHBnM">
 <tr data-page-node-id="qUCi1A9YfbGYsgEC8gFrK2"><th data-page-node-id="qDbl6QMOmHJwE8yh6TJ2Hz" style="width:24%">理由</th><th data-page-node-id="PeiGDe86H1YVmsT0IJ0XEN" style="width:76%">混在一起会怎样</th></tr>
@@ -470,7 +467,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <b data-page-node-id="AClZhZDHVG8pPu3A6D68Ov">分层的直接收益是能回答"这条规则改哪里"。</b>作废时机变了，去事理层的迁移表；出纳的收款权限变了，去行动层的许可；新增一类凭证，去事实层的类定义。三层各自只有一个改动点。
 </div>
 
-<h3 data-page-node-id="e43n75Mubs8XiHTNigg36W">2.4 层间接口（三层如何咬合）</h3>
+<h3 data-page-node-id="e43n75Mubs8XiHTNigg36W" style="font-size:16px">2.4 层间接口（三层如何咬合）</h3>
 <table data-page-node-id="fjruaZW0Ie4hBv5qApPq9B">
 <tbody data-page-node-id="QygzZ9REh48u8QHHoGYwTm">
 <tr data-page-node-id="8oGsjpXNdXzfAgvWVqgidj"><th data-page-node-id="L6xA0MOAFqHX04zitlLt2u" style="width:26%">接口</th><th data-page-node-id="kxnV9YZAsFvqryVtnd9jW2" style="width:20%">方向</th><th data-page-node-id="VnXNRFiiFPyu4t0FWkk5h8" style="width:54%">作用</th></tr>
@@ -482,9 +479,9 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </tbody>
 </table>
 
-<h2 data-page-node-id="MEmzbi6E3YjL0zFXHoEfoC" id="ex-c3">3、各层建模详情（事实 / 事理 / 行动）</h2>
+<h2 data-page-node-id="MEmzbi6E3YjL0zFXHoEfoC" id="ex-c3" style="font-size:18px">3、各层建模示例（事实 / 事理 / 行动）</h2>
 
-<h3 data-page-node-id="BpDG4d94iGiAJVl7CQNcs6" id="ex-c3-1">3.1 <span data-page-node-id="7KOVkeBCLpfu3NQNC0hSVy" class="tag t-fact">事实层</span>　业务里有什么</h3>
+<h3 data-page-node-id="BpDG4d94iGiAJVl7CQNcs6" id="ex-c3-1" style="font-size:16px">3.1 <span data-page-node-id="7KOVkeBCLpfu3NQNC0hSVy" class="tag t-fact" style="font-size:16px">事实层</span>　业务里有什么</h3>
 
 <h4 data-page-node-id="jU6rI1wIPcYfDw89zzh2yg">3.1.1 业务需求</h4>
 <ul data-page-node-id="fBxUwIU9XMQMrlLr5zPpll">
@@ -547,7 +544,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </tbody>
 </table>
 
-<h3 data-page-node-id="54df0IQbris9fjeh89b3F9" id="ex-c3-2">3.2 <span data-page-node-id="Olk0aqvmU30rN78rBL4jBR" class="tag t-reason">事理层</span>　什么算对</h3>
+<h3 data-page-node-id="54df0IQbris9fjeh89b3F9" id="ex-c3-2" style="font-size:16px">3.2 <span data-page-node-id="Olk0aqvmU30rN78rBL4jBR" class="tag t-reason" style="font-size:16px">事理层</span>　什么算对</h3>
 
 <h4 data-page-node-id="I1F9KJho3lRdoBCfsrqjEL">3.2.1 业务需求</h4>
 <ul data-page-node-id="346B0bB60dLstxvVoGsnUm">
@@ -628,7 +625,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <b data-page-node-id="8D0sippdEw6g5rnjXckXhu">SHACL 形状在 Protégé 里只是带结构的个体，不会自动执行。</b>要真校验，须在写入链路接校验器（如 pyshacl / Jena shacl validate）；构建期与运行期各跑一次。本体负责把规则说清楚，不负责执行。
 </div>
 
-<h3 data-page-node-id="mXKlWzUdCUQYctCI29nRUU" id="ex-c3-3">3.3 <span data-page-node-id="OQg7oNxJBnWEnyJolXTIdA" class="tag t-act">行动层</span>　谁能做、凭什么</h3>
+<h3 data-page-node-id="mXKlWzUdCUQYctCI29nRUU" id="ex-c3-3" style="font-size:16px">3.3 <span data-page-node-id="OQg7oNxJBnWEnyJolXTIdA" class="tag t-act" style="font-size:16px">行动层</span>　谁能做、凭什么</h3>
 
 <h4 data-page-node-id="nQPBxYnsiu99h5eK2IrptV">3.3.1 业务需求</h4>
 <p data-page-node-id="3MNT9c31ynJ5YTxg0VuPbH">三个角色：<b data-page-node-id="GOBkyTcSzRQbfFHfwDR1D7">项目负责人 A</b>（全流程经手）、<b data-page-node-id="ReCiGWZjxrWWB7ocVCKqtu">管理者 B</b>（只读，但可生成报告）、<b data-page-node-id="fviKTZTy8f8hj87eFEY7LG">出纳 C</b>（只管两笔收款）。权限圈定到<b data-page-node-id="zEGZAre0QhkfKDH003mDZl">类</b>而不是某一条记录；某条能不能改，执行时按归属再判一次。</p>
@@ -704,7 +701,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <b data-page-node-id="YSax3xYL6gDWRaaRYBNf4k">授权与凭据分开写，是本层最值钱的一条。</b>"A 可以删"是长期授权；"这次请求带了码"是一次性凭据。写成同一个东西，安全模型就从"单次放行"退化成"永久提权"。
 </div>
 
-<h3 data-page-node-id="0DCZEpojel25J91MC4TKqC">3.4 三层贯通校验：用一条写操作检查接口</h3>
+<h3 data-page-node-id="0DCZEpojel25J91MC4TKqC" style="font-size:16px">3.4 三层贯通校验：用一条写操作检查接口</h3>
 <p data-page-node-id="AjAMOeTz3mJoh41FsdZ04B">以<b data-page-node-id="s3MP1AZk2n7MbeZuVZ1A9E">登记尾款收款（FR-07）</b>为例，看三层如何咬合：出纳发起 → 事理校验 → 事实写入 → 事理校验迁移 → 行动幂等。</p>
 <table data-page-node-id="qYN7htof72N6lZl03HZJ4E">
 <tbody data-page-node-id="BLAc7TmfqcUMpvxG6VhVVJ">
@@ -719,13 +716,11 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 
 <p data-page-node-id="TlQphzA8ht8Yd1ZuhhX5Tm"><b data-page-node-id="WWprxrQ2LOPCYwwwluAy5E">反例：把已收款改回未收款。</b>角色可能对、凭证可能齐全，但事理层的迁移表里<b data-page-node-id="XcbqNGxd6M5bG1uKyTIrhJ">不存在</b>这条边。规则写在迁移表里，改口径只改一条声明；写在动作代码里，改口径就要动代码——这正是分层建法的价值所在。</p>
 
-<div data-page-node-id="UrbDtp6JguMhfuBcLZZwUc" class="note crit">
-<b data-page-node-id="gy05cVjtk5DNCtyEB8gQMx">最后一条边界：本体只声明，不执行。</b>迁移表是声明不是执行器；SHACL 形状不会被 Protégé 自动跑；ODRL 策略不会被推理机自动执行。约束真正生效的前提，是写入链路里有一个执行段去读它们。把本体当成交付物就以为约束已经生效，是这套方法最容易被忽略的边界。
-</div>
+
 
 <hr data-page-node-id="kd4Aw5iCwJl0XJk9Q9RhFK">
-<p data-page-node-id="sPT4PbX2EvizCtkcaixoqJ" class="small">关于 SWRL 的说明：本例以"三层建模"口径组织，事理层的跨字段校验用 SHACL、不引入规则语言。现有本体 v3.1 另在建模期用两条 SWRL 规则推导"凭证归属项目""计划先后链"这类跨实例关系，结论显式导出为关系表，运行期只读表、不推理——这与本例"运行期不推理"的边界一致，属于建模期的补充手段，不改变三层划分。</p>
-<p data-page-node-id="SBejtLgLMIo5ewrGRaxGPR" class="small">本例提炼自《业务需求建模态方案设计》，业务口径以需求说明书 v2.0 为准；所有代码片段均可在 <code data-page-node-id="EpSqMShtY40VA0JUO9F2W5" data-pnid-children="R1Qi9a2ntZ8ACbRgXX1R98">pmg-ontology-layered.ttl</code> v3.1 中对照找到。</p>
+
+
 </div>
 
 </body></html>
