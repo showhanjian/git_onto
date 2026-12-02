@@ -227,7 +227,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
   <div data-page-node-id="HHAny8usnvCcZMYfP6PnwN" class="panel build" style="box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:11.5px;line-height:1.7;background:#fdf4e3;border-color:#c98a1e;color:#854f0b">
     <h3 data-page-node-id="cwqkEqQELzlfqeyWviEL3S" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">建模态· 三个层面</h3>
     <div data-page-node-id="L1-rel" style="box-sizing:border-box;font-size:14px;font-weight:600;color:#854f0b;margin:8px 0 4px;border-left:3px solid #c98a1e;padding-left:8px">层面 1 · 运行态融合（投影支持三工具）</div>
-    <div data-page-node-id="hFa1FKkAL7coEu252IjFXj" class="rel" style="box-sizing:border-box;font-size:11px;opacity:.9;font-weight:700"><b data-page-node-id="hljZWnaCGfn0mpFpgxo7uX" style="font-weight:600">投影①</b> 符号索引供工具 1、<b data-page-node-id="NtrpM2K7DHHq0ofbCPqHEd" style="font-weight:600">投影②</b> OBDA 映射供工具 2、<b data-page-node-id="b3BJMRkKxjZcSMYeH2J7ab" style="font-weight:600">投影③</b> 行为契约供工具 3；投影①②③统一由 GraphDB 承载（命名图分区）。<b data-page-node-id="paDp5PZxNpJt2NAON0IB6n" style="font-weight:600"></b></div>
+    <div data-page-node-id="hFa1FKkAL7coEu252IjFXj" class="rel" style="box-sizing:border-box;font-size:11px;opacity:.9;font-weight:700"><b data-page-node-id="hljZWnaCGfn0mpFpgxo7uX" style="font-weight:600">投影①</b> 符号索引供工具 1、<b data-page-node-id="NtrpM2K7DHHq0ofbCPqHEd" style="font-weight:600">投影②</b> OBDA 映射供工具 2、<b data-page-node-id="b3BJMRkKxjZcSMYeH2J7ab" style="font-weight:600">投影③</b> 行为契约供工具 3；投影①②③统一由 GraphDB 承载（命名图分区）。</div>
     <div data-page-node-id="AcQNHuYI9tnqiQopqOBLZf" style="box-sizing:border-box;font-size:14px;font-weight:600;color:#854f0b;margin:8px 0 4px;border-left:3px solid #c98a1e;padding-left:8px">层面 2 · 语义规范（写入本体的 6 项）</div>
     <div data-page-node-id="lGnwy6RTG7z27c7nnurUbH" class="projmap" style="box-sizing:border-box;background:rgba(255,255,255,.66);border-radius:7px;padding:8px 10px;font-size:11px;line-height:1.8;margin-bottom:8px;font-weight:700">
       
@@ -357,17 +357,25 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <h2 data-page-node-id="KX7It4eN4XR4lvxAChd9HX" id="ex-c1">1、业务需求概要（什么场景，解决什么问题）</h2>
 
 <h3 data-page-node-id="H547AXpwLnR0QRvhu44gwe">1.1 场景一句话</h3>
-<p data-page-node-id="k6RayNBtydF8iwlloWhjso"><b data-page-node-id="SmAei5voSStG7nGLGI3Jjv">项目管理是对项目商机、签约、首付款、验收、尾款、结项，整个业务流程的描述，实现对项目各维度状态的分析统计，并根据情况触发相关行动计划，跟踪改变状态</b><b data-page-node-id="VF0e0Wp17LC4NNbm5FRytJ"></b></p>
+<p data-page-node-id="k6RayNBtydF8iwlloWhjso"><b data-page-node-id="SmAei5voSStG7nGLGI3Jjv">项目管理是对项目商机、签约、首付款、验收、尾款、结项，整个业务流程的描述，实现对项目各维度状态的分析统计，并根据情况触发相关行动计划，跟踪改变状态</b></p>
+
+<pre data-page-node-id="saGPI4l6cEcQFwWY5WZfNx" data-pnid-children="paLmcOplK1c5SpYuRhDFgS">商机 ──签约立项──→ 已签约 ──完成签约──→ 首付计划 ──验收──→ 尾款计划
+ │                     │                   │
+ └──作废──→ 已作废      └──挂合同            └──挂收款凭证 / 验收报告
+
+例外一：作废只在商机阶段，理由必填；已签约项目没有通往作废的出口
+例外二：验收金额为 0 只在委托项目上合法，一般项目必须大于 0</pre>
+
+<p data-page-node-id="OF2YsWmH8xOlmM542pShnP"><b data-page-node-id="xZcc8Ym3yHHeMMx55u9MEa">明确不做（建模时必须显式排除）</b>：派生毛利额、收款完成判定、可归档判定、定时报告；范围外还有审批流、催收对账、账龄逾期、应收额校验。<b data-page-node-id="QjGLsSwsEKYxOMavamznj6">没有"应收金额"这个确定值</b>——30% / 70% 只是可覆盖的默认值，因此不建"收完了没有"这个字段。</p>
+
+<div data-page-node-id="EwY56mvbKjyHBgjtj2Y47C" class="note crit">
+<b data-page-node-id="wQzJtGINBjJSU9rkOQVq61">边界不是省略，是决策。</b>需求说"不做"的东西，本体里不建类、不建字段、不建规则。把这些边界写进文档、不写进本体，才能避免后来有人凭"应该有"把它加回来。
+</div>
 
 
-<table data-page-node-id="v38qDezBXQ3bLCkSNWHekI">
-<tbody data-page-node-id="rseQjWElFJDEgr2BVBFj8k">
-<tr data-page-node-id="CPEPIwwkJiiWYxD0GPXavC"></tr>
-<tr data-page-node-id="QwoaWKrX4cD3UWEbBfdE0f"></tr>
-<tr data-page-node-id="Gphep9DL5OqToilZc7RVI8"></tr>
-<tr data-page-node-id="P8GpHQtwCdozsr0mQjq2bv"></tr>
-</tbody>
-</table>
+
+
+
 
 
 
@@ -383,21 +391,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </tbody>
 </table>
 
-<h3 data-page-node-id="dmVLH8o0sigWJpMEJ21LBv">1.4 业务主线与边界</h3>
-<pre data-page-node-id="saGPI4l6cEcQFwWY5WZfNx" data-pnid-children="paLmcOplK1c5SpYuRhDFgS">商机 ──签约立项──→ 已签约 ──完成签约──→ 首付计划 ──验收──→ 尾款计划
- │                     │                   │
- └──作废──→ 已作废      └──挂合同            └──挂收款凭证 / 验收报告
-
-例外一：作废只在商机阶段，理由必填；已签约项目没有通往作废的出口
-例外二：验收金额为 0 只在委托项目上合法，一般项目必须大于 0</pre>
-
-<p data-page-node-id="OF2YsWmH8xOlmM542pShnP"><b data-page-node-id="xZcc8Ym3yHHeMMx55u9MEa">明确不做（建模时必须显式排除）</b>：派生毛利额、收款完成判定、可归档判定、定时报告；范围外还有审批流、催收对账、账龄逾期、应收额校验。<b data-page-node-id="QjGLsSwsEKYxOMavamznj6">没有"应收金额"这个确定值</b>——30% / 70% 只是可覆盖的默认值，因此不建"收完了没有"这个字段。</p>
-
-<div data-page-node-id="EwY56mvbKjyHBgjtj2Y47C" class="note crit">
-<b data-page-node-id="wQzJtGINBjJSU9rkOQVq61">边界不是省略，是决策。</b>需求说"不做"的东西，本体里不建类、不建字段、不建规则。把这些边界写进文档、不写进本体，才能避免后来有人凭"应该有"把它加回来。
-</div>
-
-<h3 data-page-node-id="bpneFh8FE73HaBjKztRwho">1.5 规模决定建模取向</h3>
+<h3 data-page-node-id="bpneFh8FE73HaBjKztRwho">1.3 规模决定建模取向</h3>
 <p data-page-node-id="wHIi2uKPDF4QHsmre46LK2">约 <b data-page-node-id="ipIQYqd9MQM9bc96iCLnLt">50 个项目 / 年、200 笔计划、千级事件，一张台账约 21 列</b>。规模小，不需要分库分表或流程引擎；但正因为全在一张表里，<b data-page-node-id="2Lqv3w6KelAkmU2f7W0uW9">最常见的错误不是性能，而是"填错了但没人发现"</b>——所以本例把重心放在事理层（取值、迁移、校验）和行动层（谁能改、怎么留痕），而不是索引与分片。</p>
 
 <h2 data-page-node-id="fynDR8Q4WrBCU7EfUVrDb8" id="ex-c2">2、三层建模划分如何应对问题</h2>
