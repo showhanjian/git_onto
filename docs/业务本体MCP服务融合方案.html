@@ -357,23 +357,21 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <h2 data-page-node-id="KX7It4eN4XR4lvxAChd9HX" id="ex-c1">1、业务需求概要（什么场景，解决什么问题）</h2>
 
 <h3 data-page-node-id="H547AXpwLnR0QRvhu44gwe">1.1 场景一句话</h3>
-<p data-page-node-id="k6RayNBtydF8iwlloWhjso"><b data-page-node-id="SmAei5voSStG7nGLGI3Jjv">一家给银行做科技项目交付的乙方，按「签约」和「验收」两个节点分两笔收钱</b>——签约收三成、验收收七成。业务上要管三件事：<b data-page-node-id="VF0e0Wp17LC4NNbm5FRytJ">什么时候该收、收了多少、这一步做完没有</b>。</p>
+<p data-page-node-id="k6RayNBtydF8iwlloWhjso"><b data-page-node-id="SmAei5voSStG7nGLGI3Jjv">项目管理是对项目商机、签约、首付款、验收、尾款、结项，整个业务流程的描述，实现对项目各维度状态的分析统计，并根据情况触发相关行动计划，跟踪改变状态</b><b data-page-node-id="VF0e0Wp17LC4NNbm5FRytJ"></b></p>
 
-<h3 data-page-node-id="vUU76Fcj3garXLBjBC2stp">1.2 要解决的三个问题</h3>
+
 <table data-page-node-id="v38qDezBXQ3bLCkSNWHekI">
 <tbody data-page-node-id="rseQjWElFJDEgr2BVBFj8k">
-<tr data-page-node-id="CPEPIwwkJiiWYxD0GPXavC"><th data-page-node-id="vE7Z9ogDEkdnFflZslhE4y" style="width:20%">业务问题</th><th data-page-node-id="4ELotoXatDkh6BX4vvI0vb" style="width:44%">业务上靠什么回答</th><th data-page-node-id="8eGrc7W1LCL64Ux92lWlem" style="width:36%">这份本体要提供的能力</th></tr>
-<tr data-page-node-id="QwoaWKrX4cD3UWEbBfdE0f"><td data-page-node-id="Br8SV2AEHfQbnPaQLdCxUN"><b data-page-node-id="UrAnKPBInvDGPE9xisesjv">什么时候该收</b></td><td data-page-node-id="dmXkkRlNkmAe5FXZnM2CN4">四类计划（签约 / 首付 / 验收 / 尾款）及其日期；事件触发下一步</td><td data-page-node-id="CJLSO2NPMzwndHigQXaUTj">把"计划"建成类，把触发关系建成可查询的对象属性</td></tr>
-<tr data-page-node-id="Gphep9DL5OqToilZc7RVI8"><td data-page-node-id="MeO1PKlV1cuNnBALzABXnZ"><b data-page-node-id="6wXdoJ9An5t9KLaKiqfeuS">收了多少</b></td><td data-page-node-id="YdrSGc9h8dU9jv9hDXrI7a">计划的金额与收款状态（未收 / 部分 / 已收）</td><td data-page-node-id="8B8H8BSR9PG4X5wtngQ0Ts">金额字段 + 状态取值个体，可汇总、可按状态筛选</td></tr>
-<tr data-page-node-id="P8GpHQtwCdozsr0mQjq2bv"><td data-page-node-id="FiaIYW7bS2UVwidweOiiFJ"><b data-page-node-id="ecpbCYQBdyKQz1MuS8ZWnH">这一步做完没有</b></td><td data-page-node-id="HcCTXmBhB0ExriLsW5ULGS">项目阶段、签约 / 验收状态，以及不可改的跟踪事件流水</td><td data-page-node-id="qknYd0HWBjGBvDD0YxItqF">状态迁移表约束"只能这么变"，事件流水记录"实际怎么变"</td></tr>
+<tr data-page-node-id="CPEPIwwkJiiWYxD0GPXavC"></tr>
+<tr data-page-node-id="QwoaWKrX4cD3UWEbBfdE0f"></tr>
+<tr data-page-node-id="Gphep9DL5OqToilZc7RVI8"></tr>
+<tr data-page-node-id="P8GpHQtwCdozsr0mQjq2bv"></tr>
 </tbody>
 </table>
 
-<div data-page-node-id="r8FXBcQlqHEGHoWri2PAfj" class="note">
-<b data-page-node-id="KrSbD3O4oY366vG8zkaw5q">账与流水必须分开。</b>计划记当前值，事件记变化过程——财务对账要流水，管理看板要账。一份数据同时担两个用途，最后两个都不准。这是本例建成"计划 / 跟踪事件"两个类、而不是一个大宽表的直接原因。
-</div>
 
-<h3 data-page-node-id="p1iJU5BY0rWcnde6hnIjEd">1.3 五个业务对象</h3>
+
+<h3 data-page-node-id="p1iJU5BY0rWcnde6hnIjEd">1.2 五个业务对象</h3>
 <table data-page-node-id="SjIN0nmuNSkwDSgtKFcWPh">
 <tbody data-page-node-id="eBCdjGfArKmKlrXI9Rp1k9">
 <tr data-page-node-id="owrHsTCcSKfDpoyeDJxrqj"><th data-page-node-id="Ia2ZMml8X25OlkE2GcpN56" style="width:14%">对象</th><th data-page-node-id="JlimWhJkcMgUWZZKTxpJq9" style="width:30%">是什么</th><th data-page-node-id="Yr0nF7l0ilxo26wv9vABDE" style="width:26%">能不能改</th><th data-page-node-id="BqPHVXbVd0lIZrMMNY7D0B" style="width:30%">回答什么问题</th></tr>
