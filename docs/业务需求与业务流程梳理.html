@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目交付收款管理 · 业务需求与业务流程梳理</title>
+<style>
+:root{--ink:#1f2328;--ink2:#57606a;--ink3:#888780;--line:#e3e7ed;--soft:#f6f8fa;--accent:#185FA5;--teal:#0F6E56;--amber:#854F0B;--red:#A32D2D}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.72}
+.wrap{max-width:1080px;margin:0 auto;padding:52px 32px 100px}
+header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:26px}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--ink2);text-transform:uppercase}
+h1{font-size:25px;margin:8px 0 10px;font-weight:600;line-height:1.35}
+.meta{font-size:13px;color:var(--ink2)}
+.meta b{color:var(--ink);font-weight:500;margin-left:4px}
+h2{font-size:19px;font-weight:600;margin:44px 0 10px;padding-left:10px;border-left:3px solid var(--accent)}
+h3{font-size:15.5px;font-weight:600;margin:28px 0 8px;color:#24292f}
+h4{font-size:13.5px;font-weight:600;margin:18px 0 6px;color:var(--ink2)}
+p{margin:10px 0}
+figure{margin:0 0 26px;width:min(1600px,calc(100vw - 24px));margin-left:50%;transform:translateX(-50%)}
+figure svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fff}
+figcaption{font-size:12.5px;color:var(--ink2);margin-top:10px;text-align:center;line-height:1.65}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:12.8px}
+th{background:var(--soft);text-align:left;font-weight:600;padding:7px 9px;border:1px solid var(--line);vertical-align:top}
+td{padding:7px 9px;border:1px solid var(--line);vertical-align:top}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.2px;font-family:ui-monospace,Consolas,monospace}
+ul,ol{padding-left:22px;margin:10px 0}
+li{margin:5px 0}
+.small{font-size:12.6px;color:var(--ink2)}
+.note{border-left:3px solid var(--accent);background:#f2f7fc;padding:12px 15px;margin:16px 0;font-size:13.4px;border-radius:0 6px 6px 0}
+.note.crit{border-left-color:var(--red);background:#fcf3f3}
+.note.ok{border-left-color:var(--teal);background:#f0f9f5}
+.note.warn{border-left-color:var(--amber);background:#fdf8ef}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;white-space:nowrap;font-weight:500}
+.t-biz{background:#e8f0f9;color:#185FA5}
+.t-rule{background:#e6f5ef;color:#0F6E56}
+.t-ex{background:#fdf3e6;color:#854F0B}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 20px;margin:22px 0 8px;font-size:13px}
+.toc ol{margin:6px 0;padding-left:20px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid #cfd6df}
+.toc a:hover{color:var(--accent)}
+.yes{color:#0F6E56;font-weight:600}
+.no{color:#B4B2A9}
+.dim{color:#A32D2D;font-weight:600}
+</style></head><body><div class="wrap">
+
+<header>
+<div class="kicker">业务视角梳理 · 反向提取</div>
+<h1>项目交付收款管理<br><span style="font-size:18px;font-weight:500;color:#57606a">业务需求与业务流程梳理</span></h1>
+<div class="meta">版本<b>1.0</b>　·　2026-12-03　·　来源<b>业务需求建模态方案设计.html</b>　·　视角<b>纯业务，剥离本体建模与技术实现</b>　·　规模<b>50 个项目 / 年</b></div>
+</header>
+
+<div class="note">
+<b>本文性质。</b>从《业务需求建模态方案设计》反向梳理而成，只保留业务口径与业务过程，剔除 OWL / SHACL / ODRL / SKOS 等建模载体描述。源文档第 1 章为业务需求、第 2–3 章为建模映射，本文将其重新归类为「业务需求」与「业务流程」两大块，便于业务方评审、需求确认与后续流程配置。业务口径仍以源文档声明的<b>需求说明书 v2.0</b> 为准。
+</div>
+
+<div class="toc">
+<h3 style="margin:0 0 4px">目录</h3>
+<ol>
+<li><a href="#c1">1　业务概述</a></li>
+<li><a href="#c2">2　业务需求</a></li>
+<li><a href="#c3">3　业务流程</a></li>
+<li><a href="#c4">4　关键约束与风险提示</a></li>
+</ol>
+</div>
+
+<h2 id="c1">1　业务概述</h2>
+
+<h3>1.1 业务定位与目标</h3>
+
+<p><b>业务主体：</b>一家为银行提供科技项目交付服务的乙方。</p>
+<p><b>核心模式：</b>按「签约」和「验收」两个节点分两笔收款——<b>签约收 30%，验收收 70%</b>。</p>
+<p><b>管理目标：</b>管住三件事——<b>什么时候该收、收了多少、这一步做完没有</b>。</p>
+
+<h3>1.2 业务边界</h3>
+
+<table>
+<tbody>
+<tr><th style="width:20%">范围</th><th style="width:80%">内容</th></tr>
+<tr><td><span class="tag t-biz">范围内</span></td><td>项目全周期阶段管理、四类收款计划、跟踪事件流水、三类凭证举证、角色权限、收款登记、季度报告、查询看板</td></tr>
+<tr><td><span class="tag t-ex">明确不做</span></td><td>收款渠道（非资金系统）、客户信息（无客户实体）、发票（无发票实体）。缺此三项，催收、对账、账龄分析无法开展，属已知边界</td></tr>
+</tbody>
+</table>
+
+<h3>1.3 业务规模与特征</h3>
+
+<p>约 <b>50 个项目 / 年</b>、<b>200 笔计划</b>、<b>千级事件</b>，全部数据在一张台账中（约 21 列）。规模小决定了两点：</p>
+<ul>
+<li>不需要分库分表，不需要流程引擎；</li>
+<li>但需要严格字段约束——这类台账最常见的错误不是性能问题，而是「填错了但没人发现」。</li>
+</ul>
+
+<h3>1.4 三项关键业务纠正</h3>
+
+<div class="note ok">
+业务口径经需求说明书 v2.0 纠正后，直接改变了需求前提：<br>
+① <b>取消三个派生项</b>（毛利额 / 收款完成 / 可归档），因此无规则推理需求；<br>
+② <b>取消收款状态的「已作废」</b>，作废统一移到项目阶段；<br>
+③ <b>凭证必须能打开</b>（地址 + 媒体类型 + 上传人），而非「系统里有个文件名」。
+</div>
+
+<h2 id="c2">2　业务需求</h2>
+
+<h3>2.1 五个业务对象</h3>
+
+<table>
+<tbody>
+<tr><th style="width:14%">对象</th><th style="width:30%">是什么</th><th style="width:26%">能不能改</th><th style="width:30%">回答什么问题</th></tr>
+<tr><td><b>项目</b></td><td>交付工作的主体，商机 / 签约 / 验收 / 收款四阶段共用</td><td>可改（阶段、名称）</td><td>走到哪一步、还能不能作废</td></tr>
+<tr><td><b>计划</b></td><td>账：四类——签约 / 首付 / 验收 / 尾款</td><td><b>可改</b>，状态会走、金额可补记</td><td>该收的收了多少</td></tr>
+<tr><td><b>跟踪事件</b></td><td>流水：某时某计划发生了什么</td><td><b>不可改，只增</b></td><td>这笔钱什么时候到的、谁改的</td></tr>
+<tr><td><b>凭证</b></td><td>举证：合同 / 验收报告 / 收款凭证</td><td>可增，不建议删</td><td>凭什么说这笔成立</td></tr>
+<tr><td><b>动作</b></td><td>能对上述对象做什么、受谁管</td><td>随定义版本变</td><td>能不能改、改完变成什么</td></tr>
+</tbody>
+</table>
+
+<div class="note">
+<b>账与流水必须分开。</b>计划记当前值，事件记变化过程。财务对账要流水，管理看板要账；一份数据同时承担两个用途，最后两个都不准。
+</div>
+
+<h3>2.2 状态定义与迁移规则</h3>
+
+<h4>2.2.1 三组状态取值</h4>
+
+<table>
+<tbody>
+<tr><th style="width:18%">状态</th><th style="width:26%">取值</th><th style="width:56%">要点</th></tr>
+<tr><td>项目阶段</td><td>商机 / 已签约 / 已作废</td><td>只有一个方向；作废只能从商机出，已签约没有通往作废的边</td></tr>
+<tr><td>收款状态</td><td>未收款 / 部分收款 / 已收款</td><td>三态，无「已作废」；允许未收款直接到已收款（一次全额到账很常见）</td></tr>
+<tr><td>履约状态</td><td>进行中 / 已完成</td><td>签约与验收共用这一值域；取消态已删除</td></tr>
+</tbody>
+</table>
+
+<h4>2.2.2 七条允许的状态迁移</h4>
+
+<table>
+<tbody>
+<tr><th style="width:8%">#</th><th style="width:20%">属性</th><th style="width:32%">从 → 到</th><th style="width:40%">由哪个动作触发</th></tr>
+<tr><td>T1</td><td>项目阶段</td><td>商机 → 已签约</td><td>签约立项</td></tr>
+<tr><td>T2</td><td>项目阶段</td><td>商机 → 已作废</td><td>作废商机</td></tr>
+<tr><td>T3</td><td>签约状态</td><td>进行中 → 已完成</td><td>完成签约</td></tr>
+<tr><td>T4</td><td>验收状态</td><td>进行中 → 已完成</td><td>完成验收</td></tr>
+<tr><td>T5</td><td>收款状态</td><td>未收款 → 部分收款</td><td>登记首付 / 尾款收款</td></tr>
+<tr><td>T6</td><td>收款状态</td><td>部分收款 → 已收款</td><td>登记首付 / 尾款收款</td></tr>
+<tr><td>T7</td><td>收款状态</td><td>未收款 → 已收款</td><td>登记首付 / 尾款收款</td></tr>
+</tbody>
+</table>
+
+<div class="note crit">
+<b>全部允许的变化只有这七条，表外一律拒绝。</b>「已收款改回未收款」「已签约改成已作废」均不在表内。这条规则必须能被机器读取并执行，否则只是一句约定。
+</div>
+
+<h3>2.3 金额、日期、凭证、比例规则</h3>
+
+<table>
+<tbody>
+<tr><th style="width:20%">类别</th><th style="width:80%">真实业务口径</th></tr>
+<tr><td><b>金额</b></td><td>签约金额 &gt; 0；首付 / 尾款 ≥ 0，默认 30% / 70% 可覆盖；验收金额 ≥ 0，<b>一般项目必须 &gt; 0，委托项目可为 0</b></td></tr>
+<tr><td><b>日期</b></td><td>尾款日期 ≥ 同一项目的验收日期；首付默认签约日 + 1 月、尾款默认验收日 + 4 月（均可覆盖）；状态为已收款必须有收款日期</td></tr>
+<tr><td><b>凭证</b></td><td>合同只挂签约计划且 1 份；验收报告只挂验收计划且 1 份；收款凭证挂首付或尾款、可多份。每份必须有可解析的 <code>file:</code> / <code>http(s):</code> 地址、标准 MIME、名称与上传人，<b>打不开必须报错</b></td></tr>
+<tr><td><b>比例</b></td><td>30% / 70% 是填表建议，任何以「不等于 30%」为由拒绝保存的实现都是错的</td></tr>
+</tbody>
+</table>
+
+<div class="note crit">
+<b>本业务不判定「收够了没有」。</b>没有「应收金额」这个确定值——30% / 70% 只是默认值且可覆盖。没有分母，就不存在「收够了」的判定。看板只显示两笔各自的状态，由人判断；系统不回答「这个项目收完没有」。
+</div>
+
+<h3>2.4 十二项功能需求</h3>
+
+<table>
+<tbody>
+<tr><th style="width:10%">编号</th><th style="width:22%">需求</th><th style="width:38%">处理</th><th style="width:30%">关键判据</th></tr>
+<tr><td>FR-01</td><td>登记商机</td><td>建项目，阶段置商机，不建计划</td><td>阶段=商机；无签约计划</td></tr>
+<tr><td>FR-02</td><td>签约立项</td><td>阶段→已签约；建签约计划；挂合同；追加事件，<b>同一事务</b></td><td>缺合同则整笔回滚，不留半截数据</td></tr>
+<tr><td>FR-03</td><td>完成签约</td><td>签约状态→已完成；自动建首付计划</td><td>有且仅有一个首付计划；重复调用不重复生成</td></tr>
+<tr><td>FR-04</td><td>登记首付收款</td><td>更新金额 / 日期 / 状态；挂凭证；追加事件</td><td>状态变化在 T5–T7 之内；已收款必有日期</td></tr>
+<tr><td>FR-05</td><td>登记验收</td><td>建验收计划；挂验收报告</td><td>委托项目金额可为 0；实际上会日期不晚于验收日期</td></tr>
+<tr><td>FR-06</td><td>完成验收</td><td>验收状态→已完成；自动建尾款计划</td><td>无验收报告拒绝完成；重复调用不重复生成</td></tr>
+<tr><td>FR-07</td><td>登记尾款收款</td><td>同 FR-04，另校验日期</td><td>收款日期 ≥ 验收日期</td></tr>
+<tr><td>FR-08</td><td>作废商机</td><td>阶段 商机→已作废；写理由；追加事件</td><td>仅商机阶段；理由非空；此后不能再签约</td></tr>
+<tr><td>FR-09</td><td>凭证挂载</td><td>按类型挂到对应计划</td><td>地址与类型非空、可解析；打开失败明确报错</td></tr>
+<tr><td>FR-10</td><td>生成季度报告<br><span class="small">（按需）</span></td><td>人发起、指定期间、即时汇总</td><td>不改业务数据；同期间覆盖同一份；不自动分发；不含三个已取消派生项</td></tr>
+<tr><td>FR-11</td><td>删除记录</td><td>校验一次性授权码后删除，留痕</td><td>无码或码已用过即拒绝；用后立即失效</td></tr>
+<tr><td>FR-12</td><td>查询与看板</td><td>只读汇总与明细</td><td>能按项目看四个计划状态；无写操作</td></tr>
+</tbody>
+</table>
+
+<p class="small">说明：「自动生成」指系统按默认值建出下一笔计划，默认金额与日期都可人工覆盖；30% / 70% 是填表建议，不是校验红线。</p>
+
+<h3>2.5 角色与权限</h3>
+
+<p>三个角色：<b>项目负责人 A</b>（全流程经手）、<b>管理者 B</b>（只读，但可生成报告）、<b>出纳 C</b>（只管两笔收款）。权限圈定到<b>类</b>而不是某一条记录；某条能不能改，执行时按归属再判一次。</p>
+
+<table>
+<tbody>
+<tr><th style="width:34%">决策点</th><th style="width:66%">真实业务口径</th></tr>
+<tr><td>只读角色能否生成报告</td><td><b>能</b>。报告是只读产出，判断标准是「改不改数据」，不是「像不像查询」</td></tr>
+<tr><td>删除凭什么</td><td>A 可发起，但必须先给一次性授权码。<b>授权码是凭据，不是角色</b>——身份长期有效，凭据用完即废</td></tr>
+<tr><td>重复提交</td><td>每个写动作有幂等键，只引用业务键与入参，禁止引用时间戳；含时间戳的键等于没有键</td></tr>
+<tr><td>追溯与一致性</td><td>每次状态变化追加不可改事件；项目阶段与签约计划同事务；合同缺失整笔回滚</td></tr>
+</tbody>
+</table>
+
+<h3>2.6 非功能需求</h3>
+
+<table>
+<tbody>
+<tr><th style="width:30%">维度</th><th style="width:70%">要求</th></tr>
+<tr><td>规模</td><td>年 50 项目、约 200 计划、千级事件</td></tr>
+<tr><td>部署</td><td>单库单表，查询 1 秒内，单进程可运行</td></tr>
+<tr><td>可追溯</td><td>每次状态变化追加不可修改的事件；项目阶段与签约计划同事务</td></tr>
+<tr><td>一致性</td><td>合同缺失整笔回滚；凭证地址不可解析必须明确报错</td></tr>
+<tr><td>幂等</td><td>每个写动作有幂等键，只引用业务键与入参</td></tr>
+</tbody>
+</table>
+
+<h3>2.7 明确不做</h3>
+
+<p><b>已取消四项：</b>派生毛利额、收款完成判定、可归档判定、定时报告（FR-10 改为按需）。</p>
+<p><b>范围外四项：</b>审批流（无审批人 / 意见 / 时限）、催收对账（无客户 / 发票实体）、账龄逾期（收款日期单值，未分应收日与实收日）、应收额校验（无确定分母）。</p>
+
+<h2 id="c3">3　业务流程</h2>
+
+<h3>3.1 业务主干流程</h3>
+
+<figure>
+<svg viewBox="0 0 1600 510" xmlns="http://www.w3.org/2000/svg">
+<g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<text x="40" y="30" font-size="14" font-weight="600" fill="#1f2328">业务主干：商机 → 签约 → 首付 → 验收 → 尾款（五阶段，两个例外出口）</text>
+<text x="40" y="50" font-size="11" fill="#888780">每阶段列出触发动作、产出物与关键约束；箭头标注推动阶段前进的动作</text>
+
+<g fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8">
+<rect x="40" y="80" width="230" height="260" rx="8"/>
+<rect x="362" y="80" width="230" height="260" rx="8"/>
+<rect x="684" y="80" width="230" height="260" rx="8"/>
+<rect x="1006" y="80" width="230" height="260" rx="8"/>
+<rect x="1328" y="80" width="230" height="260" rx="8"/>
+</g>
+<g font-size="11" fill="#0C447C">
+<text x="54" y="108" font-size="14" font-weight="600" fill="#042C53">① 商机阶段</text>
+<text x="54" y="148">动作：登记商机 FR-01</text>
+<text x="54" y="172">产出：项目（阶段=商机）</text>
+<text x="54" y="196">不建任何计划</text>
+<text x="54" y="220">出口：签约 / 作废</text>
+
+<text x="376" y="108" font-size="14" font-weight="600" fill="#042C53">② 签约阶段</text>
+<text x="376" y="148">动作：签约立项 FR-02</text>
+<text x="376" y="172">产出：阶段→已签约</text>
+<text x="376" y="196">建签约计划＋合同 1 份</text>
+<text x="376" y="220">再：完成签约 FR-03</text>
+<text x="376" y="244">→ 自动建首付计划</text>
+
+<text x="698" y="108" font-size="14" font-weight="600" fill="#042C53">③ 首付阶段</text>
+<text x="698" y="148">FR-03 自动生成首付计划</text>
+<text x="698" y="172">动作：登记首付收款 FR-04</text>
+<text x="698" y="196">产出：金额/日期/状态</text>
+<text x="698" y="220">挂收款凭证（多份）</text>
+<text x="698" y="244">追加不可改事件</text>
+<text x="698" y="268">默认：签约日 + 1 月</text>
+
+<text x="1020" y="108" font-size="14" font-weight="600" fill="#042C53">④ 验收阶段</text>
+<text x="1020" y="148">动作：登记验收 FR-05</text>
+<text x="1020" y="172">产出：验收计划＋报告 1 份</text>
+<text x="1020" y="196">完成验收 FR-06</text>
+<text x="1020" y="220">→ 自动建尾款计划</text>
+<text x="1020" y="244">委托项目金额可为 0</text>
+
+<text x="1342" y="108" font-size="14" font-weight="600" fill="#042C53">⑤ 尾款阶段</text>
+<text x="1342" y="148">动作：登记尾款收款 FR-07</text>
+<text x="1342" y="172">产出：金额/日期/状态</text>
+<text x="1342" y="196">挂收款凭证（多份）</text>
+<text x="1342" y="220">追加不可改事件</text>
+<text x="1342" y="244">默认：验收日 + 4 月</text>
+</g>
+<g stroke="#185FA5" stroke-width="1.6" fill="none">
+<path d="M272 210 L360 210" marker-end="url(#ar)"/>
+<path d="M594 210 L682 210" marker-end="url(#ar)"/>
+<path d="M916 210 L1004 210" marker-end="url(#ar)"/>
+<path d="M1238 210 L1326 210" marker-end="url(#ar)"/>
+</g>
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#185FA5"/></marker></defs>
+<g font-size="10" fill="#185FA5" text-anchor="middle">
+<text x="316" y="200">签约立项</text>
+<text x="638" y="200">完成签约</text>
+<text x="960" y="200">登记验收</text>
+<text x="1282" y="200">完成验收</text>
+</g>
+
+<path d="M155 340 L155 398" stroke="#A32D2D" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#A32D2D"/></marker></defs>
+<rect x="40" y="400" width="230" height="52" rx="8" fill="#FCEDED" stroke="#A32D2D" stroke-width="0.8"/>
+<text x="155" y="424" font-size="13" font-weight="600" fill="#A32D2D" text-anchor="middle">已作废（终态）</text>
+<text x="155" y="442" font-size="10.5" fill="#A32D2D" text-anchor="middle">此后不能再签约</text>
+<g font-size="11" fill="#A32D2D">
+<text x="290" y="424">例外一：作废商机 FR-08 —— 仅商机阶段、理由必填；已签约项目没有通往作废的出口</text>
+</g>
+
+<rect x="40" y="472" width="1518" height="30" rx="6" fill="#f6f8fa" stroke="#e3e7ed" stroke-width="0.6"/>
+<text x="56" y="492" font-size="11.5" fill="#57606a">凭证挂载：合同 → 签约计划（1 份）｜验收报告 → 验收计划（1 份）｜收款凭证 → 首付 / 尾款计划（可多份）　·　例外二：验收金额 0 仅在委托项目合法，一般项目必须 &gt; 0</text>
+</g>
+</svg>
+<figcaption>图 1　业务主干流程与两个例外出口。每个阶段由特定动作推动，均需追加一条不可修改的跟踪事件。</figcaption>
+</figure>
+
+<h3>3.2 状态流转</h3>
+
+<figure>
+<svg viewBox="0 0 1200 430" xmlns="http://www.w3.org/2000/svg">
+<g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<text x="40" y="28" font-size="14" font-weight="600" fill="#1f2328">三组状态的合法流转（全部允许的变化仅 7 条，表外一律拒绝）</text>
+
+<g font-size="12" font-weight="600" fill="#57606a">
+<text x="40" y="72">项目阶段</text>
+<text x="40" y="202">收款状态</text>
+<text x="40" y="332">履约状态</text>
+</g>
+
+<g fill="#f2f7fc" stroke="#185FA5" stroke-width="0.9">
+<rect x="150" y="52" width="120" height="40" rx="20"/><rect x="470" y="52" width="120" height="40" rx="20"/><rect x="790" y="52" width="120" height="40" rx="20"/>
+</g>
+<g fill="#f0f9f5" stroke="#0F6E56" stroke-width="0.9">
+<rect x="150" y="182" width="120" height="40" rx="20"/><rect x="470" y="182" width="120" height="40" rx="20"/><rect x="790" y="182" width="120" height="40" rx="20"/>
+</g>
+<g fill="#fdf8ef" stroke="#854F0B" stroke-width="0.9">
+<rect x="150" y="312" width="120" height="40" rx="20"/><rect x="470" y="312" width="120" height="40" rx="20"/>
+</g>
+
+<g font-size="12" text-anchor="middle" font-weight="600">
+<text x="210" y="77" fill="#042C53">商机</text><text x="530" y="77" fill="#042C53">已签约</text><text x="850" y="77" fill="#042C53">已作废</text>
+<text x="210" y="207" fill="#04342C">未收款</text><text x="530" y="207" fill="#04342C">部分收款</text><text x="850" y="207" fill="#04342C">已收款</text>
+<text x="210" y="337" fill="#633806">进行中</text><text x="530" y="337" fill="#633806">已完成</text>
+</g>
+
+<g stroke-width="1.6" fill="none">
+<path d="M272 72 L466 72" stroke="#185FA5" marker-end="url(#a2)"/>
+<path d="M210 94 L210 132 L850 132 L850 94" stroke="#A32D2D" marker-end="url(#a3)"/>
+<path d="M272 202 L466 202" stroke="#0F6E56" marker-end="url(#a4)"/>
+<path d="M592 202 L786 202" stroke="#0F6E56" marker-end="url(#a4)"/>
+<path d="M210 224 L210 258 L850 258 L850 224" stroke="#0F6E56" marker-end="url(#a4)"/>
+<path d="M272 332 L466 332" stroke="#854F0B" marker-end="url(#a5)"/>
+</g>
+<defs>
+<marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#185FA5"/></marker>
+<marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#A32D2D"/></marker>
+<marker id="a4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0F6E56"/></marker>
+<marker id="a5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#854F0B"/></marker>
+</defs>
+
+<g font-size="10.5">
+<text x="369" y="66" fill="#185FA5" text-anchor="middle">T1 签约立项</text>
+<text x="530" y="127" fill="#A32D2D" text-anchor="middle">T2 作废商机（理由必填）</text>
+<text x="369" y="196" fill="#0F6E56" text-anchor="middle">T5</text>
+<text x="689" y="196" fill="#0F6E56" text-anchor="middle">T6</text>
+<text x="530" y="253" fill="#0F6E56" text-anchor="middle">T7 未收款 → 已收款（一次全额到账）</text>
+<text x="369" y="326" fill="#854F0B" text-anchor="middle">T3 完成签约 / T4 完成验收</text>
+</g>
+<g font-size="11" fill="#57606a">
+<text x="950" y="77">单向不可逆</text>
+<text x="950" y="207">无「已作废」态</text>
+<text x="950" y="337">取消态已删除</text>
+</g>
+<rect x="40" y="386" width="1120" height="30" rx="6" fill="#fcf3f3" stroke="#A32D2D" stroke-width="0.6"/>
+<text x="56" y="406" font-size="11.5" fill="#A32D2D">反例：已收款改回未收款、已签约改成已作废 —— 均不存在合法迁移边，写入前应比对前后值，不通过即拒绝并说明原因。</text>
+</g>
+</svg>
+<figcaption>图 2　三组状态机。取值与迁移是业务判定口径，看板只呈现状态，不判定「收完没有」。</figcaption>
+</figure>
+
+<h3>3.3 关键业务流程详解</h3>
+
+<table>
+<tbody>
+<tr><th style="width:6%">序</th><th style="width:18%">流程</th><th style="width:48%">步骤与产出</th><th style="width:28%">校验 / 拒绝条件</th></tr>
+<tr><td>1</td><td><b>商机登记</b><br><span class="small">FR-01</span></td><td>创建项目 → 阶段置「商机」 → 不建任何计划</td><td>阶段必须为商机；不得存在签约计划</td></tr>
+<tr><td>2</td><td><b>签约立项</b><br><span class="small">FR-02</span></td><td>项目阶段 商机→已签约 → 建签约计划 → 挂合同（1 份） → 追加事件；<b>同一事务</b></td><td>缺合同整笔回滚，不留半截数据</td></tr>
+<tr><td>3</td><td><b>完成签约</b><br><span class="small">FR-03</span></td><td>签约状态 进行中→已完成 → 自动建首付计划（默认签约日 + 1 月，可覆盖）</td><td>有且仅有一个首付计划；重复调用不重复生成</td></tr>
+<tr><td>4</td><td><b>首付收款</b><br><span class="small">FR-04</span></td><td>更新首付计划的金额 / 日期 / 状态 → 挂收款凭证 → 追加事件</td><td>状态变化限于 T5–T7；「已收款」必有收款日期</td></tr>
+<tr><td>5</td><td><b>登记验收</b><br><span class="small">FR-05</span></td><td>建验收计划 → 挂验收报告（1 份） → 追加事件</td><td>委托项目金额可为 0；实际上会日期不晚于验收日期</td></tr>
+<tr><td>6</td><td><b>完成验收</b><br><span class="small">FR-06</span></td><td>验收状态 进行中→已完成 → 自动建尾款计划（默认验收日 + 4 月，可覆盖）</td><td>无验收报告拒绝完成；重复调用不重复生成</td></tr>
+<tr><td>7</td><td><b>尾款收款</b><br><span class="small">FR-07</span></td><td>同首付收款，另校验日期 → 挂收款凭证 → 追加事件</td><td>收款日期 ≥ 验收日期；状态变化限于 T5–T7</td></tr>
+<tr><td>8</td><td><b>作废商机</b><br><span class="small">FR-08</span></td><td>项目阶段 商机→已作废 → 写作废理由 → 追加事件</td><td>仅商机阶段；理由非空；此后不能再签约</td></tr>
+<tr><td>9</td><td><b>凭证挂载</b><br><span class="small">FR-09</span></td><td>按类型挂到对应计划：合同→签约、验收报告→验收、收款凭证→首付/尾款</td><td>地址与类型非空、可解析；打开失败明确报错</td></tr>
+<tr><td>10</td><td><b>季度报告</b><br><span class="small">FR-10</span></td><td>人工发起 → 指定期间 → 即时汇总产出</td><td>不改业务数据；同期间覆盖同一份；不自动分发；不含已取消派生项</td></tr>
+<tr><td>11</td><td><b>删除记录</b><br><span class="small">FR-11</span></td><td>项目负责人 A 发起 → 校验一次性授权码 → 删除 → 留痕</td><td>无码或码已用过即拒绝；用后立即失效</td></tr>
+<tr><td>12</td><td><b>查询看板</b><br><span class="small">FR-12</span></td><td>只读汇总与明细，按项目查看四个计划状态</td><td>无写操作；不判定项目是否收完</td></tr>
+</tbody>
+</table>
+
+<h3>3.4 收款登记的执行顺序（以 FR-07 尾款为例）</h3>
+
+<figure>
+<svg viewBox="0 0 900 700" xmlns="http://www.w3.org/2000/svg">
+<g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<text x="40" y="28" font-size="14" font-weight="600" fill="#1f2328">登记尾款收款：从发起到落库的九步校验链</text>
+<text x="40" y="48" font-size="11" fill="#888780">任一步不通过即拒绝，不写入任何数据</text>
+
+<g stroke-width="1.5" fill="none" stroke="#57606a">
+<path d="M450 88 L450 116" marker-end="url(#b1)"/><path d="M450 158 L450 186" marker-end="url(#b1)"/>
+<path d="M450 228 L450 256" marker-end="url(#b1)"/><path d="M450 298 L450 326" marker-end="url(#b1)"/>
+<path d="M450 368 L450 396" marker-end="url(#b1)"/><path d="M450 438 L450 466" marker-end="url(#b1)"/>
+<path d="M450 508 L450 536" marker-end="url(#b1)"/><path d="M450 578 L450 606" marker-end="url(#b1)"/>
+</g>
+<defs><marker id="b1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#57606a"/></marker></defs>
+
+<g font-size="12">
+<rect x="210" y="60" width="480" height="30" rx="6" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="450" y="80" text-anchor="middle" fill="#042C53">① 出纳 C 发起「登记尾款收款」</text>
+
+<rect x="210" y="118" width="480" height="38" rx="6" fill="#f6f8fa" stroke="#e3e7ed" stroke-width="0.8"/>
+<text x="226" y="142" fill="#1f2328">② 权限校验：出纳角色 + 收款动作 + 目标类匹配</text>
+
+<rect x="210" y="188" width="480" height="38" rx="6" fill="#f6f8fa" stroke="#e3e7ed" stroke-width="0.8"/>
+<text x="226" y="212" fill="#1f2328">③ 必填校验：金额 / 日期 / 状态；已收款必须有日期</text>
+
+<rect x="210" y="258" width="480" height="38" rx="6" fill="#f0f9f5" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="226" y="282" fill="#04342C">④ 日期规则：尾款收款日期 ≥ 同项目验收日期</text>
+
+<rect x="210" y="328" width="480" height="38" rx="6" fill="#f0f9f5" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="226" y="352" fill="#04342C">⑤ 凭证校验：地址可解析 + 标准 MIME + 名称 + 上传人</text>
+
+<rect x="210" y="398" width="480" height="38" rx="6" fill="#f0f9f5" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="226" y="422" fill="#04342C">⑥ 迁移校验：状态变化必须落在 T5 / T6 / T7 之内</text>
+
+<rect x="210" y="468" width="480" height="38" rx="6" fill="#fdf8ef" stroke="#854F0B" stroke-width="0.8"/>
+<text x="226" y="492" fill="#633806">⑦ 幂等校验：{计划} : {日期} : {金额}，重复提交只生效一次</text>
+
+<rect x="210" y="538" width="480" height="38" rx="6" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="226" y="562" fill="#042C53">⑧ 写入：金额 / 日期 / 状态 + 挂收款凭证 + 追加不可改事件</text>
+
+<rect x="210" y="608" width="480" height="30" rx="6" fill="#f0f9f5" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="450" y="628" text-anchor="middle" fill="#04342C">⑨ 流程结束（看板显示该笔状态，由人判断是否收完）</text>
+</g>
+
+<rect x="720" y="188" width="160" height="178" rx="6" fill="#fcf3f3" stroke="#A32D2D" stroke-width="0.8"/>
+<text x="800" y="212" font-size="11.5" font-weight="600" fill="#A32D2D" text-anchor="middle">任一步不通过</text>
+<text x="800" y="240" font-size="11" fill="#A32D2D" text-anchor="middle">→ 明确拒绝</text>
+<text x="800" y="262" font-size="11" fill="#A32D2D" text-anchor="middle">→ 说明原因</text>
+<text x="800" y="284" font-size="11" fill="#A32D2D" text-anchor="middle">→ 不写半截数据</text>
+<text x="800" y="318" font-size="10.5" fill="#A32D2D" text-anchor="middle">典型：日期倒挂</text>
+<text x="800" y="338" font-size="10.5" fill="#A32D2D" text-anchor="middle">凭证打不开</text>
+<text x="800" y="358" font-size="10.5" fill="#A32D2D" text-anchor="middle">状态逆向迁移</text>
+</g>
+</svg>
+<figcaption>图 3　收款登记校验链。顺序上先权限、再必填与业务规则、最后幂等与写入，保证错误在落库前被拦截。</figcaption>
+</figure>
+
+<h3>3.5 异常与拒绝场景汇总</h3>
+
+<table>
+<tbody>
+<tr><th style="width:26%">场景</th><th style="width:44%">业务处理</th><th style="width:30%">依据</th></tr>
+<tr><td>签约未挂合同</td><td>整笔回滚，不留半截数据</td><td>FR-02 同一事务</td></tr>
+<tr><td>重复调用「完成签约 / 完成验收」</td><td>不重复生成首付 / 尾款计划</td><td>FR-03 / FR-06 判据</td></tr>
+<tr><td>完成验收但无验收报告</td><td>拒绝完成</td><td>FR-06 判据</td></tr>
+<tr><td>非商机阶段请求作废</td><td>拒绝；已签约无通往作废的出口</td><td>FR-08 / T2</td></tr>
+<tr><td>作废理由为空</td><td>拒绝</td><td>FR-08 判据</td></tr>
+<tr><td>凭证地址打不开</td><td>明确报错，不视为有效凭证</td><td>FR-09 / 凭证规则</td></tr>
+<tr><td>收款日期早于验收日期</td><td>拒绝登记尾款</td><td>FR-07 / 日期规则</td></tr>
+<tr><td>状态逆向迁移</td><td>拒绝并说明原因</td><td>七条迁移表外一律拒绝</td></tr>
+<tr><td>删除无授权码或码已用过</td><td>拒绝；授权码用后立即失效</td><td>FR-11</td></tr>
+<tr><td>同一请求重复提交</td><td>幂等键保证只生效一次</td><td>幂等要求</td></tr>
+<tr><td>非 30% / 70% 的金额</td><td>允许保存，不得因比例不符拒绝</td><td>比例是建议非红线</td></tr>
+</tbody>
+</table>
+
+<h2 id="c4">4　关键约束与风险提示</h2>
+
+<ol>
+<li><b>不做「收完没有」的判定。</b>没有确定的「应收金额」做分母，30% / 70% 只是可覆盖的默认值。一笔 1 元标成已收款也会被误判为收完——这种结论比没有结论更危险。看板只显示两笔各自状态，由人判断。</li>
+<li><b>账与流水分离。</b>计划记当前值，事件记变化过程；一份数据同时承担对账与看板两个用途，最终两个都不准。</li>
+<li><b>授权与凭据必须分开。</b>「项目负责人 A 可以删」是长期授权；「这次请求带了码」是一次性凭据。写成同一个东西，安全模型就从「单次放行」退化为「永久提权」。</li>
+<li><b>规则要能被机器执行。</b>迁移表、校验规则、权限约束若只写在文档里而未接入写入链路，就只是约定，不产生实际约束效果。</li>
+<li><b>分期报告与派生项已取消。</b>季度报告改为按需触发、指定期间、即时产出；毛利额、收款完成、可归档三项不再产出，报告与看板均不应包含。</li>
+</ol>
+
+<hr>
+
+<p class="small">本文为《业务需求建模态方案设计.html》的业务视角反向梳理，业务口径以需求说明书 v2.0 为准；未参考任何既有程序模型或旧建模文件。如需与本体的逐条映射，见源文档第 2–3 章。</p>
+
+</div></body></html>
