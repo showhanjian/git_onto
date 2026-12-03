@@ -258,11 +258,11 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 
 <div data-page-node-id="SKILL-CHAPTER" class="tech">
 <h2 data-page-node-id="OzVN9V5nVGz5GwhWvPZrtn" style="font-size:20px">三、基础 Skill 运行时流程：</h2>
-<p data-page-node-id="l4GyoGgJHJkslwtsGhYL4V" class="lead2"><b data-page-node-id="JYDpZKxFAT0C4QXiJlUKBt" style="color:#2F5496;font-size:14px">基础 Skill 位于宿主 Agent 层，是可编辑的编排模板；它编排三个确定性工具，不是第 4 个工具。灵活性在宿主，确定性在工具。</b></p>
+<p data-page-node-id="l4GyoGgJHJkslwtsGhYL4V" class="lead2"><b data-page-node-id="JYDpZKxFAT0C4QXiJlUKBt" style="color:#2F5496;font-size:14px">基础 Skill 位于宿主 Agent 层，是可编辑的编排模板；它编排三个确定性工具，灵活性在宿主，确定性在工具。</b></p>
 
-<h3 data-page-node-id="llm8vNKgp4L9Nod5juuQ6B">1-默认运行时流程</h3>
-<figure style="margin:12px 0 18px;width:100%">
-<svg style="width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff" data-page-node-id="u999MNbP1gQ1vCqFWvqk3M" viewBox="0 0 1040 530" xmlns="http://www.w3.org/2000/svg">>
+
+<figure data-page-node-id="gECmpDWlgJE2rX4Z5jHYnE" style="margin:12px 0 18px;width:100%">
+<svg data-page-node-id="u999MNbP1gQ1vCqFWvqk3M" viewBox="0 0 1040 530" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff">&gt;
 <g data-page-node-id="MLpvybeJCFqgUPVbctpyJH" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
 <defs data-page-node-id="5ZjIAIDnDw3R7Z74SXpk4r">
 <marker data-page-node-id="r8W812h22NejeUxTlE7TNh" id="skArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path data-page-node-id="x2E8M6I3Q3e6AebcmMSMbc" d="M0 0L10 5L0 10z" fill="#94a3b8"></path></marker>
@@ -325,7 +325,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <text data-page-node-id="hP2wC2f08IKCRG0pHYD4RW" x="30" y="510" font-size="11" fill="#57606a">分支点：纯查询走 1→2→3→4→7→8；写入才走完整八步。三工具是能力入口，由 Skill 按需组合。</text>
 </g>
 </svg>
-<figcaption>图 1　基础 Skill 默认运行时流程：启动期一次性准备，请求期由 Skill 编排并按查询 / 写入分支。</figcaption>
+
 </figure>
 <p data-page-node-id="3OVNwwAPErt9B6I5RfF5pY"><b data-page-node-id="tQ4o1CYdz1sJj7T8EQxvyD">启动期 · 一次性准备</b>（服务启动前完成）</p>
 <table data-page-node-id="kqKn7O89ToikHnQmb0eTc5">
@@ -352,22 +352,10 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </tbody>
 </table>
 <div data-page-node-id="hZKdCqHR3SJauAa1P7WaQm" class="tn ok"><b data-page-node-id="LPHyoDt9xa7G3v1RVaOCPn">分支点：</b>纯查询请求走 1→2→3→4→7→8，到 T2 即结束；写入请求才走完整八步。三工具是能力入口，由 Skill 按需组合——这是 MCP 工具化的意义。</div>
-<h3 data-page-node-id="xCD74qqCJBd00yste7bUeX">2-场景编辑指南</h3>
-<p data-page-node-id="zULKTwBBeoyKs2I7Nr74Md">以基础 Skill 为模板复制出场景变体，只改"可编辑"列，不动契约。</p>
-<div data-page-node-id="w1v34NA8a8ugDJJRCh7miF" class="flow"><span data-page-node-id="Anaf4jCsxENs61DHDb8caa">基础 Skill</span><i data-page-node-id="vEGBRtRzMrBaXEoDsRWNHa">→</i><span data-page-node-id="UzjCzXlPQDJSRwDOEMWWrw">复制为场景 Skill</span><i data-page-node-id="FBvxVQc8rN3LBkqPw27kaE">→</i><span data-page-node-id="PZ1dEj8SUXODfmsJWU5qwP">调整顺序 / 分支 / 输出</span><i data-page-node-id="4xWGnNuVgHGwDMRoJxLfen">→</i><span data-page-node-id="5wJlkYC2RYNzkM12THHOVz">保留契约引用</span></div>
-<table data-page-node-id="PaGH3kMS3h7Smv5PtqRAPh">
-<thead data-page-node-id="oWvmHAOhnmjbX9IybcL8jt"><tr data-page-node-id="N411DFASbACkVXZCk4t3Fi"><th data-page-node-id="4Tn9EaSqfkguXbwkGVvq2v">场景</th><th data-page-node-id="VD55U3d9BixDhN4CWuxflf">编辑要点</th></tr></thead>
-<tbody data-page-node-id="7H8AmHDZcKotAXbzDrUfN2">
-<tr data-page-node-id="YvK1tYHFvV2IDAE6MULt4v"><td data-page-node-id="8ELRYU5dIXZcGVFWMfNas5">纯查询（报表 / 指标看板）</td><td data-page-node-id="6oF4OeOkEAzuiDHlMz0JP4">关闭 T3 分支：1→2→3→4→7→8；输出模板改为表格 / 图表数据</td></tr>
-<tr data-page-node-id="XxYtnWqN75n4qPqr7htTlk"><td data-page-node-id="PaqOjXqDF7xWwM6Z1tYtEZ">带写入（收款登记）</td><td data-page-node-id="Gj1YUQDBcuGZse7tV8T8Oo">启用 T3；在步骤 6 前插入人工确认；回执模板引用 T3 判定依据</td></tr>
-<tr data-page-node-id="syeH3UqGQclWEN81G2fuoZ"><td data-page-node-id="YTyvag5oxd8AneK4qUlaOJ">高敏权限（财务 / 结项）</td><td data-page-node-id="b2T0OwMyoenKIZxLuM1JFA">插入双人复核分支；权限裁定仍由 T3 的 ODRL 规则执行，Skill 只加流程关卡</td></tr>
-</tbody>
-</table>
-<div data-page-node-id="79Cmueri5VsBMZtroKK4io" class="tn crit">编辑红线：任何场景 Skill 都不得绕过 T2/T3 的闸门与 fail-closed；不得在 Skill 内自行实现权限判定或数据校验；不得把业务数据搬运进定义库。</div>
 </div>
 
 <div data-page-node-id="NTdXQpcuwBDjP0Ju9TMCUQ" class="tech">
-<h2 data-page-node-id="W1apr6qYzAvhQECA5uVJxg" style="font-size:20px">四、概要设计：</h2>
+<h2 data-page-node-id="W1apr6qYzAvhQECA5uVJxg" style="font-size:20px">四、三个工具设计：</h2>
 <p data-page-node-id="eUtT12QyM6bg0jnrrPyNDF" class="lead2" style="font-weight:700;color:#C55A11"><b data-page-node-id="XVxDSLnE2tLzIwbGPGQzYb" style="color:#2F5496;font-size:14px">三个工具是同一份本体的三种场景投影"定义—解释"通道，其目的是为了支持连接 LLM（它擅长语义理解），及做确定性执行边界的校验与约束</b></p>
 
 
