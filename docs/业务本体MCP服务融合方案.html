@@ -273,6 +273,71 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <div class="tn warn">顺序引导以基础 Skill 为准。prompts 中的"③ 顺序引导（以基础 Skill 编排为准）"不再单独定义流程，避免两套顺序定义打架。</div>
 
 <h3>3-默认运行时流程</h3>
+<figure>
+<svg viewBox="0 0 1040 530" xmlns="http://www.w3.org/2000/svg">
+<g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<defs>
+<marker id="skArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+<marker id="skArrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f9e75"/></marker>
+<marker id="skArrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<text x="30" y="28" font-size="14" font-weight="600" fill="#1f2328">基础 Skill 默认运行时流程</text>
+<text x="30" y="46" font-size="11" fill="#888780">启动期一次性准备；请求期由基础 Skill 编排，纯查询到 T2 即结束，写入才走 T3</text>
+<rect x="30" y="62" width="980" height="116" rx="10" fill="#fdf4e3" stroke="#c98a1e" stroke-width="0.8"/>
+<rect x="30" y="62" width="6" height="116" rx="3" fill="#c98a1e"/>
+<text x="52" y="84" font-size="13" font-weight="600" fill="#854f0b">启动期 · 一次性准备（服务启动前完成）</text>
+<rect x="52" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"/>
+<text x="66" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-1 建模期推理</text>
+<text x="66" y="146" font-size="10.5" fill="#57606a">HermiT/Pellet 跑 SWRL</text>
+<line x1="276" y1="131" x2="288" y2="131" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
+<rect x="290" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"/>
+<text x="304" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-2 ttl 导入 GraphDB</text>
+<text x="304" y="146" font-size="10.5" fill="#57606a">投影①②③ + manifest 全量承载</text>
+<line x1="514" y1="131" x2="526" y2="131" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
+<rect x="528" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"/>
+<text x="542" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-3 物化关系入库</text>
+<text x="542" y="146" font-size="10.5" fill="#57606a">运行期只读不推理（P2）</text>
+<line x1="752" y1="131" x2="764" y2="131" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
+<rect x="766" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"/>
+<text x="780" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-4 一致性闸门</text>
+<text x="780" y="146" font-size="10.5" fill="#57606a">hash 不符即 fail-closed</text>
+<text x="30" y="212" font-size="13" font-weight="600" fill="#0c447c">请求期 · 八步（每次请求，基础 Skill 编排）</text>
+<rect x="52" y="230" width="222" height="58" rx="7" fill="#fff" stroke="#cbd5e1" stroke-width="0.7"/>
+<text x="66" y="254" font-size="12.5" font-weight="600" fill="#1f2328">1 接收请求</text>
+<text x="66" y="275" font-size="10.5" fill="#57606a">MCP Client + resources</text>
+<line x1="276" y1="259" x2="288" y2="259" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
+<rect x="290" y="230" width="222" height="58" rx="7" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.7"/>
+<text x="304" y="254" font-size="12.5" font-weight="600" fill="#042c53">2 T1 语义供给</text>
+<text x="304" y="275" font-size="10.5" fill="#0c447c">三层语义包 + 工具 schema</text>
+<line x1="514" y1="259" x2="526" y2="259" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
+<rect x="528" y="230" width="222" height="58" rx="7" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="0.7"/>
+<text x="542" y="254" font-size="12.5" font-weight="600" fill="#3c3489">3 LLM 规划</text>
+<text x="542" y="275" font-size="10.5" fill="#57606a">基于语义包生成 SPARQL</text>
+<line x1="752" y1="259" x2="764" y2="259" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
+<rect x="766" y="230" width="222" height="58" rx="7" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.7"/>
+<text x="780" y="254" font-size="12.5" font-weight="600" fill="#042c53">4 T2 闸门查询</text>
+<text x="780" y="275" font-size="10.5" fill="#0c447c">五道闸门 → Ontop 直查</text>
+<polyline points="877,288 877,308 401,308 401,328" fill="none" stroke="#2f9e75" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#skArrG)"/>
+<line x1="877" y1="288" x2="877" y2="328" stroke="#c2410c" stroke-width="1.2" marker-end="url(#skArrO)"/>
+<rect x="290" y="330" width="222" height="56" rx="7" fill="#f0f9f5" stroke="#2f9e75" stroke-width="0.7"/>
+<text x="304" y="353" font-size="12.5" font-weight="600" fill="#085041">纯查询 · 到 T2 即结束</text>
+<text x="304" y="373" font-size="10.5" fill="#57606a">1→2→3→4→7→8</text>
+<rect x="766" y="330" width="222" height="56" rx="7" fill="#faece7" stroke="#c2410c" stroke-width="0.7"/>
+<text x="780" y="353" font-size="12.5" font-weight="600" fill="#9a3412">写入 · 需 T3 执行</text>
+<text x="780" y="373" font-size="10.5" fill="#57606a">1→2→3→4→5→6→7→8</text>
+<polyline points="401,386 401,406 639,406 639,426" fill="none" stroke="#2f9e75" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#skArrG)"/>
+<polyline points="877,386 877,406 639,406 639,426" fill="none" stroke="#c2410c" stroke-width="1.2" marker-end="url(#skArrO)"/>
+<rect x="528" y="428" width="222" height="58" rx="7" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="0.7"/>
+<text x="542" y="452" font-size="12.5" font-weight="600" fill="#3c3489">7 证据化解释</text>
+<text x="542" y="473" font-size="10.5" fill="#57606a">语义包 + 结果集 + 回执</text>
+<line x1="752" y1="457" x2="764" y2="457" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
+<rect x="766" y="428" width="222" height="58" rx="7" fill="#fff" stroke="#cbd5e1" stroke-width="0.7"/>
+<text x="780" y="452" font-size="12.5" font-weight="600" fill="#1f2328">8 返回结果</text>
+<text x="780" y="473" font-size="10.5" fill="#57606a">宿主汇总输出</text>
+<text x="30" y="510" font-size="11" fill="#57606a">分支点：纯查询走 1→2→3→4→7→8；写入才走完整八步。三工具是能力入口，由 Skill 按需组合。</text>
+</g>
+</svg>
+</figure>
 <p><b>启动期 · 一次性准备</b>（服务启动前完成）</p>
 <table>
 <thead><tr><th>步骤</th><th>动作</th><th>说明</th></tr></thead>
