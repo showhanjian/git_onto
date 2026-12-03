@@ -260,32 +260,9 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <h2 data-page-node-id="OzVN9V5nVGz5GwhWvPZrtn" style="font-size:20px">三、基础 Skill 运行时流程：</h2>
 <p data-page-node-id="l4GyoGgJHJkslwtsGhYL4V" class="lead2"><b data-page-node-id="JYDpZKxFAT0C4QXiJlUKBt" style="color:#2F5496;font-size:14px">基础 Skill 位于宿主 Agent 层，是可编辑的编排模板；它编排三个确定性工具，不是第 4 个工具。灵活性在宿主，确定性在工具。</b></p>
 
-<h3 data-page-node-id="XSlNrUdLjTiggHlojweRN6">1-定位：编排层，不是第四个工具</h3>
-<p data-page-node-id="Cec3KUMyAMNeMsTm6IOxSb">基础 Skill 承接图中十步串行流程，把它变成宿主侧可配置、可复用的编排资产。工具仍是 MCP Server 唯一的能力入口，Skill 只决定"何时、以何种顺序、在什么分支下调用哪个工具"。</p>
-<table data-page-node-id="jno7xMhBZvC1fXxeD3j7Jp">
-<thead data-page-node-id="4Efds6KrFwMkLGyCXAYMdP"><tr data-page-node-id="xqFUx2dUDiCPxVot87M9N6"><th data-page-node-id="Ae7TAPnyhxDfQh7f2VrMe2">层级</th><th data-page-node-id="SNLQxAdVclqYB934UJ2JcC">承担者</th><th data-page-node-id="qd3gHV8QsIBpuwKU8mavHY">职责</th><th data-page-node-id="z034EM7w2BnkDIdUWo1WpQ">可编辑</th></tr></thead>
-<tbody data-page-node-id="bPLJeHHMkgQApCsu0UrP9s">
-<tr data-page-node-id="710r98yJRhyjQ3W7zZRMRV"><td data-page-node-id="82FdYReEbU3bCOfkHFBsWK">编排层</td><td data-page-node-id="DJRw8VPAc14j8m1GGhdscM">宿主 Agent · 基础 Skill + LLM 规划</td><td data-page-node-id="t4zWkwLBPo5PxGR1bGj3dl">识别意图 → 决定调用顺序与分支 → 证据化解释</td><td data-page-node-id="8wBqV7tEZ5O6Bd1slyuQok">按场景调整</td></tr>
-<tr data-page-node-id="3Mi3WKqxQLNxNMjwKopIsP"><td data-page-node-id="8Q71wtQzIBXGmiTS85Tnzh">能力层</td><td data-page-node-id="NnIV0icvyqwC13Vjvku5Ol">MCP Server 三工具</td><td data-page-node-id="fjPmN657RLWZfVMzm6Iod1">T1 语义供给 / T2 实例查询 / T3 执行控制</td><td data-page-node-id="1wp8ImDRBK4pveJI3gxZ5h">契约固定</td></tr>
-</tbody>
-</table>
-<div data-page-node-id="9hlJaztNoX8B6U6EP3avBn" class="tn">基础 Skill 不可绕过闸门：任何编排都只能调用 T1/T2/T3 的既定入口，不能把 T2 五道闸门或 T3 权限裁定的逻辑搬进 Skill，也不能跳过它们。</div>
-
-<h3 data-page-node-id="JugaruLXQrSVtIYILZpcVZ">2-可编辑边界</h3>
-<p data-page-node-id="N5ry1PppZFOpYVaMtcOud1">"基础"意味着它是默认模板，可派生场景变体。可编辑的是编排，不可编辑的是契约。</p>
-<table data-page-node-id="BZOzoo8RdE6rmcLvFqDUAZ">
-<thead data-page-node-id="UzEaoswztDUqFVEgGfx6dK"><tr data-page-node-id="Fk9S87bPAiY1wu0JWFYx9N"><th data-page-node-id="40nKOXaYc40YtpZq5FNw7V">可编辑（场景可调）</th><th data-page-node-id="VMuqs2Ox5wnrGDWIBSdiWS">不可编辑（契约锁定）</th></tr></thead>
-<tbody data-page-node-id="8Qz8PflGfNg4E2wZrrRIJo">
-<tr data-page-node-id="zfKXhklHbXpr93PaBEmxOd"><td data-page-node-id="erDQ3khxvFLyxee4zIOBCJ">工具调用顺序、分支条件、是否插入人工确认</td><td data-page-node-id="d0k6qc0MDeYDPJjV2QG8Qd">三工具的 <code data-page-node-id="S7lESBLbWKNryGlLwkPShv" data-pnid-children="F4T2Bd4kYLxvUlT10dSHen">输入 / 处理 / 输出</code> 契约</td></tr>
-<tr data-page-node-id="NGc0YgBFfxHmBwkuzNTd4Z"><td data-page-node-id="SyUQXnmECdwgJs2ECagNWs">输出模板、召回策略参数、重试策略</td><td data-page-node-id="V4rEkSFM167aJxxsYXpPXz">T2 五道闸门、fail-closed 规则、P1–P4</td></tr>
-<tr data-page-node-id="VbvhCUpjw4Ojn3l25jKrNL"><td data-page-node-id="RYE96QEGlp0eorGcv1SUAg">prompt 证据化措辞与解释口径</td><td data-page-node-id="9aEykEdlGpwMNUUlFu4bXw">T3 权限裁定、幂等、路由绑定</td></tr>
-</tbody>
-</table>
-<div data-page-node-id="836Udhzu1GC9xqfxnfW6pn" class="tn warn">顺序引导以基础 Skill 为准。prompts 中的"③ 顺序引导（以基础 Skill 编排为准）"不再单独定义流程，避免两套顺序定义打架。</div>
-
-<h3 data-page-node-id="llm8vNKgp4L9Nod5juuQ6B">3-默认运行时流程</h3>
-<figure data-page-node-id="4Ix8z95DPRcMTYEKsRHKax">
-<svg data-page-node-id="u999MNbP1gQ1vCqFWvqk3M" viewBox="0 0 1040 530" xmlns="http://www.w3.org/2000/svg">
+<h3 data-page-node-id="llm8vNKgp4L9Nod5juuQ6B">1-默认运行时流程</h3>
+<figure style="margin:12px 0 18px;width:100%">
+<svg style="width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff" data-page-node-id="u999MNbP1gQ1vCqFWvqk3M" viewBox="0 0 1040 530" xmlns="http://www.w3.org/2000/svg">>
 <g data-page-node-id="MLpvybeJCFqgUPVbctpyJH" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
 <defs data-page-node-id="5ZjIAIDnDw3R7Z74SXpk4r">
 <marker data-page-node-id="r8W812h22NejeUxTlE7TNh" id="skArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path data-page-node-id="x2E8M6I3Q3e6AebcmMSMbc" d="M0 0L10 5L0 10z" fill="#94a3b8"></path></marker>
@@ -348,6 +325,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <text data-page-node-id="hP2wC2f08IKCRG0pHYD4RW" x="30" y="510" font-size="11" fill="#57606a">分支点：纯查询走 1→2→3→4→7→8；写入才走完整八步。三工具是能力入口，由 Skill 按需组合。</text>
 </g>
 </svg>
+<figcaption>图 1　基础 Skill 默认运行时流程：启动期一次性准备，请求期由 Skill 编排并按查询 / 写入分支。</figcaption>
 </figure>
 <p data-page-node-id="3OVNwwAPErt9B6I5RfF5pY"><b data-page-node-id="tQ4o1CYdz1sJj7T8EQxvyD">启动期 · 一次性准备</b>（服务启动前完成）</p>
 <table data-page-node-id="kqKn7O89ToikHnQmb0eTc5">
@@ -374,19 +352,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </tbody>
 </table>
 <div data-page-node-id="hZKdCqHR3SJauAa1P7WaQm" class="tn ok"><b data-page-node-id="LPHyoDt9xa7G3v1RVaOCPn">分支点：</b>纯查询请求走 1→2→3→4→7→8，到 T2 即结束；写入请求才走完整八步。三工具是能力入口，由 Skill 按需组合——这是 MCP 工具化的意义。</div>
-<p data-page-node-id="GfABbEoc289kg9kOHHVJ0A"><b data-page-node-id="QtBVrTrRArCQRe7HY1EYtz">与图中十步的对照</b></p>
-<table data-page-node-id="3tCfAlVhETlPok8IjkH2KK">
-<thead data-page-node-id="8JlkJDGaKNih6qDhPhiI4h"><tr data-page-node-id="B6IEs0VCArw3d89lDQ4gd3"><th data-page-node-id="W648PRkwxeys2eeNanele5">图中步骤</th><th data-page-node-id="E8Hy7PFIwYgOOz7yGAWmDW">本流程</th><th data-page-node-id="KcqnTel49w6ZSmhdQpxujU">变化性质</th></tr></thead>
-<tbody data-page-node-id="QWtHOkjCXKu0DDB0FkxlMw">
-<tr data-page-node-id="HTxoxB4i0CKwJicpuu9FZw"><td data-page-node-id="GmEw7jr2643q4S2D89besp">1 接收请求 / 2 本体对齐</td><td data-page-node-id="IAG8eMoidEWOXbMz6SEkCe">1 / 2（T1）</td><td data-page-node-id="8B2cu64E59jcKXDRJkyfoE">一致，本方案多输出三层语义包与能力索引</td></tr>
-<tr data-page-node-id="t7ZZ713Cx5xuUdTOiquqVU"><td data-page-node-id="IlX4pSikTrLRd0NhA65XOo">3 LLM 规划 / 4 数据服务</td><td data-page-node-id="HbokgQtywYb6dmyn1p6n7N">3 / 4（T2）</td><td data-page-node-id="gN5iEZOvwwEzsQodfKXijs">一致，明确为生成 SPARQL + 五道闸门</td></tr>
-<tr data-page-node-id="24YGusRGJHinaawdefjiQz"><td data-page-node-id="UKCVHAiaB1PVOaW8U9WVBu">5 推理校验结果 / 6 隐性归类</td><td data-page-node-id="pBNe75geIlk8HOGrc6Bsdr">无独立步骤</td><td data-page-node-id="WdZNBQPHSYrcFEvCBfDEBB"><b data-page-node-id="CEnznYV7V6lASNbFXfDaBu">前移</b>：建模期物化，T2 闸门④注入 WHERE，不做后置推理</td></tr>
-<tr data-page-node-id="hEwiqETYNOoAR9S1x7XGny"><td data-page-node-id="FEYS1GH8Zv4jKjzXXvtjCN">7 操作规划 / 8 操作服务</td><td data-page-node-id="hfONYAhcIjQrvznz59yhEx">5 / 6（T3）</td><td data-page-node-id="F5HPK7zAHjmJctQydP6RKB">一致，增加字段级 SHACL 与幂等</td></tr>
-<tr data-page-node-id="Ojhr8qhM5bZvPQlFgp5I0W"><td data-page-node-id="n55cDjHhCrgcLI1JZwE8ut">9 可解释输出 / 10 返回</td><td data-page-node-id="FmKOpUig6JEg3axTdJyxOo">7 / 8</td><td data-page-node-id="wgkiMxo5cUhfUYd7HkABjj">一致，证据来源需在 T3 输出契约显式化</td></tr>
-</tbody>
-</table>
-
-<h3 data-page-node-id="xCD74qqCJBd00yste7bUeX">4-场景编辑指南</h3>
+<h3 data-page-node-id="xCD74qqCJBd00yste7bUeX">2-场景编辑指南</h3>
 <p data-page-node-id="zULKTwBBeoyKs2I7Nr74Md">以基础 Skill 为模板复制出场景变体，只改"可编辑"列，不动契约。</p>
 <div data-page-node-id="w1v34NA8a8ugDJJRCh7miF" class="flow"><span data-page-node-id="Anaf4jCsxENs61DHDb8caa">基础 Skill</span><i data-page-node-id="vEGBRtRzMrBaXEoDsRWNHa">→</i><span data-page-node-id="UzjCzXlPQDJSRwDOEMWWrw">复制为场景 Skill</span><i data-page-node-id="FBvxVQc8rN3LBkqPw27kaE">→</i><span data-page-node-id="PZ1dEj8SUXODfmsJWU5qwP">调整顺序 / 分支 / 输出</span><i data-page-node-id="4xWGnNuVgHGwDMRoJxLfen">→</i><span data-page-node-id="5wJlkYC2RYNzkM12THHOVz">保留契约引用</span></div>
 <table data-page-node-id="PaGH3kMS3h7Smv5PtqRAPh">
@@ -595,7 +561,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <text data-page-node-id="KH3myv6XvWBNZSnP9JK8aG" x="46" y="416" font-size="11" fill="#57606a">层间接口：odrl:target / :appliesTo（行动→事实）　:guardedBy / :triggersTransition（行动→事理）　sh:targetClass（事理→事实）</text>
 </g>
 </svg>
-<figcaption data-page-node-id="hVy2eyWbMG1TCltZFkqOZD">图 1　三层各自承接一类业务问题，落到不同的建模语言与构件上。</figcaption>
+<figcaption data-page-node-id="hVy2eyWbMG1TCltZFkqOZD">图 2　三层各自承接一类业务问题，落到不同的建模语言与构件上。</figcaption>
 </figure>
 
 <table data-page-node-id="05x1ZuiQkXUnigtTeyUtdW">
