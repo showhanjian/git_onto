@@ -97,7 +97,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 .tech .flow span{border:1px solid var(--runb);border-radius:6px;padding:5px 9px;background:#fff;color:var(--runt)}
 .tech .flow i{color:var(--muted);font-style:normal}
 
-/* ---- 四、本体建模示例 · 作用域隔离（.appx）· 对齐方案主体风格 ---- */
+/* ---- 五、本体建模示例 · 作用域隔离（.appx）· 对齐方案主体风格 ---- */
 .appx{
   --ax-accent:#185FA5;--ax-teal:#2f9e75;--ax-amber:#c98a1e;--ax-red:#b91c1c;
   max-width:1080px;margin:0 auto;margin-top:24px;
@@ -172,9 +172,9 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 
 <div data-page-node-id="lH49UiG2ASDWzR7Pzm4vGt" class="ov-h" style="border-left-color:var(--runb);color:var(--runt);font-size:20px">二、整体方案：</div>
 <section data-page-node-id="OtzUGP3aBMBMJ54mCpNb8E" class="band host" style="box-sizing:border-box;border-radius:12px;padding:12px 14px;border:1px solid;font-size:12px;line-height:1.65;background:#f3f0ff;border-color:#7c6bd6;color:#3c3489">
-  <div data-page-node-id="JDkouvX75X5WyiWdFtjyHG" class="h2" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">宿主Agent可选用任意框架 · MCP Client ，也可基于目前AgentScope高代码开发。</div>
+  <div data-page-node-id="JDkouvX75X5WyiWdFtjyHG" class="h2" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">宿主 Agent 可选用任意框架 · MCP Client + 基础 Skill（可基于 AgentScope 高代码开发）。</div>
   
-  <div data-page-node-id="NPCCcqmbxVeYfGCKIf9tVA" class="prims" style="box-sizing:border-box;background:rgba(255,255,255,.72);border:1px solid #3b82c4;border-radius:8px;padding:8px 11px;line-height:1.7;margin-top:9px;border-color:#7c6bd6;color:#3c3489"><b data-page-node-id="KEVHRDtQLFRCk6F8zVMSHk" style="box-sizing:border-box;font-weight:600">MCP 暴露原语：</b><br data-page-node-id="GHHAUwT6XJHqMZwFUVCSUx"><b data-page-node-id="dHDbcgwd1Si2uQEBThIxsy" style="font-weight:600">tools</b> = 三个确定性能力入口（Context_Discover / Instances_Query / 单一 Action_Control执行通道）<br data-page-node-id="AiHuYIKigvUQDWC74BK5P3"><b data-page-node-id="8zkqRdHIYmrU9TdQBuYDJ5" style="font-weight:600">resources</b> = 静态语义底座（manifest 版本与一致性 / 命名空间 / 核心术语字典 / 策略摘要），会话开始低代价装载；三工具的语义、推理与契约统一由 GraphDB承载（RDF + 推理物化 + 向量索引 + 命名图）<br data-page-node-id="dy8gvNxSc5RuOVXhWd9mUJ"><b data-page-node-id="CrFIqcAXgXfwm1iCjEbaQD" style="font-weight:600">prompts</b> = 配套使用模板（非业务流程）：① 规范证据化回答&nbsp; ② 裁定解释（ODRL 依据与前置条件）③ 默认调用顺序提示</div>
+  <div data-page-node-id="NPCCcqmbxVeYfGCKIf9tVA" class="prims" style="box-sizing:border-box;background:rgba(255,255,255,.72);border:1px solid #3b82c4;border-radius:8px;padding:8px 11px;line-height:1.7;margin-top:9px;border-color:#7c6bd6;color:#3c3489"><b data-page-node-id="KEVHRDtQLFRCk6F8zVMSHk" style="box-sizing:border-box;font-weight:600">MCP 暴露原语：</b><br data-page-node-id="GHHAUwT6XJHqMZwFUVCSUx"><b data-page-node-id="dHDbcgwd1Si2uQEBThIxsy" style="font-weight:600">tools</b> = 三个确定性能力入口（Context_Discover / Instances_Query / 单一 Action_Control执行通道）<br data-page-node-id="AiHuYIKigvUQDWC74BK5P3"><b data-page-node-id="8zkqRdHIYmrU9TdQBuYDJ5" style="font-weight:600">resources</b> = 静态语义底座（manifest 版本与一致性 / 命名空间 / 核心术语字典 / 策略摘要），会话开始低代价装载；三工具的语义、推理与契约统一由 GraphDB承载（RDF + 推理物化 + 向量索引 + 命名图）<br data-page-node-id="dy8gvNxSc5RuOVXhWd9mUJ"><b data-page-node-id="CrFIqcAXgXfwm1iCjEbaQD" style="font-weight:600">prompts</b> = 配套使用模板（非业务流程）：① 规范证据化回答&nbsp; ② 裁定解释（ODRL 依据与前置条件）③ 顺序引导（以基础 Skill 编排为准）</div>
 </section>
 <div data-page-node-id="9mWTKEMDUzLucxAEzuIqvU" class="arrow" style="box-sizing:border-box;text-align:center;font-size:11.5px;color:#64748b;padding:6px 0;font-weight:700">↓　标准 MCP 协议</div>
 
@@ -245,8 +245,87 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
   </div>
 </div>
 
+<div data-page-node-id="SKILL-CHAPTER" class="tech">
+<h2 style="font-size:20px">三、基础 Skill 运行时流程：</h2>
+<p class="lead2"><b style="color:#2F5496;font-size:14px">基础 Skill 位于宿主 Agent 层，是可编辑的编排模板；它编排三个确定性工具，不是第 4 个工具。灵活性在宿主，确定性在工具。</b></p>
+
+<h3>1-定位：编排层，不是第四个工具</h3>
+<p>基础 Skill 承接图中十步串行流程，把它变成宿主侧可配置、可复用的编排资产。工具仍是 MCP Server 唯一的能力入口，Skill 只决定"何时、以何种顺序、在什么分支下调用哪个工具"。</p>
+<table>
+<thead><tr><th>层级</th><th>承担者</th><th>职责</th><th>可编辑</th></tr></thead>
+<tbody>
+<tr><td>编排层</td><td>宿主 Agent · 基础 Skill + LLM 规划</td><td>识别意图 → 决定调用顺序与分支 → 证据化解释</td><td>按场景调整</td></tr>
+<tr><td>能力层</td><td>MCP Server 三工具</td><td>T1 语义供给 / T2 实例查询 / T3 执行控制</td><td>契约固定</td></tr>
+</tbody>
+</table>
+<div class="tn">基础 Skill 不可绕过闸门：任何编排都只能调用 T1/T2/T3 的既定入口，不能把 T2 五道闸门或 T3 权限裁定的逻辑搬进 Skill，也不能跳过它们。</div>
+
+<h3>2-可编辑边界</h3>
+<p>"基础"意味着它是默认模板，可派生场景变体。可编辑的是编排，不可编辑的是契约。</p>
+<table>
+<thead><tr><th>可编辑（场景可调）</th><th>不可编辑（契约锁定）</th></tr></thead>
+<tbody>
+<tr><td>工具调用顺序、分支条件、是否插入人工确认</td><td>三工具的 <code>输入 / 处理 / 输出</code> 契约</td></tr>
+<tr><td>输出模板、召回策略参数、重试策略</td><td>T2 五道闸门、fail-closed 规则、P1–P4</td></tr>
+<tr><td>prompt 证据化措辞与解释口径</td><td>T3 权限裁定、幂等、路由绑定</td></tr>
+</tbody>
+</table>
+<div class="tn warn">顺序引导以基础 Skill 为准。prompts 中的"③ 顺序引导（以基础 Skill 编排为准）"不再单独定义流程，避免两套顺序定义打架。</div>
+
+<h3>3-默认运行时流程</h3>
+<p><b>启动期 · 一次性准备</b>（服务启动前完成）</p>
+<table>
+<thead><tr><th>步骤</th><th>动作</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>S0-1</td><td>建模期推理</td><td>Protégé + HermiT/Pellet 跑两条 SWRL，导出 <code>concept_rel</code>；<code>.pie</code> 由 ttl 转换生成，ttl 仍是唯一权威源</td></tr>
+<tr><td>S0-2</td><td>ttl 全量导入 GraphDB</td><td>投影①②③与 manifest 全部作为图 / 命名图承载</td></tr>
+<tr><td>S0-3</td><td>物化关系入库</td><td>推理结论作为物化三元组，运行期只读不推理（P2）</td></tr>
+<tr><td>S0-4</td><td>一致性闸门</td><td>校验 <code>source_hash</code> / 全库 hash / <code>.pie</code> hash 三者匹配，不一致即 fail-closed</td></tr>
+</tbody>
+</table>
+<p><b>请求期 · 八步</b>（每次请求）</p>
+<table>
+<thead><tr><th>步骤</th><th>动作</th><th>处理</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>接收请求</td><td>宿主经 MCP Client 接收，低代价装载 resources（manifest / 命名空间 / 术语字典 / 策略摘要）</td></tr>
+<tr><td>2</td><td>T1 语义供给</td><td><code>Context_Discover(intent)</code>：精确对齐 → 向量宽召回 → 读物化关系与能力索引，输出三层语义包 + 工具 schema</td></tr>
+<tr><td>3</td><td>LLM 规划</td><td>基于语义包生成 SPARQL（只用本体 IRI）或判定写入意图；工具不生成查询，只治理查询</td></tr>
+<tr><td>4</td><td>T2 闸门查询</td><td><code>Instances_Query(sparql)</code>：五道闸门 → Ontop 重写 SQL → 直查业务库 → 返回后校验映射漂移</td></tr>
+<tr><td>5</td><td>LLM 判操作意图</td><td>基于行动层语义包（能力索引、动作契约、参数 schema）判定是否写入</td></tr>
+<tr><td>6</td><td>T3 执行控制</td><td><code>Action_Control(tool, params)</code>：Schema 校验 → 权限裁定 → 字段级 SHACL → 幂等 → 路由 → 转发 → 回执</td></tr>
+<tr><td>7</td><td>证据化解释</td><td>以语义包 + 结果集 + 回执为证据生成解释</td></tr>
+<tr><td>8</td><td>返回结果</td><td>宿主汇总输出</td></tr>
+</tbody>
+</table>
+<div class="tn ok"><b>分支点：</b>纯查询请求走 1→2→3→4→7→8，到 T2 即结束；写入请求才走完整八步。三工具是能力入口，由 Skill 按需组合——这是 MCP 工具化的意义。</div>
+<p><b>与图中十步的对照</b></p>
+<table>
+<thead><tr><th>图中步骤</th><th>本流程</th><th>变化性质</th></tr></thead>
+<tbody>
+<tr><td>1 接收请求 / 2 本体对齐</td><td>1 / 2（T1）</td><td>一致，本方案多输出三层语义包与能力索引</td></tr>
+<tr><td>3 LLM 规划 / 4 数据服务</td><td>3 / 4（T2）</td><td>一致，明确为生成 SPARQL + 五道闸门</td></tr>
+<tr><td>5 推理校验结果 / 6 隐性归类</td><td>无独立步骤</td><td><b>前移</b>：建模期物化，T2 闸门④注入 WHERE，不做后置推理</td></tr>
+<tr><td>7 操作规划 / 8 操作服务</td><td>5 / 6（T3）</td><td>一致，增加字段级 SHACL 与幂等</td></tr>
+<tr><td>9 可解释输出 / 10 返回</td><td>7 / 8</td><td>一致，证据来源需在 T3 输出契约显式化</td></tr>
+</tbody>
+</table>
+
+<h3>4-场景编辑指南</h3>
+<p>以基础 Skill 为模板复制出场景变体，只改"可编辑"列，不动契约。</p>
+<div class="flow"><span>基础 Skill</span><i>→</i><span>复制为场景 Skill</span><i>→</i><span>调整顺序 / 分支 / 输出</span><i>→</i><span>保留契约引用</span></div>
+<table>
+<thead><tr><th>场景</th><th>编辑要点</th></tr></thead>
+<tbody>
+<tr><td>纯查询（报表 / 指标看板）</td><td>关闭 T3 分支：1→2→3→4→7→8；输出模板改为表格 / 图表数据</td></tr>
+<tr><td>带写入（收款登记）</td><td>启用 T3；在步骤 6 前插入人工确认；回执模板引用 T3 判定依据</td></tr>
+<tr><td>高敏权限（财务 / 结项）</td><td>插入双人复核分支；权限裁定仍由 T3 的 ODRL 规则执行，Skill 只加流程关卡</td></tr>
+</tbody>
+</table>
+<div class="tn crit">编辑红线：任何场景 Skill 都不得绕过 T2/T3 的闸门与 fail-closed；不得在 Skill 内自行实现权限判定或数据校验；不得把业务数据搬运进定义库。</div>
+</div>
+
 <div data-page-node-id="NTdXQpcuwBDjP0Ju9TMCUQ" class="tech">
-<h2 data-page-node-id="W1apr6qYzAvhQECA5uVJxg" style="font-size:20px">三、概要设计：</h2>
+<h2 data-page-node-id="W1apr6qYzAvhQECA5uVJxg" style="font-size:20px">四、概要设计：</h2>
 <p data-page-node-id="eUtT12QyM6bg0jnrrPyNDF" class="lead2" style="font-weight:700;color:#C55A11"><b data-page-node-id="XVxDSLnE2tLzIwbGPGQzYb" style="color:#2F5496;font-size:14px">三个工具是同一份本体的三种场景投影"定义—解释"通道，其目的是为了支持连接 LLM（它擅长语义理解），及做确定性执行边界的校验与约束</b></p>
 
 
@@ -344,7 +423,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <div data-page-node-id="DGsVgEcIkbwFJpd5itD8wJ" class="appx">
 <header data-page-node-id="MHfsHVfmx1TzwiBYmhYvfD">
 
-<h1 data-page-node-id="KD756fOYTB3TZMzH2u5qoi" style="color:#2F5496">四、RDF/OWL本体建模学习示例 —— 项目交付管理<br data-page-node-id="0ZKG2BVWucvkq7qfoUhyT1"></h1>
+<h1 data-page-node-id="KD756fOYTB3TZMzH2u5qoi" style="color:#2F5496">五、RDF/OWL本体建模学习示例 —— 项目交付管理<br data-page-node-id="0ZKG2BVWucvkq7qfoUhyT1"></h1>
 
 </header>
 
