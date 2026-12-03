@@ -172,25 +172,25 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 
 <div data-page-node-id="lH49UiG2ASDWzR7Pzm4vGt" class="ov-h" style="border-left-color:var(--runb);color:var(--runt);font-size:20px">二、整体方案：</div>
 <section data-page-node-id="OtzUGP3aBMBMJ54mCpNb8E" class="band host" style="box-sizing:border-box;border-radius:12px;padding:12px 14px;border:1px solid;font-size:12px;line-height:1.65;background:#f3f0ff;border-color:#7c6bd6;color:#3c3489">
-  <div data-page-node-id="JDkouvX75X5WyiWdFtjyHG" class="h2" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">宿主 Agent 可选用任意框架 · MCP Client + 基础 Skill（可基于 AgentScope 高代码开发）。</div>
+  <div data-page-node-id="JDkouvX75X5WyiWdFtjyHG" class="h2" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">宿主 Agent 可选用任意框架 · 基础 Skill + MCP Client（可基于 AgentScope 高代码开发）。</div>
   
-  <div style="display:flex;gap:8px;align-items:center;margin-top:9px;line-height:1.55">
-    <div style="flex:1;background:rgba(255,255,255,.72);border:1px solid #7c6bd6;border-radius:8px;padding:7px 10px">
-      <b style="font-weight:600">基础 Skill · 编排层</b><span style="font-size:10px;border-radius:4px;padding:1px 6px;background:#ece7ff;color:#3c3489;margin-left:5px">可编辑</span>
-      <div style="font-size:11px;color:#5b52a8;margin-top:3px">按场景决定“何时 / 何序 / 何分支”调用哪个工具（非第 4 个工具）</div>
+  <div data-page-node-id="4uo3125E20ECF9KnP2Vcqb" style="display:flex;gap:8px;align-items:center;margin-top:9px;line-height:1.55">
+    <div data-page-node-id="UVSkXN3Q4Rt3DGlYhQkl2N" style="flex:1;background:rgba(255,255,255,.72);border:1px solid #7c6bd6;border-radius:8px;padding:7px 10px">
+      <b data-page-node-id="0kZ5LpjQjt5mKz21o3TBXB" style="font-weight:600">基础 Skill · 编排层</b><span data-page-node-id="aGnsqDgvHWYagID13PMm8r" style="font-size:10px;border-radius:4px;padding:1px 6px;background:#ece7ff;color:#3c3489;margin-left:5px">可编辑</span>
+      <div data-page-node-id="1oZebyFlqDrwTkJRcpE2kW" style="font-size:11px;color:#5b52a8;margin-top:3px">提供基础Skill，并可按场景决定“何时 / 何序 / 何分支”调用哪个工具</div>
     </div>
-    <div style="flex:0 0 auto;font-size:17px;color:#7c6bd6;font-weight:700">→</div>
-    <div style="flex:1;background:rgba(255,255,255,.72);border:1px solid #3b82c4;border-radius:8px;padding:7px 10px">
-      <b style="font-weight:600">MCP Client → MCP Server · 能力层</b><span style="font-size:10px;border-radius:4px;padding:1px 6px;background:#e6f1fb;color:#0c447c;margin-left:5px">契约固定</span>
-      <div style="font-size:11px;color:#0c447c;margin-top:3px">经标准 MCP 协议调用：tools ×3（T1/T2/T3）· resources · prompts</div>
+    <div data-page-node-id="qi3HVKePahpUjYnwTy9gGi" style="flex:0 0 auto;font-size:17px;color:#7c6bd6;font-weight:700">→</div>
+    <div data-page-node-id="ikDqDSB9ECGg5EkyqE3Oj8" style="flex:1;background:rgba(255,255,255,.72);border:1px solid #3b82c4;border-radius:8px;padding:7px 10px">
+      <b data-page-node-id="dhRCrpHUfoYcpV9YzDYBIo" style="font-weight:600">MCP Client → MCP Server · 能力层</b><span data-page-node-id="wXK0lwh0EEqkOAyfKVcMTI" style="font-size:10px;border-radius:4px;padding:1px 6px;background:#e6f1fb;color:#0c447c;margin-left:5px">契约固定</span>
+      <div data-page-node-id="Y2edOJ41s87rXuclQamku6" style="font-size:11px;color:#0c447c;margin-top:3px">经标准 MCP 协议调用：tools ×3（T1/T2/T3）· resources · prompts</div>
     </div>
   </div>
-  <div data-page-node-id="NPCCcqmbxVeYfGCKIf9tVA" class="prims" style="box-sizing:border-box;background:rgba(255,255,255,.72);border:1px solid #3b82c4;border-radius:8px;padding:8px 11px;line-height:1.7;margin-top:9px;border-color:#7c6bd6;color:#3c3489"><b data-page-node-id="KEVHRDtQLFRCk6F8zVMSHk" style="box-sizing:border-box;font-weight:600">MCP 暴露原语：</b><br data-page-node-id="GHHAUwT6XJHqMZwFUVCSUx"><b data-page-node-id="dHDbcgwd1Si2uQEBThIxsy" style="font-weight:600">tools</b> = 三个确定性能力入口（Context_Discover / Instances_Query / 单一 Action_Control执行通道）<br data-page-node-id="AiHuYIKigvUQDWC74BK5P3"><b data-page-node-id="8zkqRdHIYmrU9TdQBuYDJ5" style="font-weight:600">resources</b> = 静态语义底座（manifest 版本与一致性 / 命名空间 / 核心术语字典 / 策略摘要），会话开始低代价装载；三工具的语义、推理与契约统一由 GraphDB承载（RDF + 推理物化 + 向量索引 + 命名图）<br data-page-node-id="dy8gvNxSc5RuOVXhWd9mUJ"><b data-page-node-id="CrFIqcAXgXfwm1iCjEbaQD" style="font-weight:600">prompts</b> = 配套使用模板（非业务流程）：① 规范证据化回答&nbsp; ② 裁定解释（ODRL 依据与前置条件）③ 顺序引导（以基础 Skill 编排为准）</div>
+  
 </section>
 <div data-page-node-id="9mWTKEMDUzLucxAEzuIqvU" class="arrow" style="box-sizing:border-box;text-align:center;font-size:11.5px;color:#64748b;padding:6px 0;font-weight:700">↓　标准 MCP 协议</div>
 
 <section data-page-node-id="PpOq3GTFDAyHwXvRsDRcDf" class="svc" style="box-sizing:border-box;background:#eaf3fd;border:1px solid #3b82c4;border-radius:14px;padding:14px;color:#0c447c">
-  <div data-page-node-id="UTlIErOLKUEAQMPR2whBx8" class="svc-h" style="box-sizing:border-box;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2 data-page-node-id="ZYPdxzMs0Nshk5X3qPsxp8" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0">本体 MCP 服务 </h2><span data-page-node-id="EC6qIFxmnK38N7CN2OyLQs" class="badge" style="box-sizing:border-box;font-size:12px;border:1px solid #3b82c4;border-radius:20px;padding:2px 9px;background:#fff">系统唯一 MCP Server</span></div>
+  <div data-page-node-id="UTlIErOLKUEAQMPR2whBx8" class="svc-h" style="box-sizing:border-box;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2 data-page-node-id="ZYPdxzMs0Nshk5X3qPsxp8" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0">本体 MCP Server服务</h2><span data-page-node-id="EC6qIFxmnK38N7CN2OyLQs" class="badge" style="box-sizing:border-box;font-size:12px;border:1px solid #3b82c4;border-radius:20px;padding:2px 9px;background:#fff">系统唯一 MCP Server</span></div>
 
   <div data-page-node-id="FRCIitd466EgF9HAvDBMkD" class="caps" style="box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
     <div data-page-node-id="7ZKI5HOtVDx7bFlmaAcFjH" class="cap" style="box-sizing:border-box;background:#fff;border:1px solid #3b82c4;border-radius:10px;padding:11px 12px;font-size:11.5px;line-height:1.65;position:relative">
@@ -257,147 +257,147 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </div>
 
 <div data-page-node-id="SKILL-CHAPTER" class="tech">
-<h2 style="font-size:20px">三、基础 Skill 运行时流程：</h2>
-<p class="lead2"><b style="color:#2F5496;font-size:14px">基础 Skill 位于宿主 Agent 层，是可编辑的编排模板；它编排三个确定性工具，不是第 4 个工具。灵活性在宿主，确定性在工具。</b></p>
+<h2 data-page-node-id="OzVN9V5nVGz5GwhWvPZrtn" style="font-size:20px">三、基础 Skill 运行时流程：</h2>
+<p data-page-node-id="l4GyoGgJHJkslwtsGhYL4V" class="lead2"><b data-page-node-id="JYDpZKxFAT0C4QXiJlUKBt" style="color:#2F5496;font-size:14px">基础 Skill 位于宿主 Agent 层，是可编辑的编排模板；它编排三个确定性工具，不是第 4 个工具。灵活性在宿主，确定性在工具。</b></p>
 
-<h3>1-定位：编排层，不是第四个工具</h3>
-<p>基础 Skill 承接图中十步串行流程，把它变成宿主侧可配置、可复用的编排资产。工具仍是 MCP Server 唯一的能力入口，Skill 只决定"何时、以何种顺序、在什么分支下调用哪个工具"。</p>
-<table>
-<thead><tr><th>层级</th><th>承担者</th><th>职责</th><th>可编辑</th></tr></thead>
-<tbody>
-<tr><td>编排层</td><td>宿主 Agent · 基础 Skill + LLM 规划</td><td>识别意图 → 决定调用顺序与分支 → 证据化解释</td><td>按场景调整</td></tr>
-<tr><td>能力层</td><td>MCP Server 三工具</td><td>T1 语义供给 / T2 实例查询 / T3 执行控制</td><td>契约固定</td></tr>
+<h3 data-page-node-id="XSlNrUdLjTiggHlojweRN6">1-定位：编排层，不是第四个工具</h3>
+<p data-page-node-id="Cec3KUMyAMNeMsTm6IOxSb">基础 Skill 承接图中十步串行流程，把它变成宿主侧可配置、可复用的编排资产。工具仍是 MCP Server 唯一的能力入口，Skill 只决定"何时、以何种顺序、在什么分支下调用哪个工具"。</p>
+<table data-page-node-id="jno7xMhBZvC1fXxeD3j7Jp">
+<thead data-page-node-id="4Efds6KrFwMkLGyCXAYMdP"><tr data-page-node-id="xqFUx2dUDiCPxVot87M9N6"><th data-page-node-id="Ae7TAPnyhxDfQh7f2VrMe2">层级</th><th data-page-node-id="SNLQxAdVclqYB934UJ2JcC">承担者</th><th data-page-node-id="qd3gHV8QsIBpuwKU8mavHY">职责</th><th data-page-node-id="z034EM7w2BnkDIdUWo1WpQ">可编辑</th></tr></thead>
+<tbody data-page-node-id="bPLJeHHMkgQApCsu0UrP9s">
+<tr data-page-node-id="710r98yJRhyjQ3W7zZRMRV"><td data-page-node-id="82FdYReEbU3bCOfkHFBsWK">编排层</td><td data-page-node-id="DJRw8VPAc14j8m1GGhdscM">宿主 Agent · 基础 Skill + LLM 规划</td><td data-page-node-id="t4zWkwLBPo5PxGR1bGj3dl">识别意图 → 决定调用顺序与分支 → 证据化解释</td><td data-page-node-id="8wBqV7tEZ5O6Bd1slyuQok">按场景调整</td></tr>
+<tr data-page-node-id="3Mi3WKqxQLNxNMjwKopIsP"><td data-page-node-id="8Q71wtQzIBXGmiTS85Tnzh">能力层</td><td data-page-node-id="NnIV0icvyqwC13Vjvku5Ol">MCP Server 三工具</td><td data-page-node-id="fjPmN657RLWZfVMzm6Iod1">T1 语义供给 / T2 实例查询 / T3 执行控制</td><td data-page-node-id="1wp8ImDRBK4pveJI3gxZ5h">契约固定</td></tr>
 </tbody>
 </table>
-<div class="tn">基础 Skill 不可绕过闸门：任何编排都只能调用 T1/T2/T3 的既定入口，不能把 T2 五道闸门或 T3 权限裁定的逻辑搬进 Skill，也不能跳过它们。</div>
+<div data-page-node-id="9hlJaztNoX8B6U6EP3avBn" class="tn">基础 Skill 不可绕过闸门：任何编排都只能调用 T1/T2/T3 的既定入口，不能把 T2 五道闸门或 T3 权限裁定的逻辑搬进 Skill，也不能跳过它们。</div>
 
-<h3>2-可编辑边界</h3>
-<p>"基础"意味着它是默认模板，可派生场景变体。可编辑的是编排，不可编辑的是契约。</p>
-<table>
-<thead><tr><th>可编辑（场景可调）</th><th>不可编辑（契约锁定）</th></tr></thead>
-<tbody>
-<tr><td>工具调用顺序、分支条件、是否插入人工确认</td><td>三工具的 <code>输入 / 处理 / 输出</code> 契约</td></tr>
-<tr><td>输出模板、召回策略参数、重试策略</td><td>T2 五道闸门、fail-closed 规则、P1–P4</td></tr>
-<tr><td>prompt 证据化措辞与解释口径</td><td>T3 权限裁定、幂等、路由绑定</td></tr>
+<h3 data-page-node-id="JugaruLXQrSVtIYILZpcVZ">2-可编辑边界</h3>
+<p data-page-node-id="N5ry1PppZFOpYVaMtcOud1">"基础"意味着它是默认模板，可派生场景变体。可编辑的是编排，不可编辑的是契约。</p>
+<table data-page-node-id="BZOzoo8RdE6rmcLvFqDUAZ">
+<thead data-page-node-id="UzEaoswztDUqFVEgGfx6dK"><tr data-page-node-id="Fk9S87bPAiY1wu0JWFYx9N"><th data-page-node-id="40nKOXaYc40YtpZq5FNw7V">可编辑（场景可调）</th><th data-page-node-id="VMuqs2Ox5wnrGDWIBSdiWS">不可编辑（契约锁定）</th></tr></thead>
+<tbody data-page-node-id="8Qz8PflGfNg4E2wZrrRIJo">
+<tr data-page-node-id="zfKXhklHbXpr93PaBEmxOd"><td data-page-node-id="erDQ3khxvFLyxee4zIOBCJ">工具调用顺序、分支条件、是否插入人工确认</td><td data-page-node-id="d0k6qc0MDeYDPJjV2QG8Qd">三工具的 <code data-page-node-id="S7lESBLbWKNryGlLwkPShv" data-pnid-children="F4T2Bd4kYLxvUlT10dSHen">输入 / 处理 / 输出</code> 契约</td></tr>
+<tr data-page-node-id="NGc0YgBFfxHmBwkuzNTd4Z"><td data-page-node-id="SyUQXnmECdwgJs2ECagNWs">输出模板、召回策略参数、重试策略</td><td data-page-node-id="V4rEkSFM167aJxxsYXpPXz">T2 五道闸门、fail-closed 规则、P1–P4</td></tr>
+<tr data-page-node-id="VbvhCUpjw4Ojn3l25jKrNL"><td data-page-node-id="RYE96QEGlp0eorGcv1SUAg">prompt 证据化措辞与解释口径</td><td data-page-node-id="9aEykEdlGpwMNUUlFu4bXw">T3 权限裁定、幂等、路由绑定</td></tr>
 </tbody>
 </table>
-<div class="tn warn">顺序引导以基础 Skill 为准。prompts 中的"③ 顺序引导（以基础 Skill 编排为准）"不再单独定义流程，避免两套顺序定义打架。</div>
+<div data-page-node-id="836Udhzu1GC9xqfxnfW6pn" class="tn warn">顺序引导以基础 Skill 为准。prompts 中的"③ 顺序引导（以基础 Skill 编排为准）"不再单独定义流程，避免两套顺序定义打架。</div>
 
-<h3>3-默认运行时流程</h3>
-<figure>
-<svg viewBox="0 0 1040 530" xmlns="http://www.w3.org/2000/svg">
-<g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
-<defs>
-<marker id="skArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
-<marker id="skArrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f9e75"/></marker>
-<marker id="skArrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+<h3 data-page-node-id="llm8vNKgp4L9Nod5juuQ6B">3-默认运行时流程</h3>
+<figure data-page-node-id="4Ix8z95DPRcMTYEKsRHKax">
+<svg data-page-node-id="u999MNbP1gQ1vCqFWvqk3M" viewBox="0 0 1040 530" xmlns="http://www.w3.org/2000/svg">
+<g data-page-node-id="MLpvybeJCFqgUPVbctpyJH" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<defs data-page-node-id="5ZjIAIDnDw3R7Z74SXpk4r">
+<marker data-page-node-id="r8W812h22NejeUxTlE7TNh" id="skArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path data-page-node-id="x2E8M6I3Q3e6AebcmMSMbc" d="M0 0L10 5L0 10z" fill="#94a3b8"></path></marker>
+<marker data-page-node-id="wRmVfNtKUjxaIN2yJGZbrJ" id="skArrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path data-page-node-id="fj73VuOk2rmbgXKieuPQ8l" d="M0 0L10 5L0 10z" fill="#2f9e75"></path></marker>
+<marker data-page-node-id="Tu6FEuM8BLwbMdMwSZCNCh" id="skArrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path data-page-node-id="S9mkGMdCXIZbHJ5MeksXNv" d="M0 0L10 5L0 10z" fill="#c2410c"></path></marker>
 </defs>
-<text x="30" y="28" font-size="14" font-weight="600" fill="#1f2328">基础 Skill 默认运行时流程</text>
-<text x="30" y="46" font-size="11" fill="#888780">启动期一次性准备；请求期由基础 Skill 编排，纯查询到 T2 即结束，写入才走 T3</text>
-<rect x="30" y="62" width="980" height="116" rx="10" fill="#fdf4e3" stroke="#c98a1e" stroke-width="0.8"/>
-<rect x="30" y="62" width="6" height="116" rx="3" fill="#c98a1e"/>
-<text x="52" y="84" font-size="13" font-weight="600" fill="#854f0b">启动期 · 一次性准备（服务启动前完成）</text>
-<rect x="52" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"/>
-<text x="66" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-1 建模期推理</text>
-<text x="66" y="146" font-size="10.5" fill="#57606a">HermiT/Pellet 跑 SWRL</text>
-<line x1="276" y1="131" x2="288" y2="131" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
-<rect x="290" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"/>
-<text x="304" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-2 ttl 导入 GraphDB</text>
-<text x="304" y="146" font-size="10.5" fill="#57606a">投影①②③ + manifest 全量承载</text>
-<line x1="514" y1="131" x2="526" y2="131" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
-<rect x="528" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"/>
-<text x="542" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-3 物化关系入库</text>
-<text x="542" y="146" font-size="10.5" fill="#57606a">运行期只读不推理（P2）</text>
-<line x1="752" y1="131" x2="764" y2="131" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
-<rect x="766" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"/>
-<text x="780" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-4 一致性闸门</text>
-<text x="780" y="146" font-size="10.5" fill="#57606a">hash 不符即 fail-closed</text>
-<text x="30" y="212" font-size="13" font-weight="600" fill="#0c447c">请求期 · 八步（每次请求，基础 Skill 编排）</text>
-<rect x="52" y="230" width="222" height="58" rx="7" fill="#fff" stroke="#cbd5e1" stroke-width="0.7"/>
-<text x="66" y="254" font-size="12.5" font-weight="600" fill="#1f2328">1 接收请求</text>
-<text x="66" y="275" font-size="10.5" fill="#57606a">MCP Client + resources</text>
-<line x1="276" y1="259" x2="288" y2="259" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
-<rect x="290" y="230" width="222" height="58" rx="7" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.7"/>
-<text x="304" y="254" font-size="12.5" font-weight="600" fill="#042c53">2 T1 语义供给</text>
-<text x="304" y="275" font-size="10.5" fill="#0c447c">三层语义包 + 工具 schema</text>
-<line x1="514" y1="259" x2="526" y2="259" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
-<rect x="528" y="230" width="222" height="58" rx="7" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="0.7"/>
-<text x="542" y="254" font-size="12.5" font-weight="600" fill="#3c3489">3 LLM 规划</text>
-<text x="542" y="275" font-size="10.5" fill="#57606a">基于语义包生成 SPARQL</text>
-<line x1="752" y1="259" x2="764" y2="259" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
-<rect x="766" y="230" width="222" height="58" rx="7" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.7"/>
-<text x="780" y="254" font-size="12.5" font-weight="600" fill="#042c53">4 T2 闸门查询</text>
-<text x="780" y="275" font-size="10.5" fill="#0c447c">五道闸门 → Ontop 直查</text>
-<polyline points="877,288 877,308 401,308 401,328" fill="none" stroke="#2f9e75" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#skArrG)"/>
-<line x1="877" y1="288" x2="877" y2="328" stroke="#c2410c" stroke-width="1.2" marker-end="url(#skArrO)"/>
-<rect x="290" y="330" width="222" height="56" rx="7" fill="#f0f9f5" stroke="#2f9e75" stroke-width="0.7"/>
-<text x="304" y="353" font-size="12.5" font-weight="600" fill="#085041">纯查询 · 到 T2 即结束</text>
-<text x="304" y="373" font-size="10.5" fill="#57606a">1→2→3→4→7→8</text>
-<rect x="766" y="330" width="222" height="56" rx="7" fill="#faece7" stroke="#c2410c" stroke-width="0.7"/>
-<text x="780" y="353" font-size="12.5" font-weight="600" fill="#9a3412">写入 · 需 T3 执行</text>
-<text x="780" y="373" font-size="10.5" fill="#57606a">1→2→3→4→5→6→7→8</text>
-<polyline points="401,386 401,406 639,406 639,426" fill="none" stroke="#2f9e75" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#skArrG)"/>
-<polyline points="877,386 877,406 639,406 639,426" fill="none" stroke="#c2410c" stroke-width="1.2" marker-end="url(#skArrO)"/>
-<rect x="528" y="428" width="222" height="58" rx="7" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="0.7"/>
-<text x="542" y="452" font-size="12.5" font-weight="600" fill="#3c3489">7 证据化解释</text>
-<text x="542" y="473" font-size="10.5" fill="#57606a">语义包 + 结果集 + 回执</text>
-<line x1="752" y1="457" x2="764" y2="457" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"/>
-<rect x="766" y="428" width="222" height="58" rx="7" fill="#fff" stroke="#cbd5e1" stroke-width="0.7"/>
-<text x="780" y="452" font-size="12.5" font-weight="600" fill="#1f2328">8 返回结果</text>
-<text x="780" y="473" font-size="10.5" fill="#57606a">宿主汇总输出</text>
-<text x="30" y="510" font-size="11" fill="#57606a">分支点：纯查询走 1→2→3→4→7→8；写入才走完整八步。三工具是能力入口，由 Skill 按需组合。</text>
+<text data-page-node-id="TrtYYKo16KyZqqD8o1dwTV" x="30" y="28" font-size="14" font-weight="600" fill="#1f2328">基础 Skill 默认运行时流程</text>
+<text data-page-node-id="kGI70WjnAldrn2Idbt7AAm" x="30" y="46" font-size="11" fill="#888780">启动期一次性准备；请求期由基础 Skill 编排，纯查询到 T2 即结束，写入才走 T3</text>
+<rect data-page-node-id="gKrW00GKFVzkH39XmeKopG" x="30" y="62" width="980" height="116" rx="10" fill="#fdf4e3" stroke="#c98a1e" stroke-width="0.8"></rect>
+<rect data-page-node-id="WC4fgl2Wses6Z0WuCdVdw8" x="30" y="62" width="6" height="116" rx="3" fill="#c98a1e"></rect>
+<text data-page-node-id="eS7FyVHg5Pbk2ZBAqaFFFq" x="52" y="84" font-size="13" font-weight="600" fill="#854f0b">启动期 · 一次性准备（服务启动前完成）</text>
+<rect data-page-node-id="60EZJ9cbCCInNSWk0dBc7L" x="52" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"></rect>
+<text data-page-node-id="STZsbBZgZQJvCF6qDSniHr" x="66" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-1 建模期推理</text>
+<text data-page-node-id="I7pL1VBhOtaBKAio5ZIrJl" x="66" y="146" font-size="10.5" fill="#57606a">HermiT/Pellet 跑 SWRL</text>
+<line data-page-node-id="Nkj4BDwyKLo034w6Zqr2WA" x1="276" y1="131" x2="288" y2="131" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="FCJQBbfawRr671nA2l4VxC" x="290" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"></rect>
+<text data-page-node-id="9lLhK3rrCgBBVZwjKjYLbe" x="304" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-2 ttl 导入 GraphDB</text>
+<text data-page-node-id="VTbWfvdrBFYFCNPmk3y3yq" x="304" y="146" font-size="10.5" fill="#57606a">投影①②③ + manifest 全量承载</text>
+<line data-page-node-id="tAHFLOtaiCDx4jI3GbZZ4R" x1="514" y1="131" x2="526" y2="131" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="H2qxL5IXZPxUE91vkEeckQ" x="528" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"></rect>
+<text data-page-node-id="uSxSVZnUCP3vzAqlEPIaUH" x="542" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-3 物化关系入库</text>
+<text data-page-node-id="pRAvULDSntgwxheG4CcVWC" x="542" y="146" font-size="10.5" fill="#57606a">运行期只读不推理（P2）</text>
+<line data-page-node-id="T31knpsTNIs5WiCAsFl1GN" x1="752" y1="131" x2="764" y2="131" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="2LG9ctfRk7GLZidyjHuGCF" x="766" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"></rect>
+<text data-page-node-id="6Q5Sds16hIoOTGubleTPtF" x="780" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-4 一致性闸门</text>
+<text data-page-node-id="repQA2YVDKoFvpoAnWpxqn" x="780" y="146" font-size="10.5" fill="#57606a">hash 不符即 fail-closed</text>
+<text data-page-node-id="1zRlbJVknFedaU3BvI1uCk" x="30" y="212" font-size="13" font-weight="600" fill="#0c447c">请求期 · 八步（每次请求，基础 Skill 编排）</text>
+<rect data-page-node-id="Jjz8LmEcvaFwIajGKxACYf" x="52" y="230" width="222" height="58" rx="7" fill="#fff" stroke="#cbd5e1" stroke-width="0.7"></rect>
+<text data-page-node-id="nrMDIOaDNjVehSXQz1kr52" x="66" y="254" font-size="12.5" font-weight="600" fill="#1f2328">1 接收请求</text>
+<text data-page-node-id="AVEnIuD82QuLxiNu5HKoEM" x="66" y="275" font-size="10.5" fill="#57606a">MCP Client + resources</text>
+<line data-page-node-id="U5GD5ynY2kkvgPDjAjVReM" x1="276" y1="259" x2="288" y2="259" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="DBl9ATGMNVEPUZAorZzEek" x="290" y="230" width="222" height="58" rx="7" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.7"></rect>
+<text data-page-node-id="9cgj8KJ4q2FYJFLCbFJElC" x="304" y="254" font-size="12.5" font-weight="600" fill="#042c53">2 T1 语义供给</text>
+<text data-page-node-id="sk300o9ps9z63Ur0LBJ5KF" x="304" y="275" font-size="10.5" fill="#0c447c">三层语义包 + 工具 schema</text>
+<line data-page-node-id="vydiKJtmEqAPRN17fAMC2E" x1="514" y1="259" x2="526" y2="259" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="I3E19QHLEgMU4djZlMkipY" x="528" y="230" width="222" height="58" rx="7" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="0.7"></rect>
+<text data-page-node-id="CBXXQs5H8ncmARxEM4X9C0" x="542" y="254" font-size="12.5" font-weight="600" fill="#3c3489">3 LLM 规划</text>
+<text data-page-node-id="BBykb3GCUY09r3SQFKgV2r" x="542" y="275" font-size="10.5" fill="#57606a">基于语义包生成 SPARQL</text>
+<line data-page-node-id="ZFChiwcsWoLgR1e30OyQCC" x1="752" y1="259" x2="764" y2="259" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="cXoJM1B0ACMfdKe1WRp1pV" x="766" y="230" width="222" height="58" rx="7" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.7"></rect>
+<text data-page-node-id="MmOBoVukwk0zPeuUzz0E2P" x="780" y="254" font-size="12.5" font-weight="600" fill="#042c53">4 T2 闸门查询</text>
+<text data-page-node-id="zWEa1XHpkxKYspVlDpX6An" x="780" y="275" font-size="10.5" fill="#0c447c">五道闸门 → Ontop 直查</text>
+<polyline data-page-node-id="j9MU3slYA7sBpDc41OcAUQ" points="877,288 877,308 401,308 401,328" fill="none" stroke="#2f9e75" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#skArrG)"></polyline>
+<line data-page-node-id="q0ArzkAu8tQwmptvGQx9TC" x1="877" y1="288" x2="877" y2="328" stroke="#c2410c" stroke-width="1.2" marker-end="url(#skArrO)"></line>
+<rect data-page-node-id="Niq0LIVcRz3xZYKDXJo6KT" x="290" y="330" width="222" height="56" rx="7" fill="#f0f9f5" stroke="#2f9e75" stroke-width="0.7"></rect>
+<text data-page-node-id="u5LSC0EWdWt8V8YWoEdv5L" x="304" y="353" font-size="12.5" font-weight="600" fill="#085041">纯查询 · 到 T2 即结束</text>
+<text data-page-node-id="SmMNajRMHElM4XwLx1swk8" x="304" y="373" font-size="10.5" fill="#57606a">1→2→3→4→7→8</text>
+<rect data-page-node-id="6bGwLCLeGxCMbsBsBEfv4l" x="766" y="330" width="222" height="56" rx="7" fill="#faece7" stroke="#c2410c" stroke-width="0.7"></rect>
+<text data-page-node-id="4VYgveNA3Gqkht6S0XNPJV" x="780" y="353" font-size="12.5" font-weight="600" fill="#9a3412">写入 · 需 T3 执行</text>
+<text data-page-node-id="nENbiChlnqwvzXZmTNEvD0" x="780" y="373" font-size="10.5" fill="#57606a">1→2→3→4→5→6→7→8</text>
+<polyline data-page-node-id="awccKLEZt6J3ZskaSaWQon" points="401,386 401,406 639,406 639,426" fill="none" stroke="#2f9e75" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#skArrG)"></polyline>
+<polyline data-page-node-id="y5UNPmajElvDPTKHCLSjMc" points="877,386 877,406 639,406 639,426" fill="none" stroke="#c2410c" stroke-width="1.2" marker-end="url(#skArrO)"></polyline>
+<rect data-page-node-id="7WKLQgIfANVVukbwZTz5AO" x="528" y="428" width="222" height="58" rx="7" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="0.7"></rect>
+<text data-page-node-id="TQNrgERJuEOnNPZPVUsI4Y" x="542" y="452" font-size="12.5" font-weight="600" fill="#3c3489">7 证据化解释</text>
+<text data-page-node-id="Cgka0f0YJzKli30HpcCyFJ" x="542" y="473" font-size="10.5" fill="#57606a">语义包 + 结果集 + 回执</text>
+<line data-page-node-id="9mlafOuoesEr6vKT940j7E" x1="752" y1="457" x2="764" y2="457" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="Rvc0GoFq1suFRuAhKnHGhs" x="766" y="428" width="222" height="58" rx="7" fill="#fff" stroke="#cbd5e1" stroke-width="0.7"></rect>
+<text data-page-node-id="gog6sC33ixI1B3hu76ExHj" x="780" y="452" font-size="12.5" font-weight="600" fill="#1f2328">8 返回结果</text>
+<text data-page-node-id="yLoGFhBt0q79I8djX19oSf" x="780" y="473" font-size="10.5" fill="#57606a">宿主汇总输出</text>
+<text data-page-node-id="hP2wC2f08IKCRG0pHYD4RW" x="30" y="510" font-size="11" fill="#57606a">分支点：纯查询走 1→2→3→4→7→8；写入才走完整八步。三工具是能力入口，由 Skill 按需组合。</text>
 </g>
 </svg>
 </figure>
-<p><b>启动期 · 一次性准备</b>（服务启动前完成）</p>
-<table>
-<thead><tr><th>步骤</th><th>动作</th><th>说明</th></tr></thead>
-<tbody>
-<tr><td>S0-1</td><td>建模期推理</td><td>Protégé + HermiT/Pellet 跑两条 SWRL，导出 <code>concept_rel</code>；<code>.pie</code> 由 ttl 转换生成，ttl 仍是唯一权威源</td></tr>
-<tr><td>S0-2</td><td>ttl 全量导入 GraphDB</td><td>投影①②③与 manifest 全部作为图 / 命名图承载</td></tr>
-<tr><td>S0-3</td><td>物化关系入库</td><td>推理结论作为物化三元组，运行期只读不推理（P2）</td></tr>
-<tr><td>S0-4</td><td>一致性闸门</td><td>校验 <code>source_hash</code> / 全库 hash / <code>.pie</code> hash 三者匹配，不一致即 fail-closed</td></tr>
+<p data-page-node-id="3OVNwwAPErt9B6I5RfF5pY"><b data-page-node-id="tQ4o1CYdz1sJj7T8EQxvyD">启动期 · 一次性准备</b>（服务启动前完成）</p>
+<table data-page-node-id="kqKn7O89ToikHnQmb0eTc5">
+<thead data-page-node-id="dQpxdCD1i3AyqT9F30UgDz"><tr data-page-node-id="IZWKp9iS7k4KptK1X2ATA7"><th data-page-node-id="tSzNO8Hn1nII8HJwwnpAZi">步骤</th><th data-page-node-id="YE8mPdDrXCIcAxVCEJnmlf">动作</th><th data-page-node-id="W4ZHHV0FbPVLirBYV83aDH">说明</th></tr></thead>
+<tbody data-page-node-id="fGfxI78eDGd7ak7rJIjUZH">
+<tr data-page-node-id="SCO5jM0BnDZpbcLl1pyR6R"><td data-page-node-id="kHhUOexTzhT1yNyWXpG1SH">S0-1</td><td data-page-node-id="ArX2QojpGGfFowWf2wmKmD">建模期推理</td><td data-page-node-id="O04tyINR4S83h2RrvqjtLY">Protégé + HermiT/Pellet 跑两条 SWRL，导出 <code data-page-node-id="Qy6t5l5GIqEfp3ZwWiNyQM" data-pnid-children="Nr8xHUlGMUVnMjYsEF77HQ">concept_rel</code>；<code data-page-node-id="ZPDIolD7lSNJCzedOW43Ls" data-pnid-children="TBU35qHrZ88Qk1wvoPTsQI">.pie</code> 由 ttl 转换生成，ttl 仍是唯一权威源</td></tr>
+<tr data-page-node-id="V5jDVhxUy6FTxstOPIlZ9E"><td data-page-node-id="xnJxe47czDHxCFO2GxuuJR">S0-2</td><td data-page-node-id="m2iq8pOW3sg1fFRUIir411">ttl 全量导入 GraphDB</td><td data-page-node-id="o9ghUEIiyaMYpgOcCCNEvE">投影①②③与 manifest 全部作为图 / 命名图承载</td></tr>
+<tr data-page-node-id="EdXca1BwakuMB1AYUCJaCm"><td data-page-node-id="qP9ASDWX7lVYnomkYwLwHG">S0-3</td><td data-page-node-id="pIcTOcnt7LFZAjTPVNmVGd">物化关系入库</td><td data-page-node-id="XA7E6Gd5iFF1w0LZktnrD4">推理结论作为物化三元组，运行期只读不推理（P2）</td></tr>
+<tr data-page-node-id="APm0w8wxAwmUqnLPHzmsCY"><td data-page-node-id="DBdHWFFLSJgOOI9lSfziLd">S0-4</td><td data-page-node-id="0z3Zn8b10s8XCYlXOmxhyL">一致性闸门</td><td data-page-node-id="rPvFXGO2NFRYJuLySMnAFB">校验 <code data-page-node-id="XT3GQdJmGPkg8gP2TE7oeU" data-pnid-children="f6LDkTTBCsR7CnkhqrUsEv">source_hash</code> / 全库 hash / <code data-page-node-id="wnTEUyto9nkCPNctZEz04y" data-pnid-children="8lLLz6Y5FCOK4HUrJNLkxs">.pie</code> hash 三者匹配，不一致即 fail-closed</td></tr>
 </tbody>
 </table>
-<p><b>请求期 · 八步</b>（每次请求）</p>
-<table>
-<thead><tr><th>步骤</th><th>动作</th><th>处理</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>接收请求</td><td>宿主经 MCP Client 接收，低代价装载 resources（manifest / 命名空间 / 术语字典 / 策略摘要）</td></tr>
-<tr><td>2</td><td>T1 语义供给</td><td><code>Context_Discover(intent)</code>：精确对齐 → 向量宽召回 → 读物化关系与能力索引，输出三层语义包 + 工具 schema</td></tr>
-<tr><td>3</td><td>LLM 规划</td><td>基于语义包生成 SPARQL（只用本体 IRI）或判定写入意图；工具不生成查询，只治理查询</td></tr>
-<tr><td>4</td><td>T2 闸门查询</td><td><code>Instances_Query(sparql)</code>：五道闸门 → Ontop 重写 SQL → 直查业务库 → 返回后校验映射漂移</td></tr>
-<tr><td>5</td><td>LLM 判操作意图</td><td>基于行动层语义包（能力索引、动作契约、参数 schema）判定是否写入</td></tr>
-<tr><td>6</td><td>T3 执行控制</td><td><code>Action_Control(tool, params)</code>：Schema 校验 → 权限裁定 → 字段级 SHACL → 幂等 → 路由 → 转发 → 回执</td></tr>
-<tr><td>7</td><td>证据化解释</td><td>以语义包 + 结果集 + 回执为证据生成解释</td></tr>
-<tr><td>8</td><td>返回结果</td><td>宿主汇总输出</td></tr>
+<p data-page-node-id="CXF7828nNhW34KORiwWrVq"><b data-page-node-id="AjoObdvymFq18x2DGZyGZW">请求期 · 八步</b>（每次请求）</p>
+<table data-page-node-id="jDg1jGkHVYiJgcjHcOPNDk">
+<thead data-page-node-id="QbCJMPaWS8QdIvz1LTLKgs"><tr data-page-node-id="YDiDzWoiYRtPagZSMbUYti"><th data-page-node-id="HGnpmcnCy4tLmNRzCOGH24">步骤</th><th data-page-node-id="GSyiOx83vBhkFiVfj7VHlH">动作</th><th data-page-node-id="FfRCTCcF4958YtxsGK1DiL">处理</th></tr></thead>
+<tbody data-page-node-id="d6UWl4c0WwCvwBumDo1wuE">
+<tr data-page-node-id="SdN5Dgj6QVRrU5oqQqbRA7"><td data-page-node-id="FdeFzQbRUfprmoYJSBgs0A">1</td><td data-page-node-id="nOBCr5hbXtj0I49ggl2Uen">接收请求</td><td data-page-node-id="kFFQaYrnuNz5aYJPtHCKuG">宿主经 MCP Client 接收，低代价装载 resources（manifest / 命名空间 / 术语字典 / 策略摘要）</td></tr>
+<tr data-page-node-id="GBBxU7eCD4HdEpAI9aX0iC"><td data-page-node-id="qHQs40SCOowJayxGTdcM6t">2</td><td data-page-node-id="D2hEKy0pWoC5WWyHGCp0qV">T1 语义供给</td><td data-page-node-id="W5wipKeWikk9EIXusCvRyZ"><code data-page-node-id="9CtaS0G0mHPzTblAEQTXG8" data-pnid-children="eFT8aU4qPageJt9WLk0rGX">Context_Discover(intent)</code>：精确对齐 → 向量宽召回 → 读物化关系与能力索引，输出三层语义包 + 工具 schema</td></tr>
+<tr data-page-node-id="vXvVzPyy2DqzwJrUWOuKGt"><td data-page-node-id="gQHPQ20VMc3tSy9hVZFNQ9">3</td><td data-page-node-id="YzNfOwpDSQUtJynkS3CMt8">LLM 规划</td><td data-page-node-id="6vClf0xF3OaKFww0N1uc8l">基于语义包生成 SPARQL（只用本体 IRI）或判定写入意图；工具不生成查询，只治理查询</td></tr>
+<tr data-page-node-id="z3ZFGAB4WDhaFcvA8UdpQZ"><td data-page-node-id="C0HBpSpobmAyHkaGkpVk0e">4</td><td data-page-node-id="YcVeAE3gtDVIDw5bgBhp3U">T2 闸门查询</td><td data-page-node-id="nEM8xTGPnR8frxjwAWccKS"><code data-page-node-id="xBliipOvmrALIDDRiUncit" data-pnid-children="Zg6sL6uq5BMQxiUbTHZm7n">Instances_Query(sparql)</code>：五道闸门 → Ontop 重写 SQL → 直查业务库 → 返回后校验映射漂移</td></tr>
+<tr data-page-node-id="Jf8E5KlmgAKTRPB8sTxo96"><td data-page-node-id="kxuotW15lMDbo25Ij6zZ33">5</td><td data-page-node-id="aBRS05aVHhci4fArIGyCn9">LLM 判操作意图</td><td data-page-node-id="P2PMnM3QDHGA7Hyno4ogDy">基于行动层语义包（能力索引、动作契约、参数 schema）判定是否写入</td></tr>
+<tr data-page-node-id="gEDjnKMsoOtRu6wPwoR28L"><td data-page-node-id="doc5gwK3DhV6N3bgrZHDsO">6</td><td data-page-node-id="8gq8bG9cN4s9YCNDtpq7G1">T3 执行控制</td><td data-page-node-id="8EIzB4Sk9XAQAsWz18uiJJ"><code data-page-node-id="GzL9I2ar8Z59fzscrdhgrP" data-pnid-children="kjz06EcJ689zg6XrIpfjiJ">Action_Control(tool, params)</code>：Schema 校验 → 权限裁定 → 字段级 SHACL → 幂等 → 路由 → 转发 → 回执</td></tr>
+<tr data-page-node-id="XBRgCdTBss5SVrAwC0AAU2"><td data-page-node-id="CYfMQzw29yEQYUxAsMSdeF">7</td><td data-page-node-id="817RVuL0dWz3zGExQTGUCJ">证据化解释</td><td data-page-node-id="ZfhVjULZYYjEDeusqWo10u">以语义包 + 结果集 + 回执为证据生成解释</td></tr>
+<tr data-page-node-id="1sRxsghijX1zygwWH5Ttdg"><td data-page-node-id="QSbEYWJ9s1wjex32DfhwNf">8</td><td data-page-node-id="MqZrFvzXmyYXWkSwI618B3">返回结果</td><td data-page-node-id="np3yWdO9P21fT1Q3KqEXOu">宿主汇总输出</td></tr>
 </tbody>
 </table>
-<div class="tn ok"><b>分支点：</b>纯查询请求走 1→2→3→4→7→8，到 T2 即结束；写入请求才走完整八步。三工具是能力入口，由 Skill 按需组合——这是 MCP 工具化的意义。</div>
-<p><b>与图中十步的对照</b></p>
-<table>
-<thead><tr><th>图中步骤</th><th>本流程</th><th>变化性质</th></tr></thead>
-<tbody>
-<tr><td>1 接收请求 / 2 本体对齐</td><td>1 / 2（T1）</td><td>一致，本方案多输出三层语义包与能力索引</td></tr>
-<tr><td>3 LLM 规划 / 4 数据服务</td><td>3 / 4（T2）</td><td>一致，明确为生成 SPARQL + 五道闸门</td></tr>
-<tr><td>5 推理校验结果 / 6 隐性归类</td><td>无独立步骤</td><td><b>前移</b>：建模期物化，T2 闸门④注入 WHERE，不做后置推理</td></tr>
-<tr><td>7 操作规划 / 8 操作服务</td><td>5 / 6（T3）</td><td>一致，增加字段级 SHACL 与幂等</td></tr>
-<tr><td>9 可解释输出 / 10 返回</td><td>7 / 8</td><td>一致，证据来源需在 T3 输出契约显式化</td></tr>
+<div data-page-node-id="hZKdCqHR3SJauAa1P7WaQm" class="tn ok"><b data-page-node-id="LPHyoDt9xa7G3v1RVaOCPn">分支点：</b>纯查询请求走 1→2→3→4→7→8，到 T2 即结束；写入请求才走完整八步。三工具是能力入口，由 Skill 按需组合——这是 MCP 工具化的意义。</div>
+<p data-page-node-id="GfABbEoc289kg9kOHHVJ0A"><b data-page-node-id="QtBVrTrRArCQRe7HY1EYtz">与图中十步的对照</b></p>
+<table data-page-node-id="3tCfAlVhETlPok8IjkH2KK">
+<thead data-page-node-id="8JlkJDGaKNih6qDhPhiI4h"><tr data-page-node-id="B6IEs0VCArw3d89lDQ4gd3"><th data-page-node-id="W648PRkwxeys2eeNanele5">图中步骤</th><th data-page-node-id="E8Hy7PFIwYgOOz7yGAWmDW">本流程</th><th data-page-node-id="KcqnTel49w6ZSmhdQpxujU">变化性质</th></tr></thead>
+<tbody data-page-node-id="QWtHOkjCXKu0DDB0FkxlMw">
+<tr data-page-node-id="HTxoxB4i0CKwJicpuu9FZw"><td data-page-node-id="GmEw7jr2643q4S2D89besp">1 接收请求 / 2 本体对齐</td><td data-page-node-id="IAG8eMoidEWOXbMz6SEkCe">1 / 2（T1）</td><td data-page-node-id="8B2cu64E59jcKXDRJkyfoE">一致，本方案多输出三层语义包与能力索引</td></tr>
+<tr data-page-node-id="t7ZZ713Cx5xuUdTOiquqVU"><td data-page-node-id="IlX4pSikTrLRd0NhA65XOo">3 LLM 规划 / 4 数据服务</td><td data-page-node-id="HbokgQtywYb6dmyn1p6n7N">3 / 4（T2）</td><td data-page-node-id="gN5iEZOvwwEzsQodfKXijs">一致，明确为生成 SPARQL + 五道闸门</td></tr>
+<tr data-page-node-id="24YGusRGJHinaawdefjiQz"><td data-page-node-id="UKCVHAiaB1PVOaW8U9WVBu">5 推理校验结果 / 6 隐性归类</td><td data-page-node-id="pBNe75geIlk8HOGrc6Bsdr">无独立步骤</td><td data-page-node-id="WdZNBQPHSYrcFEvCBfDEBB"><b data-page-node-id="CEnznYV7V6lASNbFXfDaBu">前移</b>：建模期物化，T2 闸门④注入 WHERE，不做后置推理</td></tr>
+<tr data-page-node-id="hEwiqETYNOoAR9S1x7XGny"><td data-page-node-id="FEYS1GH8Zv4jKjzXXvtjCN">7 操作规划 / 8 操作服务</td><td data-page-node-id="hfONYAhcIjQrvznz59yhEx">5 / 6（T3）</td><td data-page-node-id="F5HPK7zAHjmJctQydP6RKB">一致，增加字段级 SHACL 与幂等</td></tr>
+<tr data-page-node-id="Ojhr8qhM5bZvPQlFgp5I0W"><td data-page-node-id="n55cDjHhCrgcLI1JZwE8ut">9 可解释输出 / 10 返回</td><td data-page-node-id="FmKOpUig6JEg3axTdJyxOo">7 / 8</td><td data-page-node-id="wgkiMxo5cUhfUYd7HkABjj">一致，证据来源需在 T3 输出契约显式化</td></tr>
 </tbody>
 </table>
 
-<h3>4-场景编辑指南</h3>
-<p>以基础 Skill 为模板复制出场景变体，只改"可编辑"列，不动契约。</p>
-<div class="flow"><span>基础 Skill</span><i>→</i><span>复制为场景 Skill</span><i>→</i><span>调整顺序 / 分支 / 输出</span><i>→</i><span>保留契约引用</span></div>
-<table>
-<thead><tr><th>场景</th><th>编辑要点</th></tr></thead>
-<tbody>
-<tr><td>纯查询（报表 / 指标看板）</td><td>关闭 T3 分支：1→2→3→4→7→8；输出模板改为表格 / 图表数据</td></tr>
-<tr><td>带写入（收款登记）</td><td>启用 T3；在步骤 6 前插入人工确认；回执模板引用 T3 判定依据</td></tr>
-<tr><td>高敏权限（财务 / 结项）</td><td>插入双人复核分支；权限裁定仍由 T3 的 ODRL 规则执行，Skill 只加流程关卡</td></tr>
+<h3 data-page-node-id="xCD74qqCJBd00yste7bUeX">4-场景编辑指南</h3>
+<p data-page-node-id="zULKTwBBeoyKs2I7Nr74Md">以基础 Skill 为模板复制出场景变体，只改"可编辑"列，不动契约。</p>
+<div data-page-node-id="w1v34NA8a8ugDJJRCh7miF" class="flow"><span data-page-node-id="Anaf4jCsxENs61DHDb8caa">基础 Skill</span><i data-page-node-id="vEGBRtRzMrBaXEoDsRWNHa">→</i><span data-page-node-id="UzjCzXlPQDJSRwDOEMWWrw">复制为场景 Skill</span><i data-page-node-id="FBvxVQc8rN3LBkqPw27kaE">→</i><span data-page-node-id="PZ1dEj8SUXODfmsJWU5qwP">调整顺序 / 分支 / 输出</span><i data-page-node-id="4xWGnNuVgHGwDMRoJxLfen">→</i><span data-page-node-id="5wJlkYC2RYNzkM12THHOVz">保留契约引用</span></div>
+<table data-page-node-id="PaGH3kMS3h7Smv5PtqRAPh">
+<thead data-page-node-id="oWvmHAOhnmjbX9IybcL8jt"><tr data-page-node-id="N411DFASbACkVXZCk4t3Fi"><th data-page-node-id="4Tn9EaSqfkguXbwkGVvq2v">场景</th><th data-page-node-id="VD55U3d9BixDhN4CWuxflf">编辑要点</th></tr></thead>
+<tbody data-page-node-id="7H8AmHDZcKotAXbzDrUfN2">
+<tr data-page-node-id="YvK1tYHFvV2IDAE6MULt4v"><td data-page-node-id="8ELRYU5dIXZcGVFWMfNas5">纯查询（报表 / 指标看板）</td><td data-page-node-id="6oF4OeOkEAzuiDHlMz0JP4">关闭 T3 分支：1→2→3→4→7→8；输出模板改为表格 / 图表数据</td></tr>
+<tr data-page-node-id="XxYtnWqN75n4qPqr7htTlk"><td data-page-node-id="PaqOjXqDF7xWwM6Z1tYtEZ">带写入（收款登记）</td><td data-page-node-id="Gj1YUQDBcuGZse7tV8T8Oo">启用 T3；在步骤 6 前插入人工确认；回执模板引用 T3 判定依据</td></tr>
+<tr data-page-node-id="syeH3UqGQclWEN81G2fuoZ"><td data-page-node-id="YTyvag5oxd8AneK4qUlaOJ">高敏权限（财务 / 结项）</td><td data-page-node-id="b2T0OwMyoenKIZxLuM1JFA">插入双人复核分支；权限裁定仍由 T3 的 ODRL 规则执行，Skill 只加流程关卡</td></tr>
 </tbody>
 </table>
-<div class="tn crit">编辑红线：任何场景 Skill 都不得绕过 T2/T3 的闸门与 fail-closed；不得在 Skill 内自行实现权限判定或数据校验；不得把业务数据搬运进定义库。</div>
+<div data-page-node-id="79Cmueri5VsBMZtroKK4io" class="tn crit">编辑红线：任何场景 Skill 都不得绕过 T2/T3 的闸门与 fail-closed；不得在 Skill 内自行实现权限判定或数据校验；不得把业务数据搬运进定义库。</div>
 </div>
 
 <div data-page-node-id="NTdXQpcuwBDjP0Ju9TMCUQ" class="tech">
