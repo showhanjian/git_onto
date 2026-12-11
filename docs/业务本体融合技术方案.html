@@ -117,16 +117,26 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
       <h3 data-page-node-id="Jzrw2iMCGYXr8EAsQDzIHo" style="font-size:16px;font-weight:700"><span data-page-node-id="vKXuI4H3dzwoudWdF1tOx4" class="no">3</span>架构与价值</h3>
       <ul data-page-node-id="YYJPbJSaVc3ZLRR65CELGW">
         <li data-page-node-id="uj3wF8CiYA8MRDEjdg0y9D" style="font-size:14px;font-weight:700;white-space:pre-wrap">【优势融合】
-采用本体 + 大模型融合方式，发挥各自优势互补，构建操作本体融合架构。本体负责提供业务结构化语义上下文，并基于此构建规则约束读写工具；大模型负责基于语义进行识别理解、推理规划决策。</li>
+采用本体 + 大模型融合方式，发挥各自优势互补，构建操作本体融合架构。本体负责提供业务结构化语义上下文，并基于此构建规则约束读写工具；大模型负责基于语义进行识别理解、推理规划决策。
+ </li>
         <li data-page-node-id="FZZbRVWV8acvcRKADsMPpE" style="font-size:14px;font-weight:700;white-space:pre-wrap">【本体标准】
 基于 W3C OWL标准本体语言（LLM辅助+Protégé工具）建模，通过认知本体论方法，构建事实、事理、行动三层模型，将业务对象、关系、规则、流程、能力、事件、接口等形式化为机器可理解、可推理的语义模型，从而支持LLM识别理解推理规划，支持读写引擎约束行动。
-</li>
-        <li data-page-node-id="lEYWj7YGZodJWA35JJvHtL" style="font-size:14px;font-weight:700;white-space:pre-wrap">【架构服务】
+ </li>
+        <li data-page-node-id="lEYWj7YGZodJWA35JJvHtL" style="font-size:14px;font-weight:700;white-space:pre-wrap">【服务架构】
 采用 MCP Server方式，对外暴露三个能力引擎，融合任意Agent提供服务，由Agent按需使用：
-T1：语义供给引擎：通过Jena/GraphDB本体运行部署方式，提供意图语义精准推理+模糊向量检索能力，支持LLM系统化识别理解、推理规划决策。
+T1：语义供给引擎：通过Jena/GraphDB本体运行部署方式，提供意图语义精准推理+模糊向量检索能力，支持LLM系统化识别理解、流程规划、推理决策。
 T2：实例查询引擎：通过本体定义+Ontop+R2RML方式，提供虚拟化多源数据实例映射访问能力，支持基于本体的访问权限、规则检查和留痕溯源。
 T3：执行控制引擎：通过本体定义+统一行动执行通道方式，提供多源业务系统工具统一管理和执行能力，支持基于本体的访问权限、规则检查和留痕溯源。
 </li>
+        <li data-page-node-id="Vz9KpQr3TnLm7XdW2YbHs4" style="font-size:14px;font-weight:700;white-space:pre-wrap">【方案价值】
+1、系统化提准降幻：
+以系统化高质量可推理的本体，作为LLM识别理解与推理规划的唯一依据，替代碎片化的Prompt/Skill/Tool元语等上下文，贯通割裂业务流程，治理业务语义标准，增强适应复杂业务场景、减少模型臆造，提高查询分析与驱动执行的准确性、鲁棒性。
+
+2、可控可审化行动：
+基于本体规则流程的读写引擎，作为Agent访问外部的统一读写通道，以本体统一定义、引擎统一管理与执行，硬约束确保业务行动执行过程，满足准入标准、访问权限、合规流程，并全程留痕溯源，使 Agent 行为可控制、可解释、可审计。
+
+3、沉淀经验化资产：
+基于事实、事理、行动三层定义的本体模型是对业务世界AI语义化描述，不仅是AI理解业务的需要，更是沉淀隐性业务专家经验的显性资产。本体+数据+工具的智能组合，横向利于专家知识经验智力推广，纵向利于大量繁杂工作效率提升。</li>
       </ul>
     </div>
   </div>
