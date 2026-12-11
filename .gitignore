@@ -11,6 +11,7 @@ desktop.ini
 ~$*
 _edit*.py
 _swap*.py
+_rewrite*.py
 docs/_build/
 
 # Python 缓存
