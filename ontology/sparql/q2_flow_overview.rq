@@ -1,0 +1,27 @@
+# Q2 验收流程总览（Protégé / Sesame 兼容版）
+# 用途：看清「动作 -> 前置条件 -> 状态迁移 -> 确认人 -> 幂等键」
+# 兼容性：Protégé 的 SPARQL 视图内置 Sesame 引擎，不支持 CONCAT / REPLACE / GROUP_CONCAT，
+#         故本版不用任何函数；代价是多值列不再合并，同一动作会占多行（前置形状 x 状态迁移）。
+#         行数：A-08 两行、A-09 一行、A-10 四行，共 7 行，按动作排序后相邻。
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX hitl: <http://example.org/pmg/hitl#>
+
+SELECT ?action ?actionLabel ?guardLabel ?transition ?approverLabel ?idemKey
+WHERE {
+  ?action a pm:Action ;
+          rdfs:label ?actionLabel .
+  FILTER (?action = pm:A-08 || ?action = pm:A-09 || ?action = pm:A-10)
+
+  # 前置条件：动作级形状，由 :guardedBy 挂载（A-09 变更没有迁移，只剩这一列）
+  OPTIONAL { ?action pm:guardedBy ?guard . ?guard rdfs:label ?guardLabel }
+
+  # 触发的状态迁移（T2 / T7 / T3），?transition 显示为 pm:T2 形式
+  OPTIONAL { ?action pm:triggersTransition ?transition }
+
+  # HITL 确认人：只确认不审批，异人性由角色差自然产生
+  OPTIONAL { ?action hitl:actor ?approver . ?approver rdfs:label ?approverLabel }
+
+  OPTIONAL { ?action pm:idempotencyKey ?idemKey }
+}
+ORDER BY ?action ?guardLabel

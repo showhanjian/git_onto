@@ -1,0 +1,38 @@
+# Q7 单个项目的验收组快照（事实层字段）
+# 用途：确认某项目当前验收环节到底填了哪些值，逐行一条
+# 用法：把 VALUES 里的 pm:p-1001 换成要查的项目 IRI
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?attr ?value ?valueLabel
+WHERE {
+  VALUES ?p { pm:p-1001 }
+  {
+    ?p pm:acceptanceState ?value .
+    BIND("验收状态" AS ?attr)
+    ?value rdfs:label ?valueLabel
+  }
+  UNION
+  {
+    ?p pm:milestone ?value .
+    BIND("当前里程碑" AS ?attr)
+    ?value rdfs:label ?valueLabel
+  }
+  UNION
+  {
+    ?p pm:acceptanceAmount ?value . BIND("验收金额" AS ?attr)
+  }
+  UNION
+  {
+    ?p pm:acceptanceDate ?value . BIND("验收日期" AS ?attr)
+  }
+  UNION
+  {
+    ?p pm:actualMeeting ?value . BIND("实际上会日期" AS ?attr)
+  }
+  UNION
+  {
+    ?p pm:acceptanceTracking ?value . BIND("验收跟踪信息" AS ?attr)
+  }
+}
+ORDER BY ?attr

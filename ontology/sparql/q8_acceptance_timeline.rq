@@ -1,0 +1,25 @@
+# Q8 验收环节的事件流水 + 凭证追溯（按发生时间排序）
+# 用途：这才是"流程走到哪一步"的时间线——登记/变更/完成各一条事件，凭证挂在哪次事件上
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?projectCode ?occurredAt ?eventTypeLabel ?actionTypeLabel ?operatorId ?voucherTypeLabel ?fileName
+WHERE {
+  ?p a pm:Project ;
+     pm:projectCode ?projectCode ;
+     pm:projectHasEvent ?event .
+  ?event pm:eventType ?et ;
+         pm:actionType ?at .
+  ?et rdfs:label ?eventTypeLabel .
+  ?at rdfs:label ?actionTypeLabel .
+  OPTIONAL { ?event pm:occurredAt ?occurredAt }
+  OPTIONAL { ?event pm:operatorId ?operatorId }
+  OPTIONAL {
+    ?voucher pm:credentialOfEvent ?event ;
+             pm:voucherType ?vt .
+    ?vt rdfs:label ?voucherTypeLabel .
+    OPTIONAL { ?voucher pm:fileName ?fileName }
+  }
+  FILTER (?et = pm:evt-accept)
+}
+ORDER BY ?projectCode ?occurredAt

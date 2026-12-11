@@ -1,0 +1,105 @@
+@prefix pm:   <http://example.org/pmg#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ============================================================
+# 样例实例数据（仅用于在 Protégé 里试跑 q7 / q8 / q9 的实例级查询）
+# 与 pmg-ontology-v4.ttl 分文件存放：本体文件保持"只有类和形状"，不混入数据
+# 加载方式：Protégé → File > Open，先开本体，再 File > Add file 引入本文件
+# ============================================================
+
+# --- 一般项目：里程碑已到验收，验收已登记、未完成 ---
+pm:p-1001 a pm:Project ;
+  pm:projectCode "P2026-001" ;
+  pm:projectName "客户运营平台建设" ;
+  pm:demandDept "运营管理部" ;
+  pm:projectType pm:ptype-general ;
+  pm:workload "320.0"^^xsd:decimal ;
+  pm:milestone pm:ms-accept ;
+  pm:signingState pm:state-sign-signed ;
+  pm:signingAmount "1000000.0"^^xsd:decimal ;
+  pm:signingDate "2026-06-18"^^xsd:date ;
+  pm:signingTracking "6 月 18 日完成合同签署" ;
+  pm:firstPaymentState pm:state-first-paid ;
+  pm:firstPaymentAmount "300000.0"^^xsd:decimal ;
+  pm:firstPaymentDate "2026-09-10"^^xsd:date ;
+  pm:acceptanceState pm:state-accept-pending ;
+  pm:acceptanceAmount "500000.0"^^xsd:decimal ;
+  pm:acceptanceDate "2026-11-20"^^xsd:date ;
+  pm:actualMeeting "2026-11-24"^^xsd:date ;
+  pm:acceptanceTracking "客户 11 月 24 日上会，结论通过，待签署验收报告" ;
+  pm:projectHasEvent pm:e-1001-1 , pm:e-1001-2 ;
+  pm:projectHasDocument pm:v-1001-1 .
+
+pm:e-1001-1 a pm:Event ;
+  pm:eventNo "E1001001" ;
+  pm:eventType pm:evt-sign ;
+  pm:actionType pm:act-complete ;
+  pm:occurredAt "2026-06-18T15:20:00+08:00"^^xsd:dateTime ;
+  pm:operatorId "u-zhang" .
+
+pm:e-1001-2 a pm:Event ;
+  pm:eventNo "E1001002" ;
+  pm:eventType pm:evt-accept ;
+  pm:actionType pm:act-register ;
+  pm:occurredAt "2026-11-20T10:12:00+08:00"^^xsd:dateTime ;
+  pm:operatorId "u-li" ;
+  pm:marksMilestone pm:p-1001 .
+
+pm:v-1001-1 a pm:Voucher ;
+  pm:voucherNo "P2026-001-E1001002-1" ;
+  pm:voucherType pm:vtype-acceptance ;
+  pm:fileUrl <file:///docs/acceptance/P2026-001.pdf> ;
+  pm:mimeType "application/pdf" ;
+  pm:fileName "验收报告.pdf" ;
+  pm:uploaderId "u-li" ;
+  pm:belongsStage pm:stage-accept ;
+  pm:credentialOfEvent pm:e-1001-2 .
+
+# --- 委托项目：验收已完成（金额 0），尾款未收，里程碑停在尾款 ---
+pm:p-1002 a pm:Project ;
+  pm:projectCode "P2026-002" ;
+  pm:projectName "运维服务（委托）" ;
+  pm:demandDept "信息中心" ;
+  pm:projectType pm:ptype-entrust ;
+  pm:workload "96.0"^^xsd:decimal ;
+  pm:milestone pm:ms-final ;
+  pm:signingState pm:state-sign-signed ;
+  pm:signingAmount "240000.0"^^xsd:decimal ;
+  pm:signingDate "2026-03-05"^^xsd:date ;
+  pm:firstPaymentState pm:state-first-paid ;
+  pm:firstPaymentAmount "120000.0"^^xsd:decimal ;
+  pm:firstPaymentDate "2026-04-01"^^xsd:date ;
+  pm:acceptanceState pm:state-accept-passed ;
+  pm:acceptanceAmount "0"^^xsd:decimal ;
+  pm:acceptanceDate "2026-09-28"^^xsd:date ;
+  pm:finalPaymentState pm:state-final-unpaid ;
+  pm:finalPaymentAmount "120000.0"^^xsd:decimal ;
+  pm:finalPaymentDate "2027-01-28"^^xsd:date ;
+  pm:projectHasEvent pm:e-1002-1 , pm:e-1002-2 ;
+  pm:projectHasDocument pm:v-1002-1 .
+
+pm:e-1002-1 a pm:Event ;
+  pm:eventNo "E1002001" ;
+  pm:eventType pm:evt-accept ;
+  pm:actionType pm:act-register ;
+  pm:occurredAt "2026-09-28T09:30:00+08:00"^^xsd:dateTime ;
+  pm:operatorId "u-li" .
+
+pm:e-1002-2 a pm:Event ;
+  pm:eventNo "E1002002" ;
+  pm:eventType pm:evt-accept ;
+  pm:actionType pm:act-complete ;
+  pm:occurredAt "2026-09-30T16:05:00+08:00"^^xsd:dateTime ;
+  pm:operatorId "u-wang" ;
+  pm:marksMilestone pm:p-1002 .
+
+pm:v-1002-1 a pm:Voucher ;
+  pm:voucherNo "P2026-002-E1002001-1" ;
+  pm:voucherType pm:vtype-acceptance ;
+  pm:fileUrl <file:///docs/acceptance/P2026-002.pdf> ;
+  pm:mimeType "application/pdf" ;
+  pm:fileName "验收确认单.pdf" ;
+  pm:uploaderId "u-li" ;
+  pm:belongsStage pm:stage-accept ;
+  pm:credentialOfEvent pm:e-1002-1 .

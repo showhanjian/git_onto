@@ -1,0 +1,24 @@
+# Q5 谁能做验收动作（ODRL 允许 / 禁止）
+# 用途：核对角色边界。prohibition 是「另外三个角色不能做」，不是审批关系
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+
+SELECT ?act ?actLabel ?effect ?roleLabel ?policy
+WHERE {
+  VALUES ?act { pm:A-08 pm:A-09 pm:A-10 }
+  ?act rdfs:label ?actLabel ;
+       pm:hasPolicy ?policy .
+  {
+    ?policy odrl:permission ?rule .
+    BIND("permission" AS ?effect)
+  }
+  UNION
+  {
+    ?policy odrl:prohibition ?rule .
+    BIND("prohibition" AS ?effect)
+  }
+  ?rule odrl:assignee ?role .
+  ?role rdfs:label ?roleLabel .
+}
+ORDER BY ?act ?effect

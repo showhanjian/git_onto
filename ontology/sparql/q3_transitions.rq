@@ -1,0 +1,20 @@
+# Q3 验收环节的状态迁移（Protégé / Sesame 兼容版，无函数）
+# 用途：验证「验收」在状态机上的位置——首付完成之后、尾款之前
+# 说明：由验收动作触发的迁移共三条 T2（里程碑 首付->验收）、T7（验收状态 未验收->已验收）、T3（里程碑 验收->尾款）
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?transition ?propLabel ?fromLabel ?toLabel ?actionLabel
+WHERE {
+  ?transition a pm:Transition ;
+              pm:appliesToProperty ?prop ;
+              pm:fromState ?from ;
+              pm:toState ?to ;
+              pm:onAction ?action .
+  ?prop rdfs:label ?propLabel .
+  ?from rdfs:label ?fromLabel .
+  ?to   rdfs:label ?toLabel .
+  ?action rdfs:label ?actionLabel .
+  FILTER (?action = pm:A-08 || ?action = pm:A-09 || ?action = pm:A-10)
+}
+ORDER BY ?transition

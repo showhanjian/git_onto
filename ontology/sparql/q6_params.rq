@@ -1,0 +1,23 @@
+# Q6 验收动作的入参清单（Protégé / Sesame 兼容版，无函数）
+# 用途：给接口文档 / JSON Schema 对账
+# 必填判断：?minCount = 1 即必填；为空即可选（原版用 IF 转文字，Sesame 不支持 IF，故直接看数）
+# 说明：pm:param-* 在 TTL 里只声明为 rdf:Property，没有 rdfs:label，
+#       故 ?param 显示为 pm:param-amount 形式，中文含义看 ?description
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+
+SELECT ?action ?actionLabel ?paramSetLabel ?order ?param ?minCount ?description
+WHERE {
+  ?action a pm:Action ;
+          rdfs:label ?actionLabel ;
+          pm:hasParameter ?ps .
+  FILTER (?action = pm:A-08 || ?action = pm:A-09 || ?action = pm:A-10)
+  ?ps rdfs:label ?paramSetLabel ;
+      sh:property ?prop .
+  ?prop sh:path ?param .
+  OPTIONAL { ?prop sh:order ?order }
+  OPTIONAL { ?prop sh:minCount ?minCount }
+  OPTIONAL { ?prop sh:description ?description }
+}
+ORDER BY ?action ?order

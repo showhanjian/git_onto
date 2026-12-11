@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目管理业务本体建模方法论 · 认知 → 本体 → 业务的三层贯通</title>
+<style>
+:root{--ink:#1f2328;--ink2:#57606a;--ink3:#8b949e;--line:#e3e7ed;--soft:#f6f8fa;--accent:#185FA5;--teal:#0F6E56;--amber:#854F0B;--red:#A32D2D;--purple:#5B3A8E}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.75}
+.wrap{max-width:1100px;margin:0 auto;padding:44px 32px 110px}
+.hero{border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:8px}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--ink2);text-transform:uppercase}
+h1{font-size:27px;margin:10px 0 8px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+.sub{font-size:16px;font-weight:500;color:var(--ink2);margin:0 0 14px}
+.meta{font-size:12.5px;color:var(--ink2);line-height:1.9}
+.meta b{color:var(--ink);font-weight:500;margin-left:3px}
+h2{font-size:19px;font-weight:600;margin:46px 0 12px;padding:6px 0 6px 12px;border-left:3px solid var(--accent);line-height:1.4}
+h3{font-size:15px;font-weight:600;margin:28px 0 8px;color:#24292f}
+h4{font-size:13.5px;font-weight:600;margin:20px 0 6px;color:var(--ink2)}
+p{margin:9px 0}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:12.5px}
+th{background:var(--soft);text-align:left;font-weight:600;padding:8px 9px;border:1px solid var(--line);vertical-align:top;color:#24292f}
+td{padding:8px 9px;border:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#fcfdfe}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px;font-family:ui-monospace,Consolas,monospace}
+.small{font-size:12.5px;color:var(--ink2)}
+.note{border-left:3px solid var(--accent);background:#f2f7fc;padding:13px 16px;margin:16px 0;font-size:13.2px;border-radius:0 6px 6px 0}
+.note.ok{border-left-color:var(--teal);background:#f0f9f5}
+.note.warn{border-left-color:var(--amber);background:#fdf8ef}
+.note.crit{border-left-color:var(--red);background:#fcf3f3}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:9px;white-space:nowrap;font-weight:600}
+.t-1{background:#e8f0f9;color:#185FA5}
+.t-2{background:#fdf3e6;color:#854F0B}
+.t-3{background:#e6f5ef;color:#0F6E56}
+.t-4{background:#f0ecf7;color:#5B3A8E}
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:16px 22px;margin:24px 0 10px;font-size:13px}
+.toc h3{margin:0 0 8px;font-size:14px}
+.toc ol{margin:6px 0;padding-left:20px;columns:2;column-gap:36px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid #cfd6df}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.stack{margin:18px 0 22px}
+.layer{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.layer .lh{width:132px;flex:0 0 132px;display:flex;flex-direction:column;justify-content:center;padding:10px 14px;font-weight:600;font-size:13px;border-right:1px solid var(--line)}
+.layer .lb{flex:1;padding:10px 16px;font-size:12.6px;color:var(--ink2)}
+.layer .lb b{color:var(--ink);font-weight:500}
+.l-cog .lh{background:#eef5fc;color:#185FA5}
+.l-ont .lh{background:#e8f5f0;color:#0F6E56}
+.l-biz .lh{background:#f2eef9;color:#5B3A8E}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 15px;background:#fff}
+.card h4{margin:0 0 6px;font-size:13px}
+.card p{margin:4px 0;font-size:12.5px;color:var(--ink2)}
+.card .num{font-size:11px;color:var(--ink3);letter-spacing:.08em}
+.stage{border:1px solid var(--line);border-radius:9px;margin:16px 0;overflow:hidden}
+.stage-h{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
+.stage-h .sn{width:26px;height:26px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;flex:0 0 26px}
+.s-fact .sn{background:var(--accent)}.s-reas .sn{background:var(--amber)}.s-act .sn{background:var(--teal)}
+.stage-h .st{font-weight:600;font-size:14px}
+.stage-h .sl{margin-left:auto;font-size:11.5px;color:var(--ink2)}
+.stage-b{padding:12px 16px}
+.stage-b table{margin:0}
+.kv{display:grid;grid-template-columns:76px 1fr;gap:6px 12px;font-size:12.8px;margin:8px 0}
+.kv .k{color:var(--ink3);font-size:12px}
+.mini{font-size:12px;color:var(--ink3)}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;background:var(--soft);border:1px solid var(--line);color:var(--ink2);margin:1px 2px}
+.foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink2)}
+@media print{body{font-size:11.5px}.wrap{max-width:none;padding:0}h2{page-break-after:avoid}.stage,.layer,table{page-break-inside:avoid}}
+@media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}.toc ol{columns:1}.layer .lh{width:96px;flex:0 0 96px}}
+</style></head><body><div class="wrap">
+
+<div class="hero">
+<div class="kicker">方法论总纲 · 可执行参考</div>
+<h1>项目管理业务本体建模方法论</h1>
+<p class="sub">认知 → 本体 → 业务：三层贯通，六类语义载体，三个工具消费</p>
+<div class="meta">
+版本<b>2.0</b>　·　2026-12-06　·　适用<b>项目管理业务梳理与本体建模</b>　·　定位<b>方法总纲 + 作业参考</b><br>
+依据<b>三层本体（事实 / 事理 / 行动）</b>　·　<b>六类语义载体</b>（RDF / RDFS·OWL·OWL2 / SKOS / SWRL / SHACL / ODRL·OWL-S）　·　<b>二十九项建模动作</b>
+</div>
+</div>
+
+<div class="note">
+<b>本文解决什么。</b>业务知识通常散在人脑、单据、口头惯例和例外里；本体的作用是把这些知识写成机器能查、能校、能执行的形式。中间隔着两次转换：<b>认知层</b>把业务世界变成结构化材料，<b>本体层</b>把材料写成形式化语义，<b>业务层</b>把语义交给 Agent 使用。本文只讲这三层怎么做、每层交什么、下一层凭什么验收。
+</div>
+
+<div class="toc">
+<h3>目录</h3>
+<ol>
+<li><a href="#c1">方法论框架：三层贯通与六类载体</a></li>
+<li><a href="#c2">认知层：流程步骤与交付</a></li>
+<li><a href="#c3">本体层：建模动作与 Protégé 承载</a></li>
+<li><a href="#c4">业务层：入图与三个工具消费</a></li>
+</ol>
+</div>
+
+<h2 id="c1">1　方法论框架：三层贯通与六类载体</h2>
+
+<h3>1.1 两条"三层"必须分开看</h3>
+<p>本文出现两个"三层"，它们不是同一个东西，混用会让全部后续工作失焦。</p>
+
+<div class="grid2">
+<div class="card"><p class="num">纵向 · 生产流程</p><h4>认知层 → 本体层 → 业务层</h4><p><b>谁在做、按什么顺序做</b>。认知层由人做，产出文档；本体层由建模者做，产出形式化文件；业务层由系统做，产出可执行能力。这是一条单向链，下游不重做上游。</p></div>
+<div class="card"><p class="num">横向 · 内容分类</p><h4>事实 → 事理 → 行动</h4><p><b>每层内部都按这三类切开</b>。事实回答"业务里有什么"，事理回答"什么算对"，行动回答"谁能做、怎么做"。它是一条贯穿三层的分类坐标，不是阶段。</p></div>
+</div>
+
+<p>把两个维度交叉，得到全文的骨架矩阵。后续三章分别是它的三行。</p>
+
+<table><tbody>
+<tr><th style="width:11%">层 \ 内容</th><th style="width:22%"><span class="tag t-1">事实</span> 业务里有什么</th><th style="width:22%"><span class="tag t-2">事理</span> 什么算对</th><th style="width:20%"><span class="tag t-3">行动</span> 谁能做、怎么做</th><th style="width:25%">本层交付</th></tr>
+<tr><td><b>① 认知层</b><br><span class="mini">怎么理解</span></td><td>盘清对象、字段、事件：取样 → 盘点 → 定标识</td><td>问清什么算对、什么必须拒绝：拒绝现场 → 判定句 → 状态矩阵</td><td>走清谁能做、按什么顺序做：角色 → 最小步骤 → 三条路径走查</td><td>结构化文档材料（清单、字典、矩阵、契约单）</td></tr>
+<tr><td><b>② 本体层</b><br><span class="mini">怎么组织</span></td><td>类、属性、关系、个体<br><span class="mini">① RDF ＋ ② RDFS/OWL/OWL2</span></td><td>术语、规则、校验与迁移<br><span class="mini">③ SKOS ＋ ④ SWRL ＋ ⑤ SHACL</span></td><td>动作、参数、权限<br><span class="mini">⑥ ODRL / OWL-S</span></td><td>可被推理机与引擎消费的形式化语义</td></tr>
+<tr><td><b>③ 业务层</b><br><span class="mini">怎么使用</span></td><td>实体识别与取数<br><span class="mini">Instances_Query</span></td><td>校验与拒绝<br><span class="mini">Action_Control 前置闸门</span></td><td>授权与执行<br><span class="mini">Action_Control 裁定 → 路由</span></td><td>Agent 可理解、可取数、可执行的能力</td></tr>
+</tbody></table>
+
+<div class="stack">
+<div class="layer l-cog"><div class="lh">① 认知层<br><span class="mini">怎么理解</span></div><div class="lb"><b>业务世界 → 结构化材料</b>　<span class="pill">结构化</span><br><span class="small">输入是真实单据、台账、访谈与例外；输出是可以逐条复核的判定句与清单。</span></div></div>
+<div class="layer l-ont"><div class="lh">② 本体层<br><span class="mini">怎么组织</span></div><div class="lb"><b>结构化材料 → 形式化语义</b>　<span class="pill">语义化</span><br><span class="small">先按三层归位，再用二十九项动作逐条落位，每项指定唯一载体，在 Protégé 里建成构件。</span></div></div>
+<div class="layer l-biz"><div class="lh">③ 业务层<br><span class="mini">怎么使用</span></div><div class="lb"><b>形式化语义 → Agent 驱动</b>　<span class="pill">消费</span><br><span class="small">文件出 Protégé，入图数据库；三个工具分别承担"理解、取数、执行"，全部由本体裁定。</span></div></div>
+</div>
+
+<h3>1.2 语义规范：六类载体，按三层归位</h3>
+<p>七类语义规范合并为六类载体，各自只回答一类问题。归位原则很简单：<b>事实层用描述语言，事理层用约束与校验语言，行动层用策略与服务语言</b>。载体是手段，三层内容是不变量——换引擎不换模型。</p>
+
+<table><tbody>
+<tr><th style="width:8%">层</th><th style="width:5%">#</th><th style="width:16%">载体</th><th style="width:22%">回答什么问题</th><th style="width:26%">Protégé 承载</th><th style="width:23%">关键限制</th></tr>
+<tr><td rowspan="2"><span class="tag t-1">事实</span></td><td>①</td><td><b>业务资源 RDF</b></td><td>业务里有哪些对象、彼此怎么关联——三元组层面的事实</td><td><code>Individuals</code> ＋ 对象/数据属性断言；导出 TTL / RDF-XML</td><td>RDF 只表达结构，不表达含义与约束；裸三元组无法校验</td></tr>
+<tr><td>②</td><td><b>分层约束 RDFS / OWL / OWL 2</b></td><td>对象归哪类、属性给谁用、能推出什么、有哪些公理</td><td><code>Classes</code>、<code>Object properties</code>、<code>Data properties</code>；HermiT / Pellet 推理</td><td>开放世界假设：缺数据不报错，不能当校验器用</td></tr>
+<tr><td rowspan="3"><span class="tag t-2">事理</span></td><td>③</td><td><b>术语 SKOS</b></td><td>同一个东西的标准名、别名、定义、跨域区分</td><td>以 <code>skos:Concept</code> 个体建模并挂标签；或用 SKOS 编辑插件</td><td>SKOS 只管词不推结论；别名不参与类归属判定</td></tr>
+<tr><td>④</td><td><b>业务规则 SWRL</b></td><td>什么条件推出什么结论、什么条件触发什么标记</td><td><code>SWRLTab</code>（需 Drools / Jess 规则引擎）</td><td>需 DL-safe，否则推理不可判定；只推结论，不产生副作用</td></tr>
+<tr><td>⑤</td><td><b>校验与迁移 SHACL</b></td><td>什么算填对、哪些状态迁移合法、违规报什么</td><td>SHACL4Protege 插件；Shape 单独成文件</td><td>封闭世界假设；只报违规不阻断写入，阻断靠调用方拦截</td></tr>
+<tr><td><span class="tag t-3">行动</span></td><td>⑥</td><td><b>权限与操作 ODRL / OWL-S</b></td><td>谁能对什么资产做什么（允许 / 禁止 / 义务）；操作怎么组合、输入输出是什么</td><td>ODRL 策略个体；OWL-S 以本体导入后手工建类与个体（无官方插件）</td><td>ODRL 只表达策略不执行；OWL-S 无主流推理器支持，多作工具契约文档</td></tr>
+</tbody></table>
+
+<div class="note warn">
+<b>两处合并要说清楚，否则读者会追问。</b>原七类中的"流程活动语义（BPMN + OWL-S）"并入⑥，因为流程结构在本体里最终表现为动作的组合，OWL-S 的 <code>CompositeProcess</code> 已能承接；原"CRUD 数据操作语义（SPARQL）"<b>不设独立载体</b>，下沉到业务层作为访问语言——查询是消费动作，不是建模产物。它的语义约束（哪些字段可查、可改、可删）仍由⑤的 Shape 与⑥的策略表达。
+</div>
+
+<h3>1.3 为什么这样分工</h3>
+<table><tbody>
+<tr><th style="width:16%">依据</th><th style="width:42%">说明</th><th style="width:42%">违反后的实际后果</th></tr>
+<tr><td><b>开放世界 vs 封闭世界</b></td><td>OWL 推理的是"必然成立"，缺数据不视为错误；SHACL 校验的是"是否齐全、是否合规"，缺数据即违规。两者语义相反，必须分文件</td><td>把必填当公理写进 OWL，上线后字段缺一大片却一条错都不报</td></tr>
+<tr><td><b>声明 vs 过程</b></td><td>OWL / SKOS 描述静态结构，SWRL 做前向推导，SHACL 做校验，ODRL 做授权，OWL-S 做编排。声明式语言不承担过程控制</td><td>用 OWL 表达"审批通过后自动改状态"，最终既推不出也改不了</td></tr>
+<tr><td><b>单一职责</b></td><td>一类载体只回答一类问题，冲突时才能定位到具体文件、具体规则</td><td>规则混写在一个文件里，报错只说"模型不一致"，无法定位</td></tr>
+<tr><td><b>可替换</b></td><td>三层内容与具体语言解耦，GraphDB 换 Jena、SHACL 换自研校验器，模型不用重写</td><td>把校验逻辑写进代码，换库即重做</td></tr>
+</tbody></table>
+
+<div class="note">
+<b>推论：语言词性不是本体类别。</b>"审批""验收"是动词，本体里应落为<b>动作个体</b>并带出参与者与前置状态；"重大""紧急"是形容词，应落为<b>属性值或分级</b>；"项目经理"是名词，既可能是<b>人</b>也可能是<b>角色</b>，取决于建模目的。把词性直接映射成类，是最常见的起点错误。
+</div>
+
+<h3>1.4 三层之间的传递契约</h3>
+<p>每一层只对下一层负责一件事：<b>交出可验收的东西</b>。契约不成立就不允许进入下一层，否则缺口会在实现期以返工形式放大。</p>
+
+<table><tbody>
+<tr><th style="width:14%">交接点</th><th style="width:28%">上游交付</th><th style="width:30%">下游验收标准</th><th style="width:28%">不达标的表现</th></tr>
+<tr><td><b>认知 → 本体</b></td><td>判定句清单、字段字典、状态×动作矩阵、动作契约单、术语对照、权限矩阵</td><td>每条结论可指回单据或受访人；每条能改写成"当…时，必须/不得…"；矩阵无空格</td><td>建模时反复问"这个字段哪来的"，进度卡在第一层</td></tr>
+<tr><td><b>本体 → 业务</b></td><td>三层 owl 文件、Shape 文件、规则集、策略集、manifest</td><td>推理无不可满足类；Shape 全通过；每个动作有 inputSchema；manifest 四类 hash 齐全</td><td>Agent 能取到数据但不知道为什么被拒</td></tr>
+<tr><td><b>业务 → 现场</b></td><td>可调用的三个工具与拒绝理由</td><td>未见场景能正确路由；越权与违约 fail-closed 并给出语义依据</td><td>靠提示词兜底，规则形同虚设</td></tr>
+</tbody></table>
+
+<h2 id="c2">2　认知层：流程步骤与交付</h2>
+
+<p>认知层的任务不是画模型，而是<b>把业务里的隐性判断变成可复核的句子</b>。三条纪律贯穿全部步骤：每条结论留「业务原话 + 出处 + 日期」；只记录不归纳，归纳留到结构化步骤；发现上游结论被推翻，回填重走，不将错就错。</p>
+
+<div class="note">
+<b>结构化只有一种合格形态：判定句。</b>共五类——<b>值域句</b>（这个字段只能填什么）、<b>归属句</b>（这个对象属于谁、这个属性只给谁用）、<b>迁移句</b>（从什么状态在什么条件下变成什么状态）、<b>拒绝句</b>（什么情况下必须退回或禁止）、<b>标识句</b>（这个对象靠什么唯一定位）。写成叙述性描述的，一律视为未完成。
+</div>
+
+<h3>2.1 事实层：盘清"业务里有什么"　<span class="tag t-1">交付 5 份材料</span></h3>
+<table><tbody>
+<tr><th style="width:5%">序</th><th style="width:17%">步骤</th><th style="width:50%">做什么</th><th style="width:28%">交付什么</th></tr>
+<tr><td>1</td><td><b>取样</b></td><td>回到最近一个月的真实单据与台账，每类各取 5–10 份（合同、验收单、收款凭证、变更单、作废记录）。逐条抄录业务原话，不改写、不合并、不概括</td><td>事实底稿（原话 + 出处 + 日期）</td></tr>
+<tr><td>2</td><td><b>盘点对象</b></td><td>列出业务里"能被单独指称"的东西，逐个判断它是<b>对象</b>还是<b>对象的字段</b>。客户名称是字段，客户是对象；合同编号是字段，合同是对象</td><td>对象清单（含"哪些看似对象实为字段"的反例）</td></tr>
+<tr><td>3</td><td><b>盘字段</b></td><td>每个对象有哪些字段、单位、取值范围、是否必填、谁在什么时点填、填错会怎样</td><td>字段字典</td></tr>
+<tr><td>4</td><td><b>定标识</b></td><td>每个对象靠什么唯一定位：业务编号还是系统流水；编号规则是否含年份、客户、序号；作废后编号是否复用</td><td>标识规则表（含 IRI 命名约定）</td></tr>
+<tr><td>5</td><td><b>认事件</b></td><td>谁在什么时候对哪个对象做了什么：登记、签约、收款、验收、作废。事件是"发生过的事"，不是"能做的事"</td><td>事件样例表（施事 / 受事 / 时点 / 结果）</td></tr>
+</tbody></table>
+<p class="small"><b>完成判据：</b>随机抽 5 条都能指回原件；每个对象都有标识与至少 3 个字段；字段字典里没有"视情况而定"这种描述。</p>
+
+<h3>2.2 事理层：问清"什么算对、什么必须拒绝"　<span class="tag t-2">交付 5 份材料</span></h3>
+<table><tbody>
+<tr><th style="width:5%">序</th><th style="width:17%">步骤</th><th style="width:50%">做什么</th><th style="width:28%">交付什么</th></tr>
+<tr><td>1</td><td><b>收集拒绝现场</b></td><td>找被退回的单、被手工纠正的记录、被口头叫停的操作、月底对不上的账。每一个都是一条规则的实物证据</td><td>拒绝与例外台账</td></tr>
+<tr><td>2</td><td><b>写判定句</b></td><td>把拒绝现场反写成规则句：值域句、归属句、迁移句、拒绝句。一句一条，条件可判定，不写"原则上""一般应"</td><td>判定句清单</td></tr>
+<tr><td>3</td><td><b>对齐叫法</b></td><td>同一事物的多种叫法（里程碑 / 节点 / 关口）、同一叫法的多种含义（计划：财务计划 / 项目计划），逐个指定标准名与适用范围</td><td>术语对照表（标准名 / 别名 / 物理名 / 出处）</td></tr>
+<tr><td>4</td><td><b>定迁移</b></td><td>列出每个对象的状态集合，逐个填「当前态 × 目标态 × 触发动作 × 谁有权触发」；填不出的格子明确标"禁止"</td><td>状态 × 动作矩阵（不留空格）</td></tr>
+<tr><td>5</td><td><b>记例外</b></td><td>谁能破例、破例要谁批、破例留什么痕、破例后如何回到正常态。例外不写清，就会在系统里变成"万能通道"</td><td>例外条款（含批准人与留痕要求）</td></tr>
+</tbody></table>
+<p class="small"><b>完成判据：</b>每条判定句都能写成"当…时，必须/不得…"；矩阵没有空格；每条例外都有批准人与留痕要求。</p>
+
+<h3>2.3 行动层：走清"谁能做、怎么做"　<span class="tag t-3">交付 4 份材料</span></h3>
+<table><tbody>
+<tr><th style="width:5%">序</th><th style="width:17%">步骤</th><th style="width:50%">做什么</th><th style="width:28%">交付什么</th></tr>
+<tr><td>1</td><td><b>列角色与实际权限</b></td><td>不看组织架构图，看"谁能点那个按钮"。记录代行、临时授权、跨部门协作时的实际放行情况</td><td>角色—动作对照表</td></tr>
+<tr><td>2</td><td><b>拆最小步骤</b></td><td>每个动作的入参、出参、前置状态、后置结果、重复提交如何处理、失败怎么回执</td><td>动作契约单</td></tr>
+<tr><td>3</td><td><b>串流程</b></td><td>顺序、分支、回退、并发、超时。分支条件必须指向事理层已写好的判定句，不能是"看情况"</td><td>流程走查图</td></tr>
+<tr><td>4</td><td><b>走三条路径</b></td><td>正常、作废、异常各走一遍，逐步写出字段值、状态、事件、看板显示。任何一步"卡住"或"要人手工补"都是缺口</td><td>走查记录与缺口表</td></tr>
+</tbody></table>
+<p class="small"><b>完成判据：</b>每个动作能被一次调用完成；三条路径都能走通且不出现无出口的状态；越权路径有明确拒绝点。</p>
+
+<div class="note warn">
+<b>认知是螺旋的，交付是分期的。</b>认知有两轴：<b>加工机制</b>（区分 → 范畴化 → 干预检验 → 语言显式化 → 修正）决定怎么推进，<b>知识结构</b>（个体与类 → 属性关系 → 事件角色 → 因果能力功能 → 规范）决定产出什么。学到上位类会回头重审下位类，写完规则会回头重查字段。所以三层的材料要允许<b>回填</b>：事理层写规则时发现字段不够，退回事实层补；行动层走查时发现规则矛盾，退回事理层改。回填不等于返工，但必须记录版本。
+</div>
+
+<h2 id="c3">3　本体层：建模动作与 Protégé 承载</h2>
+
+<p>本体层只有一个动作序列，在每层内部重复一遍：<b>归位 → 逐项落位 → 指定唯一载体 → 在 Protégé 建成构件</b>。判定一句业务话归哪层，只问三句：去掉它，对象还成立吗（不成立 → 事实）；去掉它，数据能存但会存错吗（会 → 事理）；去掉它，是不是谁都能任意改（是 → 行动）。</p>
+
+<p>下面三张表的"建模动作"列，是二十九项语义检查转化成的动作短语，按层归并、不编序号。原文的编号清单与逐条判定留在配套的《业务语义 29 句话逐条评估》，此处只保留做什么。</p>
+
+<h3>3.1 事实层：把对象写成结构</h3>
+<table><tbody>
+<tr><th style="width:24%">建模动作</th><th style="width:13%">语义载体</th><th style="width:33%">Protégé 承载</th><th style="width:30%">完成判据</th></tr>
+<tr><td><b>梳理对象特征</b><br><span class="mini">字段字典 → 数据属性</span></td><td>② RDFS/OWL</td><td><code>Data properties</code>：<code>rdfs:domain</code>、<code>rdfs:range</code>（<code>xsd:string</code> / <code>decimal</code> / <code>date</code>）、单位写进 <code>rdfs:comment</code></td><td>每个字段都有 domain 与数据类型，不存在无归属字段</td></tr>
+<tr><td><b>建立对象间关联</b><br><span class="mini">属于 / 包含 / 引用 / 对应</span></td><td>② RDFS/OWL</td><td><code>Object properties</code>：<code>inverseOf</code>、<code>domain</code>、<code>range</code>；整体—部分用 <code>TransitiveProperty</code></td><td>每条关系两端都是类；逆向关系成对出现；无悬空 range</td></tr>
+<tr><td><b>归入类目</b><br><span class="mini">原型个体 → 类 → 上位类</span></td><td>② RDFS/OWL</td><td><code>Classes</code> ＋ <code>rdfs:subClassOf</code> ＋ <code>owl:disjointWith</code>；必要时用 <code>owl:equivalentClass</code> 定义</td><td>每个类有上位类或显式声明为顶层；类树无环；不相交关系显式声明</td></tr>
+<tr><td><b>限定属性适用范围</b><br><span class="mini">这个属性只给这个类用</span></td><td>②＋⑤</td><td><code>owl:Restriction</code>（<code>someValuesFrom</code> / <code>allValuesFrom</code>）或 SHACL <code>sh:targetClass</code> ＋ <code>sh:property</code></td><td>归属约束在建模期可查，不靠运行期报错发现</td></tr>
+<tr><td><b>规定个体标识</b><br><span class="mini">IRI 规则与唯一键</span></td><td>①＋②</td><td><code>NamedIndividual</code> ＋ <code>owl:hasKey</code>；IRI 模板如 <code>pmg:Proj_2026_001</code></td><td>同类实例不重复、不同实例不撞号；作废编号不复用</td></tr>
+<tr><td><b>注明字段来源</b><br><span class="mini">来自哪张单、哪列、谁维护</span></td><td>② 注释</td><td><code>rdfs:label</code>（中文名）、<code>rdfs:comment</code>、<code>dcterms:source</code>、<code>skos:note</code></td><td>每个类与属性都有中文名与来源注释，可逆向追溯</td></tr>
+</tbody></table>
+
+<h3>3.2 事理层：把"算对"写成可执行判定</h3>
+<table><tbody>
+<tr><th style="width:24%">建模动作</th><th style="width:13%">语义载体</th><th style="width:33%">Protégé 承载</th><th style="width:30%">完成判据</th></tr>
+<tr><td><b>声明属性间推导</b><br><span class="mini">由已知属性推出组合属性</span></td><td>②＋④</td><td><code>owl:propertyChainAxiom</code>，或 SWRL <code>Imp</code> 写推导式</td><td>推导只补结论、不引入新事实源；推导链可在日志中复现</td></tr>
+<tr><td><b>规定取值规则</b><br><span class="mini">格式、枚举、范围、互斥</span></td><td>⑤ SHACL</td><td>Shape 上 <code>sh:datatype</code>、<code>sh:pattern</code>、<code>sh:in</code>、<code>sh:minInclusive</code>、<code>sh:minCount</code>、<code>sh:nodeKind</code></td><td>每条值域判定句都有对应 Shape；Shape 覆盖率可统计</td></tr>
+<tr><td><b>声明公理与规范</b><br><span class="mini">不相交、等价、覆盖、来源</span></td><td>② OWL 2</td><td><code>owl:disjointWith</code>、<code>owl:disjointUnionOf</code>、<code>owl:equivalentClass</code>；来源写进注释</td><td>推理后无不可满足类；每条公理标注制度或专家来源</td></tr>
+<tr><td><b>统一同物异名</b><br><span class="mini">一个概念一个标准名</span></td><td>③ SKOS</td><td><code>skos:prefLabel</code>（每语言唯一）、<code>skos:altLabel</code>（可多条）、<code>skos:hiddenLabel</code></td><td>任意业务叫法都能归一到唯一 prefLabel，反查无歧义</td></tr>
+<tr><td><b>消除理解偏差</b><br><span class="mini">补定义与适用范围</span></td><td>③ SKOS</td><td><code>skos:definition</code>、<code>skos:scopeNote</code>、<code>skos:example</code></td><td>每个核心概念有一句可判定的定义，不含"等""相关"这类开放词</td></tr>
+<tr><td><b>区分跨域同名</b><br><span class="mini">同词不同域</span></td><td>③ SKOS</td><td>分 <code>skos:ConceptScheme</code>（如"财务口径 / 项目口径"）＋ <code>skos:scopeNote</code> 标注差异</td><td>跨域查询不会把两个"计划"误并为一体</td></tr>
+<tr><td><b>定义条件动作规则</b><br><span class="mini">什么条件推出什么标记</span></td><td>④ SWRL</td><td><code>SWRLTab</code> 写 <code>Imp</code>；谓词只用类与属性，保证 DL-safe</td><td>规则可解释：给定事实能列出触发它的具体三元组</td></tr>
+<tr><td><b>规定迁移合法性</b><br><span class="mini">当前态 × 目标态 × 触发动作</span></td><td>⑤＋④</td><td>对"迁移记录"建 Shape 限定允许组合；SWRL 推出非法组合标记</td><td>非法迁移在写入时被 Shape 拒绝，而不是事后审计发现</td></tr>
+</tbody></table>
+
+<h3>3.3 行动层：把"能做"写成可调用契约</h3>
+<table><tbody>
+<tr><th style="width:24%">建模动作</th><th style="width:13%">载体 / 执行语言</th><th style="width:33%">Protégé 承载</th><th style="width:30%">完成判据</th></tr>
+<tr><td><b>拆最小步骤</b><br><span class="mini">一个动作只做一件事</span></td><td>⑥ OWL-S</td><td><code>Action</code> 个体 ＋ <code>owl-s:AtomicProcess</code>；<code>hasInput</code> / <code>hasParameter</code></td><td>每个动作可被一次调用完成；无"顺便再改个状态"的复合动作</td></tr>
+<tr><td><b>规定步骤输出</b><br><span class="mini">出参、回执、失败原因</span></td><td>⑥＋⑤</td><td><code>owl-s:hasOutput</code>；回执结构用 Shape 约束</td><td>成功与失败都有结构化回执，失败必带原因码</td></tr>
+<tr><td><b>编排流程</b><br><span class="mini">顺序、分支、并发、回退</span></td><td>⑥ OWL-S</td><td><code>CompositeProcess</code>（<code>Sequence</code> / <code>Split</code> / <code>IfThenElse</code> / <code>Repeat</code>）</td><td>分支条件指回事理层的规则或判定句，不写死在代码里</td></tr>
+<tr><td><b>组合复杂步骤</b><br><span class="mini">子流程复用与嵌套</span></td><td>⑥ OWL-S</td><td><code>CompositeProcess</code> 引用子流程 ＋ 参数传递声明</td><td>同一子流程只定义一次；修改只改一处</td></tr>
+<tr><td><b>界定管控对象</b><br><span class="mini">哪些资产受控</span></td><td>⑥ ODRL</td><td><code>odrl:Asset</code> / <code>odrl:target</code>（指向类或个体，如金额字段、合同）</td><td>每个受控资产能指到具体类或个体，不用"全部数据"这类模糊表述</td></tr>
+<tr><td><b>指定授权关系</b><br><span class="mini">谁授予谁、以什么身份</span></td><td>⑥ ODRL</td><td><code>odrl:Policy</code> ＋ <code>assigner</code> / <code>assignee</code></td><td>无主策略为零；代行与临时授权有明确有效期</td></tr>
+<tr><td><b>声明允许与禁止</b><br><span class="mini">允许、禁止、附带义务</span></td><td>⑥ ODRL</td><td><code>odrl:Permission</code> / <code>Prohibition</code> / <code>Duty</code>；冲突用 <code>odrl:ConflictStrategy</code></td><td>禁止优先于允许；同一动作的冲突可被裁定并留痕</td></tr>
+<tr><td><b>绑定权限到动作</b><br><span class="mini">策略动作 ↔ 可调用动作</span></td><td>⑥ ODRL ⨯ OWL-S</td><td>维护映射表个体：<code>odrl:action</code> ↔ <code>Action</code> 个体</td><td>不存在"策略里有、工具里没有"或反之的动作，映射表可双向校验</td></tr>
+<tr><td><b>定义查询</b><br><span class="mini">业务问题 → 查询模板</span></td><td>SPARQL<span class="mini">（业务层执行）</span></td><td>查询模板个体 ＋ 参数占位符；Protégé 中以 <code>dcterms:description</code> 挂接</td><td>每个看板字段都有来源查询，可复算</td></tr>
+<tr><td><b>建立快捷查询</b><br><span class="mini">高频路径物化或索引</span></td><td>SPARQL ＋ 命名图</td><td>以命名图分层；物化结果单独图存放并标注生成时间</td><td>高频查询不穿透全库；物化结果与源数据可对账</td></tr>
+<tr><td><b>补录数据缺口</b><br><span class="mini">查不到时怎么标、怎么补</span></td><td>⑤＋⑥</td><td>缺口标记用 Shape 约束；补录走独立动作契约</td><td>空结果不等于"没有数据"，必须区分"未录入"与"不存在"</td></tr>
+<tr><td><b>固化常用查询</b><br><span class="mini">存成可复用模板并登记口径</span></td><td>SPARQL</td><td>模板个体 ＋ 口径注释（<code>skos:scopeNote</code>）</td><td>同一口径多处复用不漂移；改口径需改注释并升版本</td></tr>
+<tr><td><b>定义统计口径</b><br><span class="mini">分子分母、时间窗、排除项</span></td><td>SPARQL 聚合</td><td>聚合查询 ＋ 口径注释；排除项写成显式过滤</td><td>两个看板的同一指标不会给出两个数</td></tr>
+<tr><td><b>打通跨源查询</b><br><span class="mini">本体作中介，映射到关系库</span></td><td>SPARQL ＋ 映射</td><td>Ontop 映射（或 Jena <code>SERVICE</code>）；映射文件纳入版本管理</td><td>跨源结果有统一身份，同一实体不因源不同而分裂</td></tr>
+<tr><td><b>规定改删边界</b><br><span class="mini">可改、只可作废、不可删</span></td><td>⑤＋⑥</td><td>Shape 限定可改字段；ODRL 限定谁可改；作废用状态而非物理删除</td><td>删除不产生悬空引用；历史可追溯</td></tr>
+</tbody></table>
+
+<h3>3.4 Protégé 工程约定</h3>
+<table><tbody>
+<tr><th style="width:20%">约定</th><th style="width:44%">做法</th><th style="width:36%">原因</th></tr>
+<tr><td><b>三层分文件</b></td><td><code>pmg-fact.owl</code> / <code>pmg-reason.owl</code> / <code>pmg-action.owl</code>，共享前缀，禁止交叉 import 成环</td><td>业务层按层打包返回，也便于单独回滚某一层</td></tr>
+<tr><td><b>推理只跑前两层</b></td><td>HermiT / Pellet 只对事实层与事理层做分类推理；行动层不参与等价推理</td><td>动作个体量大且语义简单，纳入推理只会拖慢并产生意外等价</td></tr>
+<tr><td><b>SWRL 必须 DL-safe</b></td><td>每个变量至少出现在一个非 DL 谓词中；规则文件与 TBox 分离维护</td><td>非 DL-safe 规则使推理不可判定，引擎会直接放弃或超时</td></tr>
+<tr><td><b>SHACL 独立成文件</b></td><td><code>shapes.ttl</code> 单独维护，用 SHACL4Protege 编辑，运行时交给图库执行</td><td>SHACL 不是 OWL 的一部分，混进 TBox 会被推理器忽略或误读</td></tr>
+<tr><td><b>OWL-S 手工建模</b></td><td>导入 OWL-S 本体后手工建 <code>AtomicProcess</code> / <code>CompositeProcess</code> 个体，作为工具契约唯一来源</td><td>无官方插件；若另写一份 Excel 契约，两份必然漂移</td></tr>
+<tr><td><b>ODRL 以个体导入</b></td><td>策略作为个体导入，<code>action</code> 用映射表对齐到 <code>Action</code>，不做 <code>sameAs</code> 推理</td><td>把策略混进分类推理，会让权限问题表现为模型不一致，难以定位</td></tr>
+<tr><td><b>版本与清单</b></td><td>每个文件带 <code>owl:versionIRI</code> 与 <code>dcterms:modified</code>；<code>manifest</code> 记本体、Shape、规则集、映射四类 hash</td><td>运行时启动校验，任何漂移即拒绝加载，避免"模型改了但服务没重启"</td></tr>
+</tbody></table>
+
+<div class="note crit">
+<b>三条最容易踩的线。</b><b>类 ≠ 实例</b>：把"这个项目"建成类，就再也记不下它实际发生了什么；<b>属性 ≠ 关系</b>：把"属于哪个部门"塞成项目的一个字段，跨对象查询立刻失效；<b>术语 ≠ 概念</b>：把"里程碑"和"节点"建成两个类，同一批数据被劈成两半。这三条一旦踩中，后面所有 Shape 与规则都在修补错误的骨架。
+</div>
+
+<h2 id="c4">4　业务层：入图与三个工具消费</h2>
+
+<p>Protégé 是建模工作台，不是运行时：单机桌面、无并发、无事务、无鉴权。它产出的是文件，必须落进图数据库才能被查询、校验与执行。<b>GraphDB</b> 与 <b>Jena（TDB / Fuseki）</b>是两条主流路径，选型差异主要体现在规则与推理能力上，模型本身不受影响。</p>
+
+<h3>4.1 资产入图</h3>
+<table><tbody>
+<tr><th style="width:17%">资产</th><th style="width:14%">形态</th><th style="width:26%">落位</th><th style="width:43%">加载与注意</th></tr>
+<tr><td><b>事实层本体</b></td><td>TTL / RDF-XML</td><td>命名图 <code>urn:pmg:fact</code></td><td>GraphDB 选 OWL 2 RL 或 OWL-Horst 规则集做分类推断；Jena 用 <code>OntModel</code> ＋ RDFS/OWL 推理器。规则集强度决定能推出多少，需与实际需要匹配</td></tr>
+<tr><td><b>术语词表</b></td><td>SKOS TTL</td><td><code>urn:pmg:skos</code></td><td>建全文索引（GraphDB 的 Lucene 连接器 / Jena 的 <code>text:</code> 索引），否则别名扩展只能靠字符串匹配</td></tr>
+<tr><td><b>规则集</b></td><td>SWRL / 规则文件</td><td><code>urn:pmg:rule</code></td><td>GraphDB 不支持直接执行 SWRL，须转写为 GraphDB 规则（PIE）或交给 Jena Rule API 手写等价规则。转写后必须做等值回归测试</td></tr>
+<tr><td><b>校验形状</b></td><td>SHACL TTL</td><td><code>urn:pmg:shape</code></td><td>GraphDB 用内置 SHACL 引擎；Jena 用 <code>jena-shacl</code>。写入前后各跑一次：写前拦截，写后复核</td></tr>
+<tr><td><b>权限策略</b></td><td>ODRL TTL</td><td><code>urn:pmg:policy</code></td><td>图库只存策略，裁定在应用侧完成；不要把策略当数据权限（图库的库级 ACL 是另一回事）</td></tr>
+<tr><td><b>操作契约</b></td><td>OWL-S 个体</td><td><code>urn:pmg:action</code></td><td>导出为工具注册表，<code>Action_Control</code> 的 inputSchema 由此生成，不另维护</td></tr>
+<tr><td><b>清单</b></td><td><code>manifest</code></td><td>启动时读取</td><td>校验版本与四类 hash；不一致即拒绝启动，不给"先跑起来再说"的选项</td></tr>
+</tbody></table>
+
+<h3>4.2 三个工具：各解决什么问题、靠什么机制</h3>
+<p>Agent 不需要背业务细节，它需要三件事：<b>知道这是什么、能取到数、能动且不越界</b>。三个工具分别对应这三件事，每个都由本体裁定，而不是由提示词猜。</p>
+
+<table><tbody>
+<tr><th style="width:20%">工具</th><th style="width:20%">解决什么问题</th><th style="width:36%">机制</th><th style="width:24%">依赖的语义资产</th></tr>
+<tr><td><code>Context_Discover(intent)</code></td><td>不知道该问什么、该用哪个词、该走哪条链</td><td>术语归一（别名 → 标准名）→ 类归属判定（这是项目还是合同）→ 读能力索引 → 按层打包返回事实 / 事理 / 行动三段 + 工具 schema</td><td>③ SKOS、② 类层级、⑥ OWL-S 契约</td></tr>
+<tr><td><code>Instances_Query(sparql)</code></td><td>语义在图上、数据在关系库里，两边对不上</td><td>五道闸门（意图、资产、字段、口径、权限）→ Ontop 把 SPARQL 重写为 SQL 直查业务库 → 结果回填 → 校验映射漂移</td><td>① 实例、② 类与属性、映射文件</td></tr>
+<tr><td><code>Action_Control(action, params)</code></td><td>能让 Agent 动手，但不能乱动</td><td>Schema 校验 → ODRL 裁定（允许 / 禁止 / 义务）→ 字段级 SHACL → 幂等键 → 路由到业务接口 → 回执</td><td>⑥ ODRL / OWL-S、⑤ SHACL、④ SWRL</td></tr>
+</tbody></table>
+
+<div class="note">
+<b>三个工具为什么必须是三个，而不是一个。</b>三者失败模式完全不同：理解错是"语义缺"，取数错是"映射漂移"，执行错是"越权或违约"。合成一个工具后，出错时无法判断该改模型、改映射还是改策略。分开的代价是 Agent 需要多一次编排，收益是每一个拒绝都能指回具体资产。
+</div>
+
+<h3>4.3 一次完整闭环</h3>
+<p>以"这个项目的验收款为什么还不能收、现在能不能收"为例，走一遍三个工具的接续。</p>
+
+<table><tbody>
+<tr><th style="width:8%">步</th><th style="width:26%">调用</th><th style="width:38%">发生了什么</th><th style="width:28%">失败时的表现</th></tr>
+<tr><td>1</td><td>用户自然语言提问</td><td>未做任何解释，原样传入</td><td>—</td></tr>
+<tr><td>2</td><td><code>Context_Discover</code></td><td>"验收款"归一到标准名，判定目标是"收款计划"下的验收类计划；返回事实（有哪些字段）、事理（前置条件：验收报告须已归档）、行动（<code>RegisterReceipt</code> 动作 schema）</td><td>无法归一 → 反问用户确认叫法，不猜</td></tr>
+<tr><td>3</td><td><code>Instances_Query</code></td><td>取该项目验收计划的状态、验收报告归档标志、合同金额与已收金额；返回数据 ＋ 所依据的语义路径</td><td>五道闸门任一不过 → 拒绝并说明是哪一道；空结果区分"未录入"与"不存在"</td></tr>
+<tr><td>4</td><td>规则判定（服务端）</td><td>SWRL 推出的"可收款"标记与 SHACL 校验结果一致，才认为条件满足</td><td>推理与校验冲突 → 视为模型缺陷，不改数据改模型</td></tr>
+<tr><td>5</td><td><code>Action_Control</code></td><td>校验入参 → ODRL 判定当前身份是否有 <code>RegisterReceipt</code> 权限 → 字段级 SHACL → 幂等键去重 → 路由到收款接口</td><td>无匹配策略即拒绝（默认拒绝）；重复提交返回首次回执</td></tr>
+<tr><td>6</td><td>回执与写回</td><td>回执带命中的规则 ID 与策略 ID；写回后复跑 Shape，不一致则回滚并告警</td><td>写回校验失败 → 回滚，不允许"先入库再修数据"</td></tr>
+</tbody></table>
+
+<h3>4.4 机制与失败模式</h3>
+<table><tbody>
+<tr><th style="width:24%">现象</th><th style="width:34%">根因</th><th style="width:42%">处置</th></tr>
+<tr><td>启动即拒绝加载</td><td><code>manifest</code> hash 与文件不符：模型、Shape、规则、映射四者版本漂移</td><td>人工比对差异，确认哪一份是基线后重新打包；不做自动合并</td></tr>
+<tr><td>Shape 报"必填缺失"，但 OWL 推得出值</td><td>开放世界与封闭世界冲突：OWL 认为"存在某值"，数据里没有显式三元组</td><td>把该字段的必填放到 Shape，把"存在性"从 OWL 公理中撤掉；两者只保留一处声明</td></tr>
+<tr><td>查询返回空，业务说"明明有"</td><td>Ontop 映射漂移（列改名、类型变更），或闸门过滤掉了字段</td><td>启动时校验映射；空结果必须能区分"映射失效"与"确实无数据"</td></tr>
+<tr><td>Agent 请求被拒但说不清原因</td><td>拒绝点未回传语义依据</td><td>回执必须带命中的规则 / 策略 / Shape 标识，这是可解释性的最低要求</td></tr>
+<tr><td>推理超时或结果不稳定</td><td>SWRL 规则非 DL-safe，或规则之间存在环</td><td>约束规则链长度，逐条验证 DL-safe；把聚合类判断移出推理，改为查询时计算</td></tr>
+<tr><td>同一指标两个看板两个数</td><td>口径未固化为模板，各自写查询</td><td>口径入模板并加注释，看板只引用模板，不内联查询</td></tr>
+</tbody></table>
+
+<div class="note crit">
+<b>业务层的硬边界。</b>Agent 的灵活性只在"何时、何序、走哪个分支"；工具契约（输入输出、五道闸门、权限裁定、fail-closed）不可由引导层改写。任一环节不一致即拒绝执行并给出语义依据，不接受"先做了再补"。这条边界决定了本体究竟在约束业务，还是只是一份好看的文档。
+</div>
+
+<div class="foot">
+本文为方法总纲，只覆盖框架、认知层、本体层、业务层四部分。逐条判定与缺口标注见《项目管理本体建模方案》，语义检查清单见《业务语义 29 句话逐条评估》，形式化样本见 <code>ontology/pmg-ontology-layered.ttl</code>。
+</div>
+
+</div></body></html>

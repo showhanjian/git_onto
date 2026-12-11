@@ -1,0 +1,27 @@
+# Q4 验收动作的前置条件及其失败提示（Protégé / Sesame 兼容版，无函数）
+# 用途：读出「什么条件不满足就不能做这个动作」，?message 即中文失败原因
+# 行粒度：一条约束一行（原版用 GROUP_CONCAT 合并，Sesame 不支持，故拆行）
+# 注意：sh:select 里的 $this 是 SHACL 语法，只能在 SHACL 引擎执行；
+#       要看判定逻辑原文用 q4b
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+
+SELECT ?action ?actionLabel ?shapeLabel ?message
+WHERE {
+  ?action a pm:Action ;
+          rdfs:label ?actionLabel ;
+          pm:guardedBy ?shape .
+  FILTER (?action = pm:A-08 || ?action = pm:A-09 || ?action = pm:A-10)
+  ?shape rdfs:label ?shapeLabel .
+  {
+    ?shape sh:property ?ps .
+    ?ps sh:message ?message
+  }
+  UNION
+  {
+    ?shape sh:sparql ?sp .
+    ?sp sh:message ?message
+  }
+}
+ORDER BY ?action ?shapeLabel

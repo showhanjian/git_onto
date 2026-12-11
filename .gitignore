@@ -7,6 +7,12 @@ desktop.ini
 *.swo
 *~
 
+# Word 临时锁文件 / 本地编辑脚本 / 构建产物
+~$*
+_edit*.py
+_swap*.py
+docs/_build/
+
 # Python 缓存
 __pycache__/
 *.py[cod]

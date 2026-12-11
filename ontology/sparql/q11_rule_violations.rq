@@ -1,0 +1,63 @@
+# Q11 用 SPARQL 复现业务规则，列出违规项目
+# 用途：业务规则形状（shape-amount / shape-date-order / shape-accept-date / shape-code-unique）
+#       本来是给 SHACL 引擎跑的；这里用等价 SPARQL 写一遍，好处是可在 Protégé 里直接看结果，
+#       也便于把同一套规则搬进后台巡检任务
+# 覆盖：金额 4 条 + 日期 3 条 + 上会先后 1 条 + 编号唯一 1 条（共 9 条，均作用于 pm:Project）
+PREFIX pm: <http://example.org/pmg#>
+
+SELECT ?projectCode ?rule
+WHERE {
+  ?p a pm:Project ;
+     pm:projectCode ?projectCode .
+  {
+    ?p pm:signingAmount ?a . FILTER (?a <= 0)
+    BIND("签约金额须大于 0" AS ?rule)
+  }
+  UNION
+  {
+    ?p pm:firstPaymentAmount ?f . FILTER (?f < 0)
+    BIND("首付金额不得为负" AS ?rule)
+  }
+  UNION
+  {
+    ?p pm:finalPaymentAmount ?v . FILTER (?v < 0)
+    BIND("尾款金额不得为负" AS ?rule)
+  }
+  UNION
+  {
+    ?p pm:projectType pm:ptype-general ;
+       pm:acceptanceAmount ?ac . FILTER (?ac <= 0)
+    BIND("一般项目验收金额须大于 0" AS ?rule)
+  }
+  UNION
+  {
+    ?p pm:acceptanceDate ?ad ;
+       pm:finalPaymentDate ?fd . FILTER (?fd < ?ad)
+    BIND("尾款日期不得早于验收日期" AS ?rule)
+  }
+  UNION
+  {
+    ?p pm:firstPaymentState pm:state-first-paid .
+    FILTER NOT EXISTS { ?p pm:firstPaymentDate ?d }
+    BIND("首付已收款但缺收款日期" AS ?rule)
+  }
+  UNION
+  {
+    ?p pm:finalPaymentState pm:state-final-paid .
+    FILTER NOT EXISTS { ?p pm:finalPaymentDate ?d }
+    BIND("尾款已收款但缺收款日期" AS ?rule)
+  }
+  UNION
+  {
+    ?p pm:acceptanceDate ?ad2 ;
+       pm:actualMeeting ?m . FILTER (?m < ?ad2)
+    BIND("实际上会日期早于验收日期" AS ?rule)
+  }
+  UNION
+  {
+    ?p pm:projectCode ?c .
+    FILTER EXISTS { ?other pm:projectCode ?c . FILTER (?other != ?p) }
+    BIND("项目编号重复" AS ?rule)
+  }
+}
+ORDER BY ?projectCode

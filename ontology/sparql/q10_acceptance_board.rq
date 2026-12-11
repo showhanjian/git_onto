@@ -1,0 +1,25 @@
+# Q10 当前可提交「验收完成」（A-10）的项目清单（Protégé / Sesame 兼容版，无函数）
+# 判定 = 两条前置同时成立，等价于 shape-accept-pending + shape-voucher-acceptance：
+#   ① 验收状态 = 未验收
+#   ② 已挂验收报告，且只挂 1 份（多份会被判"验收报告多于 1 份"）
+# 原版是"每项目一行、是/否两列"的看板，依赖 IF/COUNT，Sesame 不支持；
+# 这里改为直接筛出满足条件的项目，语义等价、结果更有用。
+# 需要实例数据（sample-acceptance.ttl）才有结果。
+PREFIX pm: <http://example.org/pmg#>
+
+SELECT ?projectCode ?acceptanceDate ?acceptanceAmount
+WHERE {
+  ?p a pm:Project ;
+     pm:projectCode ?projectCode ;
+     pm:acceptanceState pm:state-accept-pending ;
+     pm:projectHasDocument ?d .
+  ?d pm:voucherType pm:vtype-acceptance .
+  OPTIONAL { ?p pm:acceptanceDate ?acceptanceDate }
+  OPTIONAL { ?p pm:acceptanceAmount ?acceptanceAmount }
+  FILTER NOT EXISTS {
+    ?p pm:projectHasDocument ?d2 .
+    ?d2 pm:voucherType pm:vtype-acceptance .
+    FILTER (?d2 != ?d)
+  }
+}
+ORDER BY ?projectCode

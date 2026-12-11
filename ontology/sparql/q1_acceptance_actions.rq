@@ -1,0 +1,19 @@
+# Q1 验收组动作骨架
+# 用途：先确认「验收」这一组在本体里到底是哪几个动作（避免把 A-11 尾款登记 误当验收）
+# 返回：3 行（A-08 验收登记 / A-09 验收变更 / A-10 验收完成）
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX hitl: <http://example.org/pmg/hitl#>
+
+SELECT ?act ?actLabel ?policy ?approverLabel ?hitlPoint ?hitlRequired ?idemKey
+WHERE {
+  VALUES ?act { pm:A-08 pm:A-09 pm:A-10 }
+  ?act a pm:Action ;
+       rdfs:label ?actLabel .
+  OPTIONAL { ?act pm:hasPolicy ?policy }
+  OPTIONAL { ?act hitl:actor ?approver . ?approver rdfs:label ?approverLabel }
+  OPTIONAL { ?act hitl:point ?hitlPoint }
+  OPTIONAL { ?act hitl:required ?hitlRequired }
+  OPTIONAL { ?act pm:idempotencyKey ?idemKey }
+}
+ORDER BY ?act

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html data-page-node-id="fA8wNhEqQ0H314P6fikBma" lang="zh-CN" style="box-sizing:border-box"><head data-page-node-id="yrTiQjjWMGo7aCnggdh5bw" style="box-sizing:border-box">
+<meta data-page-node-id="6kylc9mt9fSHevRv4WQqIM" charset="UTF-8" style="box-sizing:border-box">
+<meta data-page-node-id="g77XaM9zjnx9WRj1h5SfgY" name="viewport" content="width=device-width,initial-scale=1" style="box-sizing:border-box">
+<title data-page-node-id="U9LRA76p5rQy6X0GRODVHf" data-pnid-children="ClafDxk2pdVL4D24bxM1WL" style="box-sizing:border-box">标准本体 MCP 服务 · 三大程序化工具能力</title>
+<style data-page-node-id="0GStwiE7jPtIxIkD6g6CIF" data-pnid-children="cd4tZLkFrVeIZsGoW0emzk" style="box-sizing:border-box">
+:root{--ink:#1f2937;--muted:#64748b;--line:#cbd5e1;
+--host:#f3f0ff;--hostb:#7c6bd6;--hostt:#3c3489;
+--run:#eaf3fd;--runb:#3b82c4;--runt:#0c447c;
+--src:#e9f6ef;--srcb:#2f9e75;--srct:#085041;
+--build:#fdf4e3;--buildb:#c98a1e;--buildt:#854f0b;
+--write:#c2410c}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 20px 36px;background:#fff;color:var(--ink);
+font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:20px;font-weight:600;margin:0 0 6px}
+.lead{font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.65}
+/* ---- 项目概述 ---- */
+.ov{margin:0 0 20px}
+.ov-h{font-size:15px;font-weight:600;margin:0 0 10px;padding-left:10px;border-left:4px solid var(--hostb);color:var(--hostt);line-height:1.3}
+.ov-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ov-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 13px 13px;position:relative;line-height:1.7;border-top:3px solid var(--hostb)}
+.ov-card.c2{border-top-color:var(--runb)}
+.ov-card.c3{border-top-color:var(--srcb);grid-column:1/-1}
+.ov-card h3{font-size:12.5px;font-weight:600;margin:0 0 6px;color:var(--hostt);display:flex;align-items:center;gap:8px}
+.ov-card.c2 h3{color:var(--runt)}
+.ov-card.c3 h3{color:var(--srct)}
+.ov-card .no{font-size:10px;font-weight:600;border-radius:5px;padding:1px 6px;background:var(--host);color:var(--hostt)}
+.ov-card.c2 .no{background:var(--run);color:var(--runt)}
+.ov-card.c3 .no{background:var(--src);color:var(--srct)}
+.ov-card p{font-size:11.5px;margin:0;color:var(--ink)}
+.ov-card ul{margin:3px 0 0;padding:0;list-style:none}
+.ov-card li{font-size:11.5px;position:relative;padding-left:15px;margin:4px 0;color:var(--ink)}
+.ov-card li::before{content:"▸";position:absolute;left:1px;color:var(--srcb);font-size:10px}
+.ov-card kbd{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;background:#f1f5f9;border-radius:3px;padding:0 4px;color:var(--runt)}
+.band{border-radius:12px;padding:12px 14px;border:1px solid;font-size:12px;line-height:1.65}
+.host{background:var(--host);border-color:var(--hostb);color:var(--hostt)}
+.h2{font-size:14px;font-weight:600;margin:0 0 4px}
+.host .sub{opacity:.85}
+.host .prims{background:rgba(255,255,255,.72);border-color:var(--hostb);color:var(--hostt);margin-top:9px}
+.arrow{text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0}
+.svc{background:var(--run);border:1px solid var(--runb);border-radius:14px;padding:14px;color:var(--runt)}
+.svc-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.svc-h h2{font-size:15px;font-weight:600;margin:0}
+.badge{font-size:11px;border:1px solid var(--runb);border-radius:20px;padding:2px 9px;background:#fff}
+.asset{background:#fff;border:1px solid var(--runb);border-radius:8px;padding:9px 11px;font-size:11.5px;line-height:1.7;margin-bottom:10px}
+.asset .proj{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.asset .proj div{border-left:2px solid var(--runb);padding-left:8px;font-size:11px;line-height:1.55}
+.caps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cap{background:#fff;border:1px solid var(--runb);border-radius:10px;padding:11px 12px;font-size:11.5px;line-height:1.65;position:relative}
+.cap .no{position:absolute;right:10px;top:9px;font-size:10px;color:var(--muted)}
+.cap h3{font-size:13px;font-weight:600;margin:0 24px 4px 0}
+.cap .sig{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--runt);margin-bottom:6px}
+.cap .proc{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+.cap .proc b{font-weight:600}
+.cap .proc .impl{display:block;margin-top:5px;font-size:10.5px;opacity:.82;line-height:1.6}
+.cap .proc .pio-k{display:inline-block;min-width:28px;font-size:9.5px;font-weight:600;color:#0c447c;background:#e6f1fb;border-radius:3px;padding:0 4px;margin:0 5px 0 2px;text-align:center}
+.cap .tag{display:inline-block;margin-top:7px;font-size:10.5px;border-radius:4px;padding:2px 7px;background:#e6f1fb;color:var(--runt)}
+.cap .tag.w{background:#faece7;color:var(--write)}
+.prims{background:#fff;border:1px solid var(--runb);border-radius:8px;padding:8px 11px;font-size:11px;line-height:1.7;margin-top:10px}
+.prims b{font-weight:600}
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:11.5px;text-align:center;color:var(--muted);padding:8px 0}
+.paths .r{color:var(--runb)}
+.paths .w{color:var(--write)}
+.srcsplit{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.source{background:var(--src);border-color:var(--srcb);color:var(--srct)}
+.foot{margin-top:14px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:11.5px;line-height:1.7;background:#f8fafc}
+.panel h3{font-size:12px;font-weight:600;margin:0 0 4px}
+.panel.build{background:var(--build);border-color:var(--buildb);color:var(--buildt)}
+.buildflow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.buildflow .bf{border-left:2px solid var(--buildb);padding-left:9px;font-size:11px;line-height:1.6}
+.projmap{background:rgba(255,255,255,.66);border-radius:7px;padding:8px 10px;font-size:11px;line-height:1.8;margin-bottom:8px}
+.projmap b{font-weight:600}
+.rel{font-size:11px;opacity:.9}
+.legend{margin-top:10px;font-size:11px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+/* ---- 三工具技术方案附录 ---- */
+.tech{margin-top:14px;padding-top:6px}
+.tech h2{font-size:16px;font-weight:600;margin:4px 0 10px;padding-left:10px;border-left:4px solid var(--runb);color:var(--runt)}
+.tech h3{font-size:13.5px;font-weight:600;margin:20px 0 8px;color:var(--ink)}
+.tech p,.tech li{font-size:12px;line-height:1.85}
+.tech .lead2{font-size:12.5px;color:var(--muted);margin:0 0 16px;line-height:1.85}
+.tech table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:11.4px}
+.tech th{background:#f1f5f9;text-align:left;font-weight:600;padding:7px 9px;border:1px solid #cbd5e1;color:var(--runt);vertical-align:top}
+.tech td{padding:7px 9px;border:1px solid #cbd5e1;vertical-align:top}
+.tech code{background:#f1f5f9;border-radius:4px;padding:1px 5px;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--runt)}
+.tech pre{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:11px;line-height:1.7;font-family:ui-monospace,Consolas,monospace}
+.tech .tn{border-left:3px solid var(--runb);background:#eff6fb;padding:10px 13px;margin:12px 0;font-size:12px;line-height:1.8;border-radius:0 6px 6px 0}
+.tech .tn.crit{border-left-color:#b91c1c;background:#fef2f2}
+.tech .tn.ok{border-left-color:var(--srcb);background:#f0f9f5}
+.tech .tn.warn{border-left-color:#c98a1e;background:#fdf8ef}
+.tech ol,.tech ul{padding-left:22px;margin:8px 0}
+.tech li{margin:4px 0}
+.tech .flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0;font-size:10.5px}
+.tech .flow span{border:1px solid var(--runb);border-radius:6px;padding:5px 9px;background:#fff;color:var(--runt)}
+.tech .flow i{color:var(--muted);font-style:normal}
+
+</style>
+</head>
+<body data-page-node-id="BS1gzWA4TKmHqqMzNFiPrG" pingfang="" sc","microsoft="" yahei","segoe="" ui",sans-serif;-webkit-font-smoothing:antialiased"="" style="box-sizing:border-box;margin:0;padding:26px 20px 36px;background:#fff;color:#1f2937;font-family:;-webkit-font-smoothing:antialiased">
+<div data-page-node-id="aSsoiH17jB1AworgcjiSZt" class="wrap" style="box-sizing:border-box;max-width:1080px;margin:0 auto">
+<h1 data-page-node-id="RqDIU6ArQIxaEC3LJGGk81" style="box-sizing:border-box;font-size:24px;font-weight:600;margin:0 0 6px">操作本体 · 融合技术方案</h1>
+<div data-page-node-id="pIRqvU0sB3PT5wCLxwV2mG" class="ov">
+  <div data-page-node-id="99KzNpZTDYekKoaz5yYDG0" class="ov-h" style="font-size:20px">一、项目概述：</div>
+  <div data-page-node-id="9ccxDVUOBr2CE0dvcYV2Lv" class="ov-grid">
+    <div data-page-node-id="PLEQ5oQlY1GSrCQEyTh7uR" class="ov-card">
+      <h3 data-page-node-id="CypiiRUTzr0oC7FrdpXKCc" style="font-size:16px"><span data-page-node-id="pMKWoHZFGWopcKWKxyOxEj" class="no">1</span>问题</h3>
+      <p data-page-node-id="MZqIWoCWea5oW2JFYwgn0C" style="font-size:14px;font-weight:700">目前 Agent 项目生产使用过程中，存在准确性差、鲁棒性差、不可解释、不易控制等问题，且业务应用往往停留在单点工具试点层面，难以走向体系化业务赋能。究其根本原因，主要是由于缺乏系统化结构化的语义上下文、及基于此的硬规则约束管控手段。</p>
+    </div>
+    <div data-page-node-id="NNj0bWz5EdRpLPF8NHwBRb" class="ov-card c2">
+      <h3 data-page-node-id="sDVBroqlEOoBmDV7cx0s0n" style="font-size:16px"><span data-page-node-id="6mcv98gzRHcpqEGIZWU9zO" class="no">2</span>思路</h3>
+      <p data-page-node-id="ESGBe9JK0FSqhR1qxj0iaP" style="font-size:14px;font-weight:700">LLM的本质是基于上下文语义驱动的统计函数，其输出调用工具行动便是Agent。所以目前条件下，解决问题思路在于上下文和行动，通过构建人机皆可理解、可推理的系统化语义模型支撑上下文，并基于此构建因果规则的、可溯源审计的读写引擎约束行动。</p>
+    </div>
+    <div data-page-node-id="3L5vqD3p7petN2klu4OTTQ" class="ov-card c3">
+      <h3 data-page-node-id="Jzrw2iMCGYXr8EAsQDzIHo" style="font-size:16px;font-weight:700"><span data-page-node-id="vKXuI4H3dzwoudWdF1tOx4" class="no">3</span>架构与价值</h3>
+      <ul data-page-node-id="YYJPbJSaVc3ZLRR65CELGW">
+        <li data-page-node-id="uj3wF8CiYA8MRDEjdg0y9D" style="font-size:14px;font-weight:700">【优势融合】：采用本体 + 大模型融合方式，发挥各自优势互补构建操作本体融合架构：本体负责提供业务结构化语义上下文，并基于此构建规则约束读写工具；大模型负责基于语义进行识别理解、推理规划决策。</li>
+        <li data-page-node-id="FZZbRVWV8acvcRKADsMPpE" style="font-size:14px;font-weight:700;white-space:pre-wrap">【本体标准】：基于 W3C OWL标准本体语言（LLM辅助+Protégé工具）建模，通过认知本体论方法，构建事实、事理、行动三层模型，将业务对象、关系、规则、流程、能力、事件、接口等形式化为机器可理解、可推理的语义模型，从而支持LLM识别理解推理规划，支持读写引擎约束行动。
+，通过集中工具调用通道支持多源系统服务工具调用。</li>
+        <li data-page-node-id="lEYWj7YGZodJWA35JJvHtL" style="font-size:14px;font-weight:700;white-space:pre-wrap">【架构服务】：采用 MCP Server方式，融合任意Agent方式提供服务，对外暴露三个确定性能力引擎：
+1、语义供给引擎：通过Jena/GraphDB进行本体模型运行态部署，提供语义精准推理+模糊向量检索能力，支持LLM系统化识别理解、推理规划决策。
+2、实例查询引擎：通过Ontop支持虚拟化多源实例映射访问；
+LLM的识别理解、推理规划依据全部来源于Context_Discover工具返回的事实 / 事理 / 行动语义认知；如需获取实例数据通过实例查询 Instances_Query工具完成，如需执行动作通过执行控制 Action_Control工具完成。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div data-page-node-id="lH49UiG2ASDWzR7Pzm4vGt" class="ov-h" style="border-left-color:var(--runb);color:var(--runt);font-size:20px">二、整体方案：</div>
+<section data-page-node-id="OtzUGP3aBMBMJ54mCpNb8E" class="band host" style="box-sizing:border-box;border-radius:12px;padding:12px 14px;border:1px solid;font-size:12px;line-height:1.65;background:#f3f0ff;border-color:#7c6bd6;color:#3c3489">
+  <div data-page-node-id="JDkouvX75X5WyiWdFtjyHG" class="h2" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">宿主 Agent 可选用任意框架 · 引导 Skill + MCP Client（可基于 AgentScope 高代码开发）。</div>
+  
+  <div data-page-node-id="4uo3125E20ECF9KnP2Vcqb" style="display:flex;gap:8px;align-items:center;margin-top:9px;line-height:1.55">
+    <div data-page-node-id="UVSkXN3Q4Rt3DGlYhQkl2N" style="flex:1;background:rgba(255,255,255,.72);border:1px solid #7c6bd6;border-radius:8px;padding:7px 10px">
+      <b data-page-node-id="0kZ5LpjQjt5mKz21o3TBXB" style="font-weight:600">引导 Skill · 编排层</b><span data-page-node-id="aGnsqDgvHWYagID13PMm8r" style="font-size:10px;border-radius:4px;padding:1px 6px;background:#ece7ff;color:#3c3489;margin-left:5px">可编辑</span>
+      <div data-page-node-id="1oZebyFlqDrwTkJRcpE2kW" style="font-size:11px;color:#5b52a8;margin-top:3px">知识 / 规则 / 流程由 T1 提供，LLM理解推理，这里的Skill 只引导“何时何序”调用</div>
+    </div>
+    <div data-page-node-id="qi3HVKePahpUjYnwTy9gGi" style="flex:0 0 auto;font-size:17px;color:#7c6bd6;font-weight:700">→</div>
+    <div data-page-node-id="ikDqDSB9ECGg5EkyqE3Oj8" style="flex:1;background:rgba(255,255,255,.72);border:1px solid #3b82c4;border-radius:8px;padding:7px 10px">
+      <b data-page-node-id="dhRCrpHUfoYcpV9YzDYBIo" style="font-weight:600">MCP Client → MCP Server · 能力层</b><span data-page-node-id="wXK0lwh0EEqkOAyfKVcMTI" style="font-size:10px;border-radius:4px;padding:1px 6px;background:#e6f1fb;color:#0c447c;margin-left:5px">契约固定</span>
+      <div data-page-node-id="Y2edOJ41s87rXuclQamku6" style="font-size:11px;color:#0c447c;margin-top:3px">经标准 MCP 协议调用：tools ×3（T1/T2/T3）· resources · prompts</div>
+    </div>
+  </div>
+  
+</section>
+<div data-page-node-id="9mWTKEMDUzLucxAEzuIqvU" class="arrow" style="box-sizing:border-box;text-align:center;font-size:11.5px;color:#64748b;padding:6px 0;font-weight:700">↓　标准 MCP 协议</div>
+
+<section data-page-node-id="PpOq3GTFDAyHwXvRsDRcDf" class="svc" style="box-sizing:border-box;background:#eaf3fd;border:1px solid #3b82c4;border-radius:14px;padding:14px;color:#0c447c">
+  <div data-page-node-id="UTlIErOLKUEAQMPR2whBx8" class="svc-h" style="box-sizing:border-box;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2 data-page-node-id="ZYPdxzMs0Nshk5X3qPsxp8" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0">本体 MCP Server服务</h2><span data-page-node-id="EC6qIFxmnK38N7CN2OyLQs" class="badge" style="box-sizing:border-box;font-size:12px;border:1px solid #3b82c4;border-radius:20px;padding:2px 9px;background:#fff">系统唯一 MCP Server</span></div>
+
+  <div data-page-node-id="FRCIitd466EgF9HAvDBMkD" class="caps" style="box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+    <div data-page-node-id="7ZKI5HOtVDx7bFlmaAcFjH" class="cap" style="box-sizing:border-box;background:#fff;border:1px solid #3b82c4;border-radius:10px;padding:11px 12px;font-size:11.5px;line-height:1.65;position:relative">
+      <span data-page-node-id="A76YaYOs6qe8g3el1cdDCi" class="no" style="box-sizing:border-box;position:absolute;right:10px;top:9px;font-size:10px;color:#64748b">TOOL 1</span>
+      <h3 data-page-node-id="jzZaYB2hbGlYXb1mAgxsXD" style="box-sizing:border-box;font-size:13px;font-weight:600;margin:0 24px 4px 0">语义供给 · Context_Discover</h3>
+      <div data-page-node-id="MJHXx5jdkjzVbB9y1luOV5" class="sig" style="box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#0c447c;margin-bottom:6px">Context_Discover(intent) → 相关语义</div>
+      <div data-page-node-id="ejbaUjqZfQTIMPBkPiF7oP" class="proc" style="box-sizing:border-box;border-top:1px dashed #cbd5e1;padding-top:6px;margin-top:6px;white-space:pre-wrap"><span data-page-node-id="LdU1L7Y7aNVOJY0sdqplLU" class="pio-k">输入</span>intent 意图文本（宿主注入）<br data-page-node-id="aiKpSeCgyu0Wtv1sYDjDGY"><span data-page-node-id="vN5svYVF6CgMvKPQzwWVnz" class="pio-k">处理</span>GraphDB SPARQL 精确对齐 + 向量 / 相似宽召回<b data-page-node-id="0iAeOHaULSktdepfQD2hr6">并行</b> → 合并为候选集（标注命中路与分数，选择权在 Agent）→ 取装载期物化的隐含关系与能力索引；运行期只读、不进行推理（建模态时已推理完成）<b data-page-node-id="BKHSyMOoIdIDkaD7Gz2hIc"></b><b data-page-node-id="GtbhIjmb2R3djTOSTkGaet"></b><b data-page-node-id="cDZlFkZynSpthmnjGug9vR"></b><br data-page-node-id="ZByR0P7nGpTXoQztCGDIWW"><span data-page-node-id="D27oPSeCSAU5I2MpQ45lE7" class="pio-k">输出</span>事实 / 事理 / 行动三层语义包 + 候选集（candidates）+ 工具名与 schema</div>
+      <span data-page-node-id="FlSPIPOBxEHAQk1ExwVlDc" class="tag" style="box-sizing:border-box;display:inline-block;margin-top:7px;font-size:10.5px;border-radius:4px;padding:2px 7px;background:#e6f1fb;color:#0c447c">只读 · 推理在装载期物化 · 运行期不跑推理机</span>
+    </div>
+    <div data-page-node-id="z7tvzkN6QtzNBYKAEMNIWd" class="cap" style="box-sizing:border-box;background:#fff;border:1px solid #3b82c4;border-radius:10px;padding:11px 12px;font-size:11.5px;line-height:1.65;position:relative">
+      <span data-page-node-id="CSxVJZDpTOHZJIXWadyGPV" class="no" style="box-sizing:border-box;position:absolute;right:10px;top:9px;font-size:10px;color:#64748b">TOOL 2</span>
+      <h3 data-page-node-id="ZxzMZ7MzUGrbMN38gdPejj" style="box-sizing:border-box;font-size:13px;font-weight:600;margin:0 24px 4px 0">实例查询 · Instances_Query</h3>
+      <div data-page-node-id="SYs912NyIPrNvHmzARqrc2" class="sig" style="box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#0c447c;margin-bottom:6px">Instances_Query(sparql) → 实例数据</div>
+      <div data-page-node-id="sBLb3fXYaGg6mrM3i47N6m" class="proc" style="box-sizing:border-box;border-top:1px dashed #cbd5e1;padding-top:6px;margin-top:6px"><span data-page-node-id="clg4AmKizsSLWGpm8uGaSn" class="pio-k">输入</span>LLM 基于 T1 语义包生成的 SPARQL（宿主注入）<br data-page-node-id="YfXECP4Y64kqkuzyB2N5qy"><span data-page-node-id="BWBggjKCqvr41pKckm3gWl" class="pio-k">处理</span>五道闸门（RDF4J 解析 AST）：语法解析 → IRI 白名单 → Ontop 子集检查 → <b data-page-node-id="oHoz2JCwo9VipuTHSHZqbV">SHACL 注入</b> → 值参数化；再交Ontop 直查<br data-page-node-id="TE2i4HxWtUDgAlZsqPQJHn"><span data-page-node-id="B1v0oD5mrihCwptIBC7S6Q" class="pio-k">输出</span>实例数据结果集</div>
+      <span data-page-node-id="SN81BGzVXAzNhIEQi8AMGQ" class="tag" style="box-sizing:border-box;display:inline-block;margin-top:7px;font-size:10.5px;border-radius:4px;padding:2px 7px;background:#e6f1fb;color:#0c447c">只读 · 虚拟化查询</span>
+    </div>
+    <div data-page-node-id="OqwEIvlInNbdcfEmmGGIPf" class="cap" style="box-sizing:border-box;background:#fff;border:1px solid #3b82c4;border-radius:10px;padding:11px 12px;font-size:11.5px;line-height:1.65;position:relative">
+      <span data-page-node-id="Qx48DgNk3jkRAEWVMgHfCi" class="no" style="box-sizing:border-box;position:absolute;right:10px;top:9px;font-size:10px;color:#64748b">TOOL 3</span>
+      <h3 data-page-node-id="27CHDeK6wQMpeOSbruhwsp" style="box-sizing:border-box;font-size:13px;font-weight:600;margin:0 24px 4px 0">执行控制 · Action_Control</h3>
+      <div data-page-node-id="pEYxR1V9DgKBpS3PTfZZr6" class="sig" style="box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#0c447c;margin-bottom:6px">Action_Control(tool, params) → 行动回执</div>
+      <div data-page-node-id="DFuxeQuO6xrvEIqEMD134o" class="proc" style="box-sizing:border-box;border-top:1px dashed #cbd5e1;padding-top:6px;margin-top:6px"><span data-page-node-id="VMnvn4XHqBpKVvmilw1ln9" class="pio-k">输入</span>tool / params / operator（宿主注入）<br data-page-node-id="LIjITVSHIkCATCIkIy7BVz"><span data-page-node-id="CB8yZw7NQeHfs8ThPwBSgc" class="pio-k">处理</span>JSON Schema 参数校验 → 权限裁定 → <b data-page-node-id="G8pEAVCDkD2CPpwZMN1aTa" style="font-weight:400">字段级 SHACL</b> → 幂等 → 路由绑定 → JDK HttpClient 转发；不通过 fail-closed<br data-page-node-id="3yThDn7dN7eZm9VXUEcZvo"><span data-page-node-id="y7QF0ZvzNDcweat7ADBmEq" class="pio-k">输出</span>执行回执（本体不落业务数据，写由源系统执行）</div>
+      <span data-page-node-id="l4NW8ke40ewtyvcoZ3u591" class="tag w" style="box-sizing:border-box;display:inline-block;margin-top:7px;font-size:10.5px;border-radius:4px;padding:2px 7px;background:#faece7;color:#c2410c">裁定只读 · 转发属写</span>
+    </div>
+  </div>
+</section>
+
+<div data-page-node-id="X7ks8L5NJFgx3bCHXAebmd" class="paths" style="box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:11.5px;text-align:center;color:#64748b;padding:8px 0"><span data-page-node-id="AakjdemxMuiHktWhgD7O9a" style="box-sizing:border-box;color:#3b82c4;font-weight:600;line-height:1.5">↑ 承上（控制面 ↔ GraphDB 定义库）<br data-page-node-id="3wPn31X8D2bRNFtyrYuIfv"></span><span data-page-node-id="9v01cExcQNHYTRnzHJHfdK" class="r" style="box-sizing:border-box;color:#3b82c4;font-weight:700">↓ Ontop（读 · SPARQL→SQL · 非 MCP）</span><span data-page-node-id="zmAx46Ke8SLculRzkKggYZ" class="w" style="box-sizing:border-box;color:#c2410c;font-weight:700">↓ API 网关（写 · HTTP · 非 MCP）</span></div>
+
+<div data-page-node-id="Ec4tRJRABq0by0bEwHAYlO" class="srcsplit" style="box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+  <section data-page-node-id="store-band" class="band source" style="box-sizing:border-box;border-radius:12px;padding:12px 14px;border:1px solid;font-size:12px;line-height:1.65;background:#fdf4e3;border-color:#c98a1e;color:#854f0b">
+    <div data-page-node-id="store-h" class="h2" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">定义承载：GraphDB（本地语义库）</div>
+    <div data-page-node-id="store-s" class="sub" style="box-sizing:border-box"><b data-page-node-id="XeUvXACboMDD3CXE7gFrxY" style="font-weight:400">三工具的语义索引、推理物化、向量召回统一在 GraphDB。</b><b data-page-node-id="lTkHnm1gcBYspN8lNngW6Q" style="font-weight:400">运行库 ≠ 业务库</b>，业务数据仍在原系统</div>
+
+
+  </section>
+  <section data-page-node-id="iMFlphgeyQCe1pMuBJqmWL" class="band source" style="box-sizing:border-box;border-radius:12px;padding:12px 14px;border:1px solid;font-size:12px;line-height:1.65;background:#e9f6ef;border-color:#2f9e75;color:#085041">
+    <div data-page-node-id="l20YhDCCMaANEjz6LhxeWO" class="h2" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">多源数据库 · 数据面（原系统不动）</div>
+    <div data-page-node-id="ORCj0x3F1OSJ6mNYbUqgB8" class="sub" style="box-sizing:border-box">客户 / 产品 / 其他 MySQL ←→ Ontop 虚拟视图　｜　工具 2 经 R2RML 映射只读查询，数据不搬运</div>
+  </section>
+  <section data-page-node-id="2W98OCZQlN8kwBp0DwAucq" class="band source" style="box-sizing:border-box;border-radius:12px;padding:12px 14px;border:1px solid;font-size:12px;line-height:1.65;background:#e9f6ef;border-color:#2f9e75;color:#085041">
+    <div data-page-node-id="Z7MZURbCwcCDLT9BAHPGSr" class="h2" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">多源业务服务 · 能力面（原系统不动）</div>
+    <div data-page-node-id="K2KHtCal0HPFRPd9QB0b9p" class="sub" style="box-sizing:border-box">现有 HTTP 接口 ←→ API 网关　｜　工具 3 的统一写落点，源系统不改造、本体不落业务数据</div>
+  </section>
+</div>
+<div data-page-node-id="EpqdbMMsNfIs3WCUiwtR5T" class="paths" style="box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:11.5px;text-align:center;color:#64748b;padding:6px 0 0"><span data-page-node-id="umHYqwmm7REdWsH04DNJOv" style="box-sizing:border-box;color:#c2410c;font-weight:600;line-height:1.5">↓ 启下（GraphDB 定义库 ↔ 建模态）<br data-page-node-id="MyvCGUVKf3kktWN2YS4LoA"></span><span data-page-node-id="Hw5ciQSmX796q7asfBnWn5" style="box-sizing:border-box"></span><span data-page-node-id="T5FVcwGfhp9DsQGMqxgToy" style="box-sizing:border-box"></span></div>
+<div data-page-node-id="doKp6citclT9NlEeqYS2XQ" class="foot" style="box-sizing:border-box;margin-top:6px">
+  <div data-page-node-id="HHAny8usnvCcZMYfP6PnwN" class="panel build" style="box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:11.5px;line-height:1.7;background:#fdf4e3;border-color:#c98a1e;color:#854f0b">
+    <h3 data-page-node-id="cwqkEqQELzlfqeyWviEL3S" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">建模态· 三个层面</h3>
+    <div data-page-node-id="L1-rel" style="box-sizing:border-box;font-size:14px;font-weight:600;color:#854f0b;margin:8px 0 4px;border-left:3px solid #c98a1e;padding-left:8px">层面 1 · 运行态融合（投影支持三工具）</div>
+    <div data-page-node-id="hFa1FKkAL7coEu252IjFXj" class="rel" style="box-sizing:border-box;font-size:11px;opacity:.9;font-weight:700"><b data-page-node-id="hljZWnaCGfn0mpFpgxo7uX" style="font-weight:600">投影①</b> 符号索引供工具 1、<b data-page-node-id="NtrpM2K7DHHq0ofbCPqHEd" style="font-weight:600">投影②</b> OBDA 映射供工具 2、<b data-page-node-id="b3BJMRkKxjZcSMYeH2J7ab" style="font-weight:600">投影③</b> 行为契约（含动作前置形状）供工具 3；投影①②③统一由 GraphDB 承载（命名图分区）。</div>
+    <div data-page-node-id="AcQNHuYI9tnqiQopqOBLZf" style="box-sizing:border-box;font-size:14px;font-weight:600;color:#854f0b;margin:8px 0 4px;border-left:3px solid #c98a1e;padding-left:8px">层面 2 · 语义规范（写入本体的 6 项）</div>
+    <div data-page-node-id="lGnwy6RTG7z27c7nnurUbH" class="projmap" style="box-sizing:border-box;background:rgba(255,255,255,.66);border-radius:7px;padding:8px 10px;font-size:11px;line-height:1.8;margin-bottom:8px;font-weight:700">
+      
+      <b data-page-node-id="GNIT6is6jZAUcoRh1EsA8y" style="box-sizing:border-box;font-weight:600">事实（业务里有什么）：</b>① 业务资源 RDF ＋ ② 分层约定（按前缀分区，不建抽象类）<br data-page-node-id="z2uzv1q59LXpkwqTMtH14z" style="box-sizing:border-box">
+      <b data-page-node-id="Uqg4sL782AzOaIJHTZtmx7" style="box-sizing:border-box;font-weight:600">事理（什么算对）：</b>③ 术语 SKOS ＋ ④ 业务校验、动作前置与迁移 SHACL<br data-page-node-id="oksQ2iPLfH2HwHI21hxQ1h" style="box-sizing:border-box">
+      <b data-page-node-id="bRt5SfxnJERkabnB56ohgu" style="box-sizing:border-box;font-weight:600">行动（谁能做、怎么做）：</b>⑤ 权限 ODRL ＋ ⑥ 操作 OWL-S（动作 / 参数 / 路由 / 幂等）<br data-page-node-id="rfPJpamKoLTr3QhN3VnTMm"><br data-page-node-id="4OCMWMRqEH8yuaAfdEsheK"><b data-page-node-id="FJOVbCroodeVj3BqWgcMT8">SWRL 不启用。</b>四阶段是单向链，先后关系已由迁移表表达；凭证归属由 <code data-page-node-id="B5JO96jSnkQElDelfCjDaC" data-pnid-children="vWQWFAXtwu4D8JvZlC6gkB">:credentialOfEvent</code> 直连表达——两条 SWRL 要推的结论都已直接建模。因此 <code data-page-node-id="xK2WLgytnNSLJBD1KWlfm4" data-pnid-children="xhqCkRd4mNvHpuQH61kt9G">concept_rel</code> 为空集，T1 的职责收敛为「术语对齐 + 候选召回 + 能力索引」，属设计结论而非遗漏。<br data-page-node-id="75Pl9H7ZSxH56XfXkRIqop" style="box-sizing:border-box">
+    </div>
+    <div data-page-node-id="bWegJhAhCOBfVc5znPXayr" style="box-sizing:border-box;font-size:14px;font-weight:600;color:#854f0b;margin:8px 0 4px;border-left:3px solid #c98a1e;padding-left:8px">层面 3 · 建模实施流程（一次性产出资产）</div>
+    <div data-page-node-id="BUaFSUMsNgW4VoXwmlbPNq" class="buildflow" style="box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0">
+      <div data-page-node-id="RVVjGpBqsbeVLLSal8ytrg" class="bf" style="box-sizing:border-box;border-left:2px solid #c98a1e;padding-left:9px;font-size:11px;line-height:1.6;font-weight:700"><b data-page-node-id="7GCMET7ICxXSQIQCXq9SyW" style="box-sizing:border-box">① 素材与规范</b><br data-page-node-id="Rd3EIkaV7BonTAh20cWDEZ" style="box-sizing:border-box">六类来源 → 专家 + AI LLM辅助 萃取 → 6项语义规范</div>
+      <div data-page-node-id="lP9HS8b8iMecikgO4Nuoci" class="bf" style="box-sizing:border-box;border-left:2px solid #c98a1e;padding-left:9px;font-size:11px;line-height:1.6;font-weight:700"><b data-page-node-id="XEjPFRuCExjS2Xsh8Cjk5q" style="box-sizing:border-box">② 主本体</b><br data-page-node-id="tMQizgQCYKGAOJUk42oCFb" style="box-sizing:border-box">产出 .ttl（权威复核）：TBox / OWL-S / ODRL / R2RML</div>
+      <div data-page-node-id="5UZA6cxN1xE1YehnLMOTdW" class="bf" style="box-sizing:border-box;border-left:2px solid #c98a1e;padding-left:9px;font-size:11px;line-height:1.6;white-space:pre-wrap"><b data-page-node-id="WGP57Ga7r97XLaFLYDgUSt" style="box-sizing:border-box;white-space:pre-wrap">③ 导入 GraphDB
+一份 ttl 全量导入（规则物化 + 索引构建）</b></div>
+    </div>
+  </div>
+</div>
+
+<div data-page-node-id="SKILL-CHAPTER" class="tech">
+<h2 data-page-node-id="OzVN9V5nVGz5GwhWvPZrtn" style="font-size:20px">三、引导 Skill 运行时流程：</h2>
+<p data-page-node-id="l4GyoGgJHJkslwtsGhYL4V" class="lead2"><b data-page-node-id="JYDpZKxFAT0C4QXiJlUKBt" style="color:#2F5496;font-size:14px">引导 Skill 位于宿主 Agent 层：业务知识 / 规则 / 流程由 Context_Discover（T1）以事实 / 事理 / 行动三层语义包提供，Skill 不另定业务流程，只引导 Agent 何时 / 何序 / 何分支调用三个确定性工具；灵活性在宿主，确定性在工具。</b></p>
+
+<h3 data-page-node-id="ls9EowhV8CcoNlR3c9Gefm" style="font-size:16px">1-如何进行引导</h3>
+<p data-page-node-id="nBu43iuZmgKCpCwDkGyhTa" class="lead2"><b data-page-node-id="dlCVdnieOG8GqvChCEVBeb" style="font-size:14px">引导的本质是决策路由：业务知识、规则、流程由 T1 语义包交付给 Agent，Skill 只回答“下一步调哪个工具、依据什么”。</b> LLM 的识别理解与推理规划依据全部来源于 Context_Discover 返回的事实 / 事理 / 行动三层语义认知；需要实例数据时引导走 Instances_Query；需要执行动作时引导走 Action_Control。</p>
+<table data-page-node-id="WUEvlc9bNZT2myXctaE3nS">
+<thead data-page-node-id="x405iEtV4ALkqEGHgWZTvz"><tr data-page-node-id="2BojMrUy4Img9aBZiMBmXf"><th data-page-node-id="uPUJNQrSvmHYy7vrPKdGfO" style="width:18%">引导锚点</th><th data-page-node-id="24D0jU93pfDPOdxkK16dQx" style="width:30%">依据（来自 T1 语义包）</th><th data-page-node-id="uPabImhO0p1VlbKdwV6c8E" style="width:34%">引导 Agent 做什么</th><th data-page-node-id="J6AH2ituus4M1jkCTWI918" style="width:18%">何时不调用</th></tr></thead>
+<tbody data-page-node-id="xoyuIL92Ntl1CigBUXj9rm">
+<tr data-page-node-id="YVTDmt6AFhvL2QA6XFFXhq"><td data-page-node-id="Gv7x8GgfhwFFk54D907IzE"><b data-page-node-id="aupqz7pAuGBoolGiga6XTA">认知锚 · T1 先行</b><br data-page-node-id="pJCviOEGZombroYjFhrEIS">必做</td><td data-page-node-id="G3ZWQivggn2Obgi96sAbDL">事实层对象 / 属性、事理层规则 / 迁移、行动层能力索引</td><td data-page-node-id="VpZHCShggC0d5plWJwfMs9">任何请求先调 <code data-page-node-id="cOZ5mSpQtq63Im9WLmfvLq" data-pnid-children="mfym5uCwgC64N9MrW59LTQ">Context_Discover(intent)</code>；识别理解与推理规划只依据返回的三层语义认知，不用模型自有知识臆造业务对象、IRI 或流程</td><td data-page-node-id="83kLR6DEkfSV5RyIsi9upG">语义包已能回答概念性问题（是什么 / 怎么做）时到此为止</td></tr>
+<tr data-page-node-id="8WYW9gVyhUXogVyeo1P6RW"><td data-page-node-id="YzSjo7FflZEmMJiThqnKTg"><b data-page-node-id="RO213mDb3cMxxQNDb4p7Ez">取数锚 · T2</b><br data-page-node-id="drfMswOB8YPP2Uo06Bz9kc">按需</td><td data-page-node-id="ofbJ3jOt0bgJMgcz3spwbT"><code data-page-node-id="ipZYk3gmnsQLjbmgjBB3xy" data-pnid-children="UMNTDfRpH1ByVn9iQ1psfw">ql_class</code> / <code data-page-node-id="pHANCqmR6NLuE5LrtixWDo" data-pnid-children="E2tJUhFPS1JFmYJtMyo8o0">r2rml_mapping</code>、事实层类与属性、术语 <code data-page-node-id="EuxflzebOJXaIpyaotuI4K" data-pnid-children="E5kigBkFkH8EzMTvHo7jPZ">altLabel</code></td><td data-page-node-id="TDg4IUo8fXocA4DhLeZgF9">判定“需要实际数据”时，引导 LLM 按本体 IRI 生成 SPARQL，交 <code data-page-node-id="4mOVAFO31OWKWxPGuvRHWg" data-pnid-children="rpUiAzaUqjvx6X7Gycc5G4">Instances_Query(sparql)</code> 五道闸门治理后直查业务库</td><td data-page-node-id="EyLh3pXy9AWcQ91tsACdyv">只问定义、规则、能力，不涉具体数据</td></tr>
+<tr data-page-node-id="2FqeziRYLe0paSenVvfDJg"><td data-page-node-id="WZoXARKpGdeuDaTSsJs5Ax"><b data-page-node-id="wJaammAkCFuTgOg5aqfSuE">执行锚 · T3</b><br data-page-node-id="Uumhtxr6BsCuQus4stscbB">按需</td><td data-page-node-id="iMgB0p0GPbeJiMefJHqewd">行动层动作契约、<code data-page-node-id="GdTkhHBYzoiGfOO8fm53vY" data-pnid-children="zQCgp6XIbwbKBrnPDGDVkc">tool_input_schema</code>、<code data-page-node-id="ZZASw33fvtTuNNNXhBtFpl" data-pnid-children="sJq8ERGL3phl5cQjjfxGFL">auth_decision</code></td><td data-page-node-id="PbG1A9zIJEJj8hlPxcKw2z">判定为写入 / 状态变更时，按 action + params 调 <code data-page-node-id="3ETq48cuMerDLJfXQwZC7X" data-pnid-children="qV7CRw2FmqQEB7lRRsyVaJ">Action_Control(tool, params)</code>，由工具裁定权限与合规</td><td data-page-node-id="6grCZPhdoPudtoA5aEbbYk">查询类、只读请求不调用</td></tr>
+</tbody>
+</table>
+<div data-page-node-id="p7t6ZxG3zHixPTiUcWm28i" class="tn crit"><b data-page-node-id="xDeZGjtEN97N878A5fk1IE">引导的边界：</b>可编辑的是引导方式——调用顺序 / 分支条件 / 人工确认 / 输出模板 / 召回与重试参数；不可编辑的是工具契约——三工具输入输出、T2 五道闸门与 fail-closed、P1–P4 原则、T3 权限裁定。Skill 不自行实现权限判定或数据校验，不把业务数据搬进定义库。</div>
+
+<h3 data-page-node-id="jDcwZ7bNWaBYA4OAC077Uf" style="font-size:16px">2-参考示例：默认运行流程</h3>
+<p data-page-node-id="Db6R5iADVxCqr3ItCWYlKH" class="small">以下为可复制的默认引导模板：启动期一次性准备，请求期按“纯查询 / 写入”分支组合三个工具。</p>
+<figure data-page-node-id="gECmpDWlgJE2rX4Z5jHYnE" style="margin:12px 0 18px;width:100%">
+<svg data-page-node-id="u999MNbP1gQ1vCqFWvqk3M" viewBox="0 0 1040 530" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff">&gt;
+<g data-page-node-id="MLpvybeJCFqgUPVbctpyJH" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<defs data-page-node-id="5ZjIAIDnDw3R7Z74SXpk4r">
+<marker data-page-node-id="r8W812h22NejeUxTlE7TNh" id="skArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path data-page-node-id="x2E8M6I3Q3e6AebcmMSMbc" d="M0 0L10 5L0 10z" fill="#94a3b8"></path></marker>
+<marker data-page-node-id="wRmVfNtKUjxaIN2yJGZbrJ" id="skArrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path data-page-node-id="fj73VuOk2rmbgXKieuPQ8l" d="M0 0L10 5L0 10z" fill="#2f9e75"></path></marker>
+<marker data-page-node-id="Tu6FEuM8BLwbMdMwSZCNCh" id="skArrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path data-page-node-id="S9mkGMdCXIZbHJ5MeksXNv" d="M0 0L10 5L0 10z" fill="#c2410c"></path></marker>
+</defs>
+<text data-page-node-id="TrtYYKo16KyZqqD8o1dwTV" x="30" y="28" font-size="14" font-weight="600" fill="#1f2328">引导 Skill 默认运行时流程</text>
+<text data-page-node-id="kGI70WjnAldrn2Idbt7AAm" x="30" y="46" font-size="11" fill="#888780">启动期一次性准备；请求期由引导 Skill 引导，纯查询到 T2 即结束，写入才走 T3</text>
+<rect data-page-node-id="gKrW00GKFVzkH39XmeKopG" x="30" y="62" width="980" height="116" rx="10" fill="#fdf4e3" stroke="#c98a1e" stroke-width="0.8"></rect>
+<rect data-page-node-id="WC4fgl2Wses6Z0WuCdVdw8" x="30" y="62" width="6" height="116" rx="3" fill="#c98a1e"></rect>
+<text data-page-node-id="eS7FyVHg5Pbk2ZBAqaFFFq" x="52" y="84" font-size="13" font-weight="600" fill="#854f0b">启动期 · 一次性准备（服务启动前完成）</text>
+<rect data-page-node-id="60EZJ9cbCCInNSWk0dBc7L" x="52" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"></rect>
+<text data-page-node-id="STZsbBZgZQJvCF6qDSniHr" x="66" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-1 建模期推理</text>
+<text data-page-node-id="I7pL1VBhOtaBKAio5ZIrJl" x="66" y="146" font-size="10.5" fill="#57606a">HermiT 检一致性</text>
+<line data-page-node-id="Nkj4BDwyKLo034w6Zqr2WA" x1="276" y1="131" x2="288" y2="131" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="FCJQBbfawRr671nA2l4VxC" x="290" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"></rect>
+<text data-page-node-id="9lLhK3rrCgBBVZwjKjYLbe" x="304" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-2 ttl 导入 GraphDB</text>
+<text data-page-node-id="VTbWfvdrBFYFCNPmk3y3yq" x="304" y="146" font-size="10.5" fill="#57606a">投影①②③ + manifest 全量承载</text>
+<line data-page-node-id="tAHFLOtaiCDx4jI3GbZZ4R" x1="514" y1="131" x2="526" y2="131" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="H2qxL5IXZPxUE91vkEeckQ" x="528" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"></rect>
+<text data-page-node-id="uSxSVZnUCP3vzAqlEPIaUH" x="542" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-3 物化关系入库</text>
+<text data-page-node-id="pRAvULDSntgwxheG4CcVWC" x="542" y="146" font-size="10.5" fill="#57606a">运行期只读不推理（P2）</text>
+<line data-page-node-id="T31knpsTNIs5WiCAsFl1GN" x1="752" y1="131" x2="764" y2="131" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="2LG9ctfRk7GLZidyjHuGCF" x="766" y="98" width="222" height="66" rx="7" fill="#fff" stroke="#c98a1e" stroke-width="0.7"></rect>
+<text data-page-node-id="6Q5Sds16hIoOTGubleTPtF" x="780" y="123" font-size="12.5" font-weight="600" fill="#854f0b">S0-4 一致性闸门</text>
+<text data-page-node-id="repQA2YVDKoFvpoAnWpxqn" x="780" y="146" font-size="10.5" fill="#57606a">hash 不符即 fail-closed</text>
+<text data-page-node-id="1zRlbJVknFedaU3BvI1uCk" x="30" y="212" font-size="13" font-weight="600" fill="#0c447c">请求期 · 八步（每次请求，引导 Skill 引导）</text>
+<rect data-page-node-id="Jjz8LmEcvaFwIajGKxACYf" x="52" y="230" width="222" height="58" rx="7" fill="#fff" stroke="#cbd5e1" stroke-width="0.7"></rect>
+<text data-page-node-id="nrMDIOaDNjVehSXQz1kr52" x="66" y="254" font-size="12.5" font-weight="600" fill="#1f2328">1 接收请求</text>
+<text data-page-node-id="AVEnIuD82QuLxiNu5HKoEM" x="66" y="275" font-size="10.5" fill="#57606a">MCP Client + resources</text>
+<line data-page-node-id="U5GD5ynY2kkvgPDjAjVReM" x1="276" y1="259" x2="288" y2="259" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="DBl9ATGMNVEPUZAorZzEek" x="290" y="230" width="222" height="58" rx="7" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.7"></rect>
+<text data-page-node-id="9cgj8KJ4q2FYJFLCbFJElC" x="304" y="254" font-size="12.5" font-weight="600" fill="#042c53">2 T1 语义供给</text>
+<text data-page-node-id="sk300o9ps9z63Ur0LBJ5KF" x="304" y="275" font-size="10.5" fill="#0c447c">三层语义包 + 工具 schema</text>
+<line data-page-node-id="vydiKJtmEqAPRN17fAMC2E" x1="514" y1="259" x2="526" y2="259" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="I3E19QHLEgMU4djZlMkipY" x="528" y="230" width="222" height="58" rx="7" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="0.7"></rect>
+<text data-page-node-id="CBXXQs5H8ncmARxEM4X9C0" x="542" y="254" font-size="12.5" font-weight="600" fill="#3c3489">3 LLM 规划</text>
+<text data-page-node-id="BBykb3GCUY09r3SQFKgV2r" x="542" y="275" font-size="10.5" fill="#57606a">基于语义包生成 SPARQL</text>
+<line data-page-node-id="ZFChiwcsWoLgR1e30OyQCC" x1="752" y1="259" x2="764" y2="259" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="cXoJM1B0ACMfdKe1WRp1pV" x="766" y="230" width="222" height="58" rx="7" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.7"></rect>
+<text data-page-node-id="MmOBoVukwk0zPeuUzz0E2P" x="780" y="254" font-size="12.5" font-weight="600" fill="#042c53">4 T2 闸门查询</text>
+<text data-page-node-id="zWEa1XHpkxKYspVlDpX6An" x="780" y="275" font-size="10.5" fill="#0c447c">五道闸门 → Ontop 直查</text>
+<polyline data-page-node-id="j9MU3slYA7sBpDc41OcAUQ" points="877,288 877,308 401,308 401,328" fill="none" stroke="#2f9e75" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#skArrG)"></polyline>
+<line data-page-node-id="q0ArzkAu8tQwmptvGQx9TC" x1="877" y1="288" x2="877" y2="328" stroke="#c2410c" stroke-width="1.2" marker-end="url(#skArrO)"></line>
+<rect data-page-node-id="Niq0LIVcRz3xZYKDXJo6KT" x="290" y="330" width="222" height="56" rx="7" fill="#f0f9f5" stroke="#2f9e75" stroke-width="0.7"></rect>
+<text data-page-node-id="u5LSC0EWdWt8V8YWoEdv5L" x="304" y="353" font-size="12.5" font-weight="600" fill="#085041">纯查询 · 到 T2 即结束</text>
+<text data-page-node-id="SmMNajRMHElM4XwLx1swk8" x="304" y="373" font-size="10.5" fill="#57606a">1→2→3→4→7→8</text>
+<rect data-page-node-id="6bGwLCLeGxCMbsBsBEfv4l" x="766" y="330" width="222" height="56" rx="7" fill="#faece7" stroke="#c2410c" stroke-width="0.7"></rect>
+<text data-page-node-id="4VYgveNA3Gqkht6S0XNPJV" x="780" y="353" font-size="12.5" font-weight="600" fill="#9a3412">写入 · 需 T3 执行</text>
+<text data-page-node-id="nENbiChlnqwvzXZmTNEvD0" x="780" y="373" font-size="10.5" fill="#57606a">1→2→3→4→5→6→7→8</text>
+<polyline data-page-node-id="awccKLEZt6J3ZskaSaWQon" points="401,386 401,406 639,406 639,426" fill="none" stroke="#2f9e75" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#skArrG)"></polyline>
+<polyline data-page-node-id="y5UNPmajElvDPTKHCLSjMc" points="877,386 877,406 639,406 639,426" fill="none" stroke="#c2410c" stroke-width="1.2" marker-end="url(#skArrO)"></polyline>
+<rect data-page-node-id="7WKLQgIfANVVukbwZTz5AO" x="528" y="428" width="222" height="58" rx="7" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="0.7"></rect>
+<text data-page-node-id="TQNrgERJuEOnNPZPVUsI4Y" x="542" y="452" font-size="12.5" font-weight="600" fill="#3c3489">7 证据化解释</text>
+<text data-page-node-id="Cgka0f0YJzKli30HpcCyFJ" x="542" y="473" font-size="10.5" fill="#57606a">语义包 + 结果集 + 回执</text>
+<line data-page-node-id="9mlafOuoesEr6vKT940j7E" x1="752" y1="457" x2="764" y2="457" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#skArr)"></line>
+<rect data-page-node-id="Rvc0GoFq1suFRuAhKnHGhs" x="766" y="428" width="222" height="58" rx="7" fill="#fff" stroke="#cbd5e1" stroke-width="0.7"></rect>
+<text data-page-node-id="gog6sC33ixI1B3hu76ExHj" x="780" y="452" font-size="12.5" font-weight="600" fill="#1f2328">8 返回结果</text>
+<text data-page-node-id="yLoGFhBt0q79I8djX19oSf" x="780" y="473" font-size="10.5" fill="#57606a">宿主汇总输出</text>
+<text data-page-node-id="hP2wC2f08IKCRG0pHYD4RW" x="30" y="510" font-size="11" fill="#57606a">分支点：纯查询走 1→2→3→4→7→8；写入才走完整八步。三工具是能力入口，由引导 Skill 按需组合。</text>
+</g>
+</svg>
+
+</figure>
+<p data-page-node-id="3OVNwwAPErt9B6I5RfF5pY"><b data-page-node-id="tQ4o1CYdz1sJj7T8EQxvyD">启动期 · 一次性准备</b>（服务启动前完成）</p>
+<table data-page-node-id="kqKn7O89ToikHnQmb0eTc5">
+<thead data-page-node-id="dQpxdCD1i3AyqT9F30UgDz"><tr data-page-node-id="IZWKp9iS7k4KptK1X2ATA7"><th data-page-node-id="tSzNO8Hn1nII8HJwwnpAZi">步骤</th><th data-page-node-id="YE8mPdDrXCIcAxVCEJnmlf">动作</th><th data-page-node-id="W4ZHHV0FbPVLirBYV83aDH">说明</th></tr></thead>
+<tbody data-page-node-id="fGfxI78eDGd7ak7rJIjUZH">
+<tr data-page-node-id="SCO5jM0BnDZpbcLl1pyR6R"><td data-page-node-id="kHhUOexTzhT1yNyWXpG1SH">S0-1</td><td data-page-node-id="ArX2QojpGGfFowWf2wmKmD">建模期检查</td><td data-page-node-id="RygkjCHZwMgOvdTGmRIEiD">Protégé + HermiT 检本体一致性（OWL 公理，不跑 SWRL）；本项目无派生规则，<code data-page-node-id="pkxFORl8REoZb8IBscP2rP" data-pnid-children="jVNUwvlnrbKt4uaFayTYWZ">concept_rel</code> 为空视图，ttl 仍是唯一权威源</td></tr>
+<tr data-page-node-id="V5jDVhxUy6FTxstOPIlZ9E"><td data-page-node-id="xnJxe47czDHxCFO2GxuuJR">S0-2</td><td data-page-node-id="m2iq8pOW3sg1fFRUIir411">ttl 全量导入 GraphDB</td><td data-page-node-id="o9ghUEIiyaMYpgOcCCNEvE">投影①②③与 manifest 全部作为图 / 命名图承载</td></tr>
+<tr data-page-node-id="EdXca1BwakuMB1AYUCJaCm"><td data-page-node-id="qP9ASDWX7lVYnomkYwLwHG">S0-3</td><td data-page-node-id="pIcTOcnt7LFZAjTPVNmVGd">视图就绪</td><td data-page-node-id="tXAx7KuS0y54irSPuKVK0p">本项目无派生规则，无可物化三元组；运行期只读定义库、不推理（P2）</td></tr>
+<tr data-page-node-id="APm0w8wxAwmUqnLPHzmsCY"><td data-page-node-id="DBdHWFFLSJgOOI9lSfziLd">S0-4</td><td data-page-node-id="0z3Zn8b10s8XCYlXOmxhyL">一致性闸门</td><td data-page-node-id="Fm9BQlFLJZftsixheBeQ2A">校验 <code data-page-node-id="uIrWhbHkPr5PVdCHZr7oA9" data-pnid-children="ialt29GhzF3iPgBsKr1ZOg">source_hash</code> 与全库 hash 两者匹配，不一致即 fail-closed</td></tr>
+</tbody>
+</table>
+<p data-page-node-id="CXF7828nNhW34KORiwWrVq"><b data-page-node-id="AjoObdvymFq18x2DGZyGZW">请求期 · 八步</b>（每次请求）</p>
+<table data-page-node-id="jDg1jGkHVYiJgcjHcOPNDk">
+<thead data-page-node-id="QbCJMPaWS8QdIvz1LTLKgs"><tr data-page-node-id="YDiDzWoiYRtPagZSMbUYti"><th data-page-node-id="HGnpmcnCy4tLmNRzCOGH24">步骤</th><th data-page-node-id="GSyiOx83vBhkFiVfj7VHlH">动作</th><th data-page-node-id="FfRCTCcF4958YtxsGK1DiL">处理</th></tr></thead>
+<tbody data-page-node-id="d6UWl4c0WwCvwBumDo1wuE">
+<tr data-page-node-id="SdN5Dgj6QVRrU5oqQqbRA7"><td data-page-node-id="FdeFzQbRUfprmoYJSBgs0A">1</td><td data-page-node-id="nOBCr5hbXtj0I49ggl2Uen">接收请求</td><td data-page-node-id="kFFQaYrnuNz5aYJPtHCKuG">宿主经 MCP Client 接收，低代价装载 resources（manifest / 命名空间 / 术语字典 / 策略摘要）</td></tr>
+<tr data-page-node-id="GBBxU7eCD4HdEpAI9aX0iC"><td data-page-node-id="qHQs40SCOowJayxGTdcM6t">2</td><td data-page-node-id="D2hEKy0pWoC5WWyHGCp0qV">T1 语义供给</td><td data-page-node-id="W5wipKeWikk9EIXusCvRyZ"><code data-page-node-id="9CtaS0G0mHPzTblAEQTXG8" data-pnid-children="eFT8aU4qPageJt9WLk0rGX">Context_Discover(intent)</code>：精确对齐 + 向量宽召回并行 → 合并候选集 → 读物化关系与能力索引，输出三层语义包 + 候选集 + 工具 schema</td></tr>
+<tr data-page-node-id="vXvVzPyy2DqzwJrUWOuKGt"><td data-page-node-id="gQHPQ20VMc3tSy9hVZFNQ9">3</td><td data-page-node-id="YzNfOwpDSQUtJynkS3CMt8">LLM 规划</td><td data-page-node-id="6vClf0xF3OaKFww0N1uc8l">从候选集选定 IRI，基于语义包生成 SPARQL（只用本体 IRI）或判定写入意图；工具不生成查询，只治理查询</td></tr>
+<tr data-page-node-id="z3ZFGAB4WDhaFcvA8UdpQZ"><td data-page-node-id="C0HBpSpobmAyHkaGkpVk0e">4</td><td data-page-node-id="YcVeAE3gtDVIDw5bgBhp3U">T2 闸门查询</td><td data-page-node-id="nEM8xTGPnR8frxjwAWccKS"><code data-page-node-id="xBliipOvmrALIDDRiUncit" data-pnid-children="Zg6sL6uq5BMQxiUbTHZm7n">Instances_Query(sparql)</code>：五道闸门 → Ontop 重写 SQL → 直查业务库 → 返回后校验映射漂移</td></tr>
+<tr data-page-node-id="Jf8E5KlmgAKTRPB8sTxo96"><td data-page-node-id="kxuotW15lMDbo25Ij6zZ33">5</td><td data-page-node-id="aBRS05aVHhci4fArIGyCn9">LLM 判操作意图</td><td data-page-node-id="P2PMnM3QDHGA7Hyno4ogDy">基于行动层语义包（能力索引、动作契约、参数 schema）判定是否写入</td></tr>
+<tr data-page-node-id="gEDjnKMsoOtRu6wPwoR28L"><td data-page-node-id="doc5gwK3DhV6N3bgrZHDsO">6</td><td data-page-node-id="8gq8bG9cN4s9YCNDtpq7G1">T3 执行控制</td><td data-page-node-id="8EIzB4Sk9XAQAsWz18uiJJ"><code data-page-node-id="GzL9I2ar8Z59fzscrdhgrP" data-pnid-children="kjz06EcJ689zg6XrIpfjiJ">Action_Control(tool, params)</code>：Schema 校验 → 权限裁定 → 字段级 SHACL → 幂等 → 路由 → 转发 → 回执</td></tr>
+<tr data-page-node-id="XBRgCdTBss5SVrAwC0AAU2"><td data-page-node-id="CYfMQzw29yEQYUxAsMSdeF">7</td><td data-page-node-id="817RVuL0dWz3zGExQTGUCJ">证据化解释</td><td data-page-node-id="ZfhVjULZYYjEDeusqWo10u">以语义包 + 结果集 + 回执为证据生成解释</td></tr>
+<tr data-page-node-id="1sRxsghijX1zygwWH5Ttdg"><td data-page-node-id="QSbEYWJ9s1wjex32DfhwNf">8</td><td data-page-node-id="MqZrFvzXmyYXWkSwI618B3">返回结果</td><td data-page-node-id="np3yWdO9P21fT1Q3KqEXOu">宿主汇总输出</td></tr>
+</tbody>
+</table>
+<div data-page-node-id="hZKdCqHR3SJauAa1P7WaQm" class="tn ok"><b data-page-node-id="LPHyoDt9xa7G3v1RVaOCPn">分支点：</b>纯查询请求走 1→2→3→4→7→8，到 T2 即结束；写入请求才走完整八步。三工具是能力入口，由引导 Skill 按需组合——这是 MCP 工具化的意义。</div>
+</div>
+
+<div data-page-node-id="NTdXQpcuwBDjP0Ju9TMCUQ" class="tech">
+<h2 data-page-node-id="W1apr6qYzAvhQECA5uVJxg" style="font-size:20px">四、三个工具设计：</h2>
+<p data-page-node-id="eUtT12QyM6bg0jnrrPyNDF" class="lead2" style="font-weight:700;color:#C55A11"><b data-page-node-id="XVxDSLnE2tLzIwbGPGQzYb" style="color:#2F5496;font-size:14px">三个工具是同一份本体的三种场景投影"定义—解释"通道，其目的是为了支持连接 LLM（它擅长语义理解），及做确定性执行边界的校验与约束。本文的<b data-page-node-id="ih1ZnjDqfDjVldYUIEmBk9">工具</b>指这三个 MCP 工具；<b data-page-node-id="M5S0HJqQPK4IwE4Avf5SGA">接口</b>指业务系统提供的 HTTP 服务，是工具的写落点，不含任何判定。</b></p>
+
+<h3 data-page-node-id="EhTbacZ0FOwQLj5aHxyvCN" style="font-size:18px">1-业务本体模型 ttl 定义结构（LLM辅助+Protégé工具构建）</h3>
+<p data-page-node-id="ki7hinoqsaB6igvHn6QnyZ">一份 <code data-page-node-id="iqzt4tISWp9UUcIXCBFizG" data-pnid-children="GZTYZV4AAsze7GioT61Qmf">pmg-ontology-layered.ttl</code>，不用 <code data-page-node-id="I0Yzg0vUMT5qh041p6Moot" data-pnid-children="M0cM43iYpzf0Q7Ivtrbojt">owl:imports</code>，Protégé 原生可打开。按「事实 / 事理 / 行动」三层组织，六类语义规范各归其位：</p>
+<table data-page-node-id="4OdeP3D6B7L9wbFCyDdmFJ">
+<thead data-page-node-id="ZebS2E3Thr3N2GTTY8f1Pr"><tr data-page-node-id="JRG7deAHqiigRnCVX88gN2"><th data-page-node-id="yjQ5ZEvPLwRMK0bCt511aj" style="width:9%">层</th><th data-page-node-id="0tVa412TKxKXMITGuwfxN2" style="width:20%">语义规范</th><th data-page-node-id="UPCnYF3bE8Zd6iL6C07wuJ" style="width:15%">构件</th><th data-page-node-id="NXvOdaeNpr3AiDHsgklFKF">在 ttl 里怎么定义</th></tr></thead>
+<tbody data-page-node-id="P8fZAgFzrzv8NLjX3OUY3H">
+<tr data-page-node-id="6datCivNOlRcv4tkoBzvQj"><td data-page-node-id="is4LQo5jrxAQkUXaajTmho" rowspan="2"><b data-page-node-id="7y8h49pGpJer9oTSm3DzT6">事实</b><br data-page-node-id="QNhhYHDn4BP1IeDJNvyYhG">业务里有什么</td><td data-page-node-id="PmlNH4oQXE2sCq8KFLwxf9">① 业务资源 RDF</td><td data-page-node-id="fjk7xVlG7vtpmJ1YYPn0Vi">3 类 / 4 对象属性 / 35 数据属性</td><td data-page-node-id="pfHdZMsDPnB2bB5JTBctLW"><code data-page-node-id="NEvdYWDNt9UbE9OH3EoFdr" data-pnid-children="2WhmrwZS9gkKdF7srfy9eB">rdfs:subClassOf</code> 建三类（项目、事件、凭证）；<code data-page-node-id="96AtNnqFEPFTHDaZ6Cb8Ny" data-pnid-children="jd53TA7QqSznzIyRv7JD1C">rdfs:domain/range</code> 限定两端；凭证类型用个体 <code data-page-node-id="4yViD9gdwIKB3bqNw8oFOs" data-pnid-children="mZgENPbCPxxeBecd7jUp8F">pm:voucherType</code> 表达，不建子类；四组阶段信息为项目的属性组，不建计划类</td></tr>
+<tr data-page-node-id="8gijQnBHUZG23mw1t8YFRB"><td data-page-node-id="tc5EPgztMyAuVt73d27GO1">② 分层约定</td><td data-page-node-id="xtHcNmGFk1QeTTvwZLnpcI">按前缀分区，不建抽象类</td><td data-page-node-id="kczFZSH2AIhQCT5blo1zXz">三层靠命名前缀与章节归属区分，不引入 <code data-page-node-id="SKTaxo3hGfDbMYYQo3fgCv" data-pnid-children="uFaKEBxizVPWYAPkjoCJY6">:ValidationShape</code> 一类抽象层；取值用个体不用字符串；不建派生字段（毛利额、收款完成、可归档均不设）</td></tr>
+<tr data-page-node-id="ZiPOa6DsVonxyWO4GBJJ8X"><td data-page-node-id="mLUBugGi0kJrGHhWknroLG" rowspan="2"><b data-page-node-id="o83HxEyEu4WUByznJ4VVjo">事理</b><br data-page-node-id="bmlfZ8hGDqSUtFVXAiXIMp">什么算对</td><td data-page-node-id="xyhvi8zJA99ZgF8Z8TR7yz">③ 业务术语 SKOS</td><td data-page-node-id="OGmoWFhdTum7MFhHMz2EA0">覆盖类、属性、取值个体</td><td data-page-node-id="yPqMr80UDQvFsDAjwHPh0E"><code data-page-node-id="D8kheJuFFI9E63GTTCVmPp" data-pnid-children="YS7NOGFbvlNTLZgkv4In1y">skos:prefLabel</code> 业务名、<code data-page-node-id="HxBDp5bxEro4lICZvQAM72" data-pnid-children="kXv65ncBL8YrC0GxDkyEtx">skos:altLabel</code> 别名与<b data-page-node-id="j6SeRwmW4KU5ajCsgYNEPx">物理表.列名</b>、<code data-page-node-id="0MmFCDkPacf6GU5Po7z3C7" data-pnid-children="nH18pPB9EqdIZo0FdzXKCM">skos:exactMatch</code> 指回本体类；中文只进标签</td></tr>
+<tr data-page-node-id="Qo7UbRgY9nCZ8ocLOH9uow"><td data-page-node-id="BCrvRN7PNjZZLVZiORgJk1">④ 校验、前置与迁移 SHACL</td><td data-page-node-id="sa8BqEkzP7FtxGfNXxWjq5">5 业务形状 / 17 前置形状 / 8 迁移 / 34 取值个体</td><td data-page-node-id="Wr9BXbMDhL7bJ7E9cAci3n">业务形状管金额、收款日期、上会日期、凭证、归属；前置形状管「本阶段已建档 / 未建档 / 状态为某值 / 凭证到位 / 里程碑到位 / 编号唯一」，按 <code data-page-node-id="uRUC6pyTBG6ZfKpjajVF5l" data-pnid-children="o9kH07ZxSKT2SFR7AcDgsS">:guardedBy</code> 挂到动作；迁移用 <code data-page-node-id="O20OqQTRYvl9MU3kngWRUy" data-pnid-children="86EqLBm8GakPIRCcLytXpg">:appliesToProperty</code> / <code data-page-node-id="xbvLGYJUQN6s0GE07m7UGQ" data-pnid-children="3ptsKWAXqxgFEEn0TC0zt0">:fromState</code> / <code data-page-node-id="zBJUSUBdJE19VHItgI3shO" data-pnid-children="lA5I076oE9AYqPmWwTYYxE">:toState</code> / <code data-page-node-id="mOznhllXJeVfPpX1buPVgv" data-pnid-children="HNiUw3QsvGwGkYG3edDAIe">:onAction</code> 声明式表</td></tr>
+<tr data-page-node-id="W2Ll0KDeSaxCMIqWHH8DE4"><td data-page-node-id="CMmBfsRFHITd6POkNkj2Go" rowspan="2"><b data-page-node-id="pN4lFUzmcLPJlRRVwL64LN">行动</b><br data-page-node-id="ySgAv1Ar9jHuUGLLjwaIpD">谁能做、怎么做</td><td data-page-node-id="QxVtPs90qbGfsTMpILZNxj">⑤ 权限 ODRL</td><td data-page-node-id="EMmvwCiGWkLsubLHXqRZIP">17 策略 / 4 角色</td><td data-page-node-id="eAjqFHp1tJzJQF84i9FJhK"><code data-page-node-id="mlvYKrnCffgvhidKpYRB6j" data-pnid-children="6Tv250zAGqq1bkYPZW08Nx">odrl:Set</code> 装策略，Permission / Prohibition 分许可与禁止，Duty 装一次性授权码；<code data-page-node-id="Nc03IxD8kUdABu41MS4cHQ" data-pnid-children="7qpWs3BFGpm4F8AmAKPizf">assignee</code> / <code data-page-node-id="SgtyJd55g1quCVP8nssmsu" data-pnid-children="AmMt9Z4RyA2HU6uEqb6ECf">action</code> / <code data-page-node-id="lUuH7NkhRAMGxtyq5qBdtB" data-pnid-children="8OWvsW1fyA1ezKBVGg7p7D">target</code> 写三要素；每动作一条策略</td></tr>
+<tr data-page-node-id="XxGIBQDgI9TA9Ot4gS92Qs"><td data-page-node-id="0lVvud6FkGrH2TaGxPKwMW">⑥ 操作 OWL-S</td><td data-page-node-id="OMbwYXRI84z430VVEV8O3t">17 动作 / 7 参数族 / 8 幂等模板</td><td data-page-node-id="BZyYMlQxaVu2PcqXFUFToA">动作个体写 <code data-page-node-id="EmwiXiUwhofHBKSKDaT9er" data-pnid-children="QXAzFJhWjQvlDF53zHGyDg">:appliesTo</code> / <code data-page-node-id="ThomYWSwgZsCnRdBTpFZMF" data-pnid-children="ommdAmzRYOnFd95Y6fANJT">:guardedBy</code> / <code data-page-node-id="KdgUB2mtnlsJeYYh6sv36f" data-pnid-children="fo7HdWbolAEA3ZFbqQmCYi">:triggersTransition</code> / <code data-page-node-id="gwZvn3BaXRBeDZLkarJNqF" data-pnid-children="2wFiKVt4JcKdtyCPpiPz7J">:hasPolicy</code> / <code data-page-node-id="uFxZmo0XCERKIYlBSuetLr" data-pnid-children="cPLncbvpfKfIeuf5j7S4Fz">:hasParameter</code> / <code data-page-node-id="qLWPb9gRPcZQeRCtfpKnqM" data-pnid-children="yHsyrHzp5KD8C2k9kLOkdS">:operationId</code> / <code data-page-node-id="ufUh5ATlOKCFHF2FksHR6h" data-pnid-children="pxn5A8CmBl9hIBr6M1yJK5">:pathTemplate</code> / <code data-page-node-id="PxjlCiWnoCboecf0lSLFCm" data-pnid-children="Jd6clG9DNZD8As5TDFNyDI">:idempotencyKey</code>；HITL 八参数以 <code data-page-node-id="Rfbvki4OmXpkgUHiY9Nskl" data-pnid-children="aoGNXEfN7BiRXTlfzQh3nG">hitl:</code> 属性挂动作个体，随 <code data-page-node-id="RpM8tmYxlAbO3WwP0isGNb" data-pnid-children="2w2doBgJwQrAiG7xBpgwkA">capability_index</code> 一并带出</td></tr>
+</tbody>
+</table>
+<p data-page-node-id="Ey5pWDw7r5mK1IYwbx0M5d"><b data-page-node-id="CcjCSCLPWZV2vagHZSp7rc">层间接口</b>：<code data-page-node-id="xjA6wPWn9dTyVhnHI5oH8m" data-pnid-children="6uv7V9vxiBwDnn2y0dfdoi">:appliesTo</code> / <code data-page-node-id="WAKb8nQ91UgjhP5Lkli47k" data-pnid-children="rNVXFkQVG7PUMwAUW6VcsQ">odrl:target</code>（行动→事实）、<code data-page-node-id="fUFAs1FX9a8B1eH3h1jErv" data-pnid-children="HEmmehwpdAGEHYiait7Uzv">:guardedBy</code> / <code data-page-node-id="nHo9B7dWIokVEWekmEDewn" data-pnid-children="NlGE6HjERcUp8GLlZaEFmj">:triggersTransition</code> / <code data-page-node-id="xVz9CIFpRNzRUqaRvd3zJp" data-pnid-children="LbnHvtPPjhBWTqDfMuvfSH">:hasPolicy</code>（行动→事理）、<code data-page-node-id="zbOlAYWfGA5AxkLu3Bg5TF" data-pnid-children="H0zk35HsXajSvPE4bBhxN3">sh:targetClass</code> / <code data-page-node-id="ssUJF6lZ9ETbkOchoTG3Bg" data-pnid-children="OABNafynEQ2DQab7PApHc6">sh:path</code>（事理→事实），另加三条面向执行：<code data-page-node-id="Fx1kuVFieaSv3W9UjXzRZ9" data-pnid-children="o6hErzNzU0b3JPzgb0dAXY">:hasParameter</code>（生成入参 schema）、<code data-page-node-id="6F83OLAGwQN2IXsc6hLXZS" data-pnid-children="pxJ4JX706gCYyr0kP9dItN">:idempotencyKey</code>（生成幂等键）、<code data-page-node-id="ikigOik9xlwnFYhyHygmkE" data-pnid-children="6s7zrrz86nKnwj12QXqZZM">:operationId</code> / <code data-page-node-id="bZASBKlP1Krsmv7z8E6VJx" data-pnid-children="uJvsDXS4TXliEVlyG7Wpfu">:pathTemplate</code>（绑定接口）。上列接口对应工具要读的各类资产，缺一条，对应那道检查就空转。22 个形状均带 <code data-page-node-id="4EyEYity5ZIU3RSJ34NVpx" data-pnid-children="HNf8Wco6YpAcNkeAFcLIAV">sh:targetClass</code>、约束体与 <code data-page-node-id="QTSle5Cxfrm9wGKCGf4qiw" data-pnid-children="HnFqzE3UOnjQqUaZhUwS6G">sh:message</code>：工具按 target 取 focus node、失败回传 message，拒绝理由因此只在 ttl 里维护。HITL 八参数直接作为动作属性读出，不新增跨层谓词。</p>
+
+<h3 data-page-node-id="8rhKYrYaX9dz1aAbMormoC" style="font-size:18px">2-本体定义库结构（ttl 导入 GraphDB 后的承载结构）</h3>
+<p data-page-node-id="gBt7RP2WHEHjHTD2lyMFpy">导入是一次性的、可重复的动作：读一份 ttl，全量导入 GraphDB——RDF 三元组 + 装载期规则物化 + 向量索引 + 命名图分区。换业务时只需换 ttl 与映射源，重跑导入，库内结构约定不变。</p>
+<table data-page-node-id="s8E0cXGj65CdslxMiNxKst">
+<thead data-page-node-id="OP4Lg9VEE3MnNwdPEwoHAC"><tr data-page-node-id="IunekfsZz3wYmCVz1CMlJN"><th data-page-node-id="QCgFvTTwHqhF5776BEVfdN" style="width:20%">承载视图（均在 GraphDB）</th><th data-page-node-id="WyJ6lylTg3KBXo7TQZlCgV" style="width:12%">投影</th><th data-page-node-id="BdHkFp7CEGDmkauHWSJiWg" style="width:14%">服务工具</th><th data-page-node-id="mbWOYZLT6OstCDtOa9A3Gb">承载 ttl 里的什么</th></tr></thead>
+<tbody data-page-node-id="a6SDwHFdHl3CqOLrlGJvKS">
+<tr data-page-node-id="G4NB7G1DITfcm7g0PgPiaz"><td data-page-node-id="Hx706bDfTg83mea7QBzAFA"><code data-page-node-id="U9YHY2A8msi8sG1Ee1kCej" data-pnid-children="TNFlzHREowaZXZLlHKdLa7">term_exact</code></td><td data-page-node-id="14190LvtKb8CODblM5qKW9">① 语义索引<br data-page-node-id="y0aApx520TBRXKXljscAEB">GraphDB</td><td data-page-node-id="16CFjZx330sZwYEA2hFjyZ">T1</td><td data-page-node-id="mNhroeT7jUQ8stxUK2aAAz"><code data-page-node-id="zElpcgf0QiGMJFf6EJXLK9" data-pnid-children="NEKEbWey9cJiYMoSFBKLCD">rdfs:label</code> / <code data-page-node-id="d9m5ZFrJuG9vFGejU2XVf9" data-pnid-children="4lXitPjLE9lEXzPJ0fs3mQ">skos:prefLabel</code> / <code data-page-node-id="tSzFeURWNSLMEZBTNMfCks" data-pnid-children="4tnXZQkKc9dEYEP5I0wN80">skos:altLabel</code> → IRI 映射</td></tr>
+<tr data-page-node-id="s3JuCasBfGhk8bbYMo1N1A"><td data-page-node-id="cnNsYE6AdOB3YZh1k8ktBE"><code data-page-node-id="hvkgMtGKjUWkHLePiGmx9F" data-pnid-children="9lTeQUwXUEVTOAveMimLq6">concept_fts</code></td><td data-page-node-id="HLjGCn3Ud9IWCUAJ944xgd">① 语义索引<br data-page-node-id="OrQAcmLnF5D6CDOCd9uJEH">GraphDB</td><td data-page-node-id="gqEyeyDWpBivijkWubRpUx">T1</td><td data-page-node-id="Pe1QfQIZYeZnGn5XhfbzMy">IRI + <code data-page-node-id="2dCwbiGWCEJjofvuAKSCBa" data-pnid-children="kqVvVfmDuOTtaG1wVfu4F7">rdfs:comment</code> 的 similarity / 向量索引（宽召回，与精确对齐并行、只出候选）</td></tr>
+<tr data-page-node-id="4XCYfCDFM1yboa8NrjgYi1"><td data-page-node-id="jldWY38GLhFC531QHMyynN"><code data-page-node-id="URTPRtuXeFynUdBCeOMqBk" data-pnid-children="14gHrPKPRCrahBEzh7emnM">concept_rel</code></td><td data-page-node-id="Ep2y87uSsZvYnMAvqBlfbs">① 语义索引<br data-page-node-id="vAZAvjLKifyPzPgptGj8z6">GraphDB</td><td data-page-node-id="Cm2NuEUrVNQKhTnAxAS0ic">T1</td><td data-page-node-id="SSY0RMQo0LInRFdBD1Ap5k">本项目为空视图：不启用 SWRL，无物化隐含三元组；视图名保留，换业务需要推导时直接启用</td></tr>
+<tr data-page-node-id="Cdv4Ngv2M4ii2rQtjtAHgd"><td data-page-node-id="cdwdecNR6LAq6uR7n2l27T"><code data-page-node-id="fwmUwxWX8m0MRAgiZ54oVE" data-pnid-children="uwpfj7HmrwkNLsyCkXiPNi">capability_index</code></td><td data-page-node-id="0roMjpLJ8KhsXTb9an7GsR">① 语义索引<br data-page-node-id="xTMdRKT0iPZGKHNrHo1WEm">GraphDB</td><td data-page-node-id="qYqHRg7pSCpkKEcNpsrVPq">T1</td><td data-page-node-id="2brVGRXcWnKhoikvJhITGP">OWL-S 动作 → 工具名 / 能力标签 / inputSchema 引用</td></tr>
+<tr data-page-node-id="UkUnfxyNXziuUDsJTFla5t"><td data-page-node-id="aKVuHKkvAHkbFUdEcnFyEb"><code data-page-node-id="dI2DseWKcC8Y2plFfIB2Cn" data-pnid-children="3ecYIjGq3C5c1pQ6yMfIfw">ql_class</code></td><td data-page-node-id="7fUFHYRHGwlnATC3sZd9f6">② OBDA 映射</td><td data-page-node-id="TMKkuH0AZPX36O77ckZ5cg">工具 2 的导出源</td><td data-page-node-id="XdpIpIQys2ga4QNFUKguSa">事实层的类 / 对象属性 / 数据属性，按 OWL 2 QL 子集组织三元组</td></tr>
+<tr data-page-node-id="YK9nUPyxM0wajiIjQ9fm27"><td data-page-node-id="MnxikXC8WHHJDkRK3rLXvC"><code data-page-node-id="v6qPeznsHGGG90JPUBHDEp" data-pnid-children="H7YOEuCxal0iuIbUEf5f1g">r2rml_mapping</code></td><td data-page-node-id="W1cMhKdnDspIaZVHobA8jr">② OBDA 映射</td><td data-page-node-id="Fjjaku5Jx1xMS4j2LyNTZV">工具 2 的导出源</td><td data-page-node-id="UwZ1AaH510C9QSsGZiyd6C">逻辑 IRI ↔ 物理表名/列名映射规则；物理列名取自 <code data-page-node-id="lf1R6qwIKu5rpDGKyUlN5K" data-pnid-children="9cYb8FV7TQFtZjfEA7ncxT">skos:altLabel</code>。部署时导出为 R2RML 文件供 Ontop 加载</td></tr>
+<tr data-page-node-id="Ku0Bw170DVSE68PKJX1E9G"><td data-page-node-id="ewU83QzALCipb4UXOGRFTb"><code data-page-node-id="Gr5BM7Tb0rPMcwGggthCV2" data-pnid-children="6Kh7pUTCfwFAqfNF1StBtb">tool_input_schema</code></td><td data-page-node-id="BATHSOqTLryDDK0EI9o8jp">③ 行为契约</td><td data-page-node-id="asLBDOZlGZVvmZSEAThCKK">T3</td><td data-page-node-id="YkrfDbnWnXRUtVLm7BCvIy">OWL-S 动作 → JSON Schema（由 <code data-page-node-id="yAnYZk6ymSPaCdfsT5DC21" data-pnid-children="NI5Tv16H98Z6ESGHwEHzoO">:hasParameter</code> 生成）</td></tr>
+<tr data-page-node-id="J0O8OqUb0cYxqPRi5hjyaj"><td data-page-node-id="vNoG5uIo6OYRgUALrMBOnz"><code data-page-node-id="iVGqCH3Z0XcbvMkLg8nUBC" data-pnid-children="25WvGeeo4gNizr02XClIli">tool_route</code></td><td data-page-node-id="WUL1J9De7GtiaaSUvMhy99">③ 行为契约</td><td data-page-node-id="nqakE5UBc4sEaFuwvrUupZ">T3</td><td data-page-node-id="wNYEuBI7Q0htqqcDGGXKTE"><code data-page-node-id="fxYkZbWxzdk6FIqaBmfSSB" data-pnid-children="9m4EGEYEV95AiHmT0kXhqs">:operationId</code> / <code data-page-node-id="SA5WOzFE1zRs7JtpKjyNeG" data-pnid-children="KBDgu1GQAlvFxiiXNdw7Ke">:httpMethod</code> / <code data-page-node-id="tpn6fyGOTjgZJpFmLPbJxY" data-pnid-children="J40FGgkMzfkr2kVkqKsgQF">:pathTemplate</code> / <code data-page-node-id="pVrYsKVz3fdsVg5ENXW49f" data-pnid-children="PNH2JR6jch51CvoCffHfEC">:appliesTo</code></td></tr>
+<tr data-page-node-id="MR0CbhXGcEGRDl3shaBG6A"><td data-page-node-id="OzlAU4mRtfACBhiQ8Cxobu"><code data-page-node-id="qExNjl3FXIRyJSLS78mXmG" data-pnid-children="wS2nSDo2tVmDTU0avdjV4P">auth_decision</code></td><td data-page-node-id="uDvbfI03H7xUZO4uNR8S87">③ 行为契约</td><td data-page-node-id="D1esfaRGreXWgQtP8v5llk">T3</td><td data-page-node-id="wwPqycRNpb6nGpW9BYGMTv">ODRL 策略 → {role, action, resource 类} → allow/deny + 义务</td></tr>
+<tr data-page-node-id="dRhEACqUDPxDUsDOAqb0PY"><td data-page-node-id="e8WsQDy0jDnTZKJRtlevGR"><code data-page-node-id="PvQHm4gEb4mAB5G6bZ71wa" data-pnid-children="JWLklUI1TZDUmrjPEAK43X">guard_map</code></td><td data-page-node-id="oTAHbnFiixo8iGAoClBeSv">③ 行为契约</td><td data-page-node-id="BuReBSvLKBv19Xtx5ogVAU">T3</td><td data-page-node-id="W67aNWOwHwS6ddVL2wcUT0">SHACL 约束项：字段级（minCount / datatype / pattern）与动作前置形状（状态、凭证、里程碑、编号唯一），按 <code data-page-node-id="lqE0czi6AiDcMFwLe5xl7C" data-pnid-children="PKR8Y4UafHN87CbTGFGs4L">:guardedBy</code> 挂载到动作</td></tr>
+<tr data-page-node-id="RHHisP6kECmRfac9W5FLPK"><td data-page-node-id="HaySEnChTdpd4Y3LrrIGNZ"><code data-page-node-id="BjEukzPAE9OI0fs8KR6QcT" data-pnid-children="96WXsmAkOy7AYeNTiRcrAm">guard_sparql_tpl</code></td><td data-page-node-id="EyDqO0Ct9aUo5Rxz8Qz642">③ 行为契约</td><td data-page-node-id="wI4mD5YH7yRif8RBCrC0iO">T2</td><td data-page-node-id="VlA5cnLNsyeWMwlFXGI5vw"><b data-page-node-id="CbBaVPP6W2fcAkbAh5MrmA">仅业务规则形状</b>的跨字段 / 跨实例 <code data-page-node-id="08NiARpSXgE3FVo3DBVPgG" data-pnid-children="FaVUGd6BbBGIV9HUzgNLfc">sh:sparql</code> → 约束子句（动作前置形状不进 T2，只由 T3 在写入前执行）；T2 解析 SPARQL AST 后强制注入 WHERE，不由查询方决定</td></tr>
+<tr data-page-node-id="sQjUZkPcNs2dNSpAZo7W2n"><td data-page-node-id="UfTTH0wptp28hzGS7UUOq5"><code data-page-node-id="0MvIfK44mdwbSQjxZqVRtY" data-pnid-children="zTrlDU6z1MB66ShkGnI5gd">transition_index</code></td><td data-page-node-id="9eGAfRXlJ9AMpA7BQxUhWv">③ 行为契约</td><td data-page-node-id="XS1yXJCpwOKUdcQ3nC9OS4">T3</td><td data-page-node-id="WCr4gdfxHVpaWdxolZGwTy">八条迁移 {property, fromState, toState, onAction}</td></tr>
+<tr data-page-node-id="4TDLP6j4wKfuH2KM8pbv6M"><td data-page-node-id="ZJdebHnggJhkNMZxwBJogV"><code data-page-node-id="iHpXZZRSmsdzfGUMqdlFBv" data-pnid-children="D4rcJ6xNbJIH8D2QYc6BZX">idempotency_rule</code></td><td data-page-node-id="eOiFoSIREMrsWDzC8ysOUt">③ 行为契约</td><td data-page-node-id="8aOGBfiDgB1QOA6hSI8nl0">T3</td><td data-page-node-id="2KYRAXhOXKWRUV3NWHsGC2"><code data-page-node-id="eoR9zqNFBAJwD8AdikkYiF" data-pnid-children="taoPuCl1SzPUYfPDtMLIDE">:idempotencyTemplate</code> → 幂等键模板（只含业务键与入参）</td></tr>
+<tr data-page-node-id="wUpcNqGOzdgUs0ei50FNLd"><td data-page-node-id="00yt99mz9XDceUIH4ttUzw"><code data-page-node-id="MT99Wezw0gZxlqwI6AdiYO" data-pnid-children="jqtGaIMIE7TwbAGacHLYHV">manifest</code></td><td data-page-node-id="vltRXV8rxxOXUcF30lbj4C">闸门</td><td data-page-node-id="JW8Rt6DCQVdMmuHhlJxVda">启动校验</td><td data-page-node-id="PRNf2X1YZXyVGCzBmHZCDG">version + source_hash + 全库 hash</td></tr>
+</tbody>
+</table>
+<div data-page-node-id="Qa7CIb0joApjUXMo02etDy" class="tn warn"><b data-page-node-id="zmBjS8cZmAhTOLKwqs8YmY">一致性闸门：</b>服务启动时校验 <code data-page-node-id="hhunsej7PkTy7SeJParHFt" data-pnid-children="25mYQnKwcz6cRFMMHS3v7G">manifest</code> 里 source_hash、全库 hash 是否匹配，不一致即 fail-closed。ttl 改了、运行库没更新，是这类架构最典型的静默失效，必须在启动闸门拦住。<b data-page-node-id="UOMpYnU81999vHGCJbb3qr">运行库 ≠ 业务库</b>：这里只存定义，不存任何业务数据。</div>
+
+<h3 data-page-node-id="GTibEomNMDzt0kRwnEBEZj" style="font-size:18px">3-三个工具逐个说明（语义供给 / 实例查询 / 执行控制）</h3>
+
+<h4 data-page-node-id="BkGYA7ALB4mgpPcQMOPafI" style="font-size:16px">T1语义供给 · Context_Discover(intent) → 三层语义上下文（事实 / 事理 / 行动）支持Agent理解和推理</h4>
+<table data-page-node-id="XKMz3IrtJuvmauiQvuWz4c">
+<tbody data-page-node-id="BUOcwqkNwzMr9lgzSS8OWv">
+<tr data-page-node-id="vGD6MHFPGzZtvl6QDZrE7f"><td data-page-node-id="dSt5Su3CpV8fjdZzn6FQO0" style="width:16%"><b data-page-node-id="GoojjMWDCAe2zugs0vBvIr">输入</b></td><td data-page-node-id="5rqf2JbAnCa0dl7RlBN3UV"><code data-page-node-id="JAncYfvqT7yhx6iMuKzFVk" data-pnid-children="3ZjROmBU8CKDH5ammtTxtD">intent</code>：用户意图文本（由 Agent 传入）</td></tr>
+<tr data-page-node-id="rh0TslypxfsYWHs4LrX4oA"><td data-page-node-id="roaSZBEedmDS7GvRbTBdkg"><b data-page-node-id="IAWFimUKiH5QJzjBXJT8fL">消费 ttl 部分</b></td><td data-page-node-id="l0Qi3BKIM4o2QEtKwOUTsX">全部标注语义：<code data-page-node-id="svEpZzGZUch1kFQltlEgjs" data-pnid-children="Q84wUXrV7d44i1CsDHG81v">rdfs:label/comment</code>、SKOS 术语、隐含关系（本项目为空）、ODRL 策略摘要、OWL-S 动作声明——对应 GraphDB 语义索引（term_exact / concept_fts / concept_rel / capability_index 四项的逻辑名沿用）</td></tr>
+<tr data-page-node-id="HYFkESyAHnBGrkaEBcdyUd"><td data-page-node-id="z7ix08wHHXADqgRJ7kGyr1"><b data-page-node-id="tMUuMH3VRoXNBgb22Vbj1K">标准运行流程</b></td><td data-page-node-id="xOZlFq84VC3jvGdUqfSQ5D">① 经 GraphDB SPARQL 精确查 prefLabel / altLabel / label，命中记入候选但不构成唯一答案；② <b data-page-node-id="MufS7gCJpsFWrizoaf5V7c">同时</b>发起 GraphDB similarity / 向量索引宽召回，两路合并为<b data-page-node-id="q1mlG9PfXBd5DzdXsCLFYs">候选集</b>：每个候选带 IRI、label、命中路（exact / alias / similarity / vector）与分数，按命中路优先级排序、<b data-page-node-id="IshVNvS9gbDomPq564z5iC">不裁剪</b>——扩大 Agent 的可选范围，T1 不代为裁定（本期启用向量召回，GraphDB Enterprise + ES/OpenSearch connector，口语召不回为已知边界）；③ 本项目 <code data-page-node-id="N6epSgEljpwYgoRW5utviN" data-pnid-children="s2xlCKyyJxDJygVMO2vqOx">concept_rel</code> 为空集，本步跳过（原设计此处取 SWRL 物化结论）；④ <code data-page-node-id="BZHOFCHh6gPDzC721XfpY8" data-pnid-children="6EAutGnSVKkj7J4wD4OnuU">capability_index</code> 按相关度 top-N 返回工具名与 schema；⑤ 装配事实 / 事理 / 行动三段上下文，其中事理段带形状摘要、行动段带参数 schema、HITL 八参数摘要与幂等键模板，另附候选集</td></tr>
+<tr data-page-node-id="OBiPQEMmHG4xXfX8SvFxgZ"><td data-page-node-id="cgqeTFlilQDDHax9PIrj6c"><b data-page-node-id="6kf3Ha05nSZercxJK1U38F">输出</b></td><td data-page-node-id="8c1NCoIx1Fp98SoQo6GmmK">三层语义包（事实 / 事理 / 行动）+ 候选集（<code data-page-node-id="SfCTw72RXnvMfY9x3CKCsE" data-pnid-children="EDRt1Cwv4IGoAB4CSVjtM8">candidates</code>：IRI / label / 命中路 / score，供 Agent 选择，T1 不代为裁定）+ 相关工具名与 inputSchema。P4：SKOS、SHACL、ODRL、OWL-S 能用尽用</td></tr>
+</tbody>
+</table>
+<p data-page-node-id="KFtIl9MN86N9C3PMSZveJS" class="small">确定性边界：检索与装配全在库内完成，无 LLM、不跑推理机；同一索引版本与定义库 <code data-page-node-id="Ec9wjMVpfkwMa8gSAluGWf" data-pnid-children="15rfebxeIGymqgtTNxCwgw">source_hash</code> 下，候选集及其排序可复现。<b data-page-node-id="UIFnBXp06T8XrGd2RVX5Vq">不承诺唯一答案</b>——T1 交付的是带来源标注的候选，语义裁决在 Agent。候选不构成通行证：Agent 选定的 IRI 仍须过 T2 的 IRI 白名单与 SHACL 校验，选错即被拒，不会静默写入。</p>
+
+<div data-page-node-id="qtenPBowPbDhLFKwFVKnQv" class="note warn">
+<b data-page-node-id="ARYSlVkF3CO3p6TZxZInhz">本项目 T1 的一跳邻居为空。</b>原设计第 ③ 步从 <code data-page-node-id="UvX37CHjVyILNFKDNCLWOr" data-pnid-children="1FxRy1AQfosjZNO4pmeUCJ">concept_rel</code> 取 SWRL 物化结论；当前 ttl 不启用 SWRL（阶段先后已由迁移表表达、凭证归属由 <code data-page-node-id="o4MYXICQHE1MgyT0YzOIqu" data-pnid-children="pSy0UGFIqNR6ybKuZkcUvx">:credentialOfEvent</code> 直连），因此 <code data-page-node-id="oOAz3pXLFZOKSVcZYmNHnV" data-pnid-children="6pi3uWwMsbcgCYqKyBBXW8">concept_rel</code> 是空集，T1 输出由四部分组成：候选集（含精确命中的 IRI 与别名，带命中路与分数）、类的属性与取值清单、可调用动作与参数 schema、以及能力索引给出的工具名与 inputSchema。缺隐含关系不影响判断，因为前置条件已写成形状，语义包里带的是形状摘要而不是散文。
+</div>
+
+<h4 data-page-node-id="rq8Q0BCZbsufr1DEM6OJ6H">T2实例查询 · Instances_Query(sparql) → 根据本体语义sparql，获取对应的数据实例并检查</h4>
+<table data-page-node-id="6QFvQITGhhiFAYIjaGdA1g">
+<tbody data-page-node-id="VeGuRhrmsS1BeBa1IgOhcA">
+<tr data-page-node-id="2sAaqeuvqT989G4LJXjJwa"><td data-page-node-id="UiOwYEcPYtCIazNozEplR0" style="width:16%"><b data-page-node-id="bR1JLhSdl6qHxxrzXGRkQc">输入</b></td><td data-page-node-id="i5TwyhNuMWDA0zHUUlv6sG"><code data-page-node-id="TC3GT5gmvud7zOxzjUAWw6" data-pnid-children="jXDDaxiQ8TanN5dxWgfV7P">sparql</code>：LLM 基于 T1 语义包生成的 SPARQL 查询串，只用本体 IRI、不认物理表名。工具不生成查询，只校验与约束查询</td></tr>
+<tr data-page-node-id="OAwoavNTjNerIzKnwuGIIT"><td data-page-node-id="HG9Dy1gx2xVsHTrhE5ceB4"><b data-page-node-id="jPWAiTX6g08FygIvGM1o2O">消费 ttl 部分</b></td><td data-page-node-id="OqK4LWEFeN6moODNGT2hAB">事实层类/属性（QL 子集）、SKOS <code data-page-node-id="ZzMlYlEZ2t33tlJxisSvd3" data-pnid-children="A0d2gZtcSgud2AkxLZQTmE">altLabel</code> 物理列名、SHACL 跨字段/跨实例约束——对应 <code data-page-node-id="QIPE9XGMyDWDvwlRNhim19" data-pnid-children="6xI9BbkaFSPbICn7QTCbSf">ql_class</code> / <code data-page-node-id="OeAUh0488R2D6EpIIIxHVX" data-pnid-children="zn4mZYiRC3jX1A4pvE1PBV">r2rml_mapping</code>（导出给 Ontop）+ <code data-page-node-id="zbKwKcDrWJPyRiV3tJFXNS" data-pnid-children="NYwhxTOaI8lYOGuixVOGCh">guard_sparql_tpl</code></td></tr>
+<tr data-page-node-id="VtS6egsQP7OHYOh2Upkm6Q"><td data-page-node-id="pJySNMAm9qnmXhIxOJu1Tb"><b data-page-node-id="HnRh4C62EZuDTNiEr2CAqm">标准运行流程</b></td><td data-page-node-id="Shzx6xAOCCgDESkCyiqWix">五道闸门（任一不过即 fail-closed）：① 语法解析为 AST，不合法即拒；② IRI 白名单：提取所有类/属性 IRI 逐个查 GraphDB 视图 <code data-page-node-id="4Zi5KNGeTF8OgzA6PrWRcG" data-pnid-children="1ezxrkp9qlXr66zBjk4C5E">ql_class</code> / <code data-page-node-id="tajI6CJRHTAabnfL8ZuUnC" data-pnid-children="Ayy1PYejPzwc3thHPoSYOd">r2rml_mapping</code>，幻觉 IRI 即拒；③ Ontop 子集检查：排除 SERVICE / 属性路径 / 聚合等不可重写构造；④ 按 <code data-page-node-id="4kJ0SuP9J8lW9a9Vy0XnUR" data-pnid-children="hbuwypHj3GdqNDhJeDhkgZ">guard_sparql_tpl</code> 在 WHERE 强制注入跨字段约束（P3 跨字段半边）；⑤ FILTER 字面量改参数绑定防注入。之后闸门将改写后的 AST 序列化回规范化 SPARQL 字符串，交同 JVM 内嵌的 Ontop Java 引擎重新解析，按 R2RML 重写 SQL、经 JDBC 直查业务 MySQL，数据零搬运，返回后二次校验防映射漂移</td></tr>
+<tr data-page-node-id="kjU6GPGNHtD2AYxzAuSFTe"><td data-page-node-id="zHclRLIDYoiImFDACK2pi8"><b data-page-node-id="QTXn46b5VqPdGydSigDQW9">输出</b></td><td data-page-node-id="XVwfIvSiS6CLOLe0iAMYLU">实例结果集（只读）。导出文件由 GraphDB 的 <code data-page-node-id="T8QB6X73aYoHbJHBDS4EKg" data-pnid-children="bTnEt8vsT1b7XH2YqZj9Dg">ql_class</code> / <code data-page-node-id="ngPzwhDxWYZ3SDTJtyEAhz" data-pnid-children="FqynI3eWHRWDe8GeGQUa7h">r2rml_mapping</code> 生成，Ontop 运行时不查定义库</td></tr>
+</tbody>
+</table>
+
+<div data-page-node-id="kHZrIHVB0HOh3JnmHQKpAA" class="tn warn"><b data-page-node-id="jSjNwC9bQj85cH7Rps3iO0">T2 的确定性与能力边界：</b>五道闸门全部是解析 + 查定义视图 + AST 改写，不含 LLM、不含推理机，同一 sparql 输入必得同一处理结果或同一拒绝——这是工具的确定性。但闸门只能拦"不合法"（语法错、幻觉 IRI、不可重写构造、违反 SHACL），拦不住"合法但查错"（如把「首付款」误映射到 <code data-page-node-id="RolKyyhpZtLQOK1kk3E8ec" data-pnid-children="2H5b9TcPpGT2It6OBbsq2a">pm:firstPaymentState</code> 而非 <code data-page-node-id="6mpZyGUtLPcOTGwgP2IjHd" data-pnid-children="PsINA60Te2XuANO6hcMNem">pm:firstPaymentAmount</code>，SPARQL 合法且 IRI 在白名单内）。查询语义正确性依赖 T1 候选集与 Agent 的裁决：<b data-page-node-id="brHQ83m34CUDO6PdtoKOTL">T1 是质量源头，T2 是安全底线</b>。候选集扩大可选范围，也把选错的责任显式交给 Agent——IRI 合法但语义选错时，T2 只能保证不非法，不能保证不错。同一用户意图两次可能生成不同 sparql、返回不同结果集，此为已知边界。</div>
+
+<h4 data-page-node-id="72AW4zCqcGRpdebFhMG3Ol">T3执行控制 · Action_Control(tool, params, operator) → 根据本体语义调用工具，检查执行并回执</h4>
+<table data-page-node-id="bPcyuHlTFUpw7LnBcRE7Iy">
+<tbody data-page-node-id="uwC0sQt6yrAKCrMxNELemd">
+<tr data-page-node-id="LoFag07AhptaCiQ9AkkuXD"><td data-page-node-id="SeTWjISPAPk0T0Piy1jmnJ" style="width:16%"><b data-page-node-id="x1yqO3o1kQY0BiFQ7AlboW">输入</b></td><td data-page-node-id="ZLhCyy9SBcytxAAGbv2i8c"><code data-page-node-id="kWaZPCcF6Z1FoeGcyzxMZC" data-pnid-children="9alUFueVBtDENPu8uFlAkB">tool</code> 工具名、<code data-page-node-id="ffpm8MzWCuO46YswoFEneT" data-pnid-children="oDc7Wq6JyaIzph1NbYCaRz">params</code> 参数、<code data-page-node-id="puf7wbk1ntY7HMaXCtomr7" data-pnid-children="hUhPSgo9WUZlCoQFzcczEt">operator</code> 由宿主在 MCP 边界注入的可信 token；<code data-page-node-id="bh7qsCQKeSBbsRcdnT4I3L" data-pnid-children="1UBqSjIJXNuHOXpdCsXPHe">hitlApproval</code>（<code data-page-node-id="3xUCZ4GEUg1GgW7aXrSSxS" data-pnid-children="wUyt746EOeaVrE8mbamEun">required=true</code> 时必需）</td></tr>
+<tr data-page-node-id="Zd6dY4kngTKDgCaGXq5eVI"><td data-page-node-id="WGMBbIlPJu5rw9stks8oLq"><b data-page-node-id="LQYiYpX4TIFRIgO9KNx2FA">消费 ttl 部分</b></td><td data-page-node-id="Sy6sYauHCCGkwi2maRwVLP">OWL-S Profile/Grounding、ODRL 策略、SHACL 字段级约束、状态迁移表、幂等模板、HITL 八参数——对应 <code data-page-node-id="pw9HaxuJoaJSHwoCGfwfJN" data-pnid-children="UyfckRbwliWY5ZTuOs3Z6M">tool_route</code> / <code data-page-node-id="X6G6hbAE2Kx6qEFZoBtsMs" data-pnid-children="xi51juvrFkJVbIEfnrR1rj">tool_input_schema</code> / <code data-page-node-id="LyOQ8ilP4TbsKnz2yEOxzW" data-pnid-children="oH5nFBKBIwMNZ8W2rUlf6T">auth_decision</code> / <code data-page-node-id="WpoAtkxJRidnFiH4fObe4k" data-pnid-children="MODctWOTDa3eHu2tB0RTjZ">guard_map</code> / <code data-page-node-id="bKJZSOVBYd9wp8Ym4TuABv" data-pnid-children="1IT0La7hxkcYG3eltykNui">transition_index</code> / <code data-page-node-id="AkLkiaF5n2xeWI13GvH9D8" data-pnid-children="SKXeR5MnLaFDyHbrWaxMAj">idempotency_rule</code></td></tr>
+<tr data-page-node-id="ZzvlEizuLHkyvVJntDtVEz"><td data-page-node-id="jkkvelnU9CCpGyzmZCEXqY"><b data-page-node-id="1C65RvRAyiLYjyOvBIacqB">标准运行流程</b></td><td data-page-node-id="dFA3TjTvDAkflykSk62W5n">八步闸门：① <code data-page-node-id="ji0rNAo8qpn4RJH749ma0y" data-pnid-children="uR7s55p917cA1BJXAnhE8g">tool_route</code> 识别工具 → ② <code data-page-node-id="yeZ0zo3WjnuxuDCszpLzcF" data-pnid-children="uTpVgYmBnrOJbaWwgZBQv1">tool_input_schema</code> 以 JSON Schema 校验器（Jackson + everit / networknt）校验参数 → ③ <code data-page-node-id="WvL5WFuyEM2QmRVNqOQmxB" data-pnid-children="NMI8QGCP4pm0TXKZQyUr7r">auth_decision</code> 查 {role, action, resource 类}，不通过 fail-closed，类层圈定后按归属再判一次 → ④ 查 ODRL 义务与 HITL 凭据：一次性授权码 Duty；<code data-page-node-id="45mnyGDW568BwDgVOlT906" data-pnid-children="LX5RFSNf25fMQMAc3M5CD9">required=true</code> 时校验 <code data-page-node-id="LizTLniYKbCD7wQh27v6DA" data-pnid-children="kxilOVMqlAG7lBekN0q9uB">hitlApproval</code> 齐备、<code data-page-node-id="wfI1i1S7L24NohcmuqBxFf" data-pnid-children="mWUZSs8C5iabEhYGVnnkcH">approver</code> 角色属于 <code data-page-node-id="aHf9pWy7OgVuinZ2Iislfu" data-pnid-children="FDxwBpuoUPvIGQfOYbUYva">hitl:actor</code>、决定合法且凭据时间未超 <code data-page-node-id="SGElxznOyNmekiw9tAkaiL" data-pnid-children="Hk65hGSo9WtlODjOcZkfBi">hitl:timeout</code>（确认人可为操作人本人，不判异人），任一不满足 fail-closed→ ⑤ <code data-page-node-id="9zECPyPn9eeIQZrSKhJrF6" data-pnid-children="wgyyef07jeozq8yYH4ucpq">guard_map</code> 跑形状：字段级（minCount / datatype / pattern）+ 跨字段（日期先后、金额比例）+ 动作前置（状态、凭证、里程碑）；业务形状按 <code data-page-node-id="gRCXAUUgjYCBpX4jHMCZ6g" data-pnid-children="VqGQ6EVS7GjaDXqttgDCfM">sh:targetClass</code> 命中、前置形状按 <code data-page-node-id="bLgrYtKZSfPnYpEvJ4mryQ" data-pnid-children="YBPLAjnlfG7oKNHBTDQPTV">:guardedBy</code> 命中，两类不混挂。跨字段与前置需读事实，经 Ontop 取当前值代入；任一失败 fail-closed → ⑥ <code data-page-node-id="tGf8aUz9CSK2w1jGtCJjJz" data-pnid-children="6XWhAoygagVxjoTfu7ECm7">idempotency_rule</code> 生成幂等键（不含时间戳与金额）→ ⑦ OWL-S Grounding 绑定 endpoint → ⑧ JDK HttpClient 转发 API 网关，源系统执行写</td></tr>
+<tr data-page-node-id="UlrWmWJwzmdHAs8hV0tifu"><td data-page-node-id="mLwAi0SybrZc8DPjVjjVhc"><b data-page-node-id="A2qiMyggtX2hrwrRx17qBk">输出</b></td><td data-page-node-id="9cJ44EOdSbFTGqLWoYFr0H">执行回执。本体不落业务数据，写由源系统执行</td></tr>
+</tbody>
+</table>
+<div data-page-node-id="lYzfh2owy9Gjr6ZpqYO4Pg" class="tn crit"><b data-page-node-id="fpHGRPmjgwtQryEWd6iEAL">事务边界（本期不展开）：</b><code data-page-node-id="7EzVRL11Oq1WFgPUoEo6IX" data-pnid-children="rI0v3KcmukxBbQtT2bSXZZ">ContractCreationShape</code> 管不到后端。</div>
+
+<div data-page-node-id="QYc3kiw3AsND1G825JFpRn" class="note ok">
+<b data-page-node-id="YlRCVmyON6HzLBdilZ9s9C">工具 3 不是纯转发。</b>权限裁定、形状校验（业务规则 + 动作前置）、迁移比对、HITL 凭据校验、幂等命中都在这里完成，任一步不过即 fail-closed，只有全过才转发接口。接口侧不再重复判定——一份规则只有一个执行点，改口径只改 ttl 并重导入。
+</div>
+
+<h3 data-page-node-id="siavqJ2G9FIvVzPAZ8MAfr" style="font-size:18px">4-标准化通用化的三个支点</h3>
+<ol data-page-node-id="jYveoK8Bb0reTCpo2RuZiQ">
+<li data-page-node-id="Uniovsw4HY4LxNcvukKkfy"><b data-page-node-id="j3L02ymvgwU6PNtzy8MPLJ">定义库结构固定</b>：GraphDB 的模式与查询模板一旦定义，永不随业务改。换业务只换 ttl 和映射源，重跑导入生成定义库，三个工具一行代码不改——这是"通用"的技术保证。</li>
+<li data-page-node-id="FpRocZLomOzkpmzQGuvoFr"><b data-page-node-id="1mSbijJ6pdhA0sc00aghU8">本体即唯一权威源</b>：规则改一处（如作废时机），重跑导入后 T3 行为立刻变；形状与策略改动重导入后，T3 的校验与裁定随之改变——ttl 仍是单一权威源。不存在"代码里还有一份规则"的漂移。</li>
+<li data-page-node-id="DkMKdbRQ5E8Eg7W1XUQkrV"><b data-page-node-id="SAeOtjQAaCsAX0PvBHag1L">版本 + 一致性闸门</b>：<code data-page-node-id="f5EfHIBi3KetbUVewIxXyo" data-pnid-children="VBfKXHR8tD1PGkqgQSZsiq">manifest</code> 记 version + source_hash + 全库 hash；启动校验、不一致 fail-closed。</li>
+</ol>
+<div data-page-node-id="rvN1xixSqAeSYu53aBRzw4" class="tn ok"><b data-page-node-id="3Pju8Kr8blRLGO5BuQ8jme">通用性验收判据：</b>换一个业务 ttl 与映射源，只重新导入 GraphDB 定义库、发布新版本，三个工具的程序不改一行即可工作。满足此条，即证明"标准化、通用化执行"成立。本项目 ttl 已满足该判据的三个前提：动作前置全部落为 SHACL、参数清单与幂等模板齐备、物理列名齐备。反过来说，判定条件若写成自造谓词，工具就必须新增解释器，此条即刻失效——这是建模期最容易踩的一条。</div>
+</div>
+</div>
+</body></html>

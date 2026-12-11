@@ -1,0 +1,18 @@
+# Q9 能否提交「验收完成」（A-10）—— 把两条前置形状写成一次 ASK
+# 判定条件（等价于 shape-accept-pending + shape-voucher-acceptance 同时通过）：
+#   ① 验收状态 = 未验收
+#   ② 已挂验收报告，且只挂 1 份
+# 返回 true/false。用法：改 VALUES 里的项目 IRI
+PREFIX pm: <http://example.org/pmg#>
+
+ASK {
+  VALUES ?p { pm:p-1001 }
+  ?p pm:acceptanceState pm:state-accept-pending .
+  ?p pm:projectHasDocument ?d .
+  ?d pm:voucherType pm:vtype-acceptance .
+  FILTER NOT EXISTS {
+    ?p pm:projectHasDocument ?d2 .
+    ?d2 pm:voucherType pm:vtype-acceptance .
+    FILTER (?d2 != ?d)
+  }
+}

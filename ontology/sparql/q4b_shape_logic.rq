@@ -1,0 +1,18 @@
+# Q4b 直接读形状的判定逻辑（sh:select 原文）
+# 用途：需要看「怎么判的」而不只是「判失败怎么说」时用
+# 提示：结果里的 $this 是 SHACL 的焦点节点占位符，不是 SPARQL 变量；把 $this 换成
+#       ?this 或具体项目 IRI 后，该 SELECT 可在 Protégé 的 SPARQL 页直接跑
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+
+SELECT ?act ?shapeLabel ?message ?logic
+WHERE {
+  VALUES ?act { pm:A-08 pm:A-09 pm:A-10 }
+  ?act pm:guardedBy ?shape .
+  ?shape rdfs:label ?shapeLabel ;
+         sh:sparql ?sp .
+  ?sp sh:message ?message ;
+      sh:select ?logic .
+}
+ORDER BY ?act ?shapeLabel

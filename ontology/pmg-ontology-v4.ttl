@@ -1,0 +1,752 @@
+@prefix pm:  <http://example.org/pmg#> .
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix odrl: <http://www.w3.org/ns/odrl/2/> .
+@prefix hitl: <http://example.org/pmg/hitl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<http://example.org/pmg> a owl:Ontology ;
+  dcterms:title "项目交付收款管理本体"@zh ;
+  dcterms:description "事实 / 事理 / 行动三层：事实 3 类 / 4 对象属性 / 35 数据属性；事理 8 迁移 / 34 取值个体 / 22 形状（5 业务 + 17 前置）；行动 17 动作 / 17 策略 / 7 参数族。"@zh ;
+  owl:versionInfo "4.0.0" .
+
+# ============ 元类 ============
+pm:Action a owl:Class ; rdfs:label "Action"@zh ; skos:definition "行动层的动作声明"@zh .
+
+pm:Transition a owl:Class ; rdfs:label "Transition"@zh ; skos:definition "状态迁移边"@zh .
+
+pm:ParameterSet a owl:Class ; rdfs:label "ParameterSet"@zh ; skos:definition "动作参数族"@zh .
+
+# ============ 装配谓词（元层；域值域在此补齐） ============
+pm:appliesTo a owl:ObjectProperty ; rdfs:domain pm:Action ; rdfs:range owl:Class ; skos:definition "行动 → 事实：动作作用于哪类业务对象"@zh .
+pm:guardedBy a owl:ObjectProperty ; rdfs:domain pm:Action ; rdfs:range sh:NodeShape ; skos:definition "行动 → 事理：执行前跑哪条形状"@zh .
+pm:triggersTransition a owl:ObjectProperty ; rdfs:domain pm:Action ; rdfs:range pm:Transition ; skos:definition "行动 → 事理：触发哪条迁移"@zh .
+pm:hasParameter a owl:ObjectProperty ; rdfs:domain pm:Action ; rdfs:range pm:ParameterSet ; skos:definition "行动 → 工具：参数族"@zh .
+pm:hasPolicy a owl:ObjectProperty ; rdfs:domain pm:Action ; rdfs:range odrl:Set ; skos:definition "行动 → 策略（odrl:Set）"@zh .
+pm:idempotencyKey a owl:DatatypeProperty ; rdfs:domain pm:Action ; rdfs:range xsd:string ; skos:definition "行动 → 工具：幂等键模板"@zh .
+pm:appliesToProperty a owl:ObjectProperty ; rdfs:domain pm:Transition ; rdfs:range owl:DatatypeProperty ; skos:definition "迁移 → 事实：作用于哪个属性"@zh .
+pm:fromState a owl:ObjectProperty ; rdfs:domain pm:Transition ; rdfs:range owl:Thing ; skos:definition "迁移：前值（取值个体）"@zh .
+pm:toState a owl:ObjectProperty ; rdfs:domain pm:Transition ; rdfs:range owl:Thing ; skos:definition "迁移：后值（取值个体）"@zh .
+pm:onAction a owl:ObjectProperty ; rdfs:domain pm:Transition ; rdfs:range pm:Action ; skos:definition "迁移：由哪个动作触发"@zh .
+
+# ============ 事实层：3 类 ============
+pm:Project a owl:Class ; rdfs:label "项目"@zh ; skos:altLabel "项目信息"@zh .
+pm:Event a owl:Class ; rdfs:label "事件"@zh ; skos:definition "只增不改的动作流水"@zh .
+pm:Voucher a owl:Class ; rdfs:label "凭证"@zh ; skos:definition "事件的结果物"@zh .
+
+# ============ 值域类 ============
+pm:MilestoneValue a owl:Class ; owl:oneOf ( pm:ms-sign pm:ms-first pm:ms-accept pm:ms-final ) .
+pm:SigningStateValue a owl:Class ; owl:oneOf ( pm:state-sign-unsigned pm:state-sign-signed pm:state-sign-void ) .
+pm:FirstPaymentStateValue a owl:Class ; owl:oneOf ( pm:state-first-unpaid pm:state-first-paid ) .
+pm:AcceptanceStateValue a owl:Class ; owl:oneOf ( pm:state-accept-pending pm:state-accept-passed ) .
+pm:FinalPaymentStateValue a owl:Class ; owl:oneOf ( pm:state-final-unpaid pm:state-final-paid ) .
+pm:ProjectTypeValue a owl:Class ; owl:oneOf ( pm:ptype-entrust pm:ptype-general ) .
+pm:EventTypeValue a owl:Class ; owl:oneOf ( pm:evt-sign pm:evt-accept pm:evt-first pm:evt-final pm:evt-report ) .
+pm:ActionTypeValue a owl:Class ; owl:oneOf ( pm:act-register pm:act-modify pm:act-complete pm:act-void ) .
+pm:VoucherTypeValue a owl:Class ; owl:oneOf ( pm:vtype-contract pm:vtype-acceptance pm:vtype-first-invoice pm:vtype-final-invoice pm:vtype-report ) .
+pm:StageValue a owl:Class ; owl:oneOf ( pm:stage-sign pm:stage-first pm:stage-accept pm:stage-final pm:stage-report ) .
+pm:RoleValue a owl:Class ; owl:oneOf ( pm:role-A pm:role-B pm:role-C pm:role-system ) .
+
+# ============ 数据属性（按所属类补 rdfs:domain） ============
+pm:projectCode a owl:DatatypeProperty ; rdfs:label "项目编号"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:string ; skos:notation "t_project.project_code" ; skos:altLabel "项目号、业务编号"@zh ; skos:note "唯一键"@zh .
+pm:projectName a owl:DatatypeProperty ; rdfs:label "项目名称"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:string ; skos:notation "t_project.project_name" .
+pm:demandDept a owl:DatatypeProperty ; rdfs:label "需求部门"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:string ; skos:notation "t_project.demand_dept" ; skos:altLabel "需求方"@zh .
+pm:workload a owl:DatatypeProperty ; rdfs:label "工作量"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:decimal ; skos:notation "t_project.workload" ; skos:altLabel "人天"@zh ; skos:note "TODO 整数/小数待定"@zh .
+pm:projectType a owl:DatatypeProperty ; rdfs:label "项目类型"@zh ; rdfs:domain pm:Project ; rdfs:range pm:ProjectTypeValue ; skos:notation "t_project.project_type" ; skos:note "委托/一般"@zh .
+pm:milestone a owl:DatatypeProperty ; rdfs:label "项目里程碑"@zh ; rdfs:domain pm:Project ; rdfs:range pm:MilestoneValue ; skos:notation "t_project.milestone" ; skos:altLabel "节点、阶段"@zh .
+pm:signingState a owl:DatatypeProperty ; rdfs:label "签约状态"@zh ; rdfs:domain pm:Project ; rdfs:range pm:SigningStateValue ; skos:notation "t_project.sign_state" ; skos:altLabel "合同状态"@zh .
+pm:signingAmount a owl:DatatypeProperty ; rdfs:label "签约金额"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:decimal ; skos:notation "t_project.sign_amount" ; skos:altLabel "合同额"@zh .
+pm:signingDate a owl:DatatypeProperty ; rdfs:label "签约日期"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:date ; skos:notation "t_project.sign_date" .
+pm:signingTracking a owl:DatatypeProperty ; rdfs:label "签约跟踪信息"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:string ; skos:notation "t_project.sign_tracking" ; skos:altLabel "跟踪情况"@zh ; skos:note "当前快照，非事件汇总"@zh .
+pm:firstPaymentState a owl:DatatypeProperty ; rdfs:label "首付状态"@zh ; rdfs:domain pm:Project ; rdfs:range pm:FirstPaymentStateValue ; skos:notation "t_project.first_state" ; skos:altLabel "预付款状态"@zh .
+pm:firstPaymentAmount a owl:DatatypeProperty ; rdfs:label "首付金额"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:decimal ; skos:notation "t_project.first_amount" ; skos:altLabel "预付款额"@zh .
+pm:firstPaymentDate a owl:DatatypeProperty ; rdfs:label "首付日期"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:date ; skos:notation "t_project.first_date" ; skos:note "TODO 是否即到账日"@zh .
+pm:acceptanceState a owl:DatatypeProperty ; rdfs:label "验收状态"@zh ; rdfs:domain pm:Project ; rdfs:range pm:AcceptanceStateValue ; skos:notation "t_project.accept_state" .
+pm:acceptanceAmount a owl:DatatypeProperty ; rdfs:label "验收金额"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:decimal ; skos:notation "t_project.accept_amount" ; skos:note "委托项目可为 0"@zh .
+pm:acceptanceDate a owl:DatatypeProperty ; rdfs:label "验收日期"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:date ; skos:notation "t_project.accept_date" .
+pm:actualMeeting a owl:DatatypeProperty ; rdfs:label "实际上会"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:date ; skos:notation "t_project.actual_meeting" ; skos:altLabel "上会情况"@zh ; skos:note "可空，空则不判先后"@zh .
+pm:acceptanceTracking a owl:DatatypeProperty ; rdfs:label "验收跟踪信息"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:string ; skos:notation "t_project.accept_tracking" ; skos:note "当前快照"@zh .
+pm:finalPaymentState a owl:DatatypeProperty ; rdfs:label "尾款状态"@zh ; rdfs:domain pm:Project ; rdfs:range pm:FinalPaymentStateValue ; skos:notation "t_project.final_state" ; skos:altLabel "验收款状态"@zh .
+pm:finalPaymentAmount a owl:DatatypeProperty ; rdfs:label "尾款金额"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:decimal ; skos:notation "t_project.final_amount" .
+pm:finalPaymentDate a owl:DatatypeProperty ; rdfs:label "尾款日期"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:date ; skos:notation "t_project.final_date" ; skos:note "TODO 是否即到账日"@zh .
+pm:eventNo a owl:DatatypeProperty ; rdfs:label "事件编号"@zh ; rdfs:domain pm:Event ; rdfs:range xsd:string ; skos:notation "t_event.event_no" ; skos:altLabel "流水号"@zh ; skos:note "TODO 递增整数或字符串"@zh .
+pm:eventType a owl:DatatypeProperty ; rdfs:label "事件类型"@zh ; rdfs:domain pm:Event ; rdfs:range pm:EventTypeValue ; skos:notation "t_event.event_type" ; skos:note "必填，据以推导作用属性组"@zh .
+pm:actionType a owl:DatatypeProperty ; rdfs:label "动作"@zh ; rdfs:domain pm:Event ; rdfs:range pm:ActionTypeValue ; skos:notation "t_event.action_type" ; skos:note "登记/变更/完成/作废"@zh .
+pm:occurredAt a owl:DatatypeProperty ; rdfs:label "发生时间"@zh ; rdfs:domain pm:Event ; rdfs:range xsd:dateTime ; skos:notation "t_event.occurred_at" .
+pm:operatorId a owl:DatatypeProperty ; rdfs:label "操作者"@zh ; rdfs:domain pm:Event ; rdfs:range xsd:string ; skos:notation "t_event.operator_id" ; skos:altLabel "经办人"@zh .
+pm:beforeValue a owl:DatatypeProperty ; rdfs:label "变更前值"@zh ; rdfs:domain pm:Event ; rdfs:range xsd:string ; skos:notation "t_event.before_value" ; skos:note "TODO 无字段名，字段歧义"@zh .
+pm:afterValue a owl:DatatypeProperty ; rdfs:label "变更后值"@zh ; rdfs:domain pm:Event ; rdfs:range xsd:string ; skos:notation "t_event.after_value" ; skos:note "TODO 无字段名，字段歧义"@zh .
+pm:voucherNo a owl:DatatypeProperty ; rdfs:label "凭证编号"@zh ; rdfs:domain pm:Voucher ; rdfs:range xsd:string ; skos:notation "t_voucher.voucher_no" ; skos:note "项目号+事件流水号+序号"@zh .
+pm:voucherType a owl:DatatypeProperty ; rdfs:label "凭证类型"@zh ; rdfs:domain pm:Voucher ; rdfs:range pm:VoucherTypeValue ; skos:notation "t_voucher.voucher_type" .
+pm:fileUrl a owl:DatatypeProperty ; rdfs:label "文件地址"@zh ; rdfs:domain pm:Voucher ; rdfs:range xsd:anyURI ; skos:notation "t_voucher.file_url" .
+pm:mimeType a owl:DatatypeProperty ; rdfs:label "媒体类型"@zh ; rdfs:domain pm:Voucher ; rdfs:range xsd:string ; skos:notation "t_voucher.mime_type" ; skos:note "标准 MIME"@zh .
+pm:fileName a owl:DatatypeProperty ; rdfs:label "名称"@zh ; rdfs:domain pm:Voucher ; rdfs:range xsd:string ; skos:notation "t_voucher.file_name" .
+pm:uploaderId a owl:DatatypeProperty ; rdfs:label "上传人"@zh ; rdfs:domain pm:Voucher ; rdfs:range xsd:string ; skos:notation "t_voucher.uploader_id" .
+pm:belongsStage a owl:DatatypeProperty ; rdfs:label "归属阶段"@zh ; rdfs:domain pm:Voucher ; rdfs:range pm:StageValue ; skos:notation "t_voucher.belongs_stage" ; skos:note "TODO 取值个体文档未定义，暂建 4 个"@zh .
+
+# ============ 对象属性 ============
+pm:projectHasDocument a owl:ObjectProperty ; rdfs:label "项目 → 凭证"@zh ; rdfs:domain pm:Project ; rdfs:range pm:Voucher ; skos:definition "凭证直挂项目"@zh .
+pm:credentialOfEvent a owl:ObjectProperty ; rdfs:label "凭证 → 事件"@zh ; rdfs:domain pm:Voucher ; rdfs:range pm:Event ; skos:definition "必填，回答哪次动作产生"@zh .
+pm:projectHasEvent a owl:ObjectProperty ; rdfs:label "项目 → 事件"@zh ; rdfs:domain pm:Project ; rdfs:range pm:Event ; skos:definition "账与流水分离"@zh .
+pm:marksMilestone a owl:ObjectProperty ; rdfs:label "事件 → 项目"@zh ; rdfs:domain pm:Event ; rdfs:range pm:Project ; skos:definition "完成类事件留痕里程碑"@zh .
+
+# ============ 取值个体 ============
+pm:ms-sign a pm:MilestoneValue , owl:NamedIndividual ; rdfs:label "签约"@zh .
+pm:ms-first a pm:MilestoneValue , owl:NamedIndividual ; rdfs:label "首付"@zh .
+pm:ms-accept a pm:MilestoneValue , owl:NamedIndividual ; rdfs:label "验收"@zh .
+pm:ms-final a pm:MilestoneValue , owl:NamedIndividual ; rdfs:label "尾款"@zh .
+pm:state-sign-unsigned a pm:SigningStateValue , owl:NamedIndividual ; rdfs:label "未签约"@zh .
+pm:state-sign-signed a pm:SigningStateValue , owl:NamedIndividual ; rdfs:label "已签约"@zh .
+pm:state-sign-void a pm:SigningStateValue , owl:NamedIndividual ; rdfs:label "已作废"@zh .
+pm:state-first-unpaid a pm:FirstPaymentStateValue , owl:NamedIndividual ; rdfs:label "未收款"@zh .
+pm:state-first-paid a pm:FirstPaymentStateValue , owl:NamedIndividual ; rdfs:label "已收款"@zh .
+pm:state-accept-pending a pm:AcceptanceStateValue , owl:NamedIndividual ; rdfs:label "未验收"@zh .
+pm:state-accept-passed a pm:AcceptanceStateValue , owl:NamedIndividual ; rdfs:label "已验收"@zh .
+pm:state-final-unpaid a pm:FinalPaymentStateValue , owl:NamedIndividual ; rdfs:label "未收款"@zh .
+pm:state-final-paid a pm:FinalPaymentStateValue , owl:NamedIndividual ; rdfs:label "已收款"@zh .
+pm:ptype-entrust a pm:ProjectTypeValue , owl:NamedIndividual ; rdfs:label "委托"@zh .
+pm:ptype-general a pm:ProjectTypeValue , owl:NamedIndividual ; rdfs:label "一般"@zh .
+pm:evt-sign a pm:EventTypeValue , owl:NamedIndividual ; rdfs:label "签约"@zh .
+pm:evt-accept a pm:EventTypeValue , owl:NamedIndividual ; rdfs:label "验收"@zh .
+pm:evt-first a pm:EventTypeValue , owl:NamedIndividual ; rdfs:label "首款"@zh .
+pm:evt-final a pm:EventTypeValue , owl:NamedIndividual ; rdfs:label "尾款"@zh .
+pm:evt-report a pm:EventTypeValue , owl:NamedIndividual ; rdfs:label "报告"@zh .
+pm:act-register a pm:ActionTypeValue , owl:NamedIndividual ; rdfs:label "登记"@zh .
+pm:act-modify a pm:ActionTypeValue , owl:NamedIndividual ; rdfs:label "变更"@zh .
+pm:act-complete a pm:ActionTypeValue , owl:NamedIndividual ; rdfs:label "完成"@zh .
+pm:act-void a pm:ActionTypeValue , owl:NamedIndividual ; rdfs:label "作废"@zh .
+pm:vtype-contract a pm:VoucherTypeValue , owl:NamedIndividual ; rdfs:label "合同订单"@zh .
+pm:vtype-acceptance a pm:VoucherTypeValue , owl:NamedIndividual ; rdfs:label "验收报告"@zh .
+pm:vtype-first-invoice a pm:VoucherTypeValue , owl:NamedIndividual ; rdfs:label "首付发票"@zh .
+pm:vtype-final-invoice a pm:VoucherTypeValue , owl:NamedIndividual ; rdfs:label "尾款发票"@zh .
+pm:vtype-report a pm:VoucherTypeValue , owl:NamedIndividual ; rdfs:label "报告"@zh .
+pm:stage-sign a pm:StageValue , owl:NamedIndividual ; rdfs:label "签约阶段"@zh .
+pm:stage-first a pm:StageValue , owl:NamedIndividual ; rdfs:label "首付阶段"@zh .
+pm:stage-accept a pm:StageValue , owl:NamedIndividual ; rdfs:label "验收阶段"@zh .
+pm:stage-final a pm:StageValue , owl:NamedIndividual ; rdfs:label "尾款阶段"@zh .
+pm:stage-report a pm:StageValue , owl:NamedIndividual ; rdfs:label "报告阶段"@zh .
+pm:role-A a pm:RoleValue , owl:NamedIndividual ; rdfs:label "项目负责人"@zh .
+pm:role-B a pm:RoleValue , owl:NamedIndividual ; rdfs:label "管理者"@zh .
+pm:role-C a pm:RoleValue , owl:NamedIndividual ; rdfs:label "出纳"@zh .
+pm:role-system a pm:RoleValue , owl:NamedIndividual ; rdfs:label "系统"@zh .
+
+# ============ 状态迁移 ============
+pm:T1 a pm:Transition ; pm:appliesToProperty pm:milestone ; pm:fromState pm:ms-sign ; pm:toState pm:ms-first ; pm:onAction pm:A-04 .
+pm:T2 a pm:Transition ; pm:appliesToProperty pm:milestone ; pm:fromState pm:ms-first ; pm:toState pm:ms-accept ; pm:onAction pm:A-08 .
+pm:T3 a pm:Transition ; pm:appliesToProperty pm:milestone ; pm:fromState pm:ms-accept ; pm:toState pm:ms-final ; pm:onAction pm:A-10 .
+pm:T4 a pm:Transition ; pm:appliesToProperty pm:signingState ; pm:fromState pm:state-sign-unsigned ; pm:toState pm:state-sign-signed ; pm:onAction pm:A-04 .
+pm:T5 a pm:Transition ; pm:appliesToProperty pm:signingState ; pm:fromState pm:state-sign-unsigned ; pm:toState pm:state-sign-void ; pm:onAction pm:A-03 .
+pm:T6 a pm:Transition ; pm:appliesToProperty pm:firstPaymentState ; pm:fromState pm:state-first-unpaid ; pm:toState pm:state-first-paid ; pm:onAction pm:A-07 .
+pm:T7 a pm:Transition ; pm:appliesToProperty pm:acceptanceState ; pm:fromState pm:state-accept-pending ; pm:toState pm:state-accept-passed ; pm:onAction pm:A-10 .
+pm:T8 a pm:Transition ; pm:appliesToProperty pm:finalPaymentState ; pm:fromState pm:state-final-unpaid ; pm:toState pm:state-final-paid ; pm:onAction pm:A-13 .
+
+# ============ 参数族（SHACL PropertyShape 表达入参，工具可直接生成 JSON Schema） ============
+pm:params-register a pm:ParameterSet ; rdfs:label "登记族参数"@zh ;
+  sh:property [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "项目 IRI"@zh ] ,
+    [ sh:path pm:param-stage ; sh:in ( pm:stage-sign pm:stage-first pm:stage-accept pm:stage-final ) ; sh:minCount 1 ; sh:order 2 ; sh:description "阶段"@zh ] ,
+    [ sh:path pm:param-amount ; sh:datatype xsd:decimal ; sh:minCount 0 ; sh:order 3 ; sh:description "人工路径必填"@zh ] ,
+    [ sh:path pm:param-date ; sh:datatype xsd:date ; sh:minCount 0 ; sh:order 4 ; sh:description "人工路径必填"@zh ] ,
+    [ sh:path pm:param-trackingInfo ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 5 ; sh:description "仅签约/验收有属性"@zh ] ,
+    [ sh:path pm:param-voucherId ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 6 ; sh:description "凭证 IRI"@zh ] .
+
+pm:params-change a pm:ParameterSet ; rdfs:label "变更族参数"@zh ;
+  sh:property [ sh:path pm:param-requestId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "幂等键"@zh ] ,
+    [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "项目 IRI"@zh ] ,
+    [ sh:path pm:param-stage ; sh:in ( pm:stage-sign pm:stage-first pm:stage-accept pm:stage-final ) ; sh:minCount 1 ; sh:order 3 ; sh:description "阶段"@zh ] ,
+    [ sh:path pm:param-changes ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 4 ; sh:description "字段→新值；TODO 结构化 object 待定"@zh ] ,
+    [ sh:path pm:param-voucherId ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 5 ; sh:description "替换凭证"@zh ] .
+
+pm:params-complete a pm:ParameterSet ; rdfs:label "完成族参数"@zh ;
+  sh:property [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "项目 IRI"@zh ] ,
+    [ sh:path pm:param-stage ; sh:in ( pm:stage-sign pm:stage-first pm:stage-accept pm:stage-final ) ; sh:minCount 1 ; sh:order 2 ; sh:description "阶段"@zh ] ,
+    [ sh:path pm:param-amount ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:order 3 ; sh:description "完成金额"@zh ] ,
+    [ sh:path pm:param-date ; sh:datatype xsd:date ; sh:minCount 1 ; sh:order 4 ; sh:description "完成日期"@zh ] ,
+    [ sh:path pm:param-voucherId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 5 ; sh:description "必备凭证"@zh ] ,
+    [ sh:path pm:param-bankRef ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 6 ; sh:description "到账流水，仅回执"@zh ] ,
+    [ sh:path pm:param-approver ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 7 ; sh:description "hitl:required=true 时必填且≠operator"@zh ] .
+
+pm:params-void a pm:ParameterSet ; rdfs:label "作废族参数"@zh ;
+  sh:property [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "项目 IRI"@zh ] ,
+    [ sh:path pm:param-authCode ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "一次性授权码"@zh ] .
+
+pm:params-query a pm:ParameterSet ; rdfs:label "查询族参数"@zh ;
+  sh:property [ sh:path pm:param-sparql ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "只读 SPARQL"@zh ] .
+
+pm:params-report a pm:ParameterSet ; rdfs:label "报表族参数"@zh ;
+  sh:property [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "报告所属项目"@zh ] ,
+    [ sh:path pm:param-reportType ; sh:in ( "quarterly" "annual" ) ; sh:minCount 1 ; sh:order 2 ; sh:description "报告类型"@zh ] ,
+    [ sh:path pm:param-period ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 3 ; sh:description "周期，如 2026Q3"@zh ] ,
+    [ sh:path pm:param-format ; sh:in ( "pdf" "xlsx" ) ; sh:minCount 0 ; sh:order 4 ; sh:description "输出格式"@zh ] .
+
+pm:params-email a pm:ParameterSet ; rdfs:label "邮件族参数"@zh ;
+  sh:property [ sh:path pm:param-reportId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "报告凭证 IRI"@zh ] ,
+    [ sh:path pm:param-to ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "收件人数组；TODO 多值"@zh ] ,
+    [ sh:path pm:param-subject ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 3 ; sh:description "主题"@zh ] .
+
+pm:param-amount a rdf:Property .
+pm:param-approver a rdf:Property .
+pm:param-authCode a rdf:Property .
+pm:param-bankRef a rdf:Property .
+pm:param-changes a rdf:Property .
+pm:param-date a rdf:Property .
+pm:param-format a rdf:Property .
+pm:param-period a rdf:Property .
+pm:param-projectId a rdf:Property .
+pm:param-reportId a rdf:Property .
+pm:param-reportType a rdf:Property .
+pm:param-requestId a rdf:Property .
+pm:param-sparql a rdf:Property .
+pm:param-stage a rdf:Property .
+pm:param-subject a rdf:Property .
+pm:param-to a rdf:Property .
+pm:param-trackingInfo a rdf:Property .
+pm:param-voucherId a rdf:Property .
+
+# ============ 形状：5 业务规则 + 17 动作前置 =============
+pm:shape-amount a sh:NodeShape ;
+  rdfs:label "金额规则"@zh ;
+  sh:targetClass pm:Project ;
+  sh:sparql [ sh:message "签约金额须大于 0"@zh ;
+    sh:select """SELECT $this WHERE { $this pm:signingAmount ?a . FILTER (?a <= 0) }""" ] ,
+    [ sh:message "首付金额不得为负"@zh ;
+    sh:select """SELECT $this WHERE { $this pm:firstPaymentAmount ?f . FILTER (?f < 0) }""" ] ,
+    [ sh:message "尾款金额不得为负"@zh ;
+    sh:select """SELECT $this WHERE { $this pm:finalPaymentAmount ?v . FILTER (?v < 0) }""" ] ,
+    [ sh:message "一般项目验收金额须大于 0"@zh ;
+    sh:select """SELECT $this WHERE { $this pm:projectType pm:ptype-general .
+      $this pm:acceptanceAmount ?ac . FILTER (?ac <= 0) }""" ] ;
+  skos:note "业务规则形状：按 sh:targetClass 执行，不挂 :guardedBy"@zh .
+
+pm:shape-date-order a sh:NodeShape ;
+  rdfs:label "收款日期规则"@zh ;
+  sh:targetClass pm:Project ;
+  sh:sparql [ sh:message "尾款日期早于验收日期"@zh ;
+    sh:select """SELECT $this WHERE { $this pm:acceptanceDate ?ad ; pm:finalPaymentDate ?fd .
+      FILTER (?fd < ?ad) }""" ] ,
+    [ sh:message "首付已收款但缺收款日期"@zh ;
+    sh:select """SELECT $this WHERE { $this pm:firstPaymentState pm:state-first-paid .
+      FILTER NOT EXISTS { $this pm:firstPaymentDate ?d } }""" ] ,
+    [ sh:message "尾款已收款但缺收款日期"@zh ;
+    sh:select """SELECT $this WHERE { $this pm:finalPaymentState pm:state-final-paid .
+      FILTER NOT EXISTS { $this pm:finalPaymentDate ?d } }""" ] ;
+  skos:note "业务规则形状：按 sh:targetClass 执行，不挂 :guardedBy"@zh .
+
+pm:shape-accept-date a sh:NodeShape ;
+  rdfs:label "上会日期规则"@zh ;
+  sh:targetClass pm:Project ;
+  sh:sparql [ sh:message "实际上会日期早于验收日期"@zh ;
+    sh:select """SELECT $this WHERE { $this pm:acceptanceDate ?ad ; pm:actualMeeting ?m .
+      FILTER (?m < ?ad) }""" ] ;
+  skos:note "业务规则形状：按 sh:targetClass 执行，不挂 :guardedBy"@zh .
+
+pm:shape-voucher a sh:NodeShape ;
+  rdfs:label "凭证字段规则"@zh ;
+  sh:targetClass pm:Voucher ;
+  sh:property [ sh:path pm:fileUrl ;
+      sh:datatype xsd:anyURI ;
+      sh:minCount 1 ;
+      sh:message "文件地址缺失或不合法"@zh ] ,
+    [ sh:path pm:mimeType ;
+      sh:datatype xsd:string ;
+      sh:pattern "^[A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+$" ;
+      sh:minCount 1 ;
+      sh:message "MIME 缺失或格式非法"@zh ] ,
+    [ sh:path pm:fileName ;
+      sh:datatype xsd:string ;
+      sh:minCount 1 ;
+      sh:message "文件名称缺失"@zh ] ,
+    [ sh:path pm:uploaderId ;
+      sh:datatype xsd:string ;
+      sh:minCount 1 ;
+      sh:message "上传人缺失"@zh ] ,
+    [ sh:path pm:belongsStage ;
+      sh:minCount 1 ;
+      sh:in ( pm:stage-sign pm:stage-first pm:stage-accept pm:stage-final pm:stage-report ) ;
+      sh:message "归属阶段缺失或不在值域内"@zh ] ;
+  skos:note "业务规则形状：按 sh:targetClass 执行，不挂 :guardedBy"@zh .
+
+pm:shape-event a sh:NodeShape ;
+  rdfs:label "事件归属规则"@zh ;
+  sh:targetClass pm:Event ;
+  sh:property [ sh:path pm:eventType ;
+      sh:minCount 1 ;
+      sh:in ( pm:evt-sign pm:evt-accept pm:evt-first pm:evt-final pm:evt-report ) ;
+      sh:message "事件类型缺失或不在值域内"@zh ] ;
+  sh:sparql [ sh:message "变更类事件缺变更前值或后值"@zh ;
+    sh:select """SELECT $this WHERE { $this pm:actionType pm:act-modify .
+      OPTIONAL { $this pm:beforeValue ?b }
+      OPTIONAL { $this pm:afterValue ?a }
+      FILTER (!BOUND(?b) || !BOUND(?a)) }""" ] ;
+  skos:note "业务规则形状：按 sh:targetClass 执行，不挂 :guardedBy"@zh .
+
+pm:shape-code-unique a sh:NodeShape ;
+  rdfs:label "项目编号唯一"@zh ;
+  sh:targetClass pm:Project ;
+  sh:sparql [ sh:message "项目编号重复"@zh ;
+    sh:select """SELECT $this WHERE { $this pm:projectCode ?c .
+      FILTER EXISTS { ?other pm:projectCode ?c . FILTER (?other != $this) } }""" ] .
+
+pm:shape-sign-exists a sh:NodeShape ;
+  rdfs:label "签约信息已建档"@zh ;
+  sh:targetClass pm:Project ;
+  sh:property [ sh:path pm:signingState ;
+      sh:minCount 1 ;
+      sh:message "签约信息尚未建档"@zh ] .
+
+pm:shape-sign-unsigned a sh:NodeShape ;
+  rdfs:label "签约状态为未签约"@zh ;
+  sh:targetClass pm:Project ;
+  sh:property [ sh:path pm:signingState ;
+      sh:hasValue pm:state-sign-unsigned ;
+      sh:message "签约状态不是未签约"@zh ] .
+
+pm:shape-voucher-contract a sh:NodeShape ;
+  rdfs:label "合同订单已挂且唯一"@zh ;
+  sh:targetClass pm:Project ;
+  sh:sparql [ sh:message "合同订单缺失"@zh ;
+    sh:select """SELECT $this WHERE {
+      FILTER NOT EXISTS { $this pm:projectHasDocument ?d .
+                          ?d pm:voucherType pm:vtype-contract } }""" ] ,
+    [ sh:message "合同订单多于 1 份"@zh ;
+    sh:select """SELECT $this WHERE {
+      $this pm:projectHasDocument ?d1 , ?d2 .
+      ?d1 pm:voucherType pm:vtype-contract .
+      ?d2 pm:voucherType pm:vtype-contract .
+      FILTER (?d1 != ?d2) }""" ] .
+
+pm:shape-milestone-in-first-accept-final a sh:NodeShape ;
+  rdfs:label "里程碑已到首付及以后"@zh ;
+  sh:targetClass pm:Project ;
+  sh:property [ sh:path pm:milestone ;
+      sh:minCount 1 ;
+      sh:in ( pm:ms-first pm:ms-accept pm:ms-final ) ;
+      sh:message "里程碑尚未推进到首付及以后"@zh ] .
+
+pm:shape-first-absent a sh:NodeShape ;
+  rdfs:label "首付信息未建档"@zh ;
+  sh:targetClass pm:Project ;
+  sh:property [ sh:path pm:firstPaymentState ;
+      sh:maxCount 0 ;
+      sh:message "首付信息已存在，不能重复登记"@zh ] .
+
+pm:shape-first-unpaid a sh:NodeShape ;
+  rdfs:label "首付状态为未收款"@zh ;
+  sh:targetClass pm:Project ;
+  sh:property [ sh:path pm:firstPaymentState ;
+      sh:hasValue pm:state-first-unpaid ;
+      sh:message "首付状态不是未收款"@zh ] .
+
+pm:shape-voucher-first-invoice a sh:NodeShape ;
+  rdfs:label "首付发票已挂"@zh ;
+  sh:targetClass pm:Project ;
+  sh:sparql [ sh:message "首付发票缺失或未挂到该项目"@zh ;
+    sh:select """SELECT $this WHERE {
+      FILTER NOT EXISTS { $this pm:projectHasDocument ?d .
+                          ?d pm:voucherType pm:vtype-first-invoice } }""" ] .
+
+pm:shape-milestone-first a sh:NodeShape ;
+  rdfs:label "里程碑为首付"@zh ;
+  sh:targetClass pm:Project ;
+  sh:property [ sh:path pm:milestone ;
+      sh:hasValue pm:ms-first ;
+      sh:message "里程碑不是首付"@zh ] .
+
+pm:shape-accept-absent a sh:NodeShape ;
+  rdfs:label "验收信息未建档"@zh ;
+  sh:targetClass pm:Project ;
+  sh:property [ sh:path pm:acceptanceState ;
+      sh:maxCount 0 ;
+      sh:message "验收信息已存在，不能重复登记"@zh ] .
+
+pm:shape-accept-pending a sh:NodeShape ;
+  rdfs:label "验收状态为未验收"@zh ;
+  sh:targetClass pm:Project ;
+  sh:property [ sh:path pm:acceptanceState ;
+      sh:hasValue pm:state-accept-pending ;
+      sh:message "验收状态不是未验收"@zh ] .
+
+pm:shape-voucher-acceptance a sh:NodeShape ;
+  rdfs:label "验收报告已挂且唯一"@zh ;
+  sh:targetClass pm:Project ;
+  sh:sparql [ sh:message "验收报告缺失"@zh ;
+    sh:select """SELECT $this WHERE {
+      FILTER NOT EXISTS { $this pm:projectHasDocument ?d .
+                          ?d pm:voucherType pm:vtype-acceptance } }""" ] ,
+    [ sh:message "验收报告多于 1 份"@zh ;
+    sh:select """SELECT $this WHERE {
+      $this pm:projectHasDocument ?d1 , ?d2 .
+      ?d1 pm:voucherType pm:vtype-acceptance .
+      ?d2 pm:voucherType pm:vtype-acceptance .
+      FILTER (?d1 != ?d2) }""" ] .
+
+pm:shape-milestone-final a sh:NodeShape ;
+  rdfs:label "里程碑为尾款"@zh ;
+  sh:targetClass pm:Project ;
+  sh:property [ sh:path pm:milestone ;
+      sh:hasValue pm:ms-final ;
+      sh:message "里程碑不是尾款"@zh ] .
+
+pm:shape-final-absent a sh:NodeShape ;
+  rdfs:label "尾款信息未建档"@zh ;
+  sh:targetClass pm:Project ;
+  sh:property [ sh:path pm:finalPaymentState ;
+      sh:maxCount 0 ;
+      sh:message "尾款信息已存在，不能重复登记"@zh ] .
+
+pm:shape-final-unpaid a sh:NodeShape ;
+  rdfs:label "尾款状态为未收款"@zh ;
+  sh:targetClass pm:Project ;
+  sh:property [ sh:path pm:finalPaymentState ;
+      sh:hasValue pm:state-final-unpaid ;
+      sh:message "尾款状态不是未收款"@zh ] .
+
+pm:shape-voucher-final-invoice a sh:NodeShape ;
+  rdfs:label "尾款发票已挂"@zh ;
+  sh:targetClass pm:Project ;
+  sh:sparql [ sh:message "尾款发票缺失或未挂到该项目"@zh ;
+    sh:select """SELECT $this WHERE {
+      FILTER NOT EXISTS { $this pm:projectHasDocument ?d .
+                          ?d pm:voucherType pm:vtype-final-invoice } }""" ] .
+
+pm:shape-voucher-report a sh:NodeShape ;
+  rdfs:label "报告凭证已挂"@zh ;
+  sh:targetClass pm:Project ;
+  sh:sparql [ sh:message "报告凭证缺失或未挂到该项目"@zh ;
+    sh:select """SELECT $this WHERE {
+      FILTER NOT EXISTS { $this pm:projectHasDocument ?d .
+                          ?d pm:voucherType pm:vtype-report } }""" ] .
+
+# ============ 动作契约 ============
+pm:A-01 a pm:Action ; rdfs:label "签约登记"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A01 ;
+  pm:guardedBy pm:shape-code-unique ;
+  pm:hasParameter pm:params-register ;
+  pm:idempotencyKey "{projectId}:sign" ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-A ;
+  hitl:input "录入项目与签约字段、合同订单" ;
+  hitl:decision "approve|reject" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-02 a pm:Action ; rdfs:label "签约变更"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A02 ;
+  pm:guardedBy pm:shape-sign-exists ;
+  pm:hasParameter pm:params-change ;
+  pm:idempotencyKey "{requestId}" ;
+  hitl:required "conditional" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-B ;
+  hitl:input "变更的金额/日期/跟踪信息" ;
+  hitl:decision "approve|edit" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-03 a pm:Action ; rdfs:label "签约作废"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A03 ;
+  pm:guardedBy pm:shape-sign-unsigned ;
+  pm:triggersTransition pm:T5 ;
+  pm:hasParameter pm:params-void ;
+  pm:idempotencyKey "{projectId}:void" ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-B ;
+  hitl:input "一次性授权码、删除确认" ;
+  hitl:decision "approve|reject" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-04 a pm:Action ; rdfs:label "签约完成"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A04 ;
+  pm:guardedBy pm:shape-sign-unsigned , pm:shape-voucher-contract ;
+  pm:triggersTransition pm:T4 , pm:T1 ;
+  pm:hasParameter pm:params-complete ;
+  pm:idempotencyKey "{projectId}:sign:complete" ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-B ;
+  hitl:input "项目信息确认单" ;
+  hitl:decision "approve|reject|edit" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-05 a pm:Action ; rdfs:label "首付登记"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A05 ;
+  pm:guardedBy pm:shape-milestone-in-first-accept-final , pm:shape-first-absent ;
+  pm:hasParameter pm:params-register ;
+  pm:idempotencyKey "{projectId}:first" ;
+  hitl:required "conditional" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-C ;
+  hitl:input "金额/日期/发票" ;
+  hitl:decision "approve|reject" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-06 a pm:Action ; rdfs:label "首付变更"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A06 ;
+  pm:guardedBy pm:shape-first-unpaid ;
+  pm:hasParameter pm:params-change ;
+  pm:idempotencyKey "{requestId}" ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-C ;
+  hitl:input "金额/日期/替换发票" ;
+  hitl:decision "approve|edit" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-07 a pm:Action ; rdfs:label "首付完成"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A07 ;
+  pm:guardedBy pm:shape-first-unpaid , pm:shape-voucher-first-invoice ;
+  pm:triggersTransition pm:T6 ;
+  pm:hasParameter pm:params-complete ;
+  pm:idempotencyKey "{projectId}:first:complete" ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-A ;
+  hitl:input "流水号+到账日" ;
+  hitl:decision "approve|reject" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-08 a pm:Action ; rdfs:label "验收登记"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A08 ;
+  pm:guardedBy pm:shape-milestone-first , pm:shape-accept-absent ;
+  pm:triggersTransition pm:T2 ;
+  pm:hasParameter pm:params-register ;
+  pm:idempotencyKey "{projectId}:accept" ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-A ;
+  hitl:input "验收金额/日期/上会/报告" ;
+  hitl:decision "approve|edit" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-09 a pm:Action ; rdfs:label "验收变更"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A09 ;
+  pm:guardedBy pm:shape-accept-pending ;
+  pm:hasParameter pm:params-change ;
+  pm:idempotencyKey "{requestId}" ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-A ;
+  hitl:input "变更的金额/日期/上会/替换报告" ;
+  hitl:decision "approve|edit" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-10 a pm:Action ; rdfs:label "验收完成"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A10 ;
+  pm:guardedBy pm:shape-accept-pending , pm:shape-voucher-acceptance ;
+  pm:triggersTransition pm:T7 , pm:T3 ;
+  pm:hasParameter pm:params-complete ;
+  pm:idempotencyKey "{projectId}:accept:complete" ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-B ;
+  hitl:input "验收结论、委托项目 0 标注" ;
+  hitl:decision "approve|reject|edit" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-11 a pm:Action ; rdfs:label "尾款登记"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A11 ;
+  pm:guardedBy pm:shape-milestone-final , pm:shape-final-absent ;
+  pm:hasParameter pm:params-register ;
+  pm:idempotencyKey "{projectId}:final" ;
+  hitl:required "conditional" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-C ;
+  hitl:input "金额/日期/发票" ;
+  hitl:decision "approve|reject" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-12 a pm:Action ; rdfs:label "尾款变更"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A12 ;
+  pm:guardedBy pm:shape-final-unpaid ;
+  pm:hasParameter pm:params-change ;
+  pm:idempotencyKey "{requestId}" ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-C ;
+  hitl:input "金额/日期/替换发票" ;
+  hitl:decision "approve|edit" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-13 a pm:Action ; rdfs:label "尾款完成"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A13 ;
+  pm:guardedBy pm:shape-final-unpaid , pm:shape-voucher-final-invoice ;
+  pm:triggersTransition pm:T8 ;
+  pm:hasParameter pm:params-complete ;
+  pm:idempotencyKey "{projectId}:final:complete" ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor pm:role-A ;
+  hitl:input "流水号+到账日" ;
+  hitl:decision "approve|reject" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-14 a pm:Action ; rdfs:label "SPARQL 查询"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A14 ;
+  pm:hasParameter pm:params-query ;
+  hitl:required "false" ;
+  hitl:point "before_commit" ;
+  hitl:input "" ;
+  hitl:decision "approve|reject" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-15 a pm:Action ; rdfs:label "季度报告（写 evt-report 事件）"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A15 ;
+  pm:hasParameter pm:params-report ;
+  pm:idempotencyKey "{projectId}:{reportType}:{period}" ;
+  hitl:required "true" ;
+  hitl:point "after_commit" ;
+  hitl:actor pm:role-B ;
+  hitl:input "报告口径" ;
+  hitl:decision "approve|edit" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-16 a pm:Action ; rdfs:label "年度报告（写 evt-report 事件）"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A16 ;
+  pm:hasParameter pm:params-report ;
+  pm:idempotencyKey "{projectId}:{reportType}:{period}" ;
+  hitl:required "true" ;
+  hitl:point "after_commit" ;
+  hitl:actor pm:role-B ;
+  hitl:input "报告口径" ;
+  hitl:decision "approve|edit" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+pm:A-17 a pm:Action ; rdfs:label "邮件发送"@zh ;
+  pm:appliesTo pm:Project ;
+  pm:hasPolicy pm:policy-A17 ;
+  pm:guardedBy pm:shape-voucher-report ;
+  pm:hasParameter pm:params-email ;
+  pm:idempotencyKey "{messageId}" ;
+  hitl:required "true" ;
+  hitl:point "before_execute" ;
+  hitl:actor pm:role-B ;
+  hitl:input "收件人与报告" ;
+  hitl:decision "approve|reject" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+# ============ ODRL 策略 =============
+pm:policy-A01 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-A ; odrl:action pm:A-01 ; odrl:target pm:Project ] .
+
+pm:policy-A02 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-A ; odrl:action pm:A-02 ; odrl:target pm:Project ] ;
+  odrl:prohibition [ odrl:assignee pm:role-B ; odrl:action pm:A-02 ; odrl:target pm:Project ] .
+
+pm:policy-A03 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-A ; odrl:action pm:A-03 ; odrl:target pm:Project ] ;
+  odrl:prohibition [ odrl:assignee pm:role-B ; odrl:action pm:A-03 ; odrl:target pm:Project ] ;
+  odrl:duty [ odrl:assignee pm:role-B ; odrl:action pm:issueAuthCode ; odrl:target pm:Project ] .
+
+pm:policy-A04 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-A ; odrl:action pm:A-04 ; odrl:target pm:Project ] ;
+  odrl:prohibition [ odrl:assignee pm:role-B ; odrl:action pm:A-04 ; odrl:target pm:Project ] .
+
+pm:policy-A05 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-C ; odrl:action pm:A-05 ; odrl:target pm:Project ] .
+
+pm:policy-A06 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-C ; odrl:action pm:A-06 ; odrl:target pm:Project ] .
+
+pm:policy-A07 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-C ; odrl:action pm:A-07 ; odrl:target pm:Project ] ;
+  odrl:prohibition [ odrl:assignee pm:role-A ; odrl:action pm:A-07 ; odrl:target pm:Project ] .
+
+pm:policy-A08 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-A ; odrl:action pm:A-08 ; odrl:target pm:Project ] .
+
+pm:policy-A09 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-A ; odrl:action pm:A-09 ; odrl:target pm:Project ] .
+
+pm:policy-A10 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-A ; odrl:action pm:A-10 ; odrl:target pm:Project ] ;
+  odrl:prohibition [ odrl:assignee pm:role-B ; odrl:action pm:A-10 ; odrl:target pm:Project ] .
+
+pm:policy-A11 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-C ; odrl:action pm:A-11 ; odrl:target pm:Project ] .
+
+pm:policy-A12 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-C ; odrl:action pm:A-12 ; odrl:target pm:Project ] .
+
+pm:policy-A13 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-C ; odrl:action pm:A-13 ; odrl:target pm:Project ] ;
+  odrl:prohibition [ odrl:assignee pm:role-A ; odrl:action pm:A-13 ; odrl:target pm:Project ] .
+
+pm:policy-A14 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-A ; odrl:action pm:A-14 ; odrl:target pm:Project ] ;
+  odrl:permission [ odrl:assignee pm:role-B ; odrl:action pm:A-14 ; odrl:target pm:Project ] ;
+  odrl:permission [ odrl:assignee pm:role-C ; odrl:action pm:A-14 ; odrl:target pm:Project ] .
+
+pm:policy-A15 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-B ; odrl:action pm:A-15 ; odrl:target pm:Project ] .
+
+pm:policy-A16 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-B ; odrl:action pm:A-16 ; odrl:target pm:Project ] .
+
+pm:policy-A17 a odrl:Set ;
+  odrl:permission [ odrl:assignee pm:role-B ; odrl:action pm:A-17 ; odrl:target pm:Project ] .
+
+# ============ HITL 参数声明 =============
+hitl:required a rdf:Property ; rdfs:label "required"@zh .
+hitl:point a rdf:Property ; rdfs:label "point"@zh .
+hitl:actor a rdf:Property ; rdfs:label "actor"@zh .
+hitl:input a rdf:Property ; rdfs:label "input"@zh .
+hitl:decision a rdf:Property ; rdfs:label "decision"@zh .
+hitl:timeout a rdf:Property ; rdfs:label "timeout"@zh .
+hitl:on_timeout a rdf:Property ; rdfs:label "on_timeout"@zh .
+hitl:on_reject a rdf:Property ; rdfs:label "on_reject"@zh .
+
+# 授权码签发（A-03 的 ODRL 义务动作，不是业务动作，不计入 17 个动作）
+pm:issueAuthCode a odrl:Action ; rdfs:label "签发一次性授权码"@zh .
