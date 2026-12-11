@@ -116,13 +116,17 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
     <div data-page-node-id="3L5vqD3p7petN2klu4OTTQ" class="ov-card c3">
       <h3 data-page-node-id="Jzrw2iMCGYXr8EAsQDzIHo" style="font-size:16px;font-weight:700"><span data-page-node-id="vKXuI4H3dzwoudWdF1tOx4" class="no">3</span>架构与价值</h3>
       <ul data-page-node-id="YYJPbJSaVc3ZLRR65CELGW">
-        <li data-page-node-id="uj3wF8CiYA8MRDEjdg0y9D" style="font-size:14px;font-weight:700">【优势融合】：采用本体 + 大模型融合方式，发挥各自优势互补构建操作本体融合架构：本体负责提供业务结构化语义上下文，并基于此构建规则约束读写工具；大模型负责基于语义进行识别理解、推理规划决策。</li>
-        <li data-page-node-id="FZZbRVWV8acvcRKADsMPpE" style="font-size:14px;font-weight:700;white-space:pre-wrap">【本体标准】：基于 W3C OWL标准本体语言（LLM辅助+Protégé工具）建模，通过认知本体论方法，构建事实、事理、行动三层模型，将业务对象、关系、规则、流程、能力、事件、接口等形式化为机器可理解、可推理的语义模型，从而支持LLM识别理解推理规划，支持读写引擎约束行动。
-，通过集中工具调用通道支持多源系统服务工具调用。</li>
-        <li data-page-node-id="lEYWj7YGZodJWA35JJvHtL" style="font-size:14px;font-weight:700;white-space:pre-wrap">【架构服务】：采用 MCP Server方式，融合任意Agent方式提供服务，对外暴露三个确定性能力引擎：
-1、语义供给引擎：通过Jena/GraphDB进行本体模型运行态部署，提供语义精准推理+模糊向量检索能力，支持LLM系统化识别理解、推理规划决策。
-2、实例查询引擎：通过Ontop支持虚拟化多源实例映射访问；
-LLM的识别理解、推理规划依据全部来源于Context_Discover工具返回的事实 / 事理 / 行动语义认知；如需获取实例数据通过实例查询 Instances_Query工具完成，如需执行动作通过执行控制 Action_Control工具完成。</li>
+        <li data-page-node-id="uj3wF8CiYA8MRDEjdg0y9D" style="font-size:14px;font-weight:700;white-space:pre-wrap">【优势融合】
+采用本体 + 大模型融合方式，发挥各自优势互补，构建操作本体融合架构。本体负责提供业务结构化语义上下文，并基于此构建规则约束读写工具；大模型负责基于语义进行识别理解、推理规划决策。</li>
+        <li data-page-node-id="FZZbRVWV8acvcRKADsMPpE" style="font-size:14px;font-weight:700;white-space:pre-wrap">【本体标准】
+基于 W3C OWL标准本体语言（LLM辅助+Protégé工具）建模，通过认知本体论方法，构建事实、事理、行动三层模型，将业务对象、关系、规则、流程、能力、事件、接口等形式化为机器可理解、可推理的语义模型，从而支持LLM识别理解推理规划，支持读写引擎约束行动。
+</li>
+        <li data-page-node-id="lEYWj7YGZodJWA35JJvHtL" style="font-size:14px;font-weight:700;white-space:pre-wrap">【架构服务】
+采用 MCP Server方式，对外暴露三个能力引擎，融合任意Agent提供服务，由Agent按需使用：
+T1：语义供给引擎：通过Jena/GraphDB本体运行部署方式，提供意图语义精准推理+模糊向量检索能力，支持LLM系统化识别理解、推理规划决策。
+T2：实例查询引擎：通过本体定义+Ontop+R2RML方式，提供虚拟化多源数据实例映射访问能力，支持基于本体的访问权限、规则检查和留痕溯源。
+T3：执行控制引擎：通过本体定义+统一行动执行通道方式，提供多源业务系统工具统一管理和执行能力，支持基于本体的访问权限、规则检查和留痕溯源。
+</li>
       </ul>
     </div>
   </div>
