@@ -29,10 +29,11 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 .ov-card .no{font-size:10px;font-weight:600;border-radius:5px;padding:1px 6px;background:var(--host);color:var(--hostt)}
 .ov-card.c2 .no{background:var(--run);color:var(--runt)}
 .ov-card.c3 .no{background:var(--src);color:var(--srct)}
-.ov-card p{font-size:11.5px;margin:0;color:var(--ink)}
+.ov-card p{font-size:13px;margin:0;color:var(--ink);line-height:1.75}
 .ov-card ul{margin:3px 0 0;padding:0;list-style:none}
-.ov-card li{font-size:11.5px;position:relative;padding-left:15px;margin:4px 0;color:var(--ink)}
+.ov-card li{font-size:13px;position:relative;padding-left:17px;margin:7px 0;line-height:1.8;color:var(--ink)}
 .ov-card li::before{content:"▸";position:absolute;left:1px;color:var(--srcb);font-size:10px}
+.ov-card.c3 li::first-line{font-size:14px;font-weight:700;color:var(--srct)}
 .ov-card kbd{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;background:#f1f5f9;border-radius:3px;padding:0 4px;color:var(--runt)}
 .band{border-radius:12px;padding:12px 14px;border:1px solid;font-size:12px;line-height:1.65}
 .host{background:var(--host);border-color:var(--hostb);color:var(--hostt)}
@@ -103,32 +104,33 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 <div data-page-node-id="aSsoiH17jB1AworgcjiSZt" class="wrap" style="box-sizing:border-box;max-width:1080px;margin:0 auto">
 <h1 data-page-node-id="RqDIU6ArQIxaEC3LJGGk81" style="box-sizing:border-box;font-size:24px;font-weight:600;margin:0 0 6px">操作本体 · 融合技术方案</h1>
 <div data-page-node-id="pIRqvU0sB3PT5wCLxwV2mG" class="ov">
-  <div data-page-node-id="99KzNpZTDYekKoaz5yYDG0" class="ov-h" style="font-size:20px">一、项目概述：</div>
+  <div data-page-node-id="99KzNpZTDYekKoaz5yYDG0" class="ov-h" style="font-size:22px;font-weight:700">一、项目概述：</div>
   <div data-page-node-id="9ccxDVUOBr2CE0dvcYV2Lv" class="ov-grid">
     <div data-page-node-id="PLEQ5oQlY1GSrCQEyTh7uR" class="ov-card">
-      <h3 data-page-node-id="CypiiRUTzr0oC7FrdpXKCc" style="font-size:16px"><span data-page-node-id="pMKWoHZFGWopcKWKxyOxEj" class="no">1</span>问题</h3>
-      <p data-page-node-id="MZqIWoCWea5oW2JFYwgn0C" style="font-size:14px;font-weight:700">目前 Agent 项目生产使用过程中，存在准确性差、鲁棒性差、不可解释、不易控制等问题，且业务应用往往停留在单点工具试点层面，难以走向体系化业务赋能。究其根本原因，主要是由于缺乏系统化结构化的语义上下文、及基于此的硬规则约束管控手段。</p>
+      <h3 data-page-node-id="CypiiRUTzr0oC7FrdpXKCc" style="font-size:18px;font-weight:700"><span data-page-node-id="pMKWoHZFGWopcKWKxyOxEj" class="no">1</span>问题</h3>
+      <p data-page-node-id="MZqIWoCWea5oW2JFYwgn0C" style="font-weight:700">目前 Agent 项目生产使用过程中，存在准确性差、鲁棒性差、不可解释、不易控制等问题，且业务应用往往停留在单点工具试点层面，难以走向体系化业务赋能。究其根本原因，主要是由于缺乏系统化结构化的语义上下文、及基于此的硬规则约束管控手段。</p>
     </div>
     <div data-page-node-id="NNj0bWz5EdRpLPF8NHwBRb" class="ov-card c2">
-      <h3 data-page-node-id="sDVBroqlEOoBmDV7cx0s0n" style="font-size:16px"><span data-page-node-id="6mcv98gzRHcpqEGIZWU9zO" class="no">2</span>思路</h3>
-      <p data-page-node-id="ESGBe9JK0FSqhR1qxj0iaP" style="font-size:14px;font-weight:700">LLM的本质是基于上下文语义驱动的统计函数，其输出调用工具行动便是Agent。所以目前条件下，解决问题思路在于上下文和行动，通过构建人机皆可理解、可推理的系统化语义模型支撑上下文，并基于此构建因果规则的、可溯源审计的读写引擎约束行动。</p>
+      <h3 data-page-node-id="sDVBroqlEOoBmDV7cx0s0n" style="font-size:18px;font-weight:700"><span data-page-node-id="6mcv98gzRHcpqEGIZWU9zO" class="no">2</span>思路</h3>
+      <p data-page-node-id="ESGBe9JK0FSqhR1qxj0iaP" style="font-weight:700">LLM的本质是基于上下文语义驱动的统计函数，其输出调用工具行动便是Agent。所以目前条件下，解决问题思路在于上下文和行动，通过构建人机皆可理解、可推理的系统化语义模型支撑上下文，并基于此构建因果规则的、可溯源审计的读写引擎约束行动。</p>
     </div>
     <div data-page-node-id="3L5vqD3p7petN2klu4OTTQ" class="ov-card c3">
-      <h3 data-page-node-id="Jzrw2iMCGYXr8EAsQDzIHo" style="font-size:16px;font-weight:700"><span data-page-node-id="vKXuI4H3dzwoudWdF1tOx4" class="no">3</span>架构与价值</h3>
+      <h3 data-page-node-id="Jzrw2iMCGYXr8EAsQDzIHo" style="font-size:18px;font-weight:700"><span data-page-node-id="vKXuI4H3dzwoudWdF1tOx4" class="no">3</span>架构与价值</h3>
       <ul data-page-node-id="YYJPbJSaVc3ZLRR65CELGW">
-        <li data-page-node-id="uj3wF8CiYA8MRDEjdg0y9D" style="font-size:14px;font-weight:700;white-space:pre-wrap">【优势融合】
+        <li data-page-node-id="uj3wF8CiYA8MRDEjdg0y9D" style="font-weight:700;white-space:pre-wrap">【优势融合】
 采用本体 + 大模型融合方式，发挥各自优势互补，构建操作本体融合架构。本体负责提供业务结构化语义上下文，并基于此构建规则约束读写工具；大模型负责基于语义进行识别理解、推理规划决策。
  </li>
-        <li data-page-node-id="FZZbRVWV8acvcRKADsMPpE" style="font-size:14px;font-weight:700;white-space:pre-wrap">【本体标准】
+        <li data-page-node-id="FZZbRVWV8acvcRKADsMPpE" style="font-weight:700;white-space:pre-wrap">【本体标准】
 基于 W3C OWL标准本体语言（LLM辅助+Protégé工具）建模，通过认知本体论方法，构建事实、事理、行动三层模型，将业务对象、关系、规则、流程、能力、事件、接口等形式化为机器可理解、可推理的语义模型，从而支持LLM识别理解推理规划，支持读写引擎约束行动。
  </li>
-        <li data-page-node-id="lEYWj7YGZodJWA35JJvHtL" style="font-size:14px;font-weight:700;white-space:pre-wrap">【服务架构】
+        <li data-page-node-id="lEYWj7YGZodJWA35JJvHtL" style="font-weight:700;white-space:pre-wrap">【服务架构】
 采用 MCP Server方式，对外暴露三个能力引擎，融合任意Agent提供服务，由Agent按需使用：
 T1：语义供给引擎：通过Jena/GraphDB本体运行部署方式，提供意图语义精准推理+模糊向量检索能力，支持LLM系统化识别理解、流程规划、推理决策。
 T2：实例查询引擎：通过本体定义+Ontop+R2RML方式，提供虚拟化多源数据实例映射访问能力，支持基于本体的访问权限、规则检查和留痕溯源。
 T3：执行控制引擎：通过本体定义+统一行动执行通道方式，提供多源业务系统工具统一管理和执行能力，支持基于本体的访问权限、规则检查和留痕溯源。
+ 
 </li>
-        <li data-page-node-id="Vz9KpQr3TnLm7XdW2YbHs4" style="font-size:14px;font-weight:700;white-space:pre-wrap">【方案价值】
+        <li data-page-node-id="Vz9KpQr3TnLm7XdW2YbHs4" style="font-weight:700;white-space:pre-wrap">【方案价值】
 1、系统化提准降幻：
 以系统化高质量可推理的本体，作为LLM识别理解与推理规划的唯一依据，替代碎片化的Prompt/Skill/Tool元语等上下文，贯通割裂业务流程，治理业务语义标准，增强适应复杂业务场景、减少模型臆造，提高查询分析与驱动执行的准确性、鲁棒性。
 
