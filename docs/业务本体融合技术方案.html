@@ -98,6 +98,11 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 .tech .flow span{border:1px solid var(--runb);border-radius:6px;padding:5px 9px;background:#fff;color:var(--runt)}
 .tech .flow i{color:var(--muted);font-style:normal}
 
+
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;white-space:nowrap;font-weight:500}
+.t-fact{background:#e8f0f9;color:#185FA5}
+.t-reason{background:#e6f5ef;color:#0F6E56}
+.t-act{background:#fdf3e6;color:#854F0B}
 </style>
 </head>
 <body data-page-node-id="BS1gzWA4TKmHqqMzNFiPrG" pingfang="" sc","microsoft="" yahei","segoe="" ui",sans-serif;-webkit-font-smoothing:antialiased"="" style="box-sizing:border-box;margin:0;padding:26px 20px 36px;background:#fff;color:#1f2937;font-family:;-webkit-font-smoothing:antialiased">
@@ -300,10 +305,63 @@ T3：执行控制引擎工具：通过本体定义+统一行动执行通道方�
 </div>
 
 <div data-page-node-id="NTdXQpcuwBDjP0Ju9TMCUQ" class="tech">
-<h2 data-page-node-id="W1apr6qYzAvhQECA5uVJxg" style="font-size:24px">四、三个规则引擎设计：</h2>
-<p data-page-node-id="eUtT12QyM6bg0jnrrPyNDF" class="lead2" style="font-weight:700;color:#C55A11"><b data-page-node-id="XVxDSLnE2tLzIwbGPGQzYb" style="color:#2F5496;font-size:14px">三个工具是同一份本体的三种场景投影"定义—解释"通道，其目的是为了支持连接 LLM（它擅长语义理解），及做确定性执行边界的校验与约束。本文的<b data-page-node-id="ih1ZnjDqfDjVldYUIEmBk9">工具</b>指这三个 MCP 工具；<b data-page-node-id="M5S0HJqQPK4IwE4Avf5SGA">接口</b>指业务系统提供的 HTTP 服务，是工具的写落点，不含任何判定。</b></p>
+<h2 style="font-size:24px">四、业务建模方案：</h2>
+<p class="lead2" style="font-weight:700;color:#C55A11"><b style="color:#2F5496;font-size:14px">业务建模是三个引擎工具的共同基础：先判别业务需求归属哪一层，再据三层模型构建 ttl 本体定义，最后导入 GraphDB 形成稳定的运行态承载结构。换业务只换 ttl 与映射源，三个工具不改一行。</b></p>
 
-<h3 data-page-node-id="EhTbacZ0FOwQLj5aHxyvCN" style="font-size:18px">1-业务本体模型 ttl 定义结构（LLM辅助+Protégé工具构建）</h3>
+<h3 style="font-size:18px">1-业务需求判别映射分析</h3>
+<p class="small">业务知识按事实 / 事理 / 行动三层归类：任何需求先用判别问法定位归属层，再落到对应的建模构件。本节整合《项目管理本体建模方案》的三层判别法与需求到三层的映射两节。</p>
+
+<h4 style="font-size:16px">三层判别法</h4>
+<table data-page-node-id="ImsrmNgzY7x481oU5GOZ0u">
+<tbody data-page-node-id="VR5l3JWt5LjmFZlGiCnKGl">
+<tr data-page-node-id="Xo4vNz1CWZYaobsHQ8GtlW"><th style="width:12%" data-page-node-id="JyjDJ7dTpZOUH3uXMBL5vY">层</th><th style="width:26%" data-page-node-id="RiD4PkOlHg1AnaqqogSBx8">一句话定义</th><th style="width:29%" data-page-node-id="p7Kwjtso1QqPYtTXc45hQA">判别问法</th><th style="width:33%" data-page-node-id="zPIkrT1Dc1AlhpZkA1wiKF">删掉它会怎样</th></tr>
+<tr data-page-node-id="kr51uuCy0A6Qf2R0NCDDxW"><td data-page-node-id="9SGr0SqGNkCwpgRGvNFFA3"><span class="tag t-fact" data-page-node-id="UWP3M8n6gz1Nw206cevBd5">事实</span></td><td data-page-node-id="OYmFmqfh9JddhaoQ3Xf7YM">业务里有什么、怎么连、记什么字段</td><td data-page-node-id="4c3jsLCW6k6y1bOxvP6QN5">去掉它，这个业务对象还成立吗？</td><td data-page-node-id="xqtZBx0XXh7gd7vzapnPUm">对象不存在——连数据都没地方放</td></tr>
+<tr data-page-node-id="CuTYIHIdSCbVs8FflX1OOx"><td data-page-node-id="Zl53UNQalfUN1CNZDxh50v"><span class="tag t-reason" data-page-node-id="OBSevUhWJFHjdCiw1ozpaB">事理</span></td><td data-page-node-id="fYB1QPAUnUCiyoVzxAKK31">什么算对：取值、迁移、约束、叫法</td><td data-page-node-id="A2ksfGhxlRoDTA9DbSY1Ip">去掉它，系统还能存，但会不会存错？</td><td data-page-node-id="XcrVCsurAbAgpx6Wj5tx6G">数据能写进去，但写错也没人拦</td></tr>
+<tr data-page-node-id="m87oaNlhnFPSXzm8twkkwy"><td data-page-node-id="fdI6UxlkInCh8vsVkNbVc3"><span class="tag t-act" data-page-node-id="FAUHSi0XDn695yw3MLtZ4W">行动</span></td><td data-page-node-id="ghgs8GYpSxlYIo9ytfswEO">谁能做、凭什么做、做什么、怎么留痕</td><td data-page-node-id="ry2P1Ruguyj3RhUxDyx0pr">去掉它，是不是谁都能任意改？</td><td data-page-node-id="OC02F0Y761gBE1uIpnU9nq">数据正确性与责任都失去依托</td></tr>
+</tbody>
+</table>
+
+<h4 style="font-size:16px">业务需求到三层的映射（示意）</h4>
+<figure style="margin:12px 0 18px;width:100%">
+<svg viewBox="0 0 1000 366" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;background:#fff">
+<g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<text x="30" y="26" font-size="14" font-weight="600" fill="#1f2328">三层判别与需求映射示意</text>
+<text x="30" y="46" font-size="11" fill="#64748b">业务问题先判别归属层，再落到对应建模构件（规模细节从略）</text>
+<rect x="30" y="62" width="940" height="82" rx="8" fill="#e6f1fb" stroke="#185FA5" stroke-width="0.8"/>
+<rect x="30" y="62" width="5" height="82" rx="2" fill="#185FA5"/>
+<text x="52" y="90" font-size="14" font-weight="600" fill="#042C53">事实 · 业务里有什么</text>
+<text x="52" y="112" font-size="12" fill="#0C447C">判别：去掉它，业务对象还成立吗？</text>
+<text x="470" y="112" font-size="12" fill="#0C447C">落脚：类 / 属性 / 标识规则</text>
+<text x="52" y="132" font-size="11" fill="#57606a">映射：四对象、四组阶段信息同构、账与流水分离、凭证可打开</text>
+<rect x="30" y="156" width="940" height="82" rx="8" fill="#e6f5ef" stroke="#0F6E56" stroke-width="0.8"/>
+<rect x="30" y="156" width="5" height="82" rx="2" fill="#0F6E56"/>
+<text x="52" y="184" font-size="14" font-weight="600" fill="#04342C">事理 · 什么算对</text>
+<text x="52" y="206" font-size="12" fill="#0F6E56">判别：去掉它，系统能存但会不会存错？</text>
+<text x="470" y="206" font-size="12" fill="#0F6E56">落脚：取值 / 迁移 / SHACL 形状 / SKOS 术语</text>
+<text x="52" y="226" font-size="11" fill="#57606a">映射：状态取值、迁移、金额日期凭证规则、术语别名</text>
+<rect x="30" y="250" width="940" height="82" rx="8" fill="#fdf3e6" stroke="#854F0B" stroke-width="0.8"/>
+<rect x="30" y="250" width="5" height="82" rx="2" fill="#854F0B"/>
+<text x="52" y="278" font-size="14" font-weight="600" fill="#633806">行动 · 谁能做、凭什么</text>
+<text x="52" y="300" font-size="12" fill="#854F0B">判别：去掉它，是不是谁都能任意改？</text>
+<text x="470" y="300" font-size="12" fill="#854F0B">落脚：ODRL 策略 / 动作契约 / HITL 参数</text>
+<text x="52" y="320" font-size="11" fill="#57606a">映射：角色、授权码、动作、按需报告、删除留痕</text>
+<text x="30" y="352" font-size="11" fill="#57606a">层间接口：行动→事实（odrl:target） · 行动→事理（guardedBy / triggersTransition） · 事理→事实（sh:targetClass）</text>
+</g>
+</svg>
+<figcaption style="text-align:center;font-size:11px;color:var(--muted);margin-top:6px">图 2　三层判别与需求映射示意：先判别归属层，再落到建模构件（规模细节从略）。</figcaption>
+</figure>
+
+<table data-page-node-id="u09ouOOrfG6kMB8ELgjaUW">
+<tbody data-page-node-id="0fW4MNGaOj9jjLH5FB1lDA">
+<tr data-page-node-id="kaLfPAxTuslodIwzrMHDXe"><th style="width:30%" data-page-node-id="8f8glPsVTIBMtuxVjjV9Ps">业务需求</th><th style="width:14%" data-page-node-id="9fmkuaIeiEGmgA3LeZGJrp">归属层</th><th style="width:56%" data-page-node-id="Y80wGHePc3DHqK9ZrOKH5D">建模落脚点</th></tr>
+<tr data-page-node-id="Gb4vQKR8lxfQ4FKjR8vYxP"><td data-page-node-id="OG9w4aBxGaEVqf9jHTfw5V">四对象（三数据对象 + 动作）、四组阶段信息同构、账与流水分离、凭证可打开</td><td data-page-node-id="UoYZl8nJn55E6tXIre7mlg"><span class="tag t-fact" data-page-node-id="9U2GEysgtTfyjUOe8W0vwr">事实</span></td><td data-page-node-id="R5gv5Dei2JIIhUuW87Wb1A">类、数据属性（四组前缀区分）；标识规则；凭证三要素写成字段</td></tr>
+<tr data-page-node-id="REvwVZBnAVjhRejr8GlYeS"><td data-page-node-id="DwKzRe89G8TLV12NWYnRsF">五组状态取值、8 条迁移、金额日期凭证比例规则、术语别名</td><td data-page-node-id="Lq7mklPJBX9KjJZIXId795"><span class="tag t-reason" data-page-node-id="K2S0zo8ZycK9HtYl6IaKIM">事理</span></td><td data-page-node-id="RZ95TIZS66Zs3SCJZIT7D0">取值个体、迁移表、SHACL 形状、SKOS 概念</td></tr>
+<tr data-page-node-id="wBpgld5Fbt2XsU7oT9dhFQ"><td data-page-node-id="mKOeqPeF6quEwYIvN2lAH5">四角色、授权码、17 动作、按需报告、删除留痕</td><td data-page-node-id="Hq9vB55ZmkDfACHGAfuoqM"><span class="tag t-act" data-page-node-id="7yeuS6OKUCGiTBCzk96hk4">行动</span></td><td data-page-node-id="fBwRtLwDpmwqjb86QZcJV1">ODRL 策略、动作契约、HITL 参数</td></tr>
+<tr data-page-node-id="n6TxRfvhDNZMj1njwv9KoP"><td data-page-node-id="4GKAgpuy4IHRl95tEJHKvx">不判定「收完没有」、不生成派生项、不用规则推理、不做跨源查询</td><td data-page-node-id="5cWU06Wq08ZuWn1eGSHeWB">—（显式排除）</td><td data-page-node-id="EFKUxYnlnFvi9ER3olGHIj">不建对应类、字段和规则；排除依据写入文档，避免被当作遗漏</td></tr>
+</tbody>
+</table>
+
+<h3 data-page-node-id="EhTbacZ0FOwQLj5aHxyvCN" style="font-size:18px">2-业务本体模型 ttl 定义结构（LLM辅助+Protégé工具构建）</h3>
 <p data-page-node-id="ki7hinoqsaB6igvHn6QnyZ">一份 <code data-page-node-id="iqzt4tISWp9UUcIXCBFizG" data-pnid-children="GZTYZV4AAsze7GioT61Qmf">pmg-ontology-layered.ttl</code>，不用 <code data-page-node-id="I0Yzg0vUMT5qh041p6Moot" data-pnid-children="M0cM43iYpzf0Q7Ivtrbojt">owl:imports</code>，Protégé 原生可打开。按「事实 / 事理 / 行动」三层组织，六类语义规范各归其位：</p>
 <table data-page-node-id="4OdeP3D6B7L9wbFCyDdmFJ">
 <thead data-page-node-id="ZebS2E3Thr3N2GTTY8f1Pr"><tr data-page-node-id="JRG7deAHqiigRnCVX88gN2"><th data-page-node-id="yjQ5ZEvPLwRMK0bCt511aj" style="width:9%">层</th><th data-page-node-id="0tVa412TKxKXMITGuwfxN2" style="width:20%">语义规范</th><th data-page-node-id="UPCnYF3bE8Zd6iL6C07wuJ" style="width:15%">构件</th><th data-page-node-id="NXvOdaeNpr3AiDHsgklFKF">在 ttl 里怎么定义</th></tr></thead>
@@ -318,7 +376,7 @@ T3：执行控制引擎工具：通过本体定义+统一行动执行通道方�
 </table>
 <p data-page-node-id="Ey5pWDw7r5mK1IYwbx0M5d"><b data-page-node-id="CcjCSCLPWZV2vagHZSp7rc">层间接口</b>：<code data-page-node-id="xjA6wPWn9dTyVhnHI5oH8m" data-pnid-children="6uv7V9vxiBwDnn2y0dfdoi">:appliesTo</code> / <code data-page-node-id="WAKb8nQ91UgjhP5Lkli47k" data-pnid-children="rNVXFkQVG7PUMwAUW6VcsQ">odrl:target</code>（行动→事实）、<code data-page-node-id="fUFAs1FX9a8B1eH3h1jErv" data-pnid-children="HEmmehwpdAGEHYiait7Uzv">:guardedBy</code> / <code data-page-node-id="nHo9B7dWIokVEWekmEDewn" data-pnid-children="NlGE6HjERcUp8GLlZaEFmj">:triggersTransition</code> / <code data-page-node-id="xVz9CIFpRNzRUqaRvd3zJp" data-pnid-children="LbnHvtPPjhBWTqDfMuvfSH">:hasPolicy</code>（行动→事理）、<code data-page-node-id="zbOlAYWfGA5AxkLu3Bg5TF" data-pnid-children="H0zk35HsXajSvPE4bBhxN3">sh:targetClass</code> / <code data-page-node-id="ssUJF6lZ9ETbkOchoTG3Bg" data-pnid-children="OABNafynEQ2DQab7PApHc6">sh:path</code>（事理→事实），另加三条面向执行：<code data-page-node-id="Fx1kuVFieaSv3W9UjXzRZ9" data-pnid-children="o6hErzNzU0b3JPzgb0dAXY">:hasParameter</code>（生成入参 schema）、<code data-page-node-id="6F83OLAGwQN2IXsc6hLXZS" data-pnid-children="pxJ4JX706gCYyr0kP9dItN">:idempotencyKey</code>（生成幂等键）、<code data-page-node-id="ikigOik9xlwnFYhyHygmkE" data-pnid-children="6s7zrrz86nKnwj12QXqZZM">:operationId</code> / <code data-page-node-id="bZASBKlP1Krsmv7z8E6VJx" data-pnid-children="uJvsDXS4TXliEVlyG7Wpfu">:pathTemplate</code>（绑定接口）。上列接口对应工具要读的各类资产，缺一条，对应那道检查就空转。22 个形状均带 <code data-page-node-id="4EyEYity5ZIU3RSJ34NVpx" data-pnid-children="HNf8Wco6YpAcNkeAFcLIAV">sh:targetClass</code>、约束体与 <code data-page-node-id="QTSle5Cxfrm9wGKCGf4qiw" data-pnid-children="HnFqzE3UOnjQqUaZhUwS6G">sh:message</code>：工具按 target 取 focus node、失败回传 message，拒绝理由因此只在 ttl 里维护。HITL 八参数直接作为动作属性读出，不新增跨层谓词。</p>
 
-<h3 data-page-node-id="8rhKYrYaX9dz1aAbMormoC" style="font-size:18px">2-本体定义库结构（ttl 导入 GraphDB 后的承载结构）</h3>
+<h3 data-page-node-id="8rhKYrYaX9dz1aAbMormoC" style="font-size:18px">3-GraphDB 运行态承载结构（ttl 导入后的承载视图）</h3>
 <p data-page-node-id="gBt7RP2WHEHjHTD2lyMFpy">导入是一次性的、可重复的动作：读一份 ttl，全量导入 GraphDB——RDF 三元组 + 装载期规则物化 + 向量索引 + 命名图分区。换业务时只需换 ttl 与映射源，重跑导入，库内结构约定不变。</p>
 <table data-page-node-id="s8E0cXGj65CdslxMiNxKst">
 <thead data-page-node-id="OP4Lg9VEE3MnNwdPEwoHAC"><tr data-page-node-id="IunekfsZz3wYmCVz1CMlJN"><th data-page-node-id="QCgFvTTwHqhF5776BEVfdN" style="width:20%">承载视图（均在 GraphDB）</th><th data-page-node-id="WyJ6lylTg3KBXo7TQZlCgV" style="width:12%">投影</th><th data-page-node-id="BdHkFp7CEGDmkauHWSJiWg" style="width:14%">服务工具</th><th data-page-node-id="mbWOYZLT6OstCDtOa9A3Gb">承载 ttl 里的什么</th></tr></thead>
@@ -340,8 +398,22 @@ T3：执行控制引擎工具：通过本体定义+统一行动执行通道方�
 </tbody>
 </table>
 <div data-page-node-id="Qa7CIb0joApjUXMo02etDy" class="tn warn"><b data-page-node-id="zmBjS8cZmAhTOLKwqs8YmY">一致性闸门：</b>服务启动时校验 <code data-page-node-id="hhunsej7PkTy7SeJParHFt" data-pnid-children="25mYQnKwcz6cRFMMHS3v7G">manifest</code> 里 source_hash、全库 hash 是否匹配，不一致即 fail-closed。ttl 改了、运行库没更新，是这类架构最典型的静默失效，必须在启动闸门拦住。<b data-page-node-id="UOMpYnU81999vHGCJbb3qr">运行库 ≠ 业务库</b>：这里只存定义，不存任何业务数据。</div>
+</div>
 
-<h3 data-page-node-id="GTibEomNMDzt0kRwnEBEZj" style="font-size:18px">3-三个工具逐个说明（语义供给引擎 / 实例查询引擎 / 执行控制引擎）</h3>
+<div class="tech">
+<h2 style="font-size:24px">五、三个引擎工具设计：</h2>
+<p data-page-node-id="eUtT12QyM6bg0jnrrPyNDF" class="lead2" style="font-weight:700;color:#C55A11"><b data-page-node-id="XVxDSLnE2tLzIwbGPGQzYb" style="color:#2F5496;font-size:14px">三个工具是同一份本体的三种场景投影"定义—解释"通道，其目的是为了支持连接 LLM（它擅长语义理解），及做确定性执行边界的校验与约束。本文的<b data-page-node-id="ih1ZnjDqfDjVldYUIEmBk9">工具</b>指这三个 MCP 工具；<b data-page-node-id="M5S0HJqQPK4IwE4Avf5SGA">接口</b>指业务系统提供的 HTTP 服务，是工具的写落点，不含任何判定。</b></p>
+
+<h3 data-page-node-id="siavqJ2G9FIvVzPAZ8MAfr" style="font-size:18px">1-标准化通用化的三个支点</h3>
+<ol data-page-node-id="jYveoK8Bb0reTCpo2RuZiQ">
+<li data-page-node-id="Uniovsw4HY4LxNcvukKkfy"><b data-page-node-id="j3L02ymvgwU6PNtzy8MPLJ">定义库结构固定</b>：GraphDB 的模式与查询模板一旦定义，永不随业务改。换业务只换 ttl 和映射源，重跑导入生成定义库，三个工具一行代码不改——这是"通用"的技术保证。</li>
+<li data-page-node-id="FpRocZLomOzkpmzQGuvoFr"><b data-page-node-id="1mSbijJ6pdhA0sc00aghU8">本体即唯一权威源</b>：规则改一处（如作废时机），重跑导入后 T3 行为立刻变；形状与策略改动重导入后，T3 的校验与裁定随之改变——ttl 仍是单一权威源。不存在"代码里还有一份规则"的漂移。</li>
+<li data-page-node-id="DkMKdbRQ5E8Eg7W1XUQkrV"><b data-page-node-id="SAeOtjQAaCsAX0PvBHag1L">版本 + 一致性闸门</b>：<code data-page-node-id="f5EfHIBi3KetbUVewIxXyo" data-pnid-children="VBfKXHR8tD1PGkqgQSZsiq">manifest</code> 记 version + source_hash + 全库 hash；启动校验、不一致 fail-closed。</li>
+</ol>
+<div data-page-node-id="rvN1xixSqAeSYu53aBRzw4" class="tn ok"><b data-page-node-id="3Pju8Kr8blRLGO5BuQ8jme">通用性验收判据：</b>换一个业务 ttl 与映射源，只重新导入 GraphDB 定义库、发布新版本，三个工具的程序不改一行即可工作。满足此条，即证明"标准化、通用化执行"成立。本项目 ttl 已满足该判据的三个前提：动作前置全部落为 SHACL、参数清单与幂等模板齐备、物理列名齐备。反过来说，判定条件若写成自造谓词，工具就必须新增解释器，此条即刻失效——这是建模期最容易踩的一条。</div>
+</div>
+
+<h3 data-page-node-id="GTibEomNMDzt0kRwnEBEZj" style="font-size:18px">2-三个引擎工具逐个说明（语义供给引擎 / 实例查询引擎 / 执行控制引擎）</h3>
 
 <h4 data-page-node-id="BkGYA7ALB4mgpPcQMOPafI" style="font-size:16px">T1语义供给引擎 · Context_Discover(intent) → 三层语义上下文（事实 / 事理 / 行动）支持Agent理解和推理</h4>
 <table data-page-node-id="XKMz3IrtJuvmauiQvuWz4c">
@@ -383,15 +455,6 @@ T3：执行控制引擎工具：通过本体定义+统一行动执行通道方�
 
 <div data-page-node-id="QYc3kiw3AsND1G825JFpRn" class="note ok">
 <b data-page-node-id="YlRCVmyON6HzLBdilZ9s9C">工具 3 不是纯转发。</b>权限裁定、形状校验（业务规则 + 动作前置）、迁移比对、HITL 凭据校验、幂等命中都在这里完成，任一步不过即 fail-closed，只有全过才转发接口。接口侧不再重复判定——一份规则只有一个执行点，改口径只改 ttl 并重导入。
-</div>
-
-<h3 data-page-node-id="siavqJ2G9FIvVzPAZ8MAfr" style="font-size:18px">4-标准化通用化的三个支点</h3>
-<ol data-page-node-id="jYveoK8Bb0reTCpo2RuZiQ">
-<li data-page-node-id="Uniovsw4HY4LxNcvukKkfy"><b data-page-node-id="j3L02ymvgwU6PNtzy8MPLJ">定义库结构固定</b>：GraphDB 的模式与查询模板一旦定义，永不随业务改。换业务只换 ttl 和映射源，重跑导入生成定义库，三个工具一行代码不改——这是"通用"的技术保证。</li>
-<li data-page-node-id="FpRocZLomOzkpmzQGuvoFr"><b data-page-node-id="1mSbijJ6pdhA0sc00aghU8">本体即唯一权威源</b>：规则改一处（如作废时机），重跑导入后 T3 行为立刻变；形状与策略改动重导入后，T3 的校验与裁定随之改变——ttl 仍是单一权威源。不存在"代码里还有一份规则"的漂移。</li>
-<li data-page-node-id="DkMKdbRQ5E8Eg7W1XUQkrV"><b data-page-node-id="SAeOtjQAaCsAX0PvBHag1L">版本 + 一致性闸门</b>：<code data-page-node-id="f5EfHIBi3KetbUVewIxXyo" data-pnid-children="VBfKXHR8tD1PGkqgQSZsiq">manifest</code> 记 version + source_hash + 全库 hash；启动校验、不一致 fail-closed。</li>
-</ol>
-<div data-page-node-id="rvN1xixSqAeSYu53aBRzw4" class="tn ok"><b data-page-node-id="3Pju8Kr8blRLGO5BuQ8jme">通用性验收判据：</b>换一个业务 ttl 与映射源，只重新导入 GraphDB 定义库、发布新版本，三个工具的程序不改一行即可工作。满足此条，即证明"标准化、通用化执行"成立。本项目 ttl 已满足该判据的三个前提：动作前置全部落为 SHACL、参数清单与幂等模板齐备、物理列名齐备。反过来说，判定条件若写成自造谓词，工具就必须新增解释器，此条即刻失效——这是建模期最容易踩的一条。</div>
 </div>
 </div>
 </body></html>
