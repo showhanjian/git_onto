@@ -305,58 +305,58 @@ T3：执行控制引擎工具：通过本体定义+统一行动执行通道方�
 </div>
 
 <div data-page-node-id="NTdXQpcuwBDjP0Ju9TMCUQ" class="tech">
-<h2 style="font-size:24px">四、业务建模方案：</h2>
-<p class="lead2" style="font-weight:700;color:#C55A11"><b style="color:#2F5496;font-size:14px">业务建模是三个引擎工具的共同基础：先判别业务需求归属哪一层，再据三层模型构建 ttl 本体定义，最后导入 GraphDB 形成稳定的运行态承载结构。换业务只换 ttl 与映射源，三个工具不改一行。</b></p>
+<h2 data-page-node-id="b4WugxZXVfSO2GgaS4CEKw" style="font-size:24px">四、业务建模方案：</h2>
+<p data-page-node-id="nGA8n7tefeEGOmgCkPQdAr" class="lead2" style="font-weight:700;color:#C55A11"><b data-page-node-id="YNU3DfonQXGl07oeRpNBz9" style="color:#2F5496;font-size:14px">业务建模是三个引擎工具的共同基础：先判别业务需求归属哪一层，再据三层模型构建 ttl 本体定义，最后导入 GraphDB 形成稳定的运行态承载结构。换业务只换 ttl 与映射源，三个工具不改一行。</b></p>
 
-<h3 style="font-size:18px">1-业务需求判别映射分析</h3>
-<p class="small">业务知识按事实 / 事理 / 行动三层归类：任何需求先用判别问法定位归属层，再落到对应的建模构件。本节整合《项目管理本体建模方案》的三层判别法与需求到三层的映射两节。</p>
+<h3 data-page-node-id="FKP5wSQzJnWRBwwwweBzQ1" style="font-size:18px">1-业务需求判别映射分析</h3>
+<p data-page-node-id="kBAoxtDys6AtZq9ekvFfva" class="small">业务知识按事实 / 事理 / 行动三层归类：任何需求先用判别问法定位归属层，再落到对应的建模构件。本节整合《项目管理本体建模方案》的三层判别法与需求到三层的映射两节。</p>
 
-<h4 style="font-size:16px">三层判别法</h4>
+<h4 data-page-node-id="wEonADjq78L5Vhh8SDx14E" style="font-size:16px">三层判别法</h4>
 <table data-page-node-id="ImsrmNgzY7x481oU5GOZ0u">
 <tbody data-page-node-id="VR5l3JWt5LjmFZlGiCnKGl">
-<tr data-page-node-id="Xo4vNz1CWZYaobsHQ8GtlW"><th style="width:12%" data-page-node-id="JyjDJ7dTpZOUH3uXMBL5vY">层</th><th style="width:26%" data-page-node-id="RiD4PkOlHg1AnaqqogSBx8">一句话定义</th><th style="width:29%" data-page-node-id="p7Kwjtso1QqPYtTXc45hQA">判别问法</th><th style="width:33%" data-page-node-id="zPIkrT1Dc1AlhpZkA1wiKF">删掉它会怎样</th></tr>
-<tr data-page-node-id="kr51uuCy0A6Qf2R0NCDDxW"><td data-page-node-id="9SGr0SqGNkCwpgRGvNFFA3"><span class="tag t-fact" data-page-node-id="UWP3M8n6gz1Nw206cevBd5">事实</span></td><td data-page-node-id="OYmFmqfh9JddhaoQ3Xf7YM">业务里有什么、怎么连、记什么字段</td><td data-page-node-id="4c3jsLCW6k6y1bOxvP6QN5">去掉它，这个业务对象还成立吗？</td><td data-page-node-id="xqtZBx0XXh7gd7vzapnPUm">对象不存在——连数据都没地方放</td></tr>
-<tr data-page-node-id="CuTYIHIdSCbVs8FflX1OOx"><td data-page-node-id="Zl53UNQalfUN1CNZDxh50v"><span class="tag t-reason" data-page-node-id="OBSevUhWJFHjdCiw1ozpaB">事理</span></td><td data-page-node-id="fYB1QPAUnUCiyoVzxAKK31">什么算对：取值、迁移、约束、叫法</td><td data-page-node-id="A2ksfGhxlRoDTA9DbSY1Ip">去掉它，系统还能存，但会不会存错？</td><td data-page-node-id="XcrVCsurAbAgpx6Wj5tx6G">数据能写进去，但写错也没人拦</td></tr>
-<tr data-page-node-id="m87oaNlhnFPSXzm8twkkwy"><td data-page-node-id="fdI6UxlkInCh8vsVkNbVc3"><span class="tag t-act" data-page-node-id="FAUHSi0XDn695yw3MLtZ4W">行动</span></td><td data-page-node-id="ghgs8GYpSxlYIo9ytfswEO">谁能做、凭什么做、做什么、怎么留痕</td><td data-page-node-id="ry2P1Ruguyj3RhUxDyx0pr">去掉它，是不是谁都能任意改？</td><td data-page-node-id="OC02F0Y761gBE1uIpnU9nq">数据正确性与责任都失去依托</td></tr>
+<tr data-page-node-id="Xo4vNz1CWZYaobsHQ8GtlW"><th data-page-node-id="JyjDJ7dTpZOUH3uXMBL5vY" style="width:12%">层</th><th data-page-node-id="RiD4PkOlHg1AnaqqogSBx8" style="width:26%">一句话定义</th><th data-page-node-id="p7Kwjtso1QqPYtTXc45hQA" style="width:29%">判别问法</th><th data-page-node-id="zPIkrT1Dc1AlhpZkA1wiKF" style="width:33%">删掉它会怎样</th></tr>
+<tr data-page-node-id="kr51uuCy0A6Qf2R0NCDDxW"><td data-page-node-id="9SGr0SqGNkCwpgRGvNFFA3"><span data-page-node-id="UWP3M8n6gz1Nw206cevBd5" class="tag t-fact">事实</span></td><td data-page-node-id="OYmFmqfh9JddhaoQ3Xf7YM">业务里有什么、怎么连、记什么字段</td><td data-page-node-id="4c3jsLCW6k6y1bOxvP6QN5">去掉它，这个业务对象还成立吗？</td><td data-page-node-id="xqtZBx0XXh7gd7vzapnPUm">对象不存在——连数据都没地方放</td></tr>
+<tr data-page-node-id="CuTYIHIdSCbVs8FflX1OOx"><td data-page-node-id="Zl53UNQalfUN1CNZDxh50v"><span data-page-node-id="OBSevUhWJFHjdCiw1ozpaB" class="tag t-reason">事理</span></td><td data-page-node-id="fYB1QPAUnUCiyoVzxAKK31">什么算对：取值、迁移、约束、叫法</td><td data-page-node-id="A2ksfGhxlRoDTA9DbSY1Ip">去掉它，系统还能存，但会不会存错？</td><td data-page-node-id="XcrVCsurAbAgpx6Wj5tx6G">数据能写进去，但写错也没人拦</td></tr>
+<tr data-page-node-id="m87oaNlhnFPSXzm8twkkwy"><td data-page-node-id="fdI6UxlkInCh8vsVkNbVc3"><span data-page-node-id="FAUHSi0XDn695yw3MLtZ4W" class="tag t-act">行动</span></td><td data-page-node-id="ghgs8GYpSxlYIo9ytfswEO">谁能做、凭什么做、做什么、怎么留痕</td><td data-page-node-id="ry2P1Ruguyj3RhUxDyx0pr">去掉它，是不是谁都能任意改？</td><td data-page-node-id="OC02F0Y761gBE1uIpnU9nq">数据正确性与责任都失去依托</td></tr>
 </tbody>
 </table>
 
-<h4 style="font-size:16px">业务需求到三层的映射（示意）</h4>
-<figure style="margin:12px 0 18px;width:100%">
-<svg viewBox="0 0 1000 366" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;background:#fff">
-<g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
-<text x="30" y="26" font-size="14" font-weight="600" fill="#1f2328">三层判别与需求映射示意</text>
-<text x="30" y="46" font-size="11" fill="#64748b">业务问题先判别归属层，再落到对应建模构件（规模细节从略）</text>
-<rect x="30" y="62" width="940" height="82" rx="8" fill="#e6f1fb" stroke="#185FA5" stroke-width="0.8"/>
-<rect x="30" y="62" width="5" height="82" rx="2" fill="#185FA5"/>
-<text x="52" y="90" font-size="14" font-weight="600" fill="#042C53">事实 · 业务里有什么</text>
-<text x="52" y="112" font-size="12" fill="#0C447C">判别：去掉它，业务对象还成立吗？</text>
-<text x="470" y="112" font-size="12" fill="#0C447C">落脚：类 / 属性 / 标识规则</text>
-<text x="52" y="132" font-size="11" fill="#57606a">映射：四对象、四组阶段信息同构、账与流水分离、凭证可打开</text>
-<rect x="30" y="156" width="940" height="82" rx="8" fill="#e6f5ef" stroke="#0F6E56" stroke-width="0.8"/>
-<rect x="30" y="156" width="5" height="82" rx="2" fill="#0F6E56"/>
-<text x="52" y="184" font-size="14" font-weight="600" fill="#04342C">事理 · 什么算对</text>
-<text x="52" y="206" font-size="12" fill="#0F6E56">判别：去掉它，系统能存但会不会存错？</text>
-<text x="470" y="206" font-size="12" fill="#0F6E56">落脚：取值 / 迁移 / SHACL 形状 / SKOS 术语</text>
-<text x="52" y="226" font-size="11" fill="#57606a">映射：状态取值、迁移、金额日期凭证规则、术语别名</text>
-<rect x="30" y="250" width="940" height="82" rx="8" fill="#fdf3e6" stroke="#854F0B" stroke-width="0.8"/>
-<rect x="30" y="250" width="5" height="82" rx="2" fill="#854F0B"/>
-<text x="52" y="278" font-size="14" font-weight="600" fill="#633806">行动 · 谁能做、凭什么</text>
-<text x="52" y="300" font-size="12" fill="#854F0B">判别：去掉它，是不是谁都能任意改？</text>
-<text x="470" y="300" font-size="12" fill="#854F0B">落脚：ODRL 策略 / 动作契约 / HITL 参数</text>
-<text x="52" y="320" font-size="11" fill="#57606a">映射：角色、授权码、动作、按需报告、删除留痕</text>
-<text x="30" y="352" font-size="11" fill="#57606a">层间接口：行动→事实（odrl:target） · 行动→事理（guardedBy / triggersTransition） · 事理→事实（sh:targetClass）</text>
+
+<figure data-page-node-id="wCBvPEzp31m2JwWoAqreiL" style="margin:12px 0 18px;width:100%">
+<svg data-page-node-id="MNPZDfGG48URD6AmcUlG1R" viewBox="0 0 1000 366" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;background:#fff">
+<g data-page-node-id="z2RU0R8cXDlJQE4gxPXpql" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<text data-page-node-id="qYdhqMJm7GU0lbzZxGVukn" x="30" y="26" font-size="14" font-weight="600" fill="#1f2328">三层判别与需求映射示意</text>
+<text data-page-node-id="rpwYGjorFRFZz3Xy0uEZ3o" x="30" y="46" font-size="11" fill="#64748b">业务问题先判别归属层，再落到对应建模构件（规模细节从略）</text>
+<rect data-page-node-id="mXvpbuqb976lAmgS3ZEJwx" x="30" y="62" width="940" height="82" rx="8" fill="#e6f1fb" stroke="#185FA5" stroke-width="0.8"></rect>
+<rect data-page-node-id="34tO9HePL5BokOysHyzWFw" x="30" y="62" width="5" height="82" rx="2" fill="#185FA5"></rect>
+<text data-page-node-id="EDDxeSY8TPJIO5CncAsYsX" x="52" y="90" font-size="14" font-weight="600" fill="#042C53">事实 · 业务里有什么</text>
+<text data-page-node-id="gEHZCHwPqwpPzdaRADR9eo" x="52" y="112" font-size="12" fill="#0C447C">判别：去掉它，业务对象还成立吗？</text>
+<text data-page-node-id="1hy9qMtQYjTVP7GotAdrip" x="470" y="112" font-size="12" fill="#0C447C">落脚：类 / 属性 / 标识规则</text>
+<text data-page-node-id="fbsGpLVkWHBB6aHOLmiWbi" x="52" y="132" font-size="11" fill="#57606a">映射：四对象、四组阶段信息同构、账与流水分离、凭证可打开</text>
+<rect data-page-node-id="PU5YX3o8XIkbHDdWqcJeNi" x="30" y="156" width="940" height="82" rx="8" fill="#e6f5ef" stroke="#0F6E56" stroke-width="0.8"></rect>
+<rect data-page-node-id="wO89x3hDnoS180gXqTE4aq" x="30" y="156" width="5" height="82" rx="2" fill="#0F6E56"></rect>
+<text data-page-node-id="Yk3xMvYBdOSa0KdjMbKUEF" x="52" y="184" font-size="14" font-weight="600" fill="#04342C">事理 · 什么算对</text>
+<text data-page-node-id="PHZeC7odAvgla7DkpCwVvL" x="52" y="206" font-size="12" fill="#0F6E56">判别：去掉它，系统能存但会不会存错？</text>
+<text data-page-node-id="pmAnQDmci1YpsnQAeDWA4H" x="470" y="206" font-size="12" fill="#0F6E56">落脚：取值 / 迁移 / SHACL 形状 / SKOS 术语</text>
+<text data-page-node-id="0vEqKq0lIWs4uEZ62XoCHe" x="52" y="226" font-size="11" fill="#57606a">映射：状态取值、迁移、金额日期凭证规则、术语别名</text>
+<rect data-page-node-id="P1wVrsF2nFc4MkqTQhPxdc" x="30" y="250" width="940" height="82" rx="8" fill="#fdf3e6" stroke="#854F0B" stroke-width="0.8"></rect>
+<rect data-page-node-id="fAYjgWMm6ReXC3IaBluSrt" x="30" y="250" width="5" height="82" rx="2" fill="#854F0B"></rect>
+<text data-page-node-id="L4YihCdo68G3MDysa26mEK" x="52" y="278" font-size="14" font-weight="600" fill="#633806">行动 · 谁能做、凭什么</text>
+<text data-page-node-id="ICwVe2VjPwfCy104WW0IUS" x="52" y="300" font-size="12" fill="#854F0B">判别：去掉它，是不是谁都能任意改？</text>
+<text data-page-node-id="lR4ASIN6zzUTOE0EZl7rfM" x="470" y="300" font-size="12" fill="#854F0B">落脚：ODRL 策略 / 动作契约 / HITL 参数</text>
+<text data-page-node-id="kGkpMAOjODsPi5RIO8KEPc" x="52" y="320" font-size="11" fill="#57606a">映射：角色、授权码、动作、按需报告、删除留痕</text>
+<text data-page-node-id="RJ0FXRDJOQ6FhFzAA8jiaV" x="30" y="352" font-size="11" fill="#57606a">层间接口：行动→事实（odrl:target） · 行动→事理（guardedBy / triggersTransition） · 事理→事实（sh:targetClass）</text>
 </g>
 </svg>
-<figcaption style="text-align:center;font-size:11px;color:var(--muted);margin-top:6px">图 2　三层判别与需求映射示意：先判别归属层，再落到建模构件（规模细节从略）。</figcaption>
+<figcaption data-page-node-id="EafkA9FitByxTI4R8s9fhE" style="text-align:center;font-size:11px;color:var(--muted);margin-top:6px">图 2　三层判别与需求映射示意：先判别归属层，再落到建模构件（规模细节从略）。</figcaption>
 </figure>
 
 <table data-page-node-id="u09ouOOrfG6kMB8ELgjaUW">
 <tbody data-page-node-id="0fW4MNGaOj9jjLH5FB1lDA">
-<tr data-page-node-id="kaLfPAxTuslodIwzrMHDXe"><th style="width:30%" data-page-node-id="8f8glPsVTIBMtuxVjjV9Ps">业务需求</th><th style="width:14%" data-page-node-id="9fmkuaIeiEGmgA3LeZGJrp">归属层</th><th style="width:56%" data-page-node-id="Y80wGHePc3DHqK9ZrOKH5D">建模落脚点</th></tr>
-<tr data-page-node-id="Gb4vQKR8lxfQ4FKjR8vYxP"><td data-page-node-id="OG9w4aBxGaEVqf9jHTfw5V">四对象（三数据对象 + 动作）、四组阶段信息同构、账与流水分离、凭证可打开</td><td data-page-node-id="UoYZl8nJn55E6tXIre7mlg"><span class="tag t-fact" data-page-node-id="9U2GEysgtTfyjUOe8W0vwr">事实</span></td><td data-page-node-id="R5gv5Dei2JIIhUuW87Wb1A">类、数据属性（四组前缀区分）；标识规则；凭证三要素写成字段</td></tr>
-<tr data-page-node-id="REvwVZBnAVjhRejr8GlYeS"><td data-page-node-id="DwKzRe89G8TLV12NWYnRsF">五组状态取值、8 条迁移、金额日期凭证比例规则、术语别名</td><td data-page-node-id="Lq7mklPJBX9KjJZIXId795"><span class="tag t-reason" data-page-node-id="K2S0zo8ZycK9HtYl6IaKIM">事理</span></td><td data-page-node-id="RZ95TIZS66Zs3SCJZIT7D0">取值个体、迁移表、SHACL 形状、SKOS 概念</td></tr>
-<tr data-page-node-id="wBpgld5Fbt2XsU7oT9dhFQ"><td data-page-node-id="mKOeqPeF6quEwYIvN2lAH5">四角色、授权码、17 动作、按需报告、删除留痕</td><td data-page-node-id="Hq9vB55ZmkDfACHGAfuoqM"><span class="tag t-act" data-page-node-id="7yeuS6OKUCGiTBCzk96hk4">行动</span></td><td data-page-node-id="fBwRtLwDpmwqjb86QZcJV1">ODRL 策略、动作契约、HITL 参数</td></tr>
+<tr data-page-node-id="kaLfPAxTuslodIwzrMHDXe"><th data-page-node-id="8f8glPsVTIBMtuxVjjV9Ps" style="width:30%">业务需求</th><th data-page-node-id="9fmkuaIeiEGmgA3LeZGJrp" style="width:14%">归属层</th><th data-page-node-id="Y80wGHePc3DHqK9ZrOKH5D" style="width:56%">建模落脚点</th></tr>
+<tr data-page-node-id="Gb4vQKR8lxfQ4FKjR8vYxP"><td data-page-node-id="OG9w4aBxGaEVqf9jHTfw5V">四对象（三数据对象 + 动作）、四组阶段信息同构、账与流水分离、凭证可打开</td><td data-page-node-id="UoYZl8nJn55E6tXIre7mlg"><span data-page-node-id="9U2GEysgtTfyjUOe8W0vwr" class="tag t-fact">事实</span></td><td data-page-node-id="R5gv5Dei2JIIhUuW87Wb1A">类、数据属性（四组前缀区分）；标识规则；凭证三要素写成字段</td></tr>
+<tr data-page-node-id="REvwVZBnAVjhRejr8GlYeS"><td data-page-node-id="DwKzRe89G8TLV12NWYnRsF">五组状态取值、8 条迁移、金额日期凭证比例规则、术语别名</td><td data-page-node-id="Lq7mklPJBX9KjJZIXId795"><span data-page-node-id="K2S0zo8ZycK9HtYl6IaKIM" class="tag t-reason">事理</span></td><td data-page-node-id="RZ95TIZS66Zs3SCJZIT7D0">取值个体、迁移表、SHACL 形状、SKOS 概念</td></tr>
+<tr data-page-node-id="wBpgld5Fbt2XsU7oT9dhFQ"><td data-page-node-id="mKOeqPeF6quEwYIvN2lAH5">四角色、授权码、17 动作、按需报告、删除留痕</td><td data-page-node-id="Hq9vB55ZmkDfACHGAfuoqM"><span data-page-node-id="7yeuS6OKUCGiTBCzk96hk4" class="tag t-act">行动</span></td><td data-page-node-id="fBwRtLwDpmwqjb86QZcJV1">ODRL 策略、动作契约、HITL 参数</td></tr>
 <tr data-page-node-id="n6TxRfvhDNZMj1njwv9KoP"><td data-page-node-id="4GKAgpuy4IHRl95tEJHKvx">不判定「收完没有」、不生成派生项、不用规则推理、不做跨源查询</td><td data-page-node-id="5cWU06Wq08ZuWn1eGSHeWB">—（显式排除）</td><td data-page-node-id="EFKUxYnlnFvi9ER3olGHIj">不建对应类、字段和规则；排除依据写入文档，避免被当作遗漏</td></tr>
 </tbody>
 </table>
@@ -400,8 +400,8 @@ T3：执行控制引擎工具：通过本体定义+统一行动执行通道方�
 <div data-page-node-id="Qa7CIb0joApjUXMo02etDy" class="tn warn"><b data-page-node-id="zmBjS8cZmAhTOLKwqs8YmY">一致性闸门：</b>服务启动时校验 <code data-page-node-id="hhunsej7PkTy7SeJParHFt" data-pnid-children="25mYQnKwcz6cRFMMHS3v7G">manifest</code> 里 source_hash、全库 hash 是否匹配，不一致即 fail-closed。ttl 改了、运行库没更新，是这类架构最典型的静默失效，必须在启动闸门拦住。<b data-page-node-id="UOMpYnU81999vHGCJbb3qr">运行库 ≠ 业务库</b>：这里只存定义，不存任何业务数据。</div>
 </div>
 
-<div class="tech">
-<h2 style="font-size:24px">五、三个引擎工具设计：</h2>
+<div data-page-node-id="vMHHWXGdwwAWvH83Cwmb42" class="tech">
+<h2 data-page-node-id="ftOtJd6DXbr2CtY0AnYJEm" style="font-size:24px">五、三个引擎工具设计：</h2>
 <p data-page-node-id="eUtT12QyM6bg0jnrrPyNDF" class="lead2" style="font-weight:700;color:#C55A11"><b data-page-node-id="XVxDSLnE2tLzIwbGPGQzYb" style="color:#2F5496;font-size:14px">三个工具是同一份本体的三种场景投影"定义—解释"通道，其目的是为了支持连接 LLM（它擅长语义理解），及做确定性执行边界的校验与约束。本文的<b data-page-node-id="ih1ZnjDqfDjVldYUIEmBk9">工具</b>指这三个 MCP 工具；<b data-page-node-id="M5S0HJqQPK4IwE4Avf5SGA">接口</b>指业务系统提供的 HTTP 服务，是工具的写落点，不含任何判定。</b></p>
 
 <h3 data-page-node-id="siavqJ2G9FIvVzPAZ8MAfr" style="font-size:18px">1-标准化通用化的三个支点</h3>
