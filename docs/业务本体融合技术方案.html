@@ -170,21 +170,21 @@ T3：执行控制引擎工具：通过本体定义+统一行动执行通道方�
   <div data-page-node-id="FRCIitd466EgF9HAvDBMkD" class="caps" style="box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
     <div data-page-node-id="7ZKI5HOtVDx7bFlmaAcFjH" class="cap" style="box-sizing:border-box;background:#fff;border:1px solid #3b82c4;border-radius:10px;padding:11px 12px;font-size:11.5px;line-height:1.65;position:relative">
       <span data-page-node-id="A76YaYOs6qe8g3el1cdDCi" class="no" style="box-sizing:border-box;position:absolute;right:10px;top:9px;font-size:10px;color:#64748b">TOOL 1</span>
-      <h3 data-page-node-id="jzZaYB2hbGlYXb1mAgxsXD" style="box-sizing:border-box;font-size:13px;font-weight:600;margin:0 24px 4px 0">语义供给 · Context_Discover</h3>
+      <h3 data-page-node-id="jzZaYB2hbGlYXb1mAgxsXD" style="box-sizing:border-box;font-size:13px;font-weight:600;margin:0 24px 4px 0">语义供给引擎 · Context_Discover</h3>
       <div data-page-node-id="MJHXx5jdkjzVbB9y1luOV5" class="sig" style="box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#0c447c;margin-bottom:6px">Context_Discover(intent) → 相关语义</div>
       <div data-page-node-id="ejbaUjqZfQTIMPBkPiF7oP" class="proc" style="box-sizing:border-box;border-top:1px dashed #cbd5e1;padding-top:6px;margin-top:6px;white-space:pre-wrap"><span data-page-node-id="LdU1L7Y7aNVOJY0sdqplLU" class="pio-k">输入</span>intent 意图文本（宿主注入）<br data-page-node-id="aiKpSeCgyu0Wtv1sYDjDGY"><span data-page-node-id="vN5svYVF6CgMvKPQzwWVnz" class="pio-k">处理</span>GraphDB SPARQL 精确对齐 + 向量 / 相似宽召回<b data-page-node-id="0iAeOHaULSktdepfQD2hr6">并行</b> → 合并为候选集（标注命中路与分数，选择权在 Agent）→ 取装载期物化的隐含关系与能力索引；运行期只读、不进行推理（建模态时已推理完成）<b data-page-node-id="BKHSyMOoIdIDkaD7Gz2hIc"></b><b data-page-node-id="GtbhIjmb2R3djTOSTkGaet"></b><b data-page-node-id="cDZlFkZynSpthmnjGug9vR"></b><br data-page-node-id="ZByR0P7nGpTXoQztCGDIWW"><span data-page-node-id="D27oPSeCSAU5I2MpQ45lE7" class="pio-k">输出</span>事实 / 事理 / 行动三层语义包 + 候选集（candidates）+ 工具名与 schema</div>
       <span data-page-node-id="FlSPIPOBxEHAQk1ExwVlDc" class="tag" style="box-sizing:border-box;display:inline-block;margin-top:7px;font-size:10.5px;border-radius:4px;padding:2px 7px;background:#e6f1fb;color:#0c447c">只读 · 推理在装载期物化 · 运行期不跑推理机</span>
     </div>
     <div data-page-node-id="z7tvzkN6QtzNBYKAEMNIWd" class="cap" style="box-sizing:border-box;background:#fff;border:1px solid #3b82c4;border-radius:10px;padding:11px 12px;font-size:11.5px;line-height:1.65;position:relative">
       <span data-page-node-id="CSxVJZDpTOHZJIXWadyGPV" class="no" style="box-sizing:border-box;position:absolute;right:10px;top:9px;font-size:10px;color:#64748b">TOOL 2</span>
-      <h3 data-page-node-id="ZxzMZ7MzUGrbMN38gdPejj" style="box-sizing:border-box;font-size:13px;font-weight:600;margin:0 24px 4px 0">实例查询 · Instances_Query</h3>
+      <h3 data-page-node-id="ZxzMZ7MzUGrbMN38gdPejj" style="box-sizing:border-box;font-size:13px;font-weight:600;margin:0 24px 4px 0">实例查询引擎 · Instances_Query</h3>
       <div data-page-node-id="SYs912NyIPrNvHmzARqrc2" class="sig" style="box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#0c447c;margin-bottom:6px">Instances_Query(sparql) → 实例数据</div>
       <div data-page-node-id="sBLb3fXYaGg6mrM3i47N6m" class="proc" style="box-sizing:border-box;border-top:1px dashed #cbd5e1;padding-top:6px;margin-top:6px"><span data-page-node-id="clg4AmKizsSLWGpm8uGaSn" class="pio-k">输入</span>LLM 基于 T1 语义包生成的 SPARQL（宿主注入）<br data-page-node-id="YfXECP4Y64kqkuzyB2N5qy"><span data-page-node-id="BWBggjKCqvr41pKckm3gWl" class="pio-k">处理</span>五道闸门（RDF4J 解析 AST）：语法解析 → IRI 白名单 → Ontop 子集检查 → <b data-page-node-id="oHoz2JCwo9VipuTHSHZqbV">SHACL 注入</b> → 值参数化；再交Ontop 直查<br data-page-node-id="TE2i4HxWtUDgAlZsqPQJHn"><span data-page-node-id="B1v0oD5mrihCwptIBC7S6Q" class="pio-k">输出</span>实例数据结果集</div>
       <span data-page-node-id="SN81BGzVXAzNhIEQi8AMGQ" class="tag" style="box-sizing:border-box;display:inline-block;margin-top:7px;font-size:10.5px;border-radius:4px;padding:2px 7px;background:#e6f1fb;color:#0c447c">只读 · 虚拟化查询</span>
     </div>
     <div data-page-node-id="OqwEIvlInNbdcfEmmGGIPf" class="cap" style="box-sizing:border-box;background:#fff;border:1px solid #3b82c4;border-radius:10px;padding:11px 12px;font-size:11.5px;line-height:1.65;position:relative">
       <span data-page-node-id="Qx48DgNk3jkRAEWVMgHfCi" class="no" style="box-sizing:border-box;position:absolute;right:10px;top:9px;font-size:10px;color:#64748b">TOOL 3</span>
-      <h3 data-page-node-id="27CHDeK6wQMpeOSbruhwsp" style="box-sizing:border-box;font-size:13px;font-weight:600;margin:0 24px 4px 0">执行控制 · Action_Control</h3>
+      <h3 data-page-node-id="27CHDeK6wQMpeOSbruhwsp" style="box-sizing:border-box;font-size:13px;font-weight:600;margin:0 24px 4px 0">执行控制引擎 · Action_Control</h3>
       <div data-page-node-id="pEYxR1V9DgKBpS3PTfZZr6" class="sig" style="box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#0c447c;margin-bottom:6px">Action_Control(tool, params) → 行动回执</div>
       <div data-page-node-id="DFuxeQuO6xrvEIqEMD134o" class="proc" style="box-sizing:border-box;border-top:1px dashed #cbd5e1;padding-top:6px;margin-top:6px"><span data-page-node-id="VMnvn4XHqBpKVvmilw1ln9" class="pio-k">输入</span>tool / params / operator（宿主注入）<br data-page-node-id="LIjITVSHIkCATCIkIy7BVz"><span data-page-node-id="CB8yZw7NQeHfs8ThPwBSgc" class="pio-k">处理</span>JSON Schema 参数校验 → 权限裁定 → <b data-page-node-id="G8pEAVCDkD2CPpwZMN1aTa" style="font-weight:400">字段级 SHACL</b> → 幂等 → 路由绑定 → JDK HttpClient 转发；不通过 fail-closed<br data-page-node-id="3yThDn7dN7eZm9VXUEcZvo"><span data-page-node-id="y7QF0ZvzNDcweat7ADBmEq" class="pio-k">输出</span>执行回执（本体不落业务数据，写由源系统执行）</div>
       <span data-page-node-id="l4NW8ke40ewtyvcoZ3u591" class="tag w" style="box-sizing:border-box;display:inline-block;margin-top:7px;font-size:10.5px;border-radius:4px;padding:2px 7px;background:#faece7;color:#c2410c">裁定只读 · 转发属写</span>
@@ -341,9 +341,9 @@ T3：执行控制引擎工具：通过本体定义+统一行动执行通道方�
 </table>
 <div data-page-node-id="Qa7CIb0joApjUXMo02etDy" class="tn warn"><b data-page-node-id="zmBjS8cZmAhTOLKwqs8YmY">一致性闸门：</b>服务启动时校验 <code data-page-node-id="hhunsej7PkTy7SeJParHFt" data-pnid-children="25mYQnKwcz6cRFMMHS3v7G">manifest</code> 里 source_hash、全库 hash 是否匹配，不一致即 fail-closed。ttl 改了、运行库没更新，是这类架构最典型的静默失效，必须在启动闸门拦住。<b data-page-node-id="UOMpYnU81999vHGCJbb3qr">运行库 ≠ 业务库</b>：这里只存定义，不存任何业务数据。</div>
 
-<h3 data-page-node-id="GTibEomNMDzt0kRwnEBEZj" style="font-size:18px">3-三个工具逐个说明（语义供给 / 实例查询 / 执行控制）</h3>
+<h3 data-page-node-id="GTibEomNMDzt0kRwnEBEZj" style="font-size:18px">3-三个工具逐个说明（语义供给引擎 / 实例查询引擎 / 执行控制引擎）</h3>
 
-<h4 data-page-node-id="BkGYA7ALB4mgpPcQMOPafI" style="font-size:16px">T1语义供给 · Context_Discover(intent) → 三层语义上下文（事实 / 事理 / 行动）支持Agent理解和推理</h4>
+<h4 data-page-node-id="BkGYA7ALB4mgpPcQMOPafI" style="font-size:16px">T1语义供给引擎 · Context_Discover(intent) → 三层语义上下文（事实 / 事理 / 行动）支持Agent理解和推理</h4>
 <table data-page-node-id="XKMz3IrtJuvmauiQvuWz4c">
 <tbody data-page-node-id="BUOcwqkNwzMr9lgzSS8OWv">
 <tr data-page-node-id="vGD6MHFPGzZtvl6QDZrE7f"><td data-page-node-id="dSt5Su3CpV8fjdZzn6FQO0" style="width:16%"><b data-page-node-id="GoojjMWDCAe2zugs0vBvIr">输入</b></td><td data-page-node-id="5rqf2JbAnCa0dl7RlBN3UV"><code data-page-node-id="JAncYfvqT7yhx6iMuKzFVk" data-pnid-children="3ZjROmBU8CKDH5ammtTxtD">intent</code>：用户意图文本（由 Agent 传入）</td></tr>
@@ -358,7 +358,7 @@ T3：执行控制引擎工具：通过本体定义+统一行动执行通道方�
 <b data-page-node-id="ARYSlVkF3CO3p6TZxZInhz">本项目 T1 的一跳邻居为空。</b>原设计第 ③ 步从 <code data-page-node-id="UvX37CHjVyILNFKDNCLWOr" data-pnid-children="1FxRy1AQfosjZNO4pmeUCJ">concept_rel</code> 取 SWRL 物化结论；当前 ttl 不启用 SWRL（阶段先后已由迁移表表达、凭证归属由 <code data-page-node-id="o4MYXICQHE1MgyT0YzOIqu" data-pnid-children="pSy0UGFIqNR6ybKuZkcUvx">:credentialOfEvent</code> 直连），因此 <code data-page-node-id="oOAz3pXLFZOKSVcZYmNHnV" data-pnid-children="6pi3uWwMsbcgCYqKyBBXW8">concept_rel</code> 是空集，T1 输出由四部分组成：候选集（含精确命中的 IRI 与别名，带命中路与分数）、类的属性与取值清单、可调用动作与参数 schema、以及能力索引给出的工具名与 inputSchema。缺隐含关系不影响判断，因为前置条件已写成形状，语义包里带的是形状摘要而不是散文。
 </div>
 
-<h4 data-page-node-id="rq8Q0BCZbsufr1DEM6OJ6H">T2实例查询 · Instances_Query(sparql) → 根据本体语义sparql，获取对应的数据实例并检查</h4>
+<h4 data-page-node-id="rq8Q0BCZbsufr1DEM6OJ6H">T2实例查询引擎 · Instances_Query(sparql) → 根据本体语义sparql，获取对应的数据实例并检查</h4>
 <table data-page-node-id="6QFvQITGhhiFAYIjaGdA1g">
 <tbody data-page-node-id="VeGuRhrmsS1BeBa1IgOhcA">
 <tr data-page-node-id="2sAaqeuvqT989G4LJXjJwa"><td data-page-node-id="UiOwYEcPYtCIazNozEplR0" style="width:16%"><b data-page-node-id="bR1JLhSdl6qHxxrzXGRkQc">输入</b></td><td data-page-node-id="i5TwyhNuMWDA0zHUUlv6sG"><code data-page-node-id="TC3GT5gmvud7zOxzjUAWw6" data-pnid-children="jXDDaxiQ8TanN5dxWgfV7P">sparql</code>：LLM 基于 T1 语义包生成的 SPARQL 查询串，只用本体 IRI、不认物理表名。工具不生成查询，只校验与约束查询</td></tr>
@@ -370,7 +370,7 @@ T3：执行控制引擎工具：通过本体定义+统一行动执行通道方�
 
 <div data-page-node-id="kHZrIHVB0HOh3JnmHQKpAA" class="tn warn"><b data-page-node-id="jSjNwC9bQj85cH7Rps3iO0">T2 的确定性与能力边界：</b>五道闸门全部是解析 + 查定义视图 + AST 改写，不含 LLM、不含推理机，同一 sparql 输入必得同一处理结果或同一拒绝——这是工具的确定性。但闸门只能拦"不合法"（语法错、幻觉 IRI、不可重写构造、违反 SHACL），拦不住"合法但查错"（如把「首付款」误映射到 <code data-page-node-id="RolKyyhpZtLQOK1kk3E8ec" data-pnid-children="2H5b9TcPpGT2It6OBbsq2a">pm:firstPaymentState</code> 而非 <code data-page-node-id="6mpZyGUtLPcOTGwgP2IjHd" data-pnid-children="PsINA60Te2XuANO6hcMNem">pm:firstPaymentAmount</code>，SPARQL 合法且 IRI 在白名单内）。查询语义正确性依赖 T1 候选集与 Agent 的裁决：<b data-page-node-id="brHQ83m34CUDO6PdtoKOTL">T1 是质量源头，T2 是安全底线</b>。候选集扩大可选范围，也把选错的责任显式交给 Agent——IRI 合法但语义选错时，T2 只能保证不非法，不能保证不错。同一用户意图两次可能生成不同 sparql、返回不同结果集，此为已知边界。</div>
 
-<h4 data-page-node-id="72AW4zCqcGRpdebFhMG3Ol">T3执行控制 · Action_Control(tool, params, operator) → 根据本体语义调用工具，检查执行并回执</h4>
+<h4 data-page-node-id="72AW4zCqcGRpdebFhMG3Ol">T3执行控制引擎 · Action_Control(tool, params, operator) → 根据本体语义调用工具，检查执行并回执</h4>
 <table data-page-node-id="bPcyuHlTFUpw7LnBcRE7Iy">
 <tbody data-page-node-id="uwC0sQt6yrAKCrMxNELemd">
 <tr data-page-node-id="LoFag07AhptaCiQ9AkkuXD"><td data-page-node-id="SeTWjISPAPk0T0Piy1jmnJ" style="width:16%"><b data-page-node-id="x1yqO3o1kQY0BiFQ7AlboW">输入</b></td><td data-page-node-id="ZLhCyy9SBcytxAAGbv2i8c"><code data-page-node-id="kWaZPCcF6Z1FoeGcyzxMZC" data-pnid-children="9alUFueVBtDENPu8uFlAkB">tool</code> 工具名、<code data-page-node-id="ffpm8MzWCuO46YswoFEneT" data-pnid-children="oDc7Wq6JyaIzph1NbYCaRz">params</code> 参数、<code data-page-node-id="puf7wbk1ntY7HMaXCtomr7" data-pnid-children="hUhPSgo9WUZlCoQFzcczEt">operator</code> 由宿主在 MCP 边界注入的可信 token；<code data-page-node-id="bh7qsCQKeSBbsRcdnT4I3L" data-pnid-children="1UBqSjIJXNuHOXpdCsXPHe">hitlApproval</code>（<code data-page-node-id="3xUCZ4GEUg1GgW7aXrSSxS" data-pnid-children="wUyt746EOeaVrE8mbamEun">required=true</code> 时必需）</td></tr>
