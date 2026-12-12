@@ -102,9 +102,10 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
 </head>
 <body data-page-node-id="BS1gzWA4TKmHqqMzNFiPrG" pingfang="" sc","microsoft="" yahei","segoe="" ui",sans-serif;-webkit-font-smoothing:antialiased"="" style="box-sizing:border-box;margin:0;padding:26px 20px 36px;background:#fff;color:#1f2937;font-family:;-webkit-font-smoothing:antialiased">
 <div data-page-node-id="aSsoiH17jB1AworgcjiSZt" class="wrap" style="box-sizing:border-box;max-width:1080px;margin:0 auto">
-<h1 data-page-node-id="RqDIU6ArQIxaEC3LJGGk81" style="box-sizing:border-box;font-size:24px;font-weight:600;margin:0 0 6px">操作本体 · 融合技术方案</h1>
+<h1 data-page-node-id="RqDIU6ArQIxaEC3LJGGk81" style="box-sizing:border-box;font-size:28px;font-weight:600;margin:0 0 6px">操作本体 · 融合技术方案
+ </h1>
 <div data-page-node-id="pIRqvU0sB3PT5wCLxwV2mG" class="ov">
-  <div data-page-node-id="99KzNpZTDYekKoaz5yYDG0" class="ov-h" style="font-size:22px;font-weight:700">一、项目概述：</div>
+  <div data-page-node-id="99KzNpZTDYekKoaz5yYDG0" class="ov-h" style="font-size:24px;font-weight:700">一、项目方案概述：</div>
   <div data-page-node-id="9ccxDVUOBr2CE0dvcYV2Lv" class="ov-grid">
     <div data-page-node-id="PLEQ5oQlY1GSrCQEyTh7uR" class="ov-card">
       <h3 data-page-node-id="CypiiRUTzr0oC7FrdpXKCc" style="font-size:18px;font-weight:700"><span data-page-node-id="pMKWoHZFGWopcKWKxyOxEj" class="no">1</span>问题</h3>
@@ -115,43 +116,43 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}
       <p data-page-node-id="ESGBe9JK0FSqhR1qxj0iaP" style="font-weight:700">LLM的本质是基于上下文语义驱动的统计函数，其输出调用工具行动便是Agent。所以目前条件下，解决问题思路在于上下文和行动，通过构建人机皆可理解、可推理的系统化语义模型支撑上下文，并基于此构建因果规则的、可溯源审计的读写引擎约束行动。</p>
     </div>
     <div data-page-node-id="3L5vqD3p7petN2klu4OTTQ" class="ov-card c3">
-      <h3 data-page-node-id="Jzrw2iMCGYXr8EAsQDzIHo" style="font-size:18px;font-weight:700"><span data-page-node-id="vKXuI4H3dzwoudWdF1tOx4" class="no">3</span>架构与价值</h3>
+      <h3 data-page-node-id="Jzrw2iMCGYXr8EAsQDzIHo" style="font-size:18px;font-weight:700"><span data-page-node-id="vKXuI4H3dzwoudWdF1tOx4" class="no">3</span>方案与价值</h3>
       <ul data-page-node-id="YYJPbJSaVc3ZLRR65CELGW">
         <li data-page-node-id="uj3wF8CiYA8MRDEjdg0y9D" style="font-weight:700;white-space:pre-wrap">【优势融合】
-采用本体 + 大模型融合方式，发挥各自优势互补，构建操作本体融合架构。本体负责提供业务结构化语义上下文，并基于此构建规则约束读写工具；大模型负责基于语义进行识别理解、推理规划决策。
+采用本体 + 大模型融合方式，发挥各自优势互补，构建操作本体融合架构。本体负责提供业务结构化语义上下文，并基于此构建规则约束读写引擎工具；大模型负责基于语义进行识别理解、推理规划决策。
  </li>
         <li data-page-node-id="FZZbRVWV8acvcRKADsMPpE" style="font-weight:700;white-space:pre-wrap">【本体标准】
 基于 W3C OWL标准本体语言（LLM辅助+Protégé工具）建模，通过认知本体论方法，构建事实、事理、行动三层模型，将业务对象、关系、规则、流程、能力、事件、接口等形式化为机器可理解、可推理的语义模型，从而支持LLM识别理解推理规划，支持读写引擎约束行动。
  </li>
         <li data-page-node-id="lEYWj7YGZodJWA35JJvHtL" style="font-weight:700;white-space:pre-wrap">【服务架构】
 采用 MCP Server方式，对外暴露三个能力引擎，融合任意Agent提供服务，由Agent按需使用：
-T1：语义供给引擎：通过Jena/GraphDB本体运行部署方式，提供意图语义精准推理+模糊向量检索能力，支持LLM系统化识别理解、流程规划、推理决策。
-T2：实例查询引擎：通过本体定义+Ontop+R2RML方式，提供虚拟化多源数据实例映射访问能力，支持基于本体的访问权限、规则检查和留痕溯源。
-T3：执行控制引擎：通过本体定义+统一行动执行通道方式，提供多源业务系统工具统一管理和执行能力，支持基于本体的访问权限、规则检查和留痕溯源。
+T1：语义供给引擎工具：通过Jena/GraphDB本体运行部署方式，提供意图语义精准推理+模糊向量检索能力，支持LLM系统化识别理解、流程规划、推理决策。
+T2：实例查询引擎工具：通过本体定义+Ontop+R2RML方式，提供虚拟化多源数据实例映射访问能力，支持基于本体的访问权限、规则检查和留痕溯源。
+T3：执行控制引擎工具：通过本体定义+统一行动执行通道方式，提供多源业务系统接口统一管理和执行能力，支持基于本体的访问权限、规则检查和留痕溯源。
  
 </li>
         <li data-page-node-id="Vz9KpQr3TnLm7XdW2YbHs4" style="font-weight:700;white-space:pre-wrap">【方案价值】
-1、系统化提准降幻：
+1、系统化的提准降幻：
 以系统化高质量可推理的本体，作为LLM识别理解与推理规划的唯一依据，替代碎片化的Prompt/Skill/Tool元语等上下文，贯通割裂业务流程，治理业务语义标准，增强适应复杂业务场景、减少模型臆造，提高查询分析与驱动执行的准确性、鲁棒性。
 
-2、可控可审化行动：
+2、可控可审化的行动：
 基于本体规则流程的读写引擎，作为Agent访问外部的统一读写通道，以本体统一定义、引擎统一管理与执行，硬约束确保业务行动执行过程，满足准入标准、访问权限、合规流程，并全程留痕溯源，使 Agent 行为可控制、可解释、可审计。
 
-3、沉淀经验化资产：
+3、沉淀业务核心资产：
 基于事实、事理、行动三层定义的本体模型是对业务世界AI语义化描述，不仅是AI理解业务的需要，更是沉淀隐性业务专家经验的显性资产。本体+数据+工具的智能组合，横向利于专家知识经验智力推广，纵向利于大量繁杂工作效率提升。</li>
       </ul>
     </div>
   </div>
 </div>
 
-<div data-page-node-id="lH49UiG2ASDWzR7Pzm4vGt" class="ov-h" style="border-left-color:var(--runb);color:var(--runt);font-size:20px">二、整体方案：</div>
+<div data-page-node-id="lH49UiG2ASDWzR7Pzm4vGt" class="ov-h" style="border-left-color:var(--runb);color:var(--runt);font-size:24px">二、项目整体架构：</div>
 <section data-page-node-id="OtzUGP3aBMBMJ54mCpNb8E" class="band host" style="box-sizing:border-box;border-radius:12px;padding:12px 14px;border:1px solid;font-size:12px;line-height:1.65;background:#f3f0ff;border-color:#7c6bd6;color:#3c3489">
-  <div data-page-node-id="JDkouvX75X5WyiWdFtjyHG" class="h2" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">宿主 Agent 可选用任意框架 · MCP Client（可基于 AgentScope 高代码开发）：LLM 自主发现能力、获取上下文并规划行动。</div>
+  <div data-page-node-id="JDkouvX75X5WyiWdFtjyHG" class="h2" style="box-sizing:border-box;font-size:16px;font-weight:600;margin:0 0 4px">宿主 Agent 可选用任意框架（可基于 AgentScope 高代码开发）：LLM 自主发现能力、获取上下文并规划行动。</div>
   
   <div data-page-node-id="4uo3125E20ECF9KnP2Vcqb" style="display:flex;gap:8px;align-items:center;margin-top:9px;line-height:1.55">
     <div data-page-node-id="UVSkXN3Q4Rt3DGlYhQkl2N" style="flex:1;background:rgba(255,255,255,.72);border:1px solid #7c6bd6;border-radius:8px;padding:7px 10px">
       <b data-page-node-id="0kZ5LpjQjt5mKz21o3TBXB" style="font-weight:600">宿主 Agent · 发现与规划</b><span data-page-node-id="aGnsqDgvHWYagID13PMm8r" style="font-size:10px;border-radius:4px;padding:1px 6px;background:#ece7ff;color:#3c3489;margin-left:5px">LLM 自主</span>
-      <div data-page-node-id="1oZebyFlqDrwTkJRcpE2kW" style="font-size:11px;color:#5b52a8;margin-top:3px">经 MCP 发现能力 → 调 T1 拿到含流程的上下文 → 自主规划；不预置固定流程，流程来自语义包</div>
+      <div data-page-node-id="1oZebyFlqDrwTkJRcpE2kW" style="font-size:11px;color:#5b52a8;margin-top:3px">经 MCP 发现能力 → 调 T1 拿到上下文 → 自主规划；不预置固定流程，业务流程规则来自语义包</div>
     </div>
     <div data-page-node-id="qi3HVKePahpUjYnwTy9gGi" style="flex:0 0 auto;font-size:17px;color:#7c6bd6;font-weight:700">→</div>
     <div data-page-node-id="ikDqDSB9ECGg5EkyqE3Oj8" style="flex:1;background:rgba(255,255,255,.72);border:1px solid #3b82c4;border-radius:8px;padding:7px 10px">
@@ -233,7 +234,7 @@ T3：执行控制引擎：通过本体定义+统一行动执行通道方式，�
 </div>
 
 <div data-page-node-id="SKILL-CHAPTER" class="tech">
-<h2 data-page-node-id="OzVN9V5nVGz5GwhWvPZrtn" style="font-size:20px">三、能力发现与上下文驱动规划：</h2>
+<h2 data-page-node-id="OzVN9V5nVGz5GwhWvPZrtn" style="font-size:24px">三、能力发现与规划驱动：</h2>
 <p data-page-node-id="CH3-LEAD" class="lead2"><b data-page-node-id="CH3-LEAD-B" style="color:#2F5496;font-size:14px">不预置固定流程：Agent 先经 MCP 发现能力，再由 T1 取得含流程的上下文，据此自主规划，最后按需调用 T2 / T3。</b> 流程知识由 T1 事理层提供，是唯一流程源；硬治理固化在工具契约内，宿主不另设编排层。</p>
 
 <h3 data-page-node-id="CH3-H3-1" style="font-size:16px">1-运行时链路（四环）</h3>
@@ -246,60 +247,60 @@ T3：执行控制引擎：通过本体定义+统一行动执行通道方式，�
 <text data-page-node-id="CH3-T1" x="30" y="28" font-size="14" font-weight="600" fill="#1f2328">能力发现与上下文驱动规划</text>
 <text data-page-node-id="CH3-T2" x="30" y="46" font-size="11" fill="#64748b">流程来自 T1 语义包，不来自预置编排；治理固化在工具内</text>
 
-<g data-page-node-id="CH3-B1"><rect x="40" y="76" width="190" height="64" rx="8" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="1"></rect><text x="135" y="100" font-size="13" font-weight="600" fill="#3c3489" text-anchor="middle">① 能力发现</text><text x="135" y="122" font-size="11" fill="#5b52a8" text-anchor="middle">MCP 原语列举</text></g>
-<g data-page-node-id="CH3-B2"><rect x="290" y="76" width="190" height="64" rx="8" fill="#e9f6ef" stroke="#2f9e75" stroke-width="1"></rect><text x="385" y="100" font-size="13" font-weight="600" fill="#085041" text-anchor="middle">② T1 上下文</text><text x="385" y="122" font-size="11" fill="#2f9e75" text-anchor="middle">含事理流程</text></g>
-<g data-page-node-id="CH3-B3"><rect x="540" y="76" width="190" height="64" rx="8" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="1"></rect><text x="635" y="100" font-size="13" font-weight="600" fill="#3c3489" text-anchor="middle">③ LLM 规划</text><text x="635" y="122" font-size="11" fill="#5b52a8" text-anchor="middle">据语义包决策</text></g>
-<g data-page-node-id="CH3-B4"><rect x="790" y="76" width="190" height="64" rx="8" fill="#eaf3fd" stroke="#3b82c4" stroke-width="1"></rect><text x="885" y="100" font-size="13" font-weight="600" fill="#0c447c" text-anchor="middle">④ T2 / T3</text><text x="885" y="122" font-size="11" fill="#3b82c4" text-anchor="middle">按需取数执行</text></g>
+<g data-page-node-id="CH3-B1"><rect data-page-node-id="GIFBPabiHijqFgaE5UNqae" x="40" y="76" width="190" height="64" rx="8" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="1"></rect><text data-page-node-id="Eb77tek8Rb5VQKHcja0fbU" x="135" y="100" font-size="13" font-weight="600" fill="#3c3489" text-anchor="middle">① 能力发现</text><text data-page-node-id="HqRHY4D70vM8WMWx8F8Rk9" x="135" y="122" font-size="11" fill="#5b52a8" text-anchor="middle">MCP 原语列举</text></g>
+<g data-page-node-id="CH3-B2"><rect data-page-node-id="zyY5IhGMVbriLoXuYrHv5h" x="290" y="76" width="190" height="64" rx="8" fill="#e9f6ef" stroke="#2f9e75" stroke-width="1"></rect><text data-page-node-id="A2TZIPBFp8NCcv60BgvLa3" x="385" y="100" font-size="13" font-weight="600" fill="#085041" text-anchor="middle">② T1 上下文</text><text data-page-node-id="F29GUanhTzegmtlh3cFsbl" x="385" y="122" font-size="11" fill="#2f9e75" text-anchor="middle">含事理流程</text></g>
+<g data-page-node-id="CH3-B3"><rect data-page-node-id="kDT1iJQyJgwmaHz88GRRiC" x="540" y="76" width="190" height="64" rx="8" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="1"></rect><text data-page-node-id="wiaBG8SqKujgBTn3xz3yV8" x="635" y="100" font-size="13" font-weight="600" fill="#3c3489" text-anchor="middle">③ LLM 规划</text><text data-page-node-id="QM9qmbUCi4HAwBYnOZsnsQ" x="635" y="122" font-size="11" fill="#5b52a8" text-anchor="middle">据语义包决策</text></g>
+<g data-page-node-id="CH3-B4"><rect data-page-node-id="KBvXWLy5x4nYHMeuflbRUT" x="790" y="76" width="190" height="64" rx="8" fill="#eaf3fd" stroke="#3b82c4" stroke-width="1"></rect><text data-page-node-id="kqEAIC9so6Hto8bxY70JNv" x="885" y="100" font-size="13" font-weight="600" fill="#0c447c" text-anchor="middle">④ T2 / T3</text><text data-page-node-id="BEKADa2nh2MQQAmhJsmrVt" x="885" y="122" font-size="11" fill="#3b82c4" text-anchor="middle">按需取数执行</text></g>
 
-<line x1="232" y1="108" x2="286" y2="108" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#discArr)"></line>
-<line x1="482" y1="108" x2="536" y2="108" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#discArr)"></line>
-<line x1="732" y1="108" x2="786" y2="108" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#discArr)"></line>
+<line data-page-node-id="NvwVO1ADQ0uYLHeWAK8Nje" x1="232" y1="108" x2="286" y2="108" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#discArr)"></line>
+<line data-page-node-id="GdV54L5GG3Pk8uIkUnqA34" x1="482" y1="108" x2="536" y2="108" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#discArr)"></line>
+<line data-page-node-id="SuMUusHZNLZ8T6ZXidBqxs" x1="732" y1="108" x2="786" y2="108" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#discArr)"></line>
 
-<rect x="40" y="180" width="940" height="52" rx="8" fill="#f0f9f5" stroke="#2f9e75" stroke-width="1"></rect>
-<text x="510" y="200" font-size="12" font-weight="600" fill="#085041" text-anchor="middle">治理固化在工具契约内，与编排层无关</text>
-<text x="510" y="219" font-size="11" fill="#2f9e75" text-anchor="middle">T2 五道闸门 + fail-closed　·　T3 权限裁定 + 字段校验 + 幂等</text>
+<rect data-page-node-id="ewJJqLys1LUxtLNaUmKGt5" x="40" y="180" width="940" height="52" rx="8" fill="#f0f9f5" stroke="#2f9e75" stroke-width="1"></rect>
+<text data-page-node-id="xXfVhvEfTGEEKMWEhuLZXY" x="510" y="200" font-size="12" font-weight="600" fill="#085041" text-anchor="middle">治理固化在工具契约内，与编排层无关</text>
+<text data-page-node-id="tfS7SnC0JdPuFrgr48hmlW" x="510" y="219" font-size="11" fill="#2f9e75" text-anchor="middle">T2 五道闸门 + fail-closed　·　T3 权限裁定 + 字段校验 + 幂等</text>
 </g>
 </svg>
 <figcaption data-page-node-id="CH3-CAP" style="text-align:center;font-size:11px;color:var(--muted);margin-top:6px">图 1　能力发现 → T1 上下文（含流程）→ LLM 自主规划 → T2/T3 按需执行；治理固化在工具内。</figcaption>
 </figure>
 
 <table data-page-node-id="CH3-TBL1">
-<thead><tr><th style="width:14%">环节</th><th style="width:38%">做什么</th><th style="width:48%">依据 / 质量源</th></tr></thead>
-<tbody>
-<tr><td><b>① 能力发现</b></td><td>经 MCP Client 列举 <code>tools / resources / prompts</code>，读取各工具的 description 与 inputSchema</td><td>MCP 标准原语；<b>工具描述即能力自发现的依据</b></td></tr>
-<tr><td><b>② 上下文（含流程）</b></td><td>调用 <code>Context_Discover(intent)</code>，取得事实 / 事理 / 行动三层语义包；事理层含状态迁移、前置条件、动作契约</td><td><b>T1 语义包 = 唯一流程源</b>，LLM 的识别理解与规划只依据它，不臆造 IRI 或流程</td></tr>
-<tr><td><b>③ 自主规划</b></td><td>LLM 基于语义包判定纯查询 / 写入、决定调用顺序与所需能力，不依赖预置分支规则</td><td>三层语义认知；规划质量取决于语义包完备度与工具描述质量</td></tr>
-<tr><td><b>④ 按需执行</b></td><td>取数走 <code>Instances_Query(sparql)</code>（五道闸门治理后直查业务库）；写入走 <code>Action_Control(tool, params)</code>（工具裁定权限与合规）</td><td>工具契约内建治理；过程留痕由工具调用日志与闸门拦截记录承担</td></tr>
+<thead data-page-node-id="YcdPUfgDCxCBxEBIOBDQ4e"><tr data-page-node-id="R8UxuIBBg787uJTmsT5BXP"><th data-page-node-id="lFO2DHlpbuA3OdiEDaqfCQ" style="width:14%">环节</th><th data-page-node-id="mOHlkDJiASYqtda4qBludv" style="width:38%">做什么</th><th data-page-node-id="lEI1Avh8jowPTDoyqFssGf" style="width:48%">依据 / 质量源</th></tr></thead>
+<tbody data-page-node-id="Gjvr7fev5gCvANt8sq0OsK">
+<tr data-page-node-id="wjlltfBsstL8FDQD2x2aC8"><td data-page-node-id="zJ2Dvrhtme4HQXsC4CxABk"><b data-page-node-id="DPzQzxCexelvUqbWMaYyHL">① 能力发现</b></td><td data-page-node-id="qc3RxzsbxCpWDfVB5H7tuY">经 MCP Client 列举 <code data-page-node-id="nT2aqOuprU1fyceNCP7ACM" data-pnid-children="e68CvCmM6HDIXIol4XsFNV">tools / resources / prompts</code>，读取各工具的 description 与 inputSchema</td><td data-page-node-id="GlvrEqGxU2AfuaheNzIYAq">MCP 标准原语；<b data-page-node-id="XGE8TUyMgvjA56SX7r9XAa">工具描述即能力自发现的依据</b></td></tr>
+<tr data-page-node-id="HHeZaQ6eBGu9ccbIYsb9I9"><td data-page-node-id="hLnk5yNxfrgvJEk234PUQf"><b data-page-node-id="6tQPFF4RCaFgmgEV3uMXFU">② 上下文（含流程）</b></td><td data-page-node-id="DLAO8qjJqnNkPNIsBnSNif">调用 <code data-page-node-id="M4qdr5pYpS4ng2i1Op5ptu" data-pnid-children="vXcGKL7OuFbDV9IKnRyeJK">Context_Discover(intent)</code>，取得事实 / 事理 / 行动三层语义包；事理层含状态迁移、前置条件、动作契约</td><td data-page-node-id="OjONepi2EKhUuC1EPxl7fp"><b data-page-node-id="8AvGTBkAaWBFAniWlOf0Tb">T1 语义包 = 唯一流程源</b>，LLM 的识别理解与规划只依据它，不臆造 IRI 或流程</td></tr>
+<tr data-page-node-id="PTh5RMDnK2BT32fVQUTVFa"><td data-page-node-id="WpacvDpdHw9KvyjdTgZfoe"><b data-page-node-id="DKqxyIlG4klq79iGxp5B3q">③ 自主规划</b></td><td data-page-node-id="qwQE8652DakB4rMLiJDGPP">LLM 基于语义包判定纯查询 / 写入、决定调用顺序与所需能力，不依赖预置分支规则</td><td data-page-node-id="92PJPaXW3sdFOUmhTv26xA">三层语义认知；规划质量取决于语义包完备度与工具描述质量</td></tr>
+<tr data-page-node-id="MDiRI9BsD7eDkqikBusGXz"><td data-page-node-id="K9lImPEhKBDs0n8vlKgH9C"><b data-page-node-id="rzYfXVoWvJq4HV6SJJ30vC">④ 按需执行</b></td><td data-page-node-id="CACQGZtcrPWcqumBN4nCLu">取数走 <code data-page-node-id="71ul6fE8CoYuFFdjaKjoAO" data-pnid-children="KTw6OzAaW8FFjW7G2zZMZR">Instances_Query(sparql)</code>（五道闸门治理后直查业务库）；写入走 <code data-page-node-id="P8E8KNC1q9OsAwQg3jklCw" data-pnid-children="lc610XQJ9Zz71cGIUs2wJG">Action_Control(tool, params)</code>（工具裁定权限与合规）</td><td data-page-node-id="2wKRuxRt8XHEkzl8uT2C4s">工具契约内建治理；过程留痕由工具调用日志与闸门拦截记录承担</td></tr>
 </tbody>
 </table>
 
 <h3 data-page-node-id="CH3-H3-2" style="font-size:16px">2-工具契约：能力发现的质量源头</h3>
 <p data-page-node-id="CH3-P2" class="small">取消编排层后，「什么情况该用我」由每个工具自描述承担。description 与 inputSchema 的完备度，直接决定 Agent 能否正确发现并调用能力。</p>
 <table data-page-node-id="CH3-TBL2">
-<thead><tr><th style="width:20%">工具</th><th style="width:34%">description 应自述</th><th style="width:24%">自发现判断点</th><th style="width:22%">内建治理（不依赖编排层）</th></tr></thead>
-<tbody>
-<tr><td><b>T1 Context_Discover</b></td><td>返回事实 / 事理 / 行动三层语义包，是任何请求的认知起点</td><td>需要理解业务对象、规则、流程、能力时</td><td>语义包结构固定；IRI 白名单的唯一来源</td></tr>
-<tr><td><b>T2 Instances_Query</b></td><td>按本体 IRI 生成 SPARQL，只读查询业务实例，返回治理后结果</td><td>需要实际数据、统计、状态核对时</td><td>五道闸门：语法 → IRI 白名单 → Ontop 子集 → guard 注入 → 参数化；任一不过 fail-closed</td></tr>
-<tr><td><b>T3 Action_Control</b></td><td>按行动层动作契约执行写入 / 状态变更，统一多源工具通道</td><td>需要执行动作、改变业务状态时</td><td>权限裁定 + 字段级校验 + 幂等控制</td></tr>
+<thead data-page-node-id="wHeNLxy9RHDAkiz3aF3poJ"><tr data-page-node-id="KqRXUPcwAHq7CtIeTkpPuG"><th data-page-node-id="AEN68Y2su2jw4JYqBT5yTF" style="width:20%">工具</th><th data-page-node-id="opDzxhUjlD06WmHnK5p5AC" style="width:34%">description 应自述</th><th data-page-node-id="sAr9l2AdbKkvLMBPEjIq91" style="width:24%">自发现判断点</th><th data-page-node-id="eZEQV49KVqUxVVUEQmEJrn" style="width:22%">内建治理（不依赖编排层）</th></tr></thead>
+<tbody data-page-node-id="S4EWdxiwaC8hOY08T1QD7I">
+<tr data-page-node-id="W7pFG9Sb8Rh0d6w6FM2gLr"><td data-page-node-id="jRUimss9QpLOcbUfCuJc3Z"><b data-page-node-id="lANlKPk6d48O0puYU2eb0D">T1 Context_Discover</b></td><td data-page-node-id="g0A4FSEAS5OzFmBJF57m44">返回事实 / 事理 / 行动三层语义包，是任何请求的认知起点</td><td data-page-node-id="x8IewKBWjuCzfKD0onnsHY">需要理解业务对象、规则、流程、能力时</td><td data-page-node-id="67Nefa5qtbXULQn5BcnAGX">语义包结构固定；IRI 白名单的唯一来源</td></tr>
+<tr data-page-node-id="6lTRyRhhjJI8w5sKQa6Bd7"><td data-page-node-id="CLrBkFpRTF2zI6cX5kikCe"><b data-page-node-id="wmxo8eVcpD0KqRAmwtcNI8">T2 Instances_Query</b></td><td data-page-node-id="0wL6xdjwIIiCD6aZgwk3mF">按本体 IRI 生成 SPARQL，只读查询业务实例，返回治理后结果</td><td data-page-node-id="OB1wus3NR5OFrTWzvRDBs8">需要实际数据、统计、状态核对时</td><td data-page-node-id="illodGDjrluVuPjHCXiK3P">五道闸门：语法 → IRI 白名单 → Ontop 子集 → guard 注入 → 参数化；任一不过 fail-closed</td></tr>
+<tr data-page-node-id="BWf5qPioEILQ6QfFbf8v8g"><td data-page-node-id="Aub60sRYdbM4kUNn1Ljdje"><b data-page-node-id="hBy1WwLitDpV1HhmiCRiBl">T3 Action_Control</b></td><td data-page-node-id="0iogx9iyDd69kdD2A6NXkA">按行动层动作契约执行写入 / 状态变更，统一多源工具通道</td><td data-page-node-id="y2WOW77TvJ2s6xUvj4nE64">需要执行动作、改变业务状态时</td><td data-page-node-id="AgwI6UBddQUVrdEl37xzUV">权限裁定 + 字段级校验 + 幂等控制</td></tr>
 </tbody>
 </table>
-<div data-page-node-id="CH3-NOTE1" class="tn crit"><b>新的单点依赖：</b>工具描述质量成为引导质量的关键。description 必须明确「适用场景 / 输入输出 / 前置条件 / 拒绝条件」四项，缺项会导致自主发现失效或误调。</div>
+<div data-page-node-id="CH3-NOTE1" class="tn crit"><b data-page-node-id="0jRNJVd59OQptATFWqDQAF">新的单点依赖：</b>工具描述质量成为引导质量的关键。description 必须明确「适用场景 / 输入输出 / 前置条件 / 拒绝条件」四项，缺项会导致自主发现失效或误调。</div>
 
 <h3 data-page-node-id="CH3-H3-3" style="font-size:16px">3-prompts 定位与治理边界</h3>
-<p data-page-node-id="CH3-P3" class="small"><b>prompts 的新角色：</b>由「作业流程模板」转为「元能力说明」——如何解读三层语义包、T2 查询与 T3 写入的判定要点、输出格式约定。它由用户触发或 Host 注入，属软引导，不参与硬治理。</p>
+<p data-page-node-id="CH3-P3" class="small"><b data-page-node-id="azJ2iQnVG9qlwzI2JxDOXI">prompts 的新角色：</b>由「作业流程模板」转为「元能力说明」——如何解读三层语义包、T2 查询与 T3 写入的判定要点、输出格式约定。它由用户触发或 Host 注入，属软引导，不参与硬治理。</p>
 <table data-page-node-id="CH3-TBL3">
-<thead><tr><th style="width:24%">维度</th><th style="width:38%">治理落点</th><th style="width:38%">与编排层的关系</th></tr></thead>
-<tbody>
-<tr><td><b>T2 闸门</b></td><td>IRI 白名单来自本体定义；LLM 即使跳过 T1 直接生成 SPARQL，越界 IRI 仍被拦截</td><td>独立固化在工具内，不依赖调用顺序</td></tr>
-<tr><td><b>T3 权限</b></td><td>依据本体 ODRL 策略，在工具内部完成裁定</td><td>独立固化在工具内，与是否经过规划环节无关</td></tr>
-<tr><td><b>fail-closed</b></td><td>任一闸门不过即拒绝执行，是工具行为</td><td>独立固化在工具内，非流程行为</td></tr>
+<thead data-page-node-id="aWf72uQZzsCVd8FAJh7VzB"><tr data-page-node-id="V8PrUqiVR8hAmQRA8lL1BJ"><th data-page-node-id="qjdW3KpBpgFIV0dFpwiqJn" style="width:24%">维度</th><th data-page-node-id="TFwjkze0N7pWEyc8zcRBld" style="width:38%">治理落点</th><th data-page-node-id="itEOjgHBGR0QQxoq4EQfFr" style="width:38%">与编排层的关系</th></tr></thead>
+<tbody data-page-node-id="jciWjbkoAR45LyYo0MIJD4">
+<tr data-page-node-id="wcBiUS2As5SIO4aHsBGy79"><td data-page-node-id="Hq9HYoC5vD79bK4bQOIoLx"><b data-page-node-id="7i6caMzwCD3AkyKFaiHUuv">T2 闸门</b></td><td data-page-node-id="HxUdKtjpDePliazosPI0FP">IRI 白名单来自本体定义；LLM 即使跳过 T1 直接生成 SPARQL，越界 IRI 仍被拦截</td><td data-page-node-id="aDVjydYd0l0AMo8H6ybqfs">独立固化在工具内，不依赖调用顺序</td></tr>
+<tr data-page-node-id="jaWxS9qB2ZZPJcb63AemoE"><td data-page-node-id="se6dJul3e5PZhsUIBrxSkl"><b data-page-node-id="OmdmxJTuM8Z81kYRtLDS4n">T3 权限</b></td><td data-page-node-id="MxjWBXD98zg3a8FzEm3rxB">依据本体 ODRL 策略，在工具内部完成裁定</td><td data-page-node-id="m2oOxQYqUb94ywmatZQzTe">独立固化在工具内，与是否经过规划环节无关</td></tr>
+<tr data-page-node-id="yHAXXR5j6Y8FyFFjxIf3UD"><td data-page-node-id="xliKBCDC6gwgqQD0VDBCst"><b data-page-node-id="3sagCCQJElMEI4k6gryci5">fail-closed</b></td><td data-page-node-id="1iouU0sDx00vXhd2fUY9KV">任一闸门不过即拒绝执行，是工具行为</td><td data-page-node-id="beUCl1LsVncXoq8Q2vw408">独立固化在工具内，非流程行为</td></tr>
 </tbody>
 </table>
-<div data-page-node-id="CH3-NOTE2" class="tn ok"><b>结论与代价：</b>取消固定流程后，安全底线不变——治理与编排层无关；损失的是路径确定性（同一请求可有多种合法路径，依赖 LLM 质量），换取的是能力发现灵活性。可观测性来源随之改变：由「流程走到哪一步」变为「工具调用日志 + 闸门拦截记录」。这是明确的工程取舍，不是治理退化。</div>
+<div data-page-node-id="CH3-NOTE2" class="tn ok"><b data-page-node-id="UD3GCnaUhto7yjAsHI0D3m">结论与代价：</b>取消固定流程后，安全底线不变——治理与编排层无关；损失的是路径确定性（同一请求可有多种合法路径，依赖 LLM 质量），换取的是能力发现灵活性。可观测性来源随之改变：由「流程走到哪一步」变为「工具调用日志 + 闸门拦截记录」。这是明确的工程取舍，不是治理退化。</div>
 </div>
 
 <div data-page-node-id="NTdXQpcuwBDjP0Ju9TMCUQ" class="tech">
-<h2 data-page-node-id="W1apr6qYzAvhQECA5uVJxg" style="font-size:20px">四、三个工具设计：</h2>
+<h2 data-page-node-id="W1apr6qYzAvhQECA5uVJxg" style="font-size:24px">四、三个规则引擎设计：</h2>
 <p data-page-node-id="eUtT12QyM6bg0jnrrPyNDF" class="lead2" style="font-weight:700;color:#C55A11"><b data-page-node-id="XVxDSLnE2tLzIwbGPGQzYb" style="color:#2F5496;font-size:14px">三个工具是同一份本体的三种场景投影"定义—解释"通道，其目的是为了支持连接 LLM（它擅长语义理解），及做确定性执行边界的校验与约束。本文的<b data-page-node-id="ih1ZnjDqfDjVldYUIEmBk9">工具</b>指这三个 MCP 工具；<b data-page-node-id="M5S0HJqQPK4IwE4Avf5SGA">接口</b>指业务系统提供的 HTTP 服务，是工具的写落点，不含任何判定。</b></p>
 
 <h3 data-page-node-id="EhTbacZ0FOwQLj5aHxyvCN" style="font-size:18px">1-业务本体模型 ttl 定义结构（LLM辅助+Protégé工具构建）</h3>
