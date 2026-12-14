@@ -1,0 +1,14 @@
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+# T1 精确路：标签/别名/定义/物理列名 → 本体 IRI
+# 将下面的关键词替换为实际用户意图片段，如 签约、首付、验收
+SELECT DISTINCT ?element ?text ?route
+WHERE {
+  { ?element rdfs:label ?text .       BIND("label" AS ?route) }
+  UNION { ?element skos:altLabel ?text .    BIND("alias" AS ?route) }
+  UNION { ?element skos:definition ?text .  BIND("definition" AS ?route) }
+  UNION { ?element skos:notation ?text .    BIND("notation" AS ?route) }
+  FILTER(CONTAINS(LCASE(STR(?text)), "签约"))
+}
+ORDER BY ?route ?element

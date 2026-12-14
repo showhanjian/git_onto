@@ -1,0 +1,29 @@
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX hitl: <http://example.org/pmg/hitl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# 完整签约流程：一条语句查出全部 4 个动作的流程语义
+# 每行 = 一个动作：做什么、谁做、要什么材料、什么前提、做完状态怎么变
+# 用 GROUP_CONCAT 合并多值（如 A-04 有两个守卫、两个迁移），避免一行拆成多行
+SELECT ?action ?label
+       (GROUP_CONCAT(DISTINCT ?guard; separator=" / ") AS ?guards)
+       (GROUP_CONCAT(DISTINCT ?param; separator=" / ") AS ?params)
+       ?actor ?input ?decision
+       (GROUP_CONCAT(DISTINCT ?transition; separator=" / ") AS ?transitions)
+WHERE {
+  VALUES ?action { pm:A-01 pm:A-02 pm:A-03 pm:A-04 }
+  ?action rdfs:label ?label ;
+          hitl:input    ?input ;
+          hitl:actor    ?actor ;
+          hitl:decision ?decision .
+  OPTIONAL { ?action pm:guardedBy ?g . BIND(STR(?g) AS ?guard) }
+  OPTIONAL { ?action pm:hasParameter ?p . BIND(STR(?p) AS ?param) }
+  OPTIONAL {
+    ?trans pm:onAction ?action ;
+           pm:fromState ?from ;
+           pm:toState   ?to .
+    BIND(CONCAT(STR(?from), " -> ", STR(?to)) AS ?transition)
+  }
+}
+GROUP BY ?action ?label ?actor ?input ?decision
+ORDER BY ?action

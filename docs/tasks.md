@@ -1,0 +1,113 @@
+# 操作本体 MCP Server 原型（项目管理）任务清单（tasks）
+
+> 排序：基线 → 两个读服务（可并行）→ 统一工具面 → 演示 → 回归收口。
+> 一次只做一个任务；完成标准须可命令验证，未通过不得进入下一任务。
+> 覆盖 proposal 的 F1–F8 与验收 A1–A10。
+
+## T0 Git 基线与忽略规则
+
+- 优先级：P0
+- 前置依赖：无
+- 涉及文件/模块：`.gitignore`（新建）、`graphdb/`（现有代码入库）、`docs/proposal.md`、`docs/design.md`、`docs/_plain.txt`（删除）
+- 具体工作内容：
+  1. 新建 `.gitignore`，排除运行数据与缓存：`graphdb/data*/`、`graphdb/*.jar`、`graphdb/**/run.log`、`__pycache__/`、`*.pyc`、`.sheet-materials/`、`docs/_plain.txt`、`docs/_build/`
+  2. 提交现有 `graphdb/` 代码与测试（约 13 个 py + 3 份 sql + binding + obda + queries），不含数据目录与 jar
+  3. 提交 `docs/proposal.md`、`docs/design.md`；删除临时抽取文件 `docs/_plain.txt`
+- 完成标准：
+  - `git status --short` 无输出（工作区干净）
+  - `git ls-files graphdb | wc -l` ≥ 20，且 `git ls-files graphdb | grep -c "data"` 为 0
+  - `git ls-files | grep -c "\.jar$"` 为 0
+- 验证方式：依次执行上述三条命令
+- 是否可并行：否（后续所有任务的提交基线）
+
+## T1 T1 语义供给服务（:7301）
+
+- 优先级：P0
+- 前置依赖：T0
+- 涉及文件/模块：新增 `graphdb/t1/t1_service.py`、`graphdb/t1/test_t1_service.py`
+- 具体工作内容：
+  1. 单端点 `POST /context`：入参 `{sparql}`，校验「单条、只读」，转发 GraphDB `pmg-def`，返回 `{bindings, rowCount, elapsedMs}`
+  2. `GET /health`：返回服务名、定义库版本（缺元数据时以版本信息兜底并标注）、可达性
+  3. 错误分类：非 SELECT → 400 `query_not_select`；多条语句 → 400 `query_not_single`；空结果 → 200 空集；超时 → 504 `timeout`；定义库不可达 → 503 `dependency_unavailable`
+  4. 日志走 stderr，不开端口日志；仅绑 `127.0.0.1`
+  5. 写 6 条用例：健康 / 单条只读查询有结果 / 空结果 / 非 SELECT / 多条语句 / 不可达（停用地址注入）
+- 完成标准：
+  - `python graphdb/t1/test_t1_service.py` 输出 6 PASS / 0 FAIL
+  - 用「签约流程」查询返回 ≥ 1 行且结果含 `A-0` 前缀的动作标识
+  - 非 SELECT 与多条语句分别返回上述两个错误码，状态码 400
+- 验证方式：`python graphdb/t1/t1_service.py` 起服务后跑 `python graphdb/t1/test_t1_service.py`；`curl -s :7301/health`
+- 是否可并行：是（与 T2 并行）
+
+## T2 T2 实例查询服务（:7302）
+
+- 优先级：P0
+- 前置依赖：T0
+- 涉及文件/模块：新增 `graphdb/t2/t2_service.py`、`graphdb/t2/test_t2_service.py`；复用/参考 `graphdb/t2/t2_gate.py`（保留不动作对照）
+- 具体工作内容：
+  1. 端点 `POST /instances`：入参 `{sparql, operatorId, tokenJti?}`；链路固定为 登记 → 准入 → 形态检查 → 执行 → 结果留痕
+  2. 角色只由 `operatorId + tokenJti` 索引角色表取得，请求体不接受 roles
+  3. 形态检查：仅单条 SELECT、禁写关键字、未写上限自动补 200
+  4. 返回 `{regNo, rows, rowCount, elapsedMs}`；拒绝时返回 `regNo`（登记已发生）
+  5. 错误：`role_denied` 403、`query_not_select` 400、不可下推/执行失败 `rewrite_unavailable` 502、`timeout` 504
+  6. 写 7 条用例：健康 / 授权角色有结果且带登记号 / 无权角色 403 且登记行 +1 / 写语句 400 / 无上限自动补 / 不可下推构造 502 / 不可达 503
+- 完成标准：
+  - `python graphdb/t2/test_t2_service.py` 输出 7 PASS / 0 FAIL
+  - 403 用例前后 `登记事件` 计数 +1（拒绝也留痕）
+  - 结果集不写库：用例执行后 `result` 事件的 payload 中不含任何结果行数据（只有行数与摘要）
+- 验证方式：`python graphdb/t2/t2_service.py` 起服务后跑上述脚本；比对留痕表计数
+- 是否可并行：是（与 T1 并行）
+
+## T3 统一 MCP Server（8 个工具）
+
+- 优先级：P0
+- 前置依赖：T1、T2（服务可启动）；T3 门面与外部四服务可启动
+- 涉及文件/模块：`graphdb/mcp_server.py`（由 `graphdb/t3/mcp_server.py` 升位并扩展）、`graphdb/t3/mcp_server.py`（保留为薄转发或删除其一，二者不留双份实现）
+- 具体工作内容：
+  1. 工具清单扩为 8 个：`pmg_actions`、`pmg_context`（新）、`pmg_instances`（新）、`pmg_act`、`pmg_cards_open`、`pmg_card_view`、`pmg_card_submit`、`pmg_card_cancel`
+  2. `pmg_context` → T1 `POST /context`；`pmg_instances` → T2 `POST /instances`；其余 6 个维持现状转发 T3
+  3. HTTP 状态映射：4xx/5xx → `isError:true` 且保留 `code`；未知工具 → -32601；参数缺失 → -32602
+  4. 协议只走 stdout、日志只走 stderr；stdio 单客户端，不做多连接共享
+  5. 工具描述仍由本体标签与参数族生成，不写死参数说明
+- 完成标准：
+  - `tools/list` 恰好返回 8 个工具，名称与上述完全一致
+  - 8 个工具各 `tools/call` 一次，均返回非协议错误（业务拒绝允许，协议错误不允许）；其中卡片提交 / 取消需先用「只传项目与阶段」的动作调用造出一张卡，再对该卡提交与取消
+  - 用无权角色调受禁动作 → `isError:true`、`code=prohibition`（判定仍在门面）
+  - stdout 只含 JSON-RPC 帧：`python graphdb/mcp_server.py < requests.jsonl | python -c "import sys,json;[json.loads(l) for l in sys.stdin if l.strip()]"` 无异常
+- 验证方式：以 stdio 客户端脚本发 `initialize` → `tools/list` → 逐个 `tools/call`；核对数量与错误码
+- 是否可并行：否
+
+## T4 一条链演示脚本
+
+- 优先级：P0
+- 前置依赖：T3
+- 涉及文件/模块：新增 `graphdb/demo/demo_all.py`
+- 具体工作内容：
+  1. 经 MCP 或 HTTP 依次驱动四阶段：签约登记 → 首付（先只传项目与阶段，走卡片补入）→ 验收完成 → 尾款
+  2. 每步打印：工具名、入参摘要、结果（回执号 / 外部状态 / 本体状态）或拒绝原因
+  3. 自动挑选可用项目（已签约未首付）；挑不到时提示执行重置命令，不静默失败
+  4. 末尾打印事件分布与留痕回查方式（`traceId` / `cardId`）
+  5. 不写任何断言替代测试，仅作演示
+- 完成标准：
+  - 一条命令跑完，退出码 0
+  - 四步均返回回执号，且本体状态依次为 已签约 → 首付已付 → 验收通过 → 尾款已付
+  - 过程中至少出现 1 次 `need_input` 卡片并被成功回填
+  - 连续执行两次均成功（第二次自动换项目或重置后成功）
+- 验证方式：`python graphdb/demo/demo_all.py`；重复执行一次
+- 是否可并行：否
+
+## T5 回归收口与验收记录
+
+- 优先级：P0
+- 前置依赖：T1–T4
+- 涉及文件/模块：新增 `docs/验收记录-原型-v1.md`；按需修正 `docs/design.md`
+- 具体工作内容：
+  1. 按层序执行既有用例：T3 五层（112）→ 外部服务（17）→ T2 PoC（15）→ 新增 T1（6）与 T2 服务（7）
+  2. 逐条核对 proposal 验收 A1–A10，记录命令与结果
+  3. 记录已知缺口：身份两套口径、无推送、路由在配置、无 manifest、无哈希链、A-14～A-17 未纳入
+  4. 设计与实现不一致处，先改 `design.md` 再改代码
+- 完成标准：
+  - 全部用例 PASS / FAIL 汇总为 0 FAIL，总数 ≥ 157（112 + 17 + 15 + 6 + 7）
+  - `docs/验收记录-原型-v1.md` 含 A1–A10 逐项结论与命令
+  - 缺口清单与 proposal 第 10 节一致，无新增范围
+- 验证方式：按记录中的命令重跑一遍
+- 是否可并行：否（收口任务）

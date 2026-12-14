@@ -1,0 +1,16 @@
+PREFIX pm: <http://example.org/pmg#>
+
+# T1 精确模式：状态迁移表（事理层）
+# 取签约相关的动作-状态迁移，Agent 据此知道"做完某动作后状态变成什么"
+# T1/T4: A-04 签约完成 → 里程碑推进 + 未签约转已签约
+# T5:    A-03 签约作废 → 未签约转已作废
+SELECT ?trans ?prop ?from ?to ?action
+WHERE {
+  ?trans a pm:Transition ;
+         pm:fromState ?from ;
+         pm:toState ?to ;
+         pm:onAction ?action ;
+         pm:appliesToProperty ?prop .
+  FILTER (?from = pm:ms-sign || ?from = pm:state-sign-unsigned)
+}
+ORDER BY ?trans

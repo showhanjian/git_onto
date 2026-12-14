@@ -1,0 +1,267 @@
+# -*- coding: utf-8 -*-
+"""T3 的 MCP 工具层：把门面能力暴露给宿主 Agent（stdio / 换行分隔 JSON-RPC 2.0）
+
+启动（由宿主配置 command）：
+    python graphdb/t3/mcp_server.py
+前置：门面在跑（python graphdb/t3/api.py，默认 :7320）
+
+六个工具，全部是门面 HTTP 的薄适配，不含判定逻辑：
+    pmg_actions       能力目录（13 个动作的中文名 / 角色 / 参数族 / 字段规格）
+    pmg_act           发起动作；参数不足或需确认时返回卡，需宿主渲染后走 pmg_card_submit
+    pmg_cards_open    我的开放卡（宿主重启、换端后的恢复入口）
+    pmg_card_view     单卡视图（重渲染 / 查状态）
+    pmg_card_submit   卡片回填（提交 fields，可带 _confirm=true 表示确认）
+    pmg_card_cancel   取消卡片（归属人本人，幂等）
+
+设计口径：
+  · 工具只做「发现 / 转发」，授权与参数校验仍在门面与本体，工具层不复制规则；
+  · 工具描述由本体 label 与参数族生成（运行时取 catalog），本体改口径无需改这里；
+  · stdout 只走协议，日志一律 stderr，避免污染 JSON-RPC 流。
+"""
+
+import json
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+BASE = os.environ.get("T3_BASE", "http://127.0.0.1:7320")
+PROTOCOL = "2024-11-05"
+SERVER_INFO = {"name": "pmg-t3-action-control", "version": "1.0.0"}
+
+
+def http(path, body=None, method=None, timeout=30):
+    data = None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(BASE + path, data=data, method=method or ("POST" if data else "GET"),
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        try:
+            return e.code, json.loads(raw)
+        except Exception:
+            return e.code, {"status": "rejected", "code": "non_json",
+                            "raw": raw.decode("utf-8", "ignore")[:300]}
+    except Exception as e:
+        return 0, {"status": "error", "code": "facade_unreachable", "detail": str(e)[:200],
+                   "hint": "请先启动门面：python graphdb/t3/api.py"}
+
+
+def emit(obj):
+    sys.stdout.buffer.write((json.dumps(obj, ensure_ascii=False) + "\n").encode("utf-8"))
+    sys.stdout.buffer.flush()
+
+
+def log_err(msg):
+    sys.stderr.write("[t3-mcp] %s\n" % msg)
+    sys.stderr.flush()
+
+
+def text_result(obj, is_error=False, note=None):
+    body = obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False, indent=2)
+    if note:
+        body = note + "\n" + body
+    return {"content": [{"type": "text", "text": body}], "isError": is_error}
+
+
+def catalog():
+    st, obj = http("/pmg/kinetic/v1/actions")
+    return obj.get("actions", []) if st == 200 else []
+
+
+def action_summary(a):
+    need = [f["name"] for f in a.get("fields", []) if f.get("required")]
+    return "%s %s（执行角色 %s；参数族 %s；必填 %s；前置 %d 条）" % (
+        a["actionId"], a["title"], "/".join(a.get("permission") or ["-"]),
+        a.get("params") or "-", "/".join(need) or "无", len(a.get("guards") or []))
+
+
+TOOLS = [
+    {
+        "name": "pmg_actions",
+        "description": "列出动力层 13 个动作（签约/首付/验收/尾款）的本体定义：中文名、执行角色、"
+                       "禁止角色、参数族与字段规格、前置形状数。调 pmg_act 之前先看这里。",
+        "inputSchema": {"type": "object", "properties": {
+            "keyword": {"type": "string", "description": "按中文名或编号过滤，如 首付 / A-05"}},
+            "additionalProperties": False},
+    },
+    {
+        "name": "pmg_act",
+        "description": "发起一个业务动作（Action_Control）。参数齐全且无需确认时直接执行并返回回执；"
+                       "缺字段或需人工确认时返回 status=need_input 的卡片（cardId/title/fields/actions），"
+                       "应把卡片交给用户补入或确认，再调 pmg_card_submit。",
+        "inputSchema": {"type": "object",
+                        "properties": {
+                            "actionId": {"type": "string", "description": "A-01..A-13"},
+                            "operatorId": {"type": "string", "description": "操作者标识（工号）"},
+                            "roles": {"type": "array", "items": {"type": "string"},
+                                      "description": "操作者角色，如 [\"role-C\"]"},
+                            "params": {"type": "object",
+                                       "description": "业务参数，键名见 pmg_actions 的 fields"}},
+                        "required": ["actionId", "operatorId", "roles", "params"],
+                        "additionalProperties": False},
+    },
+    {
+        "name": "pmg_cards_open",
+        "description": "列出某人当前仍开放的 HITL 卡片（有签发、无消费/取消、未过期）。"
+                       "宿主重启或换端后用它恢复未完成的交互。",
+        "inputSchema": {"type": "object",
+                        "properties": {
+                            "operatorId": {"type": "string"},
+                            "limit": {"type": "integer", "minimum": 1, "maximum": 100}},
+                        "required": ["operatorId"], "additionalProperties": False},
+    },
+    {
+        "name": "pmg_card_view",
+        "description": "按 cardId 取单卡完整视图（state/title/fields 当前值/缺失项/过期剩余秒/可用操作）。",
+        "inputSchema": {"type": "object",
+                        "properties": {"cardId": {"type": "string"}},
+                        "required": ["cardId"], "additionalProperties": False},
+    },
+    {
+        "name": "pmg_card_submit",
+        "description": "提交卡片：把用户补入或确认的字段回填。确认卡需 fields 带 _confirm=true。"
+                       "提交后门面会重跑参数与前置闸门，通过才执行外部调用。",
+        "inputSchema": {"type": "object",
+                        "properties": {
+                            "actionId": {"type": "string"},
+                            "cardId": {"type": "string"},
+                            "operatorId": {"type": "string"},
+                            "roles": {"type": "array", "items": {"type": "string"}},
+                            "fields": {"type": "object",
+                                       "description": "补入字段；确认卡用 {\"_confirm\": true}"}},
+                        "required": ["actionId", "cardId", "operatorId", "roles", "fields"],
+                        "additionalProperties": False},
+    },
+    {
+        "name": "pmg_card_cancel",
+        "description": "取消一张卡片（用户关闭/放弃）。只撤卡，不写业务数据、不调外部；归属人本人可撤，幂等。",
+        "inputSchema": {"type": "object",
+                        "properties": {
+                            "actionId": {"type": "string"},
+                            "cardId": {"type": "string"},
+                            "operatorId": {"type": "string"},
+                            "roles": {"type": "array", "items": {"type": "string"}},
+                            "reason": {"type": "string"}},
+                        "required": ["actionId", "cardId", "operatorId", "roles"],
+                        "additionalProperties": False},
+    },
+]
+
+
+def op(operator_id, roles):
+    return {"id": operator_id, "roles": roles or []}
+
+
+def call_tool(name, args):
+    if name == "pmg_actions":
+        acts = catalog()
+        kw = (args.get("keyword") or "").strip()
+        if kw:
+            acts = [a for a in acts if kw in a["actionId"] or kw in a["title"]]
+        if not acts:
+            return text_result({"actions": []}, is_error=False,
+                               note="未匹配到动作；不带 keyword 可取全部 13 个。")
+        lines = [action_summary(a) for a in acts]
+        return text_result({"actions": acts}, note="\n".join(lines))
+
+    if name == "pmg_act":
+        st, obj = http("/pmg/kinetic/v1/actions/" + args["actionId"],
+                       {"operator": op(args.get("operatorId"), args.get("roles")),
+                        "params": args.get("params") or {}})
+        if st == 200 and obj.get("status") == "need_input":
+            return text_result(obj, note="需要人工：请渲染卡片（%s），用户补入/确认后调 pmg_card_submit。"
+                                % obj.get("title"))
+        return text_result(obj, is_error=st >= 400,
+                           note=None if st < 400 else "动作被拒（%s）：%s" % (st, obj.get("code")))
+
+    if name == "pmg_cards_open":
+        st, obj = http("/pmg/kinetic/v1/cards?state=open&operator=%s&limit=%s"
+                       % (urllib.parse.quote(args.get("operatorId") or ""),
+                          int(args.get("limit") or 20)))
+        return text_result(obj, is_error=st >= 400)
+
+    if name == "pmg_card_view":
+        st, obj = http("/pmg/kinetic/v1/cards/" + args["cardId"])
+        return text_result(obj, is_error=st >= 400)
+
+    if name == "pmg_card_submit":
+        st, obj = http("/pmg/kinetic/v1/actions/%s/card" % args["actionId"],
+                       {"operator": op(args.get("operatorId"), args.get("roles")),
+                        "cardId": args.get("cardId"), "fields": args.get("fields") or {}})
+        return text_result(obj, is_error=st >= 400,
+                           note="已执行，回执见下。" if obj.get("status") == "applied" else None)
+
+    if name == "pmg_card_cancel":
+        st, obj = http("/pmg/kinetic/v1/actions/%s/card/cancel" % args["actionId"],
+                       {"operator": op(args.get("operatorId"), args.get("roles")),
+                        "cardId": args.get("cardId"), "reason": args.get("reason")})
+        return text_result(obj, is_error=st >= 400)
+
+    return text_result({"error": "unknown tool: %s" % name}, is_error=True)
+
+
+def handle(msg):
+    mid = msg.get("id")
+    method = msg.get("method")
+    params = msg.get("params") or {}
+
+    if method == "initialize":
+        want = params.get("protocolVersion") or PROTOCOL
+        return {"jsonrpc": "2.0", "id": mid, "result": {
+            "protocolVersion": want if want in (PROTOCOL, "2025-03-26") else PROTOCOL,
+            "capabilities": {"tools": {"listChanged": False}},
+            "serverInfo": SERVER_INFO,
+            "instructions": "T3 执行控制：先 pmg_actions 看动作，再 pmg_act 发起；"
+                            "返回 need_input 时把卡片交给用户，补入后用 pmg_card_submit 提交。",
+        }}
+    if method in ("notifications/initialized", "initialized"):
+        return None
+    if method == "ping":
+        return {"jsonrpc": "2.0", "id": mid, "result": {}}
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": mid, "result": {"tools": TOOLS}}
+    if method == "tools/call":
+        name = params.get("name")
+        args = params.get("arguments") or {}
+        try:
+            result = call_tool(name, args)
+        except KeyError as e:
+            result = text_result({"error": "missing argument: %s" % e}, is_error=True)
+        except Exception as e:
+            log_err("tool %s failed: %s" % (name, e))
+            result = text_result({"error": str(e)[:300]}, is_error=True)
+        return {"jsonrpc": "2.0", "id": mid, "result": result}
+    if mid is None:
+        return None
+    return {"jsonrpc": "2.0", "id": mid,
+            "error": {"code": -32601, "message": "method not found: %s" % method}}
+
+
+def main():
+    log_err("started, facade=%s" % BASE)
+    for raw in sys.stdin.buffer:
+        line = raw.decode("utf-8", "ignore").strip()
+        if not line:
+            continue
+        try:
+            msg = json.loads(line)
+        except ValueError:
+            emit({"jsonrpc": "2.0", "id": None,
+                  "error": {"code": -32700, "message": "parse error"}})
+            continue
+        if isinstance(msg, list):
+            outs = [r for r in (handle(m) for m in msg) if r]
+            if outs:
+                emit(outs)
+            continue
+        out = handle(msg)
+        if out:
+            emit(out)
+
+
+if __name__ == "__main__":
+    main()

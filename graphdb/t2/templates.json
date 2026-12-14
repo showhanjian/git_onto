@@ -1,0 +1,20 @@
+{
+  "version": "examples-3.0.0",
+  "mapping_version": "vkg.obda@1.0.0",
+  "onto_version": "pmg-ontology-v4.ttl@4.0.0",
+  "note": "示例查询集合，供演示与验收使用，不是准入控制点。闸门输入是单条 SPARQL；占位符由调用方本地替换。",
+  "examples": {
+    "E01_amount_threshold": {
+      "title": "签约金额超过阈值的项目",
+      "sparql": "PREFIX : <http://example.org/pmg#>\nSELECT ?code ?name ?amt ?st ?ms WHERE {\n  ?p a :Project ; :projectCode ?code ; :projectName ?name ; :signingAmount ?amt ; :signingState ?st .\n  OPTIONAL { ?p :milestone ?ms }\n  FILTER(?amt > {{threshold}})\n} ORDER BY DESC(?amt) LIMIT {{limit}}"
+    },
+    "E02_project_detail": {
+      "title": "单项目详情（签约、验收、尾款状态）",
+      "sparql": "PREFIX : <http://example.org/pmg#>\nSELECT ?code ?name ?amt ?date ?track ?acceptSt ?finalSt WHERE {\n  VALUES ?code { \"{{project_code}}\" }\n  ?p a :Project ; :projectCode ?code ; :projectName ?name ; :signingAmount ?amt .\n  OPTIONAL { ?p :signingDate ?date }\n  OPTIONAL { ?p :signingTracking ?track }\n  OPTIONAL { ?p :acceptanceState ?acceptSt }\n  OPTIONAL { ?p :finalPaymentState ?finalSt }\n} LIMIT {{limit}}"
+    },
+    "E03_not_exists_known_500": {
+      "title": "否定条件（已知不可重写，演示 500）",
+      "sparql": "PREFIX : <http://example.org/pmg#>\nSELECT ?code WHERE {\n  ?p a :Project ; :projectCode ?code .\n  FILTER NOT EXISTS { ?p :milestone ?m }\n} LIMIT {{limit}}"
+    }
+  }
+}

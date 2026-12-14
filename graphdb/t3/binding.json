@@ -1,0 +1,111 @@
+{
+  "_comment": "T3 动作 → 外部后端绑定。本体 v4 中 operationId/httpMethod/pathTemplate/Grounding 均为 0 条，故此文件是唯一路由来源（CR-T3-01）。改网关地址不需要动本体。",
+  "version": 1,
+  "base": {
+    "contract": "http://127.0.0.1:7311",
+    "first": "http://127.0.0.1:7312",
+    "acceptance": "http://127.0.0.1:7313",
+    "final": "http://127.0.0.1:7314"
+  },
+  "required_extra": {
+    "register": [
+      "amount",
+      "date",
+      "voucherId"
+    ]
+  },
+  "actions": {
+    "A-01": {
+      "backend": "contract",
+      "method": "POST",
+      "path": "/contracts/{code}/draft",
+      "expect_onto": "state-sign-unsigned",
+      "verb": "register"
+    },
+    "A-02": {
+      "backend": "contract",
+      "method": "POST",
+      "path": "/contracts/{code}/amend",
+      "expect_onto": null,
+      "verb": "amend"
+    },
+    "A-03": {
+      "backend": "contract",
+      "method": "POST",
+      "path": "/contracts/{code}/void",
+      "expect_onto": "state-sign-void",
+      "verb": "void"
+    },
+    "A-04": {
+      "backend": "contract",
+      "method": "POST",
+      "path": "/contracts/{code}/confirm",
+      "expect_onto": "state-sign-signed",
+      "verb": "confirm"
+    },
+    "A-05": {
+      "backend": "first",
+      "method": "POST",
+      "path": "/receipts/{code}/expect",
+      "expect_onto": "state-first-unpaid",
+      "verb": "register"
+    },
+    "A-06": {
+      "backend": "first",
+      "method": "POST",
+      "path": "/receipts/{code}/amend",
+      "expect_onto": null,
+      "verb": "amend"
+    },
+    "A-07": {
+      "backend": "first",
+      "method": "POST",
+      "path": "/receipts/{code}/confirm",
+      "expect_onto": "state-first-paid",
+      "verb": "confirm"
+    },
+    "A-08": {
+      "backend": "acceptance",
+      "method": "POST",
+      "path": "/acceptances/{code}/create",
+      "expect_onto": "state-accept-pending",
+      "verb": "register"
+    },
+    "A-09": {
+      "backend": "acceptance",
+      "method": "POST",
+      "path": "/acceptances/{code}/amend",
+      "expect_onto": null,
+      "verb": "amend"
+    },
+    "A-10": {
+      "backend": "acceptance",
+      "method": "POST",
+      "path": "/acceptances/{code}/confirm",
+      "expect_onto": "state-accept-passed",
+      "verb": "confirm"
+    },
+    "A-11": {
+      "backend": "final",
+      "method": "POST",
+      "path": "/receipts/{code}/expect",
+      "expect_onto": "state-final-unpaid",
+      "verb": "register"
+    },
+    "A-12": {
+      "backend": "final",
+      "method": "POST",
+      "path": "/receipts/{code}/amend",
+      "expect_onto": null,
+      "verb": "amend"
+    },
+    "A-13": {
+      "backend": "final",
+      "method": "POST",
+      "path": "/receipts/{code}/confirm",
+      "expect_onto": "state-final-paid",
+      "verb": "confirm"
+    }
+  },
+  "_note_required_extra": "本体 params-register 中 amount/date/voucherId 均 minCount 0（注释写“人工路径必填”），外部四类登记契约均要求凭证号，故在配置层补齐（CR-T3-11）"
+}

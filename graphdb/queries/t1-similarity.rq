@@ -1,0 +1,15 @@
+PREFIX sim:  <http://www.ontotext.com/graphdb/similarity/>
+PREFIX inst: <http://www.ontotext.com/graphdb/similarity/instance/>
+
+# T1 向量路：意图文本 → 候选 IRI + 相似度分数（宽召回，不裁定）
+# 将 searchTerm 的值替换为实际用户意图，如 "首付"、"项目立项"
+SELECT ?documentID ?score
+WHERE {
+  ?search a inst:pmg_labels ;
+          sim:searchTerm "签约金额" ;
+          sim:searchParameters "-numsearchresults 20" ;
+          sim:documentResult ?result .
+  ?result sim:value ?documentID ;
+          sim:score ?score .
+}
+ORDER BY DESC(?score)
