@@ -546,7 +546,7 @@ T3：执行控制引擎工具：通过本体定义+统一行动执行通道方�
 <text data-page-node-id="T1F-RT2" x="515" y="356" font-size="10.5" fill="#2f9e75" text-anchor="middle">每跳 IRI 由上一跳结果动态提取、无硬编码；空结果即停该分支；循环由 Agent 编排，T1 每次调用仍确定性、不推理</text>
 </g>
 </svg>
-<figcaption data-page-node-id="CH5T1-CAP" style="text-align:center;font-size:11px;color:var(--muted);margin-top:6px">图 3　T1 取数契约与实测四跳闭环：入参只有 SPARQL；上层谓词清单供查询引用，下层为 Agent 拼 SPARQL 的四跳装配，三层齐备即停机。</figcaption>
+<figcaption data-page-node-id="CH5T1-CAP" style="text-align:center;font-size:11px;color:var(--muted);margin-top:6px">图 4　T1 取数契约与实测四跳闭环：入参只有 SPARQL；上层谓词清单供查询引用，下层为 Agent 拼 SPARQL 的四跳装配，三层齐备即停机。</figcaption>
 </figure>
 <div data-page-node-id="CH5T1-CONCL" class="tn ok"><b data-page-node-id="CH5T1-CONCLB">三处偏差的处置结论：</b>① <b data-page-node-id="Fu8DnLcMwsFY2FR69id2Vj">不改 v4 ttl</b>——<code data-page-node-id="a8TWGtrhXaDTUUVx9KmXgG" data-pnid-children="1L88i70s3FpXIdFzEAg7Pp">label</code> / <code data-page-node-id="qOX8mlVGRzp2OD9jwl7PiV" data-pnid-children="Fhu7hGb9MtJpvuC8lcWmlA">notation</code> 体系是为 R2RML 对齐服务的，改回 <code data-page-node-id="5Hbgn8HuhZ0fpmSf1lOBrQ" data-pnid-children="QJPbYMd95STydMIWiOGz4C">prefLabel</code> / <code data-page-node-id="kv0DXCGxK3ENsBUnv8eYgc" data-pnid-children="f9lhETt9vqa43EIGS7r6J6">comment</code> 反而要在建模期多维护一份同义标签；② <b data-page-node-id="v87p4AfJHQWzSSHgxhWCV8">不改 T1 入参</b>——入参只有 SPARQL；<code data-page-node-id="yPabV06EkveOlQwLJtM6ls" data-pnid-children="Ox8zG5RFCxgGhBPqnw0Gga">term_predicates</code> 是 ttl 内的一张声明表，由查询引用，召回与直取共用，本期以 v4 实际谓词直取、下一版收敛为声明；③ <b data-page-node-id="qnwDV2I4OVyrHBfJu07j4d">文档侧</b>只把「写死的谓词」改为「映射声明 + v4 实际值」，变更说明的遗留问题 1 由此闭环，不必二选一。<br data-page-node-id="bdyM9EFBV2jUwyaxwKRqLh"><b data-page-node-id="CH5T1-CONCLB2">对变更说明的两处更正（复核实测后）：</b>① v4 ttl 未声明<b data-page-node-id="tumLbyMlpdQo86LD2UpGOn">任何</b> SWRL 规则（<code data-page-node-id="6wH96DBrwG2phKHXcnpsHu" data-pnid-children="oZBTvoDwixHPeEeZlGhYEr">swrl:</code> 三元组为 0），「规则声明存在、body 为空」是早期 <code data-page-node-id="aFZamlFQQ0rSWE8I6kWIuL" data-pnid-children="seVqZz6ItFbz7fjRYuQrxF">layered</code> 版本的形态，写入 v4 口径会记录一个不存在的结构；② 1557 条是<b data-page-node-id="9JqksHhBETFpAfuO9LssS6">导入后含物化</b>的总量——显式三元组约 640 条，差额约 900 条正是 <code data-page-node-id="fQGHP14dN0rvCsE0eXpsiz" data-pnid-children="AHCrH2CaUergjrDHfxOxcS">owl2-rl-optimized</code> 的物化增量，故「未见物化增量」不成立。此点影响结论而非仅措辞：<code data-page-node-id="4JI77njvQuUSDGXjpwMvAQ" data-pnid-children="ZPM5nhX4oXM6aNmsGqhGxI">concept_rel</code> 的空只代表<b data-page-node-id="GWDYUNrO46dAyvwlCNLLJx">无规则派生关系</b>，不代表全库无推理。<br data-page-node-id="43sbLxXboKP9Fj4mv015SS"><b data-page-node-id="CH5T1-CONCLB3">仍待补（ttl 侧，不影响 T1 现状）：</b><code data-page-node-id="q2e5254uhkPAtUGNTdQAwk" data-pnid-children="BHjqSFBTLlGgVbHzi4NYln">manifest</code> 的 version / source_hash / 全库 hash 三元组，补上后一致性闸门方可真实验证；此前 T1 以 <code data-page-node-id="47xWqWdYp3y0ty732TLH1Z" data-pnid-children="v8r8F9X5DQ42gOXYrAIaBg">owl:versionInfo</code> 作版本兜底。</div>
 
@@ -631,6 +631,42 @@ T3：执行控制引擎工具：通过本体定义+统一行动执行通道方�
 <div data-page-node-id="QYc3kiw3AsND1G825JFpRn" class="tn ok">
 <b data-page-node-id="YlRCVmyON6HzLBdilZ9s9C">T3 不是纯转发。</b>参数校验、权限与义务裁定（含 HITL 凭据）、形状校验（跨字段 + 动作前置）三道闸门都在这里裁定，任一不过即 fail-closed；幂等键、路由绑定与转发属装配段，只有闸门全过才进入。接口侧不再重复判定——一份规则只有一个执行点，改口径只改 ttl 并重导入。
 </div>
+<figure data-page-node-id="CH4T3-FIG" style="margin:12px 0 18px;width:100%">
+<svg data-page-node-id="CH4T3-SVG" viewBox="0 0 1040 242" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff">
+<g data-page-node-id="T3F-G" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<defs data-page-node-id="T3F-DEFS"><marker data-page-node-id="T3F-M" id="t3Arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path data-page-node-id="T3F-MP" d="M0 0L10 5L0 10z" fill="#94a3b8"></path></marker></defs>
+<text data-page-node-id="T3F-T0" x="30" y="28" font-size="14" font-weight="600" fill="#1f2328">T3 执行控制引擎：三道闸门 → 装配段 → 外部接口</text>
+<text data-page-node-id="T3F-T0B" x="30" y="46" font-size="11" fill="#64748b">判据全部来自 ttl（OWL-S 参数 schema / ODRL 策略 / SHACL 形状）　本体不落业务数据，写由源系统执行</text>
+<g data-page-node-id="T3F-B1"><rect data-page-node-id="T3F-B1R" x="30" y="70" width="200" height="112" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"></rect>
+<text data-page-node-id="T3F-B1T" x="130" y="96" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle">输入</text>
+<text data-page-node-id="T3F-B1L1" x="130" y="122" font-size="10.5" fill="#64748b" text-anchor="middle">tool · params</text>
+<text data-page-node-id="T3F-B1L2" x="130" y="142" font-size="10.5" fill="#64748b" text-anchor="middle">operator token（宿主注入）</text>
+<text data-page-node-id="T3F-B1L3" x="130" y="162" font-size="10.5" fill="#64748b" text-anchor="middle">hitlApproval（required 时）</text></g>
+<line data-page-node-id="T3F-A1" x1="232" y1="126" x2="264" y2="126" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#t3Arr)"></line>
+<g data-page-node-id="T3F-B2"><rect data-page-node-id="T3F-B2R" x="270" y="70" width="280" height="112" rx="8" fill="#f3f0ff" stroke="#7c6bd6" stroke-width="1"></rect>
+<text data-page-node-id="T3F-B2T" x="410" y="96" font-size="12.5" font-weight="600" fill="#3c3489" text-anchor="middle">三道闸门 · fail-closed</text>
+<text data-page-node-id="T3F-B2L1" x="410" y="122" font-size="10.5" fill="#5b52a8" text-anchor="middle">① 参数校验 · tool_input_schema</text>
+<text data-page-node-id="T3F-B2L2" x="410" y="142" font-size="10.5" fill="#5b52a8" text-anchor="middle">② ODRL 授权 + 义务 + HITL 凭据</text>
+<text data-page-node-id="T3F-B2L3" x="410" y="162" font-size="10.5" fill="#5b52a8" text-anchor="middle">③ 前置形状 · 状态 / 凭证 / 里程碑</text></g>
+<line data-page-node-id="T3F-A2" x1="552" y1="126" x2="584" y2="126" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#t3Arr)"></line>
+<g data-page-node-id="T3F-B3"><rect data-page-node-id="T3F-B3R" x="590" y="70" width="220" height="112" rx="8" fill="#eef4fb" stroke="#3b82c4" stroke-width="1"></rect>
+<text data-page-node-id="T3F-B3T" x="700" y="96" font-size="12.5" font-weight="600" fill="#0c447c" text-anchor="middle">装配段 · 不做判定</text>
+<text data-page-node-id="T3F-B3L1" x="700" y="122" font-size="10.5" fill="#3b82c4" text-anchor="middle">tool_route → 幂等键</text>
+<text data-page-node-id="T3F-B3L2" x="700" y="142" font-size="10.5" fill="#3b82c4" text-anchor="middle">OWL-S Grounding 绑定</text>
+<text data-page-node-id="T3F-B3L3" x="700" y="162" font-size="10.5" fill="#3b82c4" text-anchor="middle">HttpClient → API 网关</text></g>
+<line data-page-node-id="T3F-A3" x1="812" y1="126" x2="844" y2="126" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#t3Arr)"></line>
+<g data-page-node-id="T3F-B4"><rect data-page-node-id="T3F-B4R" x="850" y="70" width="160" height="112" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" stroke-dasharray="5 4"></rect>
+<text data-page-node-id="T3F-B4T" x="930" y="96" font-size="12.5" font-weight="600" fill="#475569" text-anchor="middle">外部接口</text>
+<text data-page-node-id="T3F-B4L1" x="930" y="122" font-size="10.5" fill="#64748b" text-anchor="middle">本工程未实现</text>
+<text data-page-node-id="T3F-B4L2" x="930" y="142" font-size="10.5" fill="#64748b" text-anchor="middle">源系统执行写</text>
+<text data-page-node-id="T3F-B4L3" x="930" y="162" font-size="10.5" fill="#64748b" text-anchor="middle">回执返回</text></g>
+<text data-page-node-id="T3F-N1" x="30" y="200" font-size="10.5" fill="#64748b">v4 实测：17 个动作 · 17 条策略 · 6 条禁止（role-B 对 A-02 / A-03）· 1 条义务（A-03 的一次性授权码）</text>
+<text data-page-node-id="T3F-N2" x="30" y="218" font-size="10.5" fill="#9a3412">未闭合：执行留痕、幂等记录未定义；外部接口未落地，装配段与转发暂不可验收（三道闸门可验收）</text>
+</g>
+</svg>
+<figcaption data-page-node-id="CH4T3-CAP" style="text-align:center;font-size:11px;color:var(--muted);margin-top:6px">图 3　T3 执行链路：输入经参数校验、ODRL 授权（含义务与 HITL 凭据）、前置形状三道闸门后进入装配段，绑定幂等键与 Grounding 后转发；外部接口本工程未实现，执行留痕与幂等记录尚未定义。</figcaption>
+</figure>
+
 </div>
 </div>
 </body></html>
