@@ -22,6 +22,8 @@ import urllib.request
 
 BASE = os.environ.get("T3_BASE", "http://127.0.0.1:7320")
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)                      # graphdb/
+MCP = os.path.join(ROOT, "mcp_server.py")         # 统一工具层（8 工具）
 PY = sys.executable
 PASS, FAIL = [], []
 
@@ -72,9 +74,10 @@ class Mcp(object):
     """stdio MCP 客户端：逐行 JSON-RPC，后台线程收响应"""
 
     def __init__(self):
-        self.p = subprocess.Popen([PY, os.path.join(HERE, "mcp_server.py")],
+        # 统一工具层已升位到 graphdb/mcp_server.py（8 工具），此处只做宿主侧调用验证
+        self.p = subprocess.Popen([PY, MCP],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                  stderr=subprocess.PIPE, cwd=HERE)
+                                  stderr=subprocess.PIPE, cwd=ROOT)
         self.q = queue.Queue()
         self.t = threading.Thread(target=self._reader, daemon=True)
         self.t.start()
@@ -224,12 +227,13 @@ def main():
                                      "clientInfo": {"name": "l5-test", "version": "0"}})
         info = (r.get("result") or {}).get("serverInfo") or {}
         check("H5.1 initialize 返回协议与 serverInfo",
-              info.get("name") == "pmg-t3-action-control", r)
+              info.get("name") == "pmg-ontology-tools", r)
         m.notify("notifications/initialized")
         r = m.request("tools/list")
         tools = {t["name"] for t in ((r.get("result") or {}).get("tools") or [])}
-        check("H5.2 六个工具齐备", tools == {"pmg_actions", "pmg_act", "pmg_cards_open",
-                                             "pmg_card_view", "pmg_card_submit", "pmg_card_cancel"}, tools)
+        check("H5.2 八个工具齐备", tools == {"pmg_actions", "pmg_context", "pmg_instances",
+                                             "pmg_act", "pmg_cards_open", "pmg_card_view",
+                                             "pmg_card_submit", "pmg_card_cancel"}, tools)
 
         r = m.request("tools/call", {"name": "pmg_actions", "arguments": {"keyword": "首付"}})
         txt = ((r.get("result") or {}).get("content") or [{}])[0].get("text", "")
@@ -264,8 +268,8 @@ def main():
             check("H5.6 pmg_card_view 看到 cancelled", '"state": "cancelled"' in txt, txt[:160])
 
         r = m.request("tools/call", {"name": "no_such_tool", "arguments": {}})
-        check("H5.7 未知工具返回 isError",
-              (r.get("result") or {}).get("isError") is True, r)
+        check("H5.7 未知工具 → 协议错误 -32601",
+              ((r.get("error") or {}).get("code")) == -32601, r)
 
         r = m.request("tools/call", {"name": "pmg_act", "arguments": {
             "actionId": "A-02", "operatorId": "hostmcp2", "tokenJti": "jti-hostmcp2-test",

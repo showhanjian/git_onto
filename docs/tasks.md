@@ -77,8 +77,9 @@
   - 8 个工具各 `tools/call` 一次，均返回非协议错误（业务拒绝允许，协议错误不允许）；其中卡片提交 / 取消需先用「只传项目与阶段」的动作调用造出一张卡，再对该卡提交与取消
   - 用受禁角色的令牌调该动作 → `isError:true`、`code=prohibition`（判定仍在门面；角色由 `tokenJti` 解析，不接受请求体自报）
   - stdout 只含 JSON-RPC 帧：`python graphdb/mcp_server.py < requests.jsonl | python -c "import sys,json;[json.loads(l) for l in sys.stdin if l.strip()]"` 无异常
-- 验证方式：以 stdio 客户端脚本发 `initialize` → `tools/list` → 逐个 `tools/call`；核对数量与错误码
+- 验证方式：`python graphdb/test_mcp_unified.py`（15 项，含协议错误与 stdout 纯净）；L5 的 H5.1-H5.8 同步改为对统一入口验证
 - 是否可并行：否
+- 状态：已完成（`graphdb/mcp_server.py` 为唯一实现，`t3/mcp_server.py` 已删除；`python graphdb/test_mcp_unified.py` → 15 PASS / 0 FAIL，L5 → 27 PASS / 0 FAIL）
 
 ## T4 一条链演示脚本
 
@@ -110,7 +111,7 @@
   3. 记录已知缺口：身份两套口径、无推送、路由在配置、无 manifest、无哈希链、A-14～A-17 未纳入
   4. 设计与实现不一致处，先改 `design.md` 再改代码
 - 完成标准：
-  - 全部用例 PASS / FAIL 汇总为 0 FAIL，总数 ≥ 157（112 + 17 + 15 + 6 + 7）
+  - 全部用例 PASS / FAIL 汇总为 0 FAIL，总数 ≥ 172（112 + 17 + 15 + 6 + 7 + 统一工具层 15）
   - `docs/验收记录-原型-v1.md` 含 A1–A10 逐项结论与命令
   - 缺口清单与 proposal 第 10 节一致，无新增范围
 - 验证方式：按记录中的命令重跑一遍
