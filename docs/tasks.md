@@ -19,6 +19,7 @@
   - `git ls-files | grep -c "\.jar$"` 为 0
 - 验证方式：依次执行上述三条命令
 - 是否可并行：否（后续所有任务的提交基线）
+- 状态：已完成（`c33c51c`）
 
 ## T1 T1 语义供给服务（:7301）
 
@@ -28,15 +29,17 @@
 - 具体工作内容：
   1. 单端点 `POST /context`：入参 `{sparql}`，校验「单条、只读」，转发 GraphDB `pmg-def`，返回 `{bindings, rowCount, elapsedMs}`
   2. `GET /health`：返回服务名、定义库版本（缺元数据时以版本信息兜底并标注）、可达性
-  3. 错误分类：非 SELECT → 400 `query_not_select`；多条语句 → 400 `query_not_single`；空结果 → 200 空集；超时 → 504 `timeout`；定义库不可达 → 503 `dependency_unavailable`
+  3. 错误分类：空语句 → 400 `query_empty`；非 SELECT → 400 `query_not_select`；多条语句 → 400 `query_not_single`；通过本地校验但库判语法错 → 400 `query_invalid`（带 `upstreamStatus`）；空结果 → 200 空集；超时 → 504 `timeout`；定义库不可达 → 503 `dependency_unavailable`
   4. 日志走 stderr，不开端口日志；仅绑 `127.0.0.1`
   5. 写 6 条用例：健康 / 单条只读查询有结果 / 空结果 / 非 SELECT / 多条语句 / 不可达（停用地址注入）
 - 完成标准：
   - `python graphdb/t1/test_t1_service.py` 输出 6 PASS / 0 FAIL
   - 用「签约流程」查询返回 ≥ 1 行且结果含 `A-0` 前缀的动作标识
   - 非 SELECT 与多条语句分别返回上述两个错误码，状态码 400
+  - 分句不误判：三元组谓宾的 `;`、字面量内的 `;`、IRI 内的 `#`/`;` 均不得被判为多条语句（T1.5 内含正向对照）
 - 验证方式：`python graphdb/t1/t1_service.py` 起服务后跑 `python graphdb/t1/test_t1_service.py`；`curl -s :7301/health`
 - 是否可并行：是（与 T2 并行）
+- 状态：已完成（提交见下）
 
 ## T2 T2 实例查询服务（:7302）
 

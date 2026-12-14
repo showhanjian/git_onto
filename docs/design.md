@@ -122,7 +122,7 @@ MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/
 
 | 服务 | 端点 | 说明 |
 |---|---|---|
-| T1 :7301 | `GET /health`、`POST /context` | 无状态；只接受单条 SELECT，其它 400 |
+| T1 :7301 | `GET /health`、`POST /context` | 无状态；只接受单条 SELECT，其它 400；`/health` 返回服务名 / 定义库版本 / 可达性，版本无 manifest 时取 `owl:versionInfo` 并标注来源 |
 | T2 :7302 | `GET /health`、`POST /instances` | 先登记后判定；判定拒绝同样留痕 |
 | T3 :7320 | 现有 9 个端点 | 目录 / 动作 / 卡片三件套 / 单卡 / 取消 / 健康 / 按卡回查日志 / 授权码 |
 
@@ -140,7 +140,8 @@ MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/
 | `action_not_found` | 404 | 动作标识不存在（新增） | T3 路由 |
 | `version_conflict` | 409 | 外部 CAS 失败 | 透传外部 |
 | `receipt_mismatch` | 502 | 回执状态与本体内在状态与迁移不一致 | T3 装配 |
-| `query_not_select` / `query_not_single` | 400 | 非只读 / 非单条 | T1、T2 |
+| `query_not_select` / `query_not_single` / `query_empty` | 400 | 非只读 / 非单条 / 空语句 | T1、T2 |
+| `query_invalid` | 400 | 通过本地校验但定义库判语法或语义错（`upstreamStatus` 保留上游状态码） | T1、T2 |
 | `role_denied` | 403 | 无查询角色（登记已留痕） | T2 |
 | `rewrite_unavailable` | 502 | 外部不可下推或执行失败 | T2、T3 |
 | `timeout` | 504 | 依赖超时 | 各服务 |
