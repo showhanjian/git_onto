@@ -67,7 +67,8 @@ def show(title, req, st, resp, note=""):
 
 
 def op(uid, roles):
-    return {"id": uid, "roles": roles}
+    """身份只由令牌解析：角色取自 t_user_token，不再由请求体自报。"""
+    return {"id": uid, "tokenJti": "jti-%s-test" % uid}
 
 
 def pick_project():

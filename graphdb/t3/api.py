@@ -36,8 +36,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "common"))
 
 import gate                       # noqa: E402
+import identity                   # noqa: E402
 import spec as spec_mod           # noqa: E402
 
 DB_ARGS = ["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123",
@@ -255,12 +257,12 @@ def catalog():
 
 # ---------------- 授权码（A-03 的 duty） ----------------
 
-def auth_code_issue(trace, issuer_roles, project, code):
+def auth_code_issue(trace, issuer_roles, project, code, actor="role-B"):
     if "role-B" not in (issuer_roles or []):
         return None, ("prohibition", "仅管理者（role-B）可签发授权码", 403)
     if not code:
         code = "AC" + uuid.uuid4().hex[:10].upper()
-    log(trace, None, "role-B", "A-03", project, "auth_code_issue", "pass",
+    log(trace, None, actor, "A-03", project, "auth_code_issue", "pass",
         {"code": code, "issuedBy": "role-B"})
     return code, None
 
@@ -352,8 +354,14 @@ def _actor_id(operator):
     return (operator or {}).get("id") or "anonymous"
 
 
-def _roles(operator):
-    return (operator or {}).get("roles") or []
+def _principal(operator):
+    """令牌 → (actor, [role], IdentityError|None)。actor 用令牌里的 userId，不信请求自称。"""
+    op = operator or {}
+    try:
+        p = identity.resolve(op.get("tokenJti"), op.get("id"))
+    except identity.IdentityError as e:
+        return op.get("id") or "anonymous", None, e
+    return p["userId"], [p["role"]], None
 
 
 def _project_of(params):
@@ -365,8 +373,13 @@ def _project_of(params):
 
 def handle_call(action_id, operator, params, auth_code):
     trace = uuid.uuid4().hex
-    actor, roles = _actor_id(operator), _roles(operator)
+    actor, roles, ierr = _principal(operator)
     project = _project_of(params)
+    if ierr:
+        log(trace, None, actor, action_id, project, "gate_reject", "reject",
+            {"stage": "identity", "code": ierr.code, "detail": ierr.detail[:160]})
+        out = dict(ierr.payload(), stage="identity", traceId=trace)
+        return ierr.status, out
 
     duty_ok = True
     if action_id == "A-03":
@@ -450,7 +463,12 @@ def _judge_and_forward(trace, actor, action_id, project, params):
 
 def handle_card(action_id, operator, card_id, fields, auth_code):
     trace = uuid.uuid4().hex
-    actor, roles = _actor_id(operator), _roles(operator)
+    actor, roles, ierr = _principal(operator)
+    if ierr:
+        log(trace, card_id, _actor_id(operator), action_id, None, "gate_reject", "reject",
+            {"stage": "identity", "code": ierr.code, "detail": ierr.detail[:160]})
+        out = dict(ierr.payload(), stage="identity", traceId=trace)
+        return ierr.status, out
 
     info = card_info(card_id)
     if not info:
@@ -525,7 +543,10 @@ def handle_card(action_id, operator, card_id, fields, auth_code):
 def handle_card_cancel(action_id, operator, card_id, reason=None):
     """取消只撤卡，不写业务数据、不调外部。归属人本人可撤，幂等。"""
     trace = uuid.uuid4().hex
-    actor = _actor_id(operator)
+    actor, _roles_, ierr = _principal(operator)
+    if ierr:
+        out = dict(ierr.payload(), stage="identity", traceId=trace)
+        return ierr.status, out
     info = card_info(card_id)
     if not info:
         return 404, {"status": "rejected", "code": "card_not_found", "traceId": trace}
@@ -638,8 +659,11 @@ class H(BaseHTTPRequestHandler):
             return self._send(400, {"status": "rejected", "code": "bad_json"})
 
         if self.path == "/pmg/kinetic/v1/authcodes":
-            code, err = auth_code_issue(uuid.uuid4().hex, (body.get("operator") or {}).get("roles"),
-                                        body.get("projectCode"), body.get("code"))
+            actor, roles, ierr = _principal(body.get("operator"))
+            if ierr:
+                return self._send(ierr.status, dict(ierr.payload(), stage="identity"))
+            code, err = auth_code_issue(uuid.uuid4().hex, roles,
+                                        body.get("projectCode"), body.get("code"), actor)
             if err:
                 return self._send(err[2], {"status": "rejected", "code": err[0], "reason": err[1]})
             return self._send(200, {"status": "issued", "code": code})

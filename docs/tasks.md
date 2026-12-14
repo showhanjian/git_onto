@@ -48,10 +48,10 @@
 - 涉及文件/模块：新增 `graphdb/t2/t2_service.py`、`graphdb/t2/test_t2_service.py`；复用/参考 `graphdb/t2/t2_gate.py`（保留不动作对照）
 - 具体工作内容：
   1. 端点 `POST /instances`：入参 `{sparql, operatorId, tokenJti?}`；链路固定为 登记 → 准入 → 形态检查 → 执行 → 结果留痕
-  2. 角色只由 `operatorId + tokenJti` 索引角色表取得，请求体不接受 roles
+  2. 角色只由 `operatorId + tokenJti` 经 `graphdb/common/identity.py` 解析取得，请求体不接受 roles
   3. 形态检查：仅单条 SELECT、禁写关键字、未写上限自动补 200
   4. 返回 `{regNo, rows, rowCount, elapsedMs}`；拒绝时返回 `regNo`（登记已发生）
-  5. 错误：`role_denied` 403、`query_not_select` 400、不可下推/执行失败 `rewrite_unavailable` 502、`timeout` 504
+  5. 错误：`unauthorized` 401、`no_permission` 403（角色不在本体 A-14 permission）、`query_not_select` 400、`rewrite_unavailable` 502、`timeout` 504、`dependency_unavailable` 503
   6. 写 7 条用例：健康 / 授权角色有结果且带登记号 / 无权角色 403 且登记行 +1 / 写语句 400 / 无上限自动补 / 不可下推构造 502 / 不可达 503
 - 完成标准：
   - `python graphdb/t2/test_t2_service.py` 输出 7 PASS / 0 FAIL
@@ -59,6 +59,7 @@
   - 结果集不写库：用例执行后 `result` 事件的 payload 中不含任何结果行数据（只有行数与摘要）
 - 验证方式：`python graphdb/t2/t2_service.py` 起服务后跑上述脚本；比对留痕表计数
 - 是否可并行：是（与 T1 并行）
+- 状态：已完成（角色准入改为本体 A-14 permission；`03-identity-align.sql` + `04-identities-demo.sql` 对齐角色与演示身份）
 
 ## T3 统一 MCP Server（8 个工具）
 
@@ -67,14 +68,14 @@
 - 涉及文件/模块：`graphdb/mcp_server.py`（由 `graphdb/t3/mcp_server.py` 升位并扩展）、`graphdb/t3/mcp_server.py`（保留为薄转发或删除其一，二者不留双份实现）
 - 具体工作内容：
   1. 工具清单扩为 8 个：`pmg_actions`、`pmg_context`（新）、`pmg_instances`（新）、`pmg_act`、`pmg_cards_open`、`pmg_card_view`、`pmg_card_submit`、`pmg_card_cancel`
-  2. `pmg_context` → T1 `POST /context`；`pmg_instances` → T2 `POST /instances`；其余 6 个维持现状转发 T3
+  2. `pmg_context` → T1 `POST /context`；`pmg_instances` → T2 `POST /instances`；其余 6 个转发 T3，身份参数一律 `operatorId + tokenJti`（已随统一身份改造）
   3. HTTP 状态映射：4xx/5xx → `isError:true` 且保留 `code`；未知工具 → -32601；参数缺失 → -32602
   4. 协议只走 stdout、日志只走 stderr；stdio 单客户端，不做多连接共享
   5. 工具描述仍由本体标签与参数族生成，不写死参数说明
 - 完成标准：
   - `tools/list` 恰好返回 8 个工具，名称与上述完全一致
   - 8 个工具各 `tools/call` 一次，均返回非协议错误（业务拒绝允许，协议错误不允许）；其中卡片提交 / 取消需先用「只传项目与阶段」的动作调用造出一张卡，再对该卡提交与取消
-  - 用无权角色调受禁动作 → `isError:true`、`code=prohibition`（判定仍在门面）
+  - 用受禁角色的令牌调该动作 → `isError:true`、`code=prohibition`（判定仍在门面；角色由 `tokenJti` 解析，不接受请求体自报）
   - stdout 只含 JSON-RPC 帧：`python graphdb/mcp_server.py < requests.jsonl | python -c "import sys,json;[json.loads(l) for l in sys.stdin if l.strip()]"` 无异常
 - 验证方式：以 stdio 客户端脚本发 `initialize` → `tools/list` → 逐个 `tools/call`；核对数量与错误码
 - 是否可并行：否

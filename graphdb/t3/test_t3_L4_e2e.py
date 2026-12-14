@@ -51,7 +51,9 @@ def check(name, cond, detail=""):
 
 
 def op(uid, roles):
-    return {"id": uid, "roles": roles}
+    """身份只由令牌解析：角色不再由请求体自报，实际角色取自 t_user_token。
+    令牌命名固定为 jti-<uid>-test（见 graphdb/t2/04-identities-demo.sql）。"""
+    return {"id": uid, "tokenJti": "jti-%s-test" % uid}
 
 
 def run_two_phase(aid, operator, params, fields=None):
@@ -118,7 +120,7 @@ def main():
     check("E4.1 role-B 执行 A-02 → 403 prohibition",
           st == 403 and r.get("code") == "prohibition", (st, r.get("code")))
     st, r = call("/pmg/kinetic/v1/actions/A-07",
-                 {"operator": op("caiwu01", ["role-A"]),
+                 {"operator": op("fzr01", ["role-A"]),
                   "params": {"projectId": P, "stage": "first", "amount": 1, "date": "2026-12-14",
                              "voucherId": "x"}})
     check("E4.2 role-A 执行 A-07 → 403 prohibition", st == 403 and r.get("code") == "prohibition", (st, r))
@@ -227,7 +229,8 @@ def main():
     print("\n[E11] 从日志还原交互")
     st, r = call("/pmg/kinetic/v1/actions/A-05", {"operator": op("nobody", []),
                                                   "params": {"projectId": P, "stage": "first"}})
-    check("E11.1 无角色 → 403 no_permission", st == 403 and r.get("code") == "no_permission", (st, r))
+    check("E11.1 无令牌 → 401 unauthorized（身份只由令牌解析）",
+          st == 401 and r.get("code") == "unauthorized", (st, r))
     rows = sql("SELECT event_type, COUNT(*) FROM t_action_log GROUP BY event_type ORDER BY 2 DESC;", rows=True)
     print("    事件分布:", ", ".join("%s=%s" % (a, b) for a, b in rows))
     check("E11.2 已记录 card_issue / card_consumed / gate_reject / forward_ok",

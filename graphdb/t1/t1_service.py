@@ -27,13 +27,17 @@
 
 import json
 import os
-import re
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "common"))
+
+import sparql_guard                # noqa: E402
 
 DEF_URL = os.environ.get("PMG_GRAPHDB_DEF", "http://127.0.0.1:7200/repositories/pmg-def")
 PORT = int(os.environ.get("T1_PORT", "7301"))
@@ -43,104 +47,14 @@ SERVICE = "pmg-t1-context"
 # 版本元数据：本工程无 manifest，取 owl:versionInfo 兜底并标注来源（design §6.2）
 Q_VERSION = "SELECT ?v WHERE { ?s <http://www.w3.org/2002/07/owl#versionInfo> ?v } LIMIT 1"
 
-PREFIX_DECL = re.compile(
-    r"(?is)^\s*(?:PREFIX\s+[A-Za-z_][\w.-]*:\s*<[^>]*>|BASE\s*<[^>]*>)\s*")
-
-
 def log(msg):
     sys.stderr.write("[t1] %s\n" % msg)
     sys.stderr.flush()
 
 
-# ---------------- 语句结构分析（不解析 SPARQL 语法，只分句 + 判首词） ----------------
-
-def _blank(s):
-    """清空注释、抹掉字符串与 IRI 的内容，保留分隔符。
-
-    目的：后续按 ';' 分句、按 '{' '}' 计深度时，不会误判注释里的分号、
-    字面量里的分号（如 separator=";"）与 IRI 里的井号。
-    """
-    out = []
-    i, n = 0, len(s)
-    while i < n:
-        c = s[i]
-        if c == "#":                                    # 注释到行尾
-            j = s.find("\n", i)
-            if j < 0:
-                break
-            i = j
-            continue
-        if s[i:i + 3] in ('"""', "'''"):                # 三引号字面量
-            q = s[i:i + 3]
-            j = s.find(q, i + 3)
-            j = n if j < 0 else j + 3
-            out.append(q + " " * max(0, j - i - 6) + q)
-            i = j
-            continue
-        if c in ('"', "'"):                             # 单行字面量
-            j = i + 1
-            while j < n:
-                if s[j] == "\\":
-                    j += 2
-                    continue
-                if s[j] == c:
-                    break
-                j += 1
-            out.append(c + " " * max(0, j - i - 1) + c)
-            i = j + 1
-            continue
-        if c == "<" and i + 1 < n and s[i + 1] not in ("=", " "):
-            j = s.find(">", i + 1)
-            if j > 0 and "\n" not in s[i:j]:            # IRI
-                out.append("<" + " " * (j - i - 1) + ">")
-                i = j + 1
-                continue
-        out.append(c)
-        i += 1
-    return "".join(out)
-
-
-def _statements(blanked):
-    """按顶层 ';' 分句（花括号/圆括号内的 ';' 不算分句）。"""
-    parts, depth, cur = [], 0, []
-    for c in blanked:
-        if c in "{(":
-            depth += 1
-        elif c in "})":
-            depth = max(0, depth - 1)
-        if c == ";" and depth == 0:
-            parts.append("".join(cur))
-            cur = []
-            continue
-        cur.append(c)
-    parts.append("".join(cur))
-    return [p.strip() for p in parts if p.strip()]
-
-
-def _first_keyword(stmt):
-    s = stmt
-    while True:
-        m = PREFIX_DECL.match(s)
-        if not m:
-            break
-        s = s[m.end():]
-    m = re.match(r"[A-Za-z]+", s)
-    return m.group(0).upper() if m else ""
-
-
 def analyze(sparql):
-    """返回 (ok, code, detail)；code 为 None 表示放行。"""
-    if not sparql or not str(sparql).strip():
-        return False, "query_empty", "sparql 为空"
-    stmts = _statements(_blank(str(sparql)))
-    if not stmts:
-        return False, "query_empty", "sparql 为空（仅注释）"
-    if len(stmts) > 1:
-        return False, "query_not_single", "检出 %d 条语句，只接受 1 条" % len(stmts)
-    kw = _first_keyword(stmts[0])
-    if kw != "SELECT":
-        return False, "query_not_select", "首关键字为 %s，只接受 SELECT" % (kw or "（空）")
-    return True, None, None
+    """形态判定委托 common/sparql_guard.py（T1/T2 共用一份，避免两处判据漂移）。"""
+    return sparql_guard.analyze(sparql)
 
 
 # ---------------- GraphDB 访问 ----------------

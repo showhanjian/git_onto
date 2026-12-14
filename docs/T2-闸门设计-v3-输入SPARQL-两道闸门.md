@@ -28,30 +28,32 @@
 |---|---|---|
 | 1 | 令牌 → 用户/角色（`t_user_token`） | 401，register + result 各一条 |
 | 2 | **写 `register` 事件**，生成 `reg_no` | 写不进则不执行（fail-closed） |
-| 3 | 角色准入（`t_query_role.can_query`） | 403 `role_not_permitted` |
-| 4 | 形态前置：仅 `SELECT`、禁写关键字、无 `LIMIT` 补 200 | 400 `sparql_not_read_only` / `sparql_not_select` |
+| 3 | 角色准入：角色 ∈ 本体 **A-14「SPARQL 查询」的 `odrl:permission`** | 403 `no_permission` |
+| 4 | 形态前置：单条、仅 `SELECT`、无 `LIMIT` 补 200 | 400 `query_not_select` / `query_not_single` / `query_empty` |
 | 5 | 范围开关（默认 off；on 即拒绝） | 403 `scope_unsupported:free_sparql` |
-| 6 | 执行查询（GraphDB Ontop 仓库） | 502，结果仍留痕 |
+| 6 | 执行查询（GraphDB Ontop 仓库 `pmg-vkg`） | 502 `rewrite_unavailable` / 504 `timeout` / 503 `dependency_unavailable`，结果仍留痕 |
 | 7 | 写 `result`（行数 + 结果摘要 `sha256`） | 日志写失败即报错，不静默成功 |
 
 **登记在准入之前**。出纳、伪造令牌、写语句这些被拒的请求也有登记行——这是"事前"的实际含义：先记录，再判断。
 
 ---
 
-## 3 角色准入
+## 3 角色准入（判据在本体，不在代码）
 
-| 角色 | 本体本地名 | 语义 | 可查询 | 可查留痕 |
-|---|---|---|---|---|
-| `role-A` | `role-owner` | 项目负责人 | ✓ | — |
-| `role-B` | `role-manager` | 管理者 | ✓ | — |
-| `role-cashier` | `role-cashier` | 出纳 | — | — |
-| `role-auditor` | `role-auditor` | 审计员 | — | ✓ |
+可查角色 = 本体 `pm:A-14`（SPARQL 查询）的 `odrl:permission` 集合，服务启动后从定义库读并缓存：
 
-`t_query_role.onto_local` 显式记录 A/B 与本体 `role-owner`/`role-manager` 的映射。v4 本体里没有 `role-A` 这个个体，映射写在这里比在 ACL 里猜可靠。
+| 角色 | 本体标签 | A-14 许可 | 可查实例 |
+|---|---|---|---|
+| `role-A` | 项目负责人 | ✓ | ✓ |
+| `role-B` | 管理者 | ✓ | ✓ |
+| `role-C` | 出纳 | ✓ | ✓ |
+| `role-system` | 系统 | — | — |
 
-**出纳为什么被拒**：角色定义是"只管钱到没到，不改合同与验收"，本期口径是"只有 A/B 可以查询"。对账场景若需只读，把 `can_query` 置 1 即可，不用改代码。
+三点说明：
 
----
+1. **出纳可查是本体口径**。v2 曾以「出纳只管钱到没到」为由把 `role-cashier` 挡在外面，但那是配置里的判断，不是本体里的规则；v4 本体给 A-14 授权了 role-A/B/C 三方。要收回许可，改本体的 `policy-A14`，不改代码。
+2. **`t_query_role` 已降级**：`can_query` 不再作为授权权威，只留作历史对照（表注释已标注）。原表里的 `role-cashier` / `role-auditor` 与 `onto_local`（`role-owner` / `role-manager`）在本体 v4 中并不存在，属早期命名，已由 `03-identity-align.sql` 对齐。
+3. **身份与准入是两件事**：身份 = 令牌 → `t_user_token` → 角色（`graphdb/common/identity.py`，T2/T3 共用）；准入 = 角色是否在许可集。令牌缺失或无效 → 401 `unauthorized`，不会走到准入。
 
 ## 4 事前登记
 

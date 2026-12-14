@@ -47,7 +47,8 @@ def check(name, cond, detail=""):
 
 
 def op(uid, roles):
-    return {"id": uid, "roles": roles}
+    """身份只由令牌解析：角色取自 t_user_token，不再由请求体自报。"""
+    return {"id": uid, "tokenJti": "jti-%s-test" % uid}
 
 
 def fresh_project():
@@ -236,7 +237,7 @@ def main():
               "A-05" in txt and "首付登记" in txt, txt[:120])
 
         r = m.request("tools/call", {"name": "pmg_act", "arguments": {
-            "actionId": "A-05", "operatorId": "hostmcp", "roles": ["role-C"],
+            "actionId": "A-05", "operatorId": "hostmcp", "tokenJti": "jti-hostmcp-test",
             "params": {"projectId": P or "220385-25065", "stage": "first"}}})
         res = r.get("result") or {}
         txt = ((res.get("content") or [{}])[0]).get("text", "")
@@ -254,7 +255,7 @@ def main():
         if mcp_cid:
             r = m.request("tools/call", {"name": "pmg_card_cancel", "arguments": {
                 "actionId": "A-05", "cardId": mcp_cid, "operatorId": "hostmcp",
-                "roles": ["role-C"], "reason": "MCP 测试"}})
+                "tokenJti": "jti-hostmcp-test", "reason": "MCP 测试"}})
             txt = (((r.get("result") or {}).get("content") or [{}])[0]).get("text", "")
             check("H5.5 pmg_card_cancel 生效", "cancelled" in txt, txt[:160])
             r = m.request("tools/call", {"name": "pmg_card_view",
@@ -267,7 +268,7 @@ def main():
               (r.get("result") or {}).get("isError") is True, r)
 
         r = m.request("tools/call", {"name": "pmg_act", "arguments": {
-            "actionId": "A-02", "operatorId": "hostmcp", "roles": ["role-B"],
+            "actionId": "A-02", "operatorId": "hostmcp2", "tokenJti": "jti-hostmcp2-test",
             "params": {"requestId": "q", "projectId": "220385-25065", "stage": "sign",
                        "changes": "amount=1"}}})
         res = r.get("result") or {}

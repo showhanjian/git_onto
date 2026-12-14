@@ -97,11 +97,11 @@ TOOLS = [
                         "properties": {
                             "actionId": {"type": "string", "description": "A-01..A-13"},
                             "operatorId": {"type": "string", "description": "操作者标识（工号）"},
-                            "roles": {"type": "array", "items": {"type": "string"},
-                                      "description": "操作者角色，如 [\"role-C\"]"},
+                            "tokenJti": {"type": "string",
+                                         "description": "令牌标识；角色由服务端按令牌解析，不接受角色自报"},
                             "params": {"type": "object",
                                        "description": "业务参数，键名见 pmg_actions 的 fields"}},
-                        "required": ["actionId", "operatorId", "roles", "params"],
+                        "required": ["actionId", "operatorId", "tokenJti", "params"],
                         "additionalProperties": False},
     },
     {
@@ -130,10 +130,11 @@ TOOLS = [
                             "actionId": {"type": "string"},
                             "cardId": {"type": "string"},
                             "operatorId": {"type": "string"},
-                            "roles": {"type": "array", "items": {"type": "string"}},
+                            "tokenJti": {"type": "string",
+                                         "description": "令牌标识；角色由服务端解析"},
                             "fields": {"type": "object",
                                        "description": "补入字段；确认卡用 {\"_confirm\": true}"}},
-                        "required": ["actionId", "cardId", "operatorId", "roles", "fields"],
+                        "required": ["actionId", "cardId", "operatorId", "tokenJti", "fields"],
                         "additionalProperties": False},
     },
     {
@@ -144,16 +145,18 @@ TOOLS = [
                             "actionId": {"type": "string"},
                             "cardId": {"type": "string"},
                             "operatorId": {"type": "string"},
-                            "roles": {"type": "array", "items": {"type": "string"}},
+                            "tokenJti": {"type": "string",
+                                         "description": "令牌标识；角色由服务端解析"},
                             "reason": {"type": "string"}},
-                        "required": ["actionId", "cardId", "operatorId", "roles"],
+                        "required": ["actionId", "cardId", "operatorId", "tokenJti"],
                         "additionalProperties": False},
     },
 ]
 
 
-def op(operator_id, roles):
-    return {"id": operator_id, "roles": roles or []}
+def op(operator_id, token_jti):
+    """身份只传令牌：角色由门面按 tokenJti 解析（请求体 roles 一律不认）。"""
+    return {"id": operator_id, "tokenJti": token_jti}
 
 
 def call_tool(name, args):
@@ -170,7 +173,7 @@ def call_tool(name, args):
 
     if name == "pmg_act":
         st, obj = http("/pmg/kinetic/v1/actions/" + args["actionId"],
-                       {"operator": op(args.get("operatorId"), args.get("roles")),
+                       {"operator": op(args.get("operatorId"), args.get("tokenJti")),
                         "params": args.get("params") or {}})
         if st == 200 and obj.get("status") == "need_input":
             return text_result(obj, note="需要人工：请渲染卡片（%s），用户补入/确认后调 pmg_card_submit。"
@@ -190,14 +193,14 @@ def call_tool(name, args):
 
     if name == "pmg_card_submit":
         st, obj = http("/pmg/kinetic/v1/actions/%s/card" % args["actionId"],
-                       {"operator": op(args.get("operatorId"), args.get("roles")),
+                       {"operator": op(args.get("operatorId"), args.get("tokenJti")),
                         "cardId": args.get("cardId"), "fields": args.get("fields") or {}})
         return text_result(obj, is_error=st >= 400,
                            note="已执行，回执见下。" if obj.get("status") == "applied" else None)
 
     if name == "pmg_card_cancel":
         st, obj = http("/pmg/kinetic/v1/actions/%s/card/cancel" % args["actionId"],
-                       {"operator": op(args.get("operatorId"), args.get("roles")),
+                       {"operator": op(args.get("operatorId"), args.get("tokenJti")),
                         "cardId": args.get("cardId"), "reason": args.get("reason")})
         return text_result(obj, is_error=st >= 400)
 

@@ -93,7 +93,7 @@
 | T1 结果 | SPARQL JSON bindings | 变量 → {type, value} | 不加工、不改名；空集合法 |
 | T2 请求 | JSON | sparql / operatorId / tokenJti | 角色不由请求体声明 |
 | T2 结果 | JSON | regNo / rows / rowCount / elapsedMs | 不返回结果数据以外的登记细节 |
-| 动作请求 | JSON | operator{id,roles} / params{projectId,stage,amount,date,voucherId,...} | roles 为原型期自证（见第 9 节） |
+| 动作请求 | JSON | operator{id, tokenJti} / params{projectId,stage,amount,date,voucherId,...} | 角色由令牌解析，请求体 roles 不认（见第 9 节） |
 | 卡片视图 | JSON | cardId / actionId / title / state / mode / fields[] / missing[] / present / ttlRemaining / actions[] | submit / cancel 两个可用操作 |
 | 执行回执 | JSON | receiptId / state / ontoState / idempotencyKey / raw | state 为外部词表，ontoState 为本体词表 |
 | 动作日志 | 表 append-only | log_id / ts / trace_id / card_id / actor / action_id / project_code / event_type / outcome / payload / payload_sha / prev_sha | 卡片四态全部由事件推导，无状态列 |
@@ -110,11 +110,11 @@
 | `pmg_actions` | `keyword?` | `GET /actions` | 目录项数组 + 字段规格 | 服务不可达 → isError |
 | `pmg_context`（新） | `sparql`（单条 SELECT） | `POST :7301/context` | `{bindings, rowCount, elapsedMs}` | 400 非单条只读查询 / 504 超时 |
 | `pmg_instances`（新） | `sparql`、`operatorId`、`tokenJti?` | `POST :7302/instances` | `{regNo, rows, rowCount}` | 401 / 403 / 400 / 502 |
-| `pmg_act` | `actionId`、`operatorId`、`roles`、`params` | `POST /actions/{id}` | 回执 或 卡片 | 403 / 400 / 409 |
+| `pmg_act` | `actionId`、`operatorId`、`tokenJti`、`params` | `POST /actions/{id}` | 回执 或 卡片 | 403 / 400 / 409 |
 | `pmg_cards_open` | `operatorId`、`limit?` | `GET /cards?state=open` | 卡片列表 | isError |
 | `pmg_card_view` | `cardId` | `GET /cards/{id}` | 卡片视图 | 404 |
-| `pmg_card_submit` | `actionId`、`cardId`、`operatorId`、`roles`、`fields` | `POST /actions/{id}/card` | 回执 | 400 / 409 |
-| `pmg_card_cancel` | `actionId`、`cardId`、`operatorId`、`roles`、`reason?` | `POST /actions/{id}/card/cancel` | `{status:"cancelled"}` | 409 |
+| `pmg_card_submit` | `actionId`、`cardId`、`operatorId`、`tokenJti`、`fields` | `POST /actions/{id}/card` | 回执 | 400 / 409 |
+| `pmg_card_cancel` | `actionId`、`cardId`、`operatorId`、`tokenJti`、`reason?` | `POST /actions/{id}/card/cancel` | `{status:"cancelled"}` | 409 |
 
 MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/call`、`ping`。其中 `initialize` / `notifications/initialized` / `ping` 为协议握手与保活所必需，**不构成对宿主的功能承诺**（proposal 的 8 个工具才是）。错误映射：HTTP 4xx/5xx → `isError: true` 且正文保留 `code`；协议层异常 → JSON-RPC error（-32602 参数非法 / -32601 未知工具）。
 
@@ -142,7 +142,9 @@ MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/
 | `receipt_mismatch` | 502 | 回执状态与本体内在状态与迁移不一致 | T3 装配 |
 | `query_not_select` / `query_not_single` / `query_empty` | 400 | 非只读 / 非单条 / 空语句 | T1、T2 |
 | `query_invalid` | 400 | 通过本地校验但定义库判语法或语义错（`upstreamStatus` 保留上游状态码） | T1、T2 |
-| `role_denied` | 403 | 无查询角色（登记已留痕） | T2 |
+| `unauthorized` | 401 | 令牌缺失 / 无效 / 已停用（身份只由令牌解析） | T1 无、T2/T3 |
+| `no_permission` | 403 | 角色不在许可集：T2 取本体 A-14 permission，T3 取动作 ODRL permission | T2、T3 |
+| `audit_unavailable` | 503 | 事前登记或结果留痕写不进（fail-closed，不执行 / 不返数据） | T2 |
 | `rewrite_unavailable` | 502 | 外部不可下推或执行失败 | T2、T3 |
 | `timeout` | 504 | 依赖超时 | 各服务 |
 | `dependency_unavailable` | 503 | 依赖不可达 | 各服务 |
@@ -182,7 +184,7 @@ MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/
 ## 9. 权限、安全与隐私
 
 - **判定集中**：授权只在 T3（本体 ODRL，含义务与授权码）、准入只在 T2（角色表）；MCP 层零判定。
-- **身份口径（原型简化）**：T3 由请求体带 `operatorId + roles`，归属只做本人字符串比对；T2 由 `operatorId + tokenJti` 索引角色表，请求体 roles 不认。**缺 `tokenJti` 或索引不到映射时，按无角色处理**：返回 403 `role_denied`，登记事件照写（拒绝也留痕）。两套口径并存属已知差异（proposal N1），统一令牌化留待生产设计。
+- **身份口径（T2/T3 统一）**：角色只由 `tokenJti` 经 `graphdb/common/identity.py` 查 `pmg_gov.t_user_token` 解析，请求体里的 `roles` 一律忽略；主体取令牌里的 `userId`，不信请求自称。令牌缺失/无效/停用 → 401 `unauthorized`；角色不在许可集 → 403 `no_permission`。**角色名与本体一致**（`role-A` / `role-B` / `role-C` / `role-system`），权限判据仍只在两处：T3 的动作 ODRL、T2 的 A-14 permission。角色表 `t_query_role` 已降级为历史对照，不再作授权权威。
 - **最小暴露**：GraphDB 7200 只绑本机/内网；MCP 用 stdio 不开端口；T1/T2/T3 均绑 `127.0.0.1`。
 - **不落敏感数据**：留痕只存字段名、补入前后值与摘要，不存整包业务报文；结果集不写库。
 - **追责可回放**：任一请求可由 `traceId`、任一卡片可由 `cardId` 回查完整事件序列。
@@ -235,7 +237,7 @@ graphdb/
 | F6 外部统一调用 | §2 外部四服务、§7 外部阶段 | A3 |
 | F7 一条链演示 | §11 demo_all.py | A3 |
 | F8 回归基线 | §3 回归、§11 | A9 |
-| N1 不做令牌 | §9 身份口径 | — |
+| N1 ~~不做令牌~~（已实现） | §9 身份口径：统一令牌解析，角色名对齐本体 | — |
 | N2 不做推送 | §7 卡片四态（纯拉取） | — |
 | N3 路由仍走配置 | §3 T3 门面 | A10 |
 | N4 无启动一致性校验 | §10 启动 | — |
