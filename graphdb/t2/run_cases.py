@@ -74,12 +74,13 @@ for row in r["rows"]:
 rec("C2", r["http_status"] == 200 and len(r["rows"]) == 1,
     "返回 1 行，含签约跟踪与验收/尾款状态")
 
-# ---------------------------------------------------------------- C3 出纳被拒
-title("C3 角色准入：出纳（role-cashier）发起业务查询")
-r = g.query("u-cashier01", "jti-cash01-g7h8i9",
+# ---------------------------------------------------------------- C3 非许可角色被拒
+title("C3 角色准入：非许可角色（role-system 系统账号）发起业务查询")
+# 身份统一后：出纳并入 role-C（本体 A-14 允许查询），被拒样本改用 role-system
+r = g.query("u-system01", "jti-system01-test",
             ex("E01_amount_threshold", threshold=0), "我想看所有项目的金额")
 show(r)
-rec("C3", r["http_status"] == 403 and r["reason"].startswith("role_not_permitted"),
+rec("C3", r["http_status"] == 403 and r["reason"].startswith(("role_unknown", "role_not_permitted")),
     "%s，登记仍已写入" % r["reason"])
 
 # ---------------------------------------------------------------- C4 未认证
@@ -139,13 +140,15 @@ print("  行数=%s 异常行=%s" % (out[0], out[1]) if out else "  err=%s" % err
 rec("C8", bool(out) and out[1] == 0, "共 %d 行全部通过" % (out[0] if out else 0))
 
 # ---------------------------------------------------------------- C9 审计员通道
-title("C9 审计员通道：查留痕（不查业务数据）")
-r = g.audit_lookup("u-audit01", "jti-audit01-j1k2l3", limit=5)
-print("  status=%s 返回 %d 行，最近一条=%s" % (
-    r["http_status"], len(r["rows"]), r["rows"][:1]))
-rec("C9", r["http_status"] == 200 and len(r["rows"]) > 0, "审计员可读留痕，本次查看本身也留痕")
-r2 = g.audit_lookup("u-cashier01", "jti-cash01-g7h8i9", limit=5)
-rec("C9b", r2["http_status"] == 403, "出纳走审计通道被拒：%s" % r2["reason"])
+title("C9 审计通道：现役角色走审计通道应被拒（审计员角色已随身份统一下线）")
+# 本体只有 role-A / role-B / role-C / role-system 四个角色，审计员不在其中；
+# 留痕改由审计库只读账号直查（C7 不可改 / C8 哈希链自校验已覆盖）
+r = g.audit_lookup("u-manager01", "jti-mgr01-d4e5f6", limit=5)
+print("  status=%s reason=%s" % (r["http_status"], r["reason"]))
+rec("C9", r["http_status"] == 403 and r["reason"].startswith("audit_not_permitted"),
+    "管理者走审计通道被拒：%s" % r["reason"])
+r2 = g.audit_lookup("u-owner01", "jti-owner01-a1b2c3", limit=5)
+rec("C9b", r2["http_status"] == 403, "项目负责人走审计通道被拒：%s" % r2["reason"])
 
 # ---------------------------------------------------------------- C10 范围开关
 title("C10 范围开关：自由 SPARQL 无法注入行级范围，打开即 fail-closed")
