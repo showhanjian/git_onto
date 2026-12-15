@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""T4 全链路演示：经统一 MCP 工具层把「签约 → 首付 → 验收 → 尾款」四阶段走一遍
+"""T4 全链路演示：经统一 MCP 工具层把「签约 → 首付 → 验收 → 尾款」推进到尾款已付
 
 这不是测试，只做演示：每步打印工具名、入参摘要、结果（回执号 / 外部权威状态 /
 本体状态）或拒绝原因；不做断言，退出码只反映「链路是否走完」。
@@ -13,11 +13,15 @@
     # GraphDB 7200 需在跑（本体判据与形状）
 
 用法：
-    python graphdb/demo/demo_all.py                # 自动挑项目
-    python graphdb/demo/demo_all.py 220385-25065   # 指定项目
+    python graphdb/demo/demo_all.py                # 自动挑项目（按还剩几段从少到多）
+    python graphdb/demo/demo_all.py 220385-25067   # 指定项目
+    python graphdb/demo/demo_all.py --reset        # 把一条已走完的链路退回起点，供再演示
 
-每次运行会真实推进一个项目的四个阶段（写外部四服务与事实库），属预期行为。
-挑不到可用项目时脚本会给出重置命令，不会静默失败。
+说明：
+  · 脚本按项目当前四阶段状态决定跑哪几步：已完成的阶段直接跳过，不硬跑注定失败的步；
+  · 外部四服务是桩，只回权威状态、不写事实库；脚本把权威状态显式回写事实库
+    （打印为「同步事实库」），否则下一段的形状判定看不到上一段的结果；
+  · 每次运行会真实写外部桩与事实库，属预期行为。
 """
 
 import datetime
@@ -44,7 +48,10 @@ BASE_T3 = os.environ.get("T3_BASE", "http://127.0.0.1:7320")
 A_USER, C_USER = "fzr01", "caiwu01"
 TODAY = datetime.date.today().isoformat()
 TAG = "DEMO-%s" % datetime.datetime.now().strftime("%m%d%H%M%S")
-MILESTONES = []
+CUR = {"code": None}          # 当前演示项目，供回写使用
+MS_ORDER = ["ms-sign", "ms-first", "ms-accept", "ms-final"]
+STATE_COL = [("state-sign-", "sign_state"), ("state-first-", "first_state"),
+             ("state-accept-", "accept_state"), ("state-final-", "final_state")]
 
 
 def sql(stmt, rows=False):
@@ -142,27 +149,26 @@ def show(r):
         print("    协议错误(%s): %s" % (err.get("code"), err.get("message")))
         return False
     if b.get("status") == "need_input":
-        card = b.get("card")
         print("    出卡: cardId=%s  mode=%s  title=%s" % (b.get("cardId"), b.get("mode"), b.get("title")))
         miss = [f.get("name") for f in b.get("fields", []) if f.get("value") in (None, "")]
         if miss:
             print("    待补字段: %s" % "/".join(miss))
-        print("    卡片视图: %s" % brief(card or b.get("fields"), 300))
+        print("    卡片视图: %s" % brief(b.get("card") or b.get("fields"), 300))
         return True
     if r["isError"]:
-        print("    被拒: business code=%s  %s" % (b.get("code"), brief(b.get("detail") or b.get("message"), 200)))
-        fails = b.get("failures")
-        if fails:
-            print("    前置失败: %s" % brief(fails, 400))
+        print("    被拒: business code=%s  %s"
+              % (b.get("code"), brief(b.get("detail") or b.get("message"), 200)))
+        if b.get("failures"):
+            print("    前置失败: %s" % brief(b["failures"], 400))
         return False
     if b.get("status") == "applied":
         rec = b.get("receipt") or {}
         auth = rec.get("authoritative") or {}
-        print("    已执行: traceId=%s  外部回执=%s" % (b.get("traceId"), auth.get("receiptNo") or rec.get("receiptNo")))
+        print("    已执行: traceId=%s  外部回执=%s"
+              % (b.get("traceId"), auth.get("receiptNo") or rec.get("receiptNo")))
         print("    外部权威状态=%s  本体状态=%s" % (auth.get("extState"), auth.get("ontoState")))
         if auth.get("ontoState"):
-            MILESTONES.append(auth.get("ontoState"))
-            writeback(r.get("_project") or "", auth.get("ontoState"))
+            writeback(CUR["code"], auth.get("ontoState"))
         return True
     if "rowCount" in b:
         print("    查询返回: rowCount=%s  regNo=%s  %s ms"
@@ -197,55 +203,22 @@ def drive(m, action, user, params, fill=None, label=""):
     return ok2, r2
 
 
-def pick_project(m):
-    """已签约未首付、且实例库可见的项目；优先挑未签约的（能从签约登记走起）"""
-    # 已签约、未首付、且里程碑已推进到首付及以后（否则「里程碑已到首付」形状判不过）
-    rows = sql(
-        "SELECT p.project_code, p.sign_state FROM t_project p "
-        "WHERE p.sign_state='state-sign-signed' "
-        "  AND p.milestone IN ('ms-first','ms-accept','ms-final') "
-        "  AND NOT EXISTS (SELECT 1 FROM t_ext_fact f "
-        "                  WHERE f.domain='first' AND f.project_code=p.project_code) "
-        "ORDER BY p.milestone, p.project_code", rows=True)
-    if not rows:
-        return None, []
-
-    r = m.call("pmg_instances", {
-        "sparql": "PREFIX pm: <http://example.org/pmg#> SELECT ?p WHERE { ?p a pm:Project }",
-        "operatorId": A_USER, "tokenJti": "jti-%s-test" % A_USER})
-    visible = set()
-    for row in (r["body"].get("rows") or []):
-        iri = row.get("p") or ""
-        if iri:
-            visible.add(iri.rsplit("/", 1)[-1])
-    skipped = [c for c, s in rows if c not in visible]
-    for code, state in rows:
-        if code in visible:
-            return (code, state), skipped
-    return None, skipped
-
-
-MS_ORDER = ["ms-sign", "ms-first", "ms-accept", "ms-final"]
-STATE_COL = [("state-sign-", "sign_state"), ("state-first-", "first_state"),
-             ("state-accept-", "accept_state"), ("state-final-", "final_state")]
-
+# ---------- 事实库状态 / 外部回写 ----------
 
 def writeback(code, onto_state):
-    """把外部权威状态落到事实库（真实环境由外部业务系统自己写，本演示的外部服务是
-    桩，只回权威状态不改事实库，故这里显式补一步，并打印出来）"""
-    if not onto_state:
+    """把外部权威状态落到事实库（真实环境由外部业务系统自己写；本演示的外部服务是桩，
+    只回权威状态不写事实库，故显式补一步并打印出来）"""
+    if not code or not onto_state:
         return
     col = next((c for pre, c in STATE_COL if onto_state.startswith(pre)), None)
     if not col:
         return
     sql("UPDATE t_project SET %s='%s' WHERE project_code='%s'" % (col, onto_state, code))
     print("    ↳ 同步事实库（模拟外部回写）: t_project.%s = %s" % (col, onto_state))
-
-    # 里程碑同步推进（外部系统在阶段完成后推进里程碑）
     if onto_state == "state-first-paid":
         advance_ms(code, "ms-first")
     elif onto_state == "state-accept-passed":
-        advance_ms(code, "ms-accept")
+        advance_ms(code, "ms-final")     # 验收通过后下一段是尾款，里程碑记为 ms-final
     elif onto_state == "state-final-paid":
         advance_ms(code, "ms-final")
 
@@ -260,24 +233,99 @@ def advance_ms(code, target):
 
 
 def states(code):
-    rows = sql("SELECT sign_state, first_state, accept_state, final_state FROM t_project "
+    rows = sql("SELECT CONCAT_WS('|', COALESCE(sign_state,''), COALESCE(first_state,''), "
+               "COALESCE(accept_state,''), COALESCE(final_state,'')) FROM t_project "
                "WHERE project_code='%s'" % code, rows=True)
-    return rows[0] if rows else ["-", "-", "-", "-"]
+    return rows[0][0].split("|") if rows else ["", "", "", ""]
+
+
+def milestone_of(code):
+    rows = sql("SELECT COALESCE(milestone,'') FROM t_project WHERE project_code='%s'" % code, rows=True)
+    return rows[0][0] if rows else ""
+
+
+def visible_codes(m):
+    r = m.call("pmg_instances", {
+        "sparql": "PREFIX pm: <http://example.org/pmg#> SELECT ?p WHERE { ?p a pm:Project }",
+        "operatorId": A_USER, "tokenJti": "jti-%s-test" % A_USER})
+    out = set()
+    for row in (r["body"].get("rows") or []):
+        iri = row.get("p") or ""
+        if iri:
+            out.add(iri.rsplit("/", 1)[-1])
+    return out
+
+
+def rank_of(sign, first, accept, final, ms):
+    """0=四段全做 1=从首付完成起步 2=验收+尾款 3=只尾款 None=不在可演示范围"""
+    if sign != "state-sign-signed":
+        return None
+    if first in ("", "state-first-unpaid") and accept == "" and final in ("", "state-final-unpaid"):
+        if ms == "ms-first":
+            return 0
+        if ms == "ms-sign":
+            return 1
+    if first == "state-first-paid" and accept == "" and ms == "ms-first":
+        return 2
+    if accept == "state-accept-passed" and final != "state-final-paid" and ms == "ms-accept":
+        return 3
+    return None
+
+
+def pick_project(m):
+    rows = sql("SELECT CONCAT_WS('|', project_code, COALESCE(milestone,''), COALESCE(sign_state,''), "
+               "COALESCE(first_state,''), COALESCE(accept_state,''), COALESCE(final_state,'')) "
+               "FROM t_project", rows=True)
+    rows = [r[0].split("|") for r in rows if r]
+    vis = visible_codes(m)
+    cands, hidden = [], []
+    for code, ms, sign, first, accept, final in rows:
+        rk = rank_of(sign, first, accept, final, ms)
+        if rk is None:
+            continue
+        (cands if code in vis else hidden).append((rk, code, ms, first, accept, final))
+    cands.sort()
+    return (cands[0] if cands else None), [h[1] for h in hidden]
+
+
+def do_reset():
+    """把一条已走完（尾款已付）的项目退回链路起点，供再演示"""
+    rows = sql("SELECT p.project_code FROM t_project p WHERE p.sign_state='state-sign-signed' "
+               "AND p.final_state='state-final-paid' AND p.project_code IN "
+               "(SELECT DISTINCT f.project_code FROM t_ext_fact f WHERE f.domain='contract') "
+               "ORDER BY p.project_code LIMIT 1", rows=True)
+    if not rows:
+        print("没有可用于重置的项目（需要一个已签约、尾款已付、且外部事实齐全的项目）")
+        return 1
+    code = rows[0][0]
+    sql("UPDATE t_project SET first_state=NULL, first_amount=NULL, first_date=NULL, "
+        "accept_state=NULL, accept_amount=NULL, accept_date=NULL, "
+        "final_state=NULL, final_amount=NULL, final_date=NULL, milestone='ms-first' "
+        "WHERE project_code='%s'" % code)
+    sql("DELETE FROM t_ext_fact WHERE project_code='%s' AND domain IN ('first','acceptance','final')" % code)
+    print("已重置项目 %s 到链路起点：签约已签、里程碑 ms-first、首付/验收/尾款清空，"
+          "并删掉它的 first/acceptance/final 外部事实。" % code)
+    print("再跑一次：python graphdb/demo/demo_all.py %s" % code)
+    return 0
 
 
 def main():
     head("T4 全链路演示（统一 MCP 工具层 → 三闸门 → HITL 卡片 → 外部四服务 → 动作日志）")
 
+    if "--reset" in sys.argv:
+        return do_reset()
+
     try:
         with urllib.request.urlopen(BASE_T3 + "/health", timeout=5) as r:
             h = json.loads(r.read())
-        print("门面健康: actions=%s logRows=%s openCards=%s" % (h.get("actions"), h.get("logRows"), h.get("openCards")))
+        print("门面健康: actions=%s logRows=%s openCards=%s"
+              % (h.get("actions"), h.get("logRows"), h.get("openCards")))
     except Exception as e:
         print("门面未启动（%s）\n请先执行：python graphdb/t3/api.py" % e)
         return 1
 
-    code = sys.argv[1] if len(sys.argv) > 1 else None
-    sign_state = None
+    want = [a for a in sys.argv[1:] if not a.startswith("-")]
+    code = want[0] if want else None
 
     m = Mcp()
     try:
@@ -291,68 +339,91 @@ def main():
             print("工具层异常：期望 8 个，实际 %d 个" % len(tools))
             return 1
 
+        sign = first = accept = final = ms = ""
         if code:
-            rows = sql("SELECT sign_state FROM t_project WHERE project_code='%s'" % code, rows=True)
-            if not rows:
+            sign, first, accept, final = states(code)
+            ms = milestone_of(code)
+            if not sign:
                 print("\n项目 %s 不在事实库" % code)
                 return 1
-            sign_state = rows[0][0]
         else:
-            picked, skipped = pick_project(m)
+            picked, hidden = pick_project(m)
             if not picked:
-                print("\n没有可用项目（要求已签约或未签约、未首付，且实例库可见）。")
-                if skipped:
-                    print("以下项目在事实库可用、但实例库（Ontop 映射）看不到：%s" % ", ".join(skipped[:6]))
-                print("请先重置演示数据：python graphdb/t3/ext_services.py --seed")
+                print("\n没有可推进的项目。")
+                if hidden:
+                    print("（以下项目在事实库可推进，但实例库 Ontop 映射看不到：%s）" % ", ".join(hidden[:6]))
+                print("重置一条已走完的链路再演示：python graphdb/demo/demo_all.py --reset")
                 return 1
-            code, sign_state = picked
-        print("本次演示项目：%s（当前签约态 %s）" % (code, sign_state))
+            _, code, ms, first, accept, final = picked
+            sign = "state-sign-signed"
+        CUR["code"] = code
+        print("本次演示项目：%s" % code)
+        print("当前状态：签约=%s（里程碑 %s） 首付=%s 验收=%s 尾款=%s"
+              % (sign, ms or "空", first or "空", accept or "空", final or "空"))
 
         # ---------- 阶段一 签约 ----------
         head("阶段一 签约（role-A 负责人；目标态：已签约 state-sign-signed）")
-        if sign_state != "state-sign-signed":
+        if sign == "state-sign-signed":
+            print("  项目已在「已签约」态 —— 这就是链路起点，不再重复登记/完成")
+        else:
             drive(m, "A-01", A_USER, {"projectId": code, "stage": "sign"},
                   fill={"amount": 120000, "date": TODAY, "voucherId": "HT-%s" % TAG,
                         "trackingInfo": "签约会 %s" % TODAY}, label="1.1 签约登记")
             drive(m, "A-04", A_USER, {"projectId": code, "stage": "sign", "amount": 120000,
                                       "date": TODAY, "voucherId": "HT-%s" % TAG,
                                       "bankRef": "BANK-HT-%s" % TAG}, label="1.2 签约完成")
-        else:
-            print("  项目当前已在「已签约」态 —— 本阶段的状态即为链路起点，不再重复登记")
 
-        # ---------- 阶段二 首付（先只传项目与阶段 → 出卡 → 补入） ----------
+        # ---------- 阶段二 首付 ----------
         head("阶段二 首付（role-C 财务；目标态：首付已付 state-first-paid）")
-        drive(m, "A-05", C_USER, {"projectId": code, "stage": "first"},
-              fill={"amount": 48000, "date": TODAY, "voucherId": "SK-%s" % TAG},
-              label="2.1 首付登记（故意只传项目与阶段，走卡片补入）")
-        drive(m, "A-07", C_USER, {"projectId": code, "stage": "first", "amount": 48000,
-                                  "date": TODAY, "voucherId": "SK-%s" % TAG,
-                                  "bankRef": "BANK-SK-%s" % TAG}, label="2.2 首付完成")
+        if first == "state-first-paid":
+            print("  首付已付，跳过本阶段")
+        else:
+            if first == "":
+                drive(m, "A-05", C_USER, {"projectId": code, "stage": "first"},
+                      fill={"amount": 48000, "date": TODAY, "voucherId": "SK-%s" % TAG},
+                      label="2.1 首付登记（故意只传项目与阶段，走卡片补入）")
+            else:
+                print("  首付已登记未收款（%s），跳过登记直接做完成" % first)
+            drive(m, "A-07", C_USER, {"projectId": code, "stage": "first", "amount": 48000,
+                                      "date": TODAY, "voucherId": "SK-%s" % TAG,
+                                      "bankRef": "BANK-SK-%s" % TAG}, label="2.2 首付完成")
 
         # ---------- 阶段三 验收 ----------
         head("阶段三 验收（role-A 负责人；目标态：验收通过 state-accept-passed）")
-        drive(m, "A-08", A_USER, {"projectId": code, "stage": "accept",
-                                  "trackingInfo": "验收会 %s" % TODAY},
-              fill={"amount": 0, "date": TODAY, "voucherId": "YS-%s" % TAG},
-              label="3.1 验收登记")
-        drive(m, "A-10", A_USER, {"projectId": code, "stage": "accept", "amount": 0,
-                                  "date": TODAY, "voucherId": "YS-%s" % TAG,
-                                  "bankRef": "BANK-YS-%s" % TAG}, label="3.2 验收完成")
+        if accept == "state-accept-passed":
+            print("  验收已通过，跳过本阶段")
+        else:
+            if accept == "":
+                drive(m, "A-08", A_USER, {"projectId": code, "stage": "accept",
+                                          "trackingInfo": "验收会 %s" % TODAY},
+                      fill={"amount": 5000, "date": TODAY, "voucherId": "YS-%s" % TAG},
+                      label="3.1 验收登记")
+            else:
+                print("  验收已登记未通过（%s），跳过登记直接做完成" % accept)
+            drive(m, "A-10", A_USER, {"projectId": code, "stage": "accept", "amount": 5000,
+                                      "date": TODAY, "voucherId": "YS-%s" % TAG,
+                                      "bankRef": "BANK-YS-%s" % TAG}, label="3.2 验收完成")
 
         # ---------- 阶段四 尾款 ----------
         head("阶段四 尾款（role-C 财务；目标态：尾款已付 state-final-paid）")
-        drive(m, "A-11", C_USER, {"projectId": code, "stage": "final"},
-              fill={"amount": 72000, "date": TODAY, "voucherId": "WK-%s" % TAG},
-              label="4.1 尾款登记")
-        drive(m, "A-13", C_USER, {"projectId": code, "stage": "final", "amount": 72000,
-                                  "date": TODAY, "voucherId": "WK-%s" % TAG,
-                                  "bankRef": "BANK-WK-%s" % TAG}, label="4.2 尾款完成")
+        if final == "state-final-paid":
+            print("  尾款已付，跳过本阶段")
+        else:
+            if final == "":
+                drive(m, "A-11", C_USER, {"projectId": code, "stage": "final"},
+                      fill={"amount": 72000, "date": TODAY, "voucherId": "WK-%s" % TAG},
+                      label="4.1 尾款登记")
+            else:
+                print("  尾款已登记未收款（%s），跳过登记直接做完成" % final)
+            drive(m, "A-13", C_USER, {"projectId": code, "stage": "final", "amount": 72000,
+                                      "date": TODAY, "voucherId": "WK-%s" % TAG,
+                                      "bankRef": "BANK-WK-%s" % TAG}, label="4.2 尾款完成")
 
-        # ---------- 收尾：状态、事件分布、留痕回查 ----------
+        # ---------- 收尾 ----------
         head("链路收尾：事实库状态 / 动作日志分布 / 回查方式")
         s, f, a, fi = states(code)
         print("  项目 %s 的四阶段状态：" % code)
-        print("    签约 %-22s 首付 %-22s 验收 %-22s 尾款 %s" % (s, f, a, fi))
+        print("    签约 %-22s 首付 %-22s 验收 %-22s 尾款 %s" % (s, f or "空", a or "空", fi or "空"))
         expect = ["state-sign-signed", "state-first-paid", "state-accept-passed", "state-final-paid"]
         got = [s, f, a, fi]
         print("  期望: %s" % " → ".join(expect))
@@ -368,12 +439,12 @@ def main():
         print("    项目轨迹: docker exec -i pmg-mysql mariadb -uroot -ppmg123 -D pmg -e "
               "\"SELECT ts,action_id,event_type,outcome,trace_id FROM t_action_log "
               "WHERE project_code='%s' ORDER BY log_id\"" % code)
-        print("    开放卡:   python - <<'P'\n              import json,urllib.request as u\n"
-              "              print(json.load(u.urlopen('http://127.0.0.1:7320/pmg/kinetic/v1/cards?state=open')))\n            P")
+        print("    开放卡:   curl -s 'http://127.0.0.1:7320/pmg/kinetic/v1/cards?state=open' | python -m json.tool")
     finally:
         m.close()
 
-    print("\n演示结束。四阶段小程序标签：%s" % (TAG))
+    print("\n演示结束（本次标签 %s）。再演示一次：python graphdb/demo/demo_all.py"
+          "（若已无可推进项目，先 python graphdb/demo/demo_all.py --reset）" % TAG)
     return 0
 
 
