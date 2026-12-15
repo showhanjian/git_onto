@@ -77,9 +77,13 @@ def main():
         print("  动作数不足，中止")
         return 1
 
+    # 样本复位：清除测试用项目 12/13/15 的「首付」外部事实（t_project.first_state 本就为 NULL），
+    # 保证 A-05 首付登记可重复执行（断言 applied，而非重复登记 state_conflict）。
+    sql("DELETE FROM t_ext_fact WHERE domain='first' AND project_id IN (12,13,15);")
+
     # ---------- E1 完整两轮：首付登记 ----------
     print("\n[E1] A-05 首付登记（role-C，两轮：确认卡 → 回填）")
-    P = "220385-25071"
+    P = "12"  # 内部序号（原编号 220385-25071）
     st1, r2, cid = run_two_phase("A-05", op("caiwu01", ["role-C"]),
                                  {"projectId": P, "stage": "first", "amount": 5000,
                                   "date": "2026-12-14", "voucherId": "INV-E1-001"})
@@ -98,7 +102,7 @@ def main():
 
     # ---------- E3 缺字段出 fill 卡 ----------
     print("\n[E3] A-05 参数不全 → fill 卡 → 补齐后 applied")
-    P3 = "220385-25072"
+    P3 = "13"  # 内部序号（原编号 220385-25072）
     st1, r1 = call("/pmg/kinetic/v1/actions/A-05",
                    {"operator": op("caiwu02", ["role-C"]), "params": {"projectId": P3, "stage": "first"}})
     check("E3.1 缺 amount/date/voucherId → need_input fill",
@@ -129,8 +133,8 @@ def main():
 
     # ---------- E5 A-03 duty（两人控制） ----------
     print("\n[E5] A-03 作废：授权码（duty）")
-    unused = sql("SELECT project_code FROM t_project WHERE sign_state='state-sign-unsigned' LIMIT 1", rows=True)
-    p3 = unused[0][0] if unused else "BIZ-2026-01"
+    unused = sql("SELECT id FROM t_project WHERE sign_state='state-sign-unsigned' LIMIT 1", rows=True)
+    p3 = unused[0][0] if unused else "1"
     st, r = call("/pmg/kinetic/v1/actions/A-03",
                  {"operator": op("fzr01", ["role-A"]),
                   "params": {"projectId": p3, "authCode": "NOT-ISSUED"}})
@@ -150,11 +154,12 @@ def main():
 
     # ---------- E6 前置闸门 ----------
     print("\n[E6] 前置闸门（已签约项目不能再做签约完成）")
-    P6 = "220385-25067"
+    P6 = "8"  # 内部序号（原编号 220385-25067）
     st1, r1 = call("/pmg/kinetic/v1/actions/A-04",
                    {"operator": op("fzr02", ["role-A"]),
                     "params": {"projectId": P6, "stage": "sign", "amount": 1000,
-                               "date": "2026-12-14", "voucherId": "HT-E6-001"}})
+                               "date": "2026-12-14", "voucherId": "HT-E6-001",
+                               "projectCode": "220385-25067"}})
     if r1.get("status") == "need_input":
         st2, r2 = call("/pmg/kinetic/v1/actions/A-04/card",
                        {"operator": op("fzr02", ["role-A"]), "cardId": r1["cardId"],
@@ -177,7 +182,7 @@ def main():
 
     # ---------- E8 并发双击 ----------
     print("\n[E8] 并发双击同一张卡")
-    P8 = "220385-25074"
+    P8 = "15"  # 内部序号（原编号 220385-25074）
     st, r1 = call("/pmg/kinetic/v1/actions/A-05",
                   {"operator": op("caiwu03", ["role-C"]),
                    "params": {"projectId": P8, "stage": "first", "amount": 3000,

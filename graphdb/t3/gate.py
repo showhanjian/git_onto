@@ -16,7 +16,9 @@ import urllib.parse
 import urllib.request
 
 # 本体里写成 minCount 0 但人工路径必填的字段（CR-T3-11）。来自 binding.yaml，此处为默认值。
-DEFAULT_EXTRA_REQUIRED = {"register": ["amount", "date"]}
+DEFAULT_EXTRA_REQUIRED = {"register": ["amount", "date"],
+                           "sign-register": ["amount", "date", "voucherId"],
+                           "A-04": ["projectCode"]}
 
 PROJECT_IRI = "http://example.org/pmg#project/%s"
 ROLE_NAMES = {"role-A": "项目负责人", "role-B": "管理者", "role-C": "出纳"}
@@ -114,7 +116,9 @@ def validate(spec, action_id, params, extra_required=None):
         return deny("param_spec_missing", "动作未声明参数族", http=501)
 
     pname = a["params"].replace("params-", "")
-    extra = set((extra_required or {}).get(pname, []))
+    # 必填覆盖：先按参数族，再按动作（动作键优先补充，如 A-04 必填 projectCode）
+    extra = (set((extra_required or {}).get(pname, []))
+             | set((extra_required or {}).get(action_id, [])))
 
     params = params or {}
     missing, invalid, accepted = [], [], {}

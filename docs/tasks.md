@@ -119,3 +119,20 @@
 - 验证方式：按记录中的命令重跑一遍
 - 是否可并行：否（收口任务）
 - 状态：已完成。回归 **172 项 0 失败**（T1 6 + T2 7 + 统一工具层 15 + T3 112 + 外部 17 + PoC 15）；`docs/验收记录-原型-v1.md` 含 A1–A10 逐项结论与命令；A10（换 ttl 重导入）为结构性满足、未实测。PoC C3/C9 按身份统一口径调整（出纳已并入 role-C；审计员角色下线），已在记录 §5 说明。
+
+## 变更任务：项目身份模型（内部序号 + 可空编号）
+
+- 日期：2026-12-15
+- 背景：`projectCode` 是业务编号（登记/变更可空，签约完成必须确认），项目名称支持中文，另需内部序号作稳定唯一身份。
+- 涉及文件：`graphdb/sql/01-schema.sql`、`graphdb/sql/04-project-identity.sql`（新增）、`graphdb/t3/sql/{01-ext-fact,02-action-log}.sql`、`ontology/generate_v4.py`、`graphdb/import/{vkg.obda,pmg-ontology-v4.ttl,vkg-onto.ttl}`、`graphdb/t3/{api.py,gate.py,spec.py,ext_services.py,binding.json}`、测试与演示脚本、相关文档。
+- 具体工作内容：
+  1. DB 迁移：`t_project.id BIGINT UNSIGNED AUTO_INCREMENT` 主键；`project_code` 改可空 + 唯一键 `uk_project_code`；`project_name` 必填 UTF8；`t_event/t_voucher/t_ext_fact/t_action_log` 改按 `project_id` 关联（`t_ext_fact` 主键 `(domain, project_id)`，`project_code` 可空快照；`t_action_log.project_id` 可空）。
+  2. 本体：新增 `pm:serialId`（`xsd:integer`，`skos:notation "t_project.id"`）；实例 IRI 改 `:project/{id}`；`projectCode` 可空、`projectName` 支持中文；新增形状 `shape-sign-code-required`（已签约缺编号即违反）；A-01 独立参数族 `pm:params-sign-register`；属性 36 / 形状 23 / 参数族 8，重导 pmg-def。
+  3. OBDA：`project-attributes` 以 `:project/{id}` 输出 `serialId`；`projectCode` 拆为独立 mapping `project-code`（`WHERE project_code IS NOT NULL`）；三条关联映射改 `project_id`，重导 pmg-vkg。
+  4. T3：`required_extra` 加 `sign-register` 与 `A-04: projectCode`；A-01 受理即建档并回写内部序号，卡片提交时若无序号再建档；`projectId` 仅认内部序号（非数字 400 `param_invalid`）；转发路径占位 `{id}`，body 带 `projectName/projectCode`。
+  5. 外部桩：路由键改 `projectId`（`^\d{1,20}$` 校验）；`projectName` 支持中文 1..256；`projectCode` 可空、非空按 ASCII 编号校验；合同 confirm 必须确认非空 `projectCode`；回执含 `projectId`、`projectCode` 快照。
+- 完成标准与实测：
+  - 迁移实跑通过：`t_project` 49 行（id 1..49）、`t_ext_fact` 163 行、`t_action_log` 保留。
+  - 本体/映射重启验证：`:project/1 id=1 code=220385-24045 name=云平台技术支持服务项目2024年`，49 Project / 49 projectCode。
+  - 全量回归 **172 项 0 失败**（T1 6 / T2 7 / 统一工具层 15 / L1 17 / L2 32 / L3 10 / L4 26 / L5 27 / 外部 17 / PoC 15）；T4 演示 `demo_all.py` 跑通至尾款已付（内部序号 33，编号 260385-20）。
+- 状态：已完成

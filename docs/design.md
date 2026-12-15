@@ -93,11 +93,20 @@
 | T1 结果 | SPARQL JSON bindings | 变量 → {type, value} | 不加工、不改名；空集合法 |
 | T2 请求 | JSON | sparql / operatorId / tokenJti | 角色不由请求体声明 |
 | T2 结果 | JSON | regNo / rows / rowCount / elapsedMs | 不返回结果数据以外的登记细节 |
-| 动作请求 | JSON | operator{id, tokenJti} / params{projectId,stage,amount,date,voucherId,...} | 角色由令牌解析，请求体 roles 不认（见第 9 节） |
+| 动作请求 | JSON | operator{id, tokenJti} / params{projectId（内部序号）, projectName, projectCode?, stage, amount, date, voucherId,...} | 角色由令牌解析，请求体 roles 不认（见第 9 节）；`projectId` 只认内部序号或实例 IRI |
 | 卡片视图 | JSON | cardId / actionId / title / state / mode / fields[] / missing[] / present / ttlRemaining / actions[] | submit / cancel 两个可用操作 |
 | 执行回执 | JSON | receiptId / state / ontoState / idempotencyKey / raw | state 为外部词表，ontoState 为本体词表 |
-| 动作日志 | 表 append-only | log_id / ts / trace_id / card_id / actor / action_id / project_code / event_type / outcome / payload / payload_sha / prev_sha | 卡片四态全部由事件推导，无状态列 |
-| 外部事实 | 表 | domain + project_code 主键 / state / onto_state / amount / biz_date / doc_no / bank_ref / conclusion / ver / idem_key / receipt_no | 回执副本，非业务主数据 |
+| 动作日志 | 表 append-only | log_id / ts / trace_id / card_id / actor / action_id / project_id（可空） / event_type / outcome / payload / payload_sha / prev_sha | 卡片四态全部由事件推导，无状态列；A-01 建档前为 NULL |
+| 外部事实 | 表 | (domain, project_id) 主键 / project_code（可空快照） / state / onto_state / amount / biz_date / doc_no / bank_ref / conclusion / ver / idem_key / receipt_no | 回执副本，非业务主数据；按内部序号关联 |
+
+**项目身份模型（2026-12-15 起）**
+
+- `t_project.id`（`BIGINT UNSIGNED AUTO_INCREMENT`）为唯一内部序号：主键 / 唯一索引；本体对应 `pm:serialId`（`xsd:integer`，`skos:notation "t_project.id"`）；实例 IRI 为 `http://example.org/pmg#project/{id}`。
+- `t_project.project_code` 为业务编号：字符集保持编号类 ASCII `^[A-Za-z0-9_.\-]{1,64}$`，**可空**；非空唯一（`uk_project_code` + 形状 `shape-code-unique`）；A-01 签约登记 / A-02 变更可空；**A-04 签约完成必填**（`required_extra["A-04"]=["projectCode"]`，缺则出卡补录）；签约完成后仍缺失违反形状 `shape-sign-code-required`。
+- `t_project.project_name` 必填，支持中文（utf8mb4），本体 `pm:projectName` 直接映射。
+- 所有入参 `projectId` 只认内部序号（纯数字，或完整 IRI 取尾段），不兼容旧业务编号；关联表 `t_event.project_id`、`t_voucher.project_id`、`t_ext_fact(domain, project_id)`、`t_action_log.project_id` 一律按内部序号关联，编号仅作可空快照。
+- A-01 签约登记使用独立参数族 `pm:params-sign-register`（去 `projectId`，必填 `projectName` + `stage`）：首次受理参数通过即建档 `INSERT t_project` 取自增 id；弃卡留草稿行，靠 `sign_state IS NULL` 过滤；卡片提交时若尚无序号再建档。
+- 迁移脚本：`graphdb/sql/04-project-identity.sql`（备份 `graphdb/mysql-backup/pmg-before-identity-20261215.sql`）；全量 DDL 见 `graphdb/sql/01-schema.sql`。
 
 事件类型：`card_issue`、`card_consumed`、`card_cancelled`、`gate_reject`、`forward_ok`、`auth_code_issue`、`registry_register`、`registry_result`。
 
@@ -133,7 +142,8 @@ MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/
 | 码 | 状态 | 含义 | 产生层 |
 |---|---|---|---|
 | `policy_denied` / `prohibition` | 403 | 角色无许可 / 被禁止 | T3 授权 |
-| `param_invalid` | 400 | 类型、取值或交叉字段不合法 | T3 参数 |
+| `param_invalid` | 400 | 类型、取值或交叉字段不合法（含 `projectId` 非内部序号、`projectCode` 违反 ASCII 编号约束） | T3 参数 |
+| `project_code_duplicate` | 400 | 项目编号已存在（建档唯一键 1062） | T3 建档 |
 | `param_missing` | 200 + 卡片 | 必填缺失，出补入卡 | T3 参数 |
 | `guard_unmet` | 409 | 前置形状不通过（带实际值） | T3 前置 |
 | `card_consumed` / `card_expired` / `card_mismatch` / `card_cancelled` | 409 | 卡片不可用 | T3 卡片 |

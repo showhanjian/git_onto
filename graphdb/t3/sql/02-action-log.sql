@@ -18,7 +18,7 @@ CREATE TABLE t_action_log (
   card_id      CHAR(26)        NULL                    COMMENT '仅四类卡片事件有值',
   actor        VARCHAR(32)     NOT NULL                COMMENT '操作者（本体角色或工号）',
   action_id    VARCHAR(8)      NOT NULL                COMMENT 'A-01..A-13',
-  project_code VARCHAR(64)     NOT NULL,
+  project_id   BIGINT UNSIGNED NULL                    COMMENT '内部序号；A-01 建档前出卡为 NULL',
   event_type   VARCHAR(24)     NOT NULL,
   outcome      VARCHAR(16)     NOT NULL                COMMENT 'pass/reject/error/pending',
   payload      JSON            NULL                    COMMENT '字段值/判定依据/回执',
@@ -26,7 +26,7 @@ CREATE TABLE t_action_log (
   PRIMARY KEY (log_id),
   UNIQUE KEY uk_card_event (card_id, event_type)       COMMENT '每卡每类生命周期事件仅一次',
   KEY ix_trace (trace_id),
-  KEY ix_proj (action_id, project_code, ts),
+  KEY ix_proj (action_id, project_id, ts),
   CONSTRAINT ck_event CHECK (event_type IN (
     'card_issue','card_consumed','card_cancelled','card_expired',
     'gate_reject','forward_ok','forward_fail',

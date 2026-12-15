@@ -93,10 +93,13 @@ def _sha(obj):
 # ---------------- 日志（唯一写入口） ----------------
 
 def log(trace, card_id, actor, action_id, project, event, outcome, payload):
+    """project = 内部序号（t_project.id 的字符串形式）；A-01 建档前出卡为 NULL。"""
     pj = json.dumps(payload or {}, ensure_ascii=False)
-    stmt = ("INSERT INTO t_action_log (trace_id,card_id,actor,action_id,project_code,"
+    # project_id 是 BIGINT：只有内部序号（纯数字）才落列；非法值由调用方写入 payload
+    pid = _q(project) if (project not in (None, "") and str(project).isdigit()) else "NULL"
+    stmt = ("INSERT INTO t_action_log (trace_id,card_id,actor,action_id,project_id,"
             "event_type,outcome,payload,payload_sha) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s);"
-            % (_q(trace), _q(card_id), _q(actor), _q(action_id), _q(project),
+            % (_q(trace), _q(card_id), _q(actor), _q(action_id), pid,
                _q(event), _q(outcome), _q(pj), _q(_sha(payload or {}))))
     sql(stmt)
 
@@ -125,13 +128,14 @@ def card_open(trace, actor, action_id, project, mode, missing, present_map):
 
 
 def card_info(card_id):
-    rows = sql("SELECT payload, ts, action_id, project_code, actor FROM t_action_log "
+    rows = sql("SELECT payload, ts, action_id, project_id, actor FROM t_action_log "
                "WHERE card_id=%s AND event_type='card_issue' LIMIT 1;" % _q(card_id), rows=True)
     if not rows:
         return None
     pl = json.loads(rows[0][0]) if rows[0][0] and rows[0][0] != "NULL" else {}
+    proj = rows[0][3]
     return {"payload": pl, "ts": rows[0][1], "action_id": rows[0][2],
-            "project": rows[0][3], "actor": rows[0][4]}
+            "project": "" if proj in ("NULL", None) else proj, "actor": rows[0][4]}
 
 
 def card_state(card_id):
@@ -213,7 +217,7 @@ def list_cards(operator, state="open", limit=20):
     where = "i.event_type='card_issue' AND i.card_id IS NOT NULL"
     if actor:
         where += " AND i.actor=%s" % _q(actor)
-    rows = sql("SELECT i.card_id, i.actor, i.action_id, i.project_code, i.payload, "
+    rows = sql("SELECT i.card_id, i.actor, i.action_id, i.project_id, i.payload, "
                "(SELECT GROUP_CONCAT(DISTINCT c.event_type) FROM t_action_log c "
                " WHERE c.card_id=i.card_id "
                "   AND c.event_type IN ('card_consumed','card_cancelled')) "
@@ -221,6 +225,8 @@ def list_cards(operator, state="open", limit=20):
                rows=True)
     out = []
     for cid, actor_, aid, project, payload, marks in rows:
+        if project in ("NULL", None):
+            project = ""
         try:
             pl = json.loads(payload) if payload and payload != "NULL" else {}
         except ValueError:
@@ -268,10 +274,10 @@ def auth_code_issue(trace, issuer_roles, project, code, actor="role-B"):
 
 
 def auth_code_valid(code, project):
-    if not code:
+    if not code or not project:
         return False
     issues = sql("SELECT payload FROM t_action_log WHERE event_type='auth_code_issue' "
-                 "AND project_code=%s;" % _q(project), rows=True)
+                 "AND project_id=%s;" % _q(project), rows=True)
     hit = False
     for r in issues:
         pl = json.loads(r[0]) if r[0] and r[0] != "NULL" else {}
@@ -281,7 +287,7 @@ def auth_code_valid(code, project):
     if not hit:
         return False
     used = sql("SELECT COUNT(*) FROM t_action_log WHERE event_type='auth_code_used' "
-               "AND project_code=%s AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.code'))=%s;"
+               "AND project_id=%s AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.code'))=%s;"
                % (_q(project), _q(code)), rows=True)
     return not (used and used[0][0] not in ("0", "NULL", ""))
 
@@ -297,8 +303,12 @@ def forward(action_id, project, params, trace):
     b = (BINDING["actions"] or {}).get(action_id)
     if not b:
         return None, {"code": "binding_missing", "detail": action_id}
-    url = BINDING["base"][b["backend"]] + b["path"].format(code=urllib.parse.quote(str(project), safe=""))
+    url = BINDING["base"][b["backend"]] + b["path"].format(id=urllib.parse.quote(str(project), safe=""))
     body = {}
+    if params.get("projectName"):
+        body["projectName"] = params["projectName"]
+    if params.get("projectCode"):
+        body["projectCode"] = params["projectCode"]
     if params.get("amount") is not None:
         body["amount"] = params["amount"]
     if params.get("date"):
@@ -371,6 +381,30 @@ def _project_of(params):
     return re.split(r"[#/]", str(p))[-1]
 
 
+PROJECT_CODE_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,64}$")
+
+
+def _create_project(name, code):
+    """A-01 签约登记建项目档：分配内部序号（自增 id），返回 (pid_str, None) 或 (None, (code, why))。"""
+    nm = str(name if name is not None else "").strip()
+    if not (1 <= len(nm) <= 256) or any(ord(ch) < 32 for ch in nm):
+        return None, ("param_invalid", "projectName 非法（1..256 字，禁控制字符，支持中文）")
+    cd = str(code).strip() if code not in (None, "") else None
+    if cd is not None and not PROJECT_CODE_RE.match(cd):
+        return None, ("param_invalid", "projectCode 非法（非空时须为 1..64 位字母数字_.-）")
+    try:
+        rows = sql("INSERT INTO t_project (project_name, project_code) VALUES (%s, %s);"
+                   " SELECT LAST_INSERT_ID();" % (_q(nm), _q(cd)), rows=True)
+    except SqlError as e:
+        if e.errno == 1062:
+            return None, ("project_code_duplicate", "项目编号已存在，不能重复建档")
+        return None, ("project_create_failed", (e.stderr or "建档失败")[:120])
+    pid = rows[-1][0] if rows else None
+    if not pid:
+        return None, ("project_create_failed", "未取到内部序号")
+    return str(pid), None
+
+
 def handle_call(action_id, operator, params, auth_code):
     trace = uuid.uuid4().hex
     actor, roles, ierr = _principal(operator)
@@ -380,6 +414,13 @@ def handle_call(action_id, operator, params, auth_code):
             {"stage": "identity", "code": ierr.code, "detail": ierr.detail[:160]})
         out = dict(ierr.payload(), stage="identity", traceId=trace)
         return ierr.status, out
+
+    if project and not project.isdigit():
+        inv = [{"field": "projectId", "value": project, "why": "须为内部序号（数字）或实例 IRI"}]
+        log(trace, None, actor, action_id, "", "gate_reject", "reject",
+            {"stage": "param", "code": "param_invalid", "invalid": inv})
+        return 400, {"status": "rejected", "stage": "param", "traceId": trace,
+                     "code": "param_invalid", "invalid": inv}
 
     duty_ok = True
     if action_id == "A-03":
@@ -399,6 +440,24 @@ def handle_call(action_id, operator, params, auth_code):
             {"stage": "param", "code": v["code"], "invalid": v["invalid"]})
         return 400, {"status": "rejected", "stage": "param", "traceId": trace,
                      "code": "param_invalid", "invalid": v["invalid"]}
+
+    # A-01 签约登记：受理即建档并分配内部序号（projectName 已给出时；未给出则先出卡补录）
+    if action_id == "A-01" and not project:
+        pname = (v.get("params") or {}).get("projectName")
+        if pname:
+            pid, perr = _create_project(pname, (v.get("params") or {}).get("projectCode"))
+            if perr:
+                pcode, pwhy = perr
+                log(trace, None, actor, action_id, "", "gate_reject", "reject",
+                    {"stage": "project_create", "code": pcode, "detail": pwhy})
+                return (400 if pcode == "param_invalid" or pcode == "project_code_duplicate" else 500), {
+                    "status": "rejected", "stage": "project", "traceId": trace,
+                    "code": pcode, "why": pwhy}
+            project = pid
+            params["projectId"] = project
+            if isinstance(v.get("params"), dict):
+                v["params"]["projectId"] = project
+
     if v["code"] == "param_missing":
         cid, exp = card_open(trace, actor, action_id, project, "fill", v["missing"],
                              v.get("params") or {})
@@ -528,6 +587,20 @@ def handle_card(action_id, operator, card_id, fields, auth_code):
             {"stage": "param", "code": "param_invalid", "invalid": v["invalid"]})
         return 400, {"status": "rejected", "code": "param_invalid", "traceId": trace,
                      "invalid": v["invalid"]}
+
+    # A-01 签约登记：出卡时尚未建档（卡上无序号）→ 此时字段齐全，建档并分配内部序号
+    if action_id == "A-01" and not project:
+        pid, perr = _create_project((v.get("params") or {}).get("projectName"),
+                                    (v.get("params") or {}).get("projectCode"))
+        if perr:
+            pcode, pwhy = perr
+            log(trace, card_id, actor, action_id, "", "gate_reject", "reject",
+                {"stage": "project_create", "code": pcode, "detail": pwhy})
+            return (400 if pcode in ("param_invalid", "project_code_duplicate") else 500), {
+                "status": "rejected", "stage": "project", "code": pcode,
+                "traceId": trace, "why": pwhy}
+        project = pid
+        v["params"]["projectId"] = project
 
     # 抢占：插入 card_consumed，唯一约束挡住并发第二次
     won = log_try(trace, card_id, actor, action_id, project, "card_consumed", "pass",

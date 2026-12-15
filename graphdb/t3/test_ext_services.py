@@ -12,14 +12,14 @@ import urllib.error
 
 BASE = {"contract": "http://127.0.0.1:7311", "first": "http://127.0.0.1:7312",
         "acceptance": "http://127.0.0.1:7313", "final": "http://127.0.0.1:7314"}
-C = "T-9001"
+C = "9001"                      # 项目内部序号（t_project.id 语义；本用例不依赖 t_project 行）
 PASS, FAIL = [], []
 
 
 def reset():
     """清掉上轮用例数据，保证可重复执行。"""
     subprocess.run(["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123", "-D", "pmg", "-N", "-B"],
-                   input=f"DELETE FROM t_ext_fact WHERE project_code = '{C}';\n",
+                   input=f"DELETE FROM t_ext_fact WHERE project_id = {C};\n",
                    capture_output=True, text=True)
 
 
@@ -94,15 +94,15 @@ def main():
     check("C08", "If-Match 过期 → 409 version_conflict", code == 409 and r["code"] == "version_conflict", f"http={code} {r.get('code')}")
 
     # 9 合同登记 + 金额不一致完成
-    code, r = call("contract", f"/contracts/{C}/draft", {"amount": 100000, "date": "2026-12-14", "docNo": "HT-T1"}, "s1")
+    code, r = call("contract", f"/contracts/{C}/draft", {"projectName": "接口测试项目", "amount": 100000, "date": "2026-12-14", "docNo": "HT-T1"}, "s1")
     check("C09", "合同登记 → draft/unsigned", code == 200 and r["authoritative"]["ontoState"] == "state-sign-unsigned", f"http={code}")
-    code, r = call("contract", f"/contracts/{C}/confirm", {"amount": 120000, "date": "2026-12-14", "docNo": "HT-T1"}, "s2")
+    code, r = call("contract", f"/contracts/{C}/confirm", {"projectCode": "EXT-T-9001", "amount": 120000, "date": "2026-12-14", "docNo": "HT-T1"}, "s2")
     check("C10", "完成金额不一致 → 422", code == 422 and r["code"] == "business_rejected", f"http={code} {r.get('code')}")
-    code, r = call("contract", f"/contracts/{C}/confirm", {"amount": 100000, "date": "2026-12-14", "docNo": "HT-T1"}, "s2")
+    code, r = call("contract", f"/contracts/{C}/confirm", {"projectCode": "EXT-T-9001", "amount": 100000, "date": "2026-12-14", "docNo": "HT-T1"}, "s2")
     check("C11", "合同完成 → effective/signed", code == 200 and r["authoritative"]["ontoState"] == "state-sign-signed", f"http={code}")
 
-    # 12 服务隔离：同一 projectCode 在 first 与 contract 各自一条
-    code, r = call("contract", f"/contracts/{C}/draft", {"amount": 5000, "date": "2026-12-14", "docNo": "HT-T2"}, "s3")
+    # 12 服务隔离：同一项目序号在 first 与 contract 各自一条
+    code, r = call("contract", f"/contracts/{C}/draft", {"projectName": "接口测试项目", "amount": 5000, "date": "2026-12-14", "docNo": "HT-T2"}, "s3")
     code2, r2 = get("contract", f"/facts/{C}")
     code3, r3 = get("first", f"/facts/{C}")
     check("C12", "服务隔离：同 code 两域互不覆盖", code2 == 200 and code3 == 200
@@ -130,8 +130,8 @@ def main():
     check("C16", "缺 Idempotency-Key → 400", code == 400 and r["code"] == "param_invalid", f"http={code} {r.get('code')}")
 
     # 17 未完成就查不到
-    code, r = get("final", "/facts/NOPE-404")
-    check("C17", "不存在项目 → 404", code == 404, f"http={code}")
+    code, r = get("final", "/facts/999999")
+    check("C17", "不存在项目 → 404（含非法序号）", code == 404 and get("first", "/facts/abc")[0] == 404, f"http={code}")
 
     print(f"\n结果：{len(PASS)}/{len(PASS) + len(FAIL)} 通过" + (f"，失败 {FAIL}" if FAIL else ""))
     return 0 if not FAIL else 1

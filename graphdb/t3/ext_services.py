@@ -2,11 +2,13 @@
 """PMG 动力层：四个外部服务的最小实现（mock）
 
 四个服务、各 3 个端点（登记/变更/完成），共用一张 t_ext_fact：
-  contract    7311  POST /contracts/{code}/draft      /amend      /confirm
-  first       7312  POST /receipts/{code}/expect      /amend      /confirm
-  acceptance  7313  POST /acceptances/{code}/create   /amend      /confirm
-  final       7314  POST /receipts/{code}/expect      /amend      /confirm
-对账用：GET /facts/{code}（各服务同一路由）
+  contract    7311  POST /contracts/{id}/draft      /amend      /confirm
+  first       7312  POST /receipts/{id}/expect      /amend      /confirm
+  acceptance  7313  POST /acceptances/{id}/create   /amend      /confirm
+  final       7314  POST /receipts/{id}/expect      /amend      /confirm
+对账用：GET /facts/{id}（各服务同一路由）
+{id} = 项目内部序号（t_project.id）。projectCode 是业务编号（可空，登记/变更可空，签约完成必须确认）；
+projectName 为项目名称（支持中文）。
 
 只用标准库；数据库经 docker exec pmg-mysql 执行（宿主机无 mariadb 客户端，无 DB 驱动）。
 
@@ -30,7 +32,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 DB_ARGS = ["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123", "-D", "pmg", "-N", "-B"]
 SQL_LOCK = threading.Lock()
 
-CODE_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,64}$")
+ID_RE = re.compile(r"^\d{1,20}$")                                   # 内部序号（t_project.id）
+CODE_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,64}$")                    # 项目编号（可空，非空时校验，编号类 ASCII）
 DOC_RE = re.compile(r"^[A-Za-z0-9_.\-/]{1,64}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -94,45 +97,44 @@ def init_table():
 
 def seed():
     rows = sql(
-        "SELECT project_code, COALESCE(sign_state,''), COALESCE(sign_amount,''), COALESCE(sign_date,''),"
+        "SELECT id, COALESCE(project_code,''), COALESCE(sign_state,''), COALESCE(sign_amount,''), COALESCE(sign_date,''),"
         " COALESCE(first_state,''), COALESCE(first_amount,''), COALESCE(first_date,''),"
         " COALESCE(accept_state,''), COALESCE(accept_amount,''), COALESCE(accept_date,''),"
         " COALESCE(final_state,''), COALESCE(final_amount,''), COALESCE(final_date,'')"
-        " FROM t_project ORDER BY project_code;", want_rows=True)
+        " FROM t_project ORDER BY id;", want_rows=True)
     stmts, n = [], {k: 0 for k in DOMAINS}
     for r in rows:
-        while len(r) < 13:
+        while len(r) < 14:
             r.append("")
-        code = r[0]
-        if not CODE_RE.match(code):
-            continue
+        pid, code = r[0], r[1] or None
+        tag = code or ("P" + pid)
         # 签约
-        sign_state = r[1]
+        sign_state = r[2]
         st = "effective" if sign_state == "state-sign-signed" else ("void" if sign_state == "state-sign-void" else "draft")
-        stmts.append(_upsert("contract", code, st, r[2], r[3], "HT-" + code, None, None)); n["contract"] += 1
+        stmts.append(_upsert("contract", pid, code, st, r[3], r[4], "HT-" + tag, None, None)); n["contract"] += 1
         # 首付
-        if r[4] or r[5]:
-            st = "received" if (r[4] == "state-first-paid") else "expecting"
-            stmts.append(_upsert("first", code, st, r[5], r[6], "INV1-" + code, "BR-" + code if st == "received" else None, None)); n["first"] += 1
+        if r[5] or r[6]:
+            st = "received" if (r[5] == "state-first-paid") else "expecting"
+            stmts.append(_upsert("first", pid, code, st, r[6], r[7], "INV1-" + tag, "BR-" + tag if st == "received" else None, None)); n["first"] += 1
         # 验收
-        if r[7] or r[8]:
+        if r[8] or r[9]:
             st = "passed"
-            stmts.append(_upsert("acceptance", code, st, r[8], r[9], "ACC-" + code, None, "pass")); n["acceptance"] += 1
+            stmts.append(_upsert("acceptance", pid, code, st, r[9], r[10], "ACC-" + tag, None, "pass")); n["acceptance"] += 1
         # 尾款
-        if r[10] or r[11]:
-            st = "received" if (r[10] == "state-final-paid") else "expecting"
-            stmts.append(_upsert("final", code, st, r[11], r[12], "INV2-" + code, "BR2-" + code if st == "received" else None, None)); n["final"] += 1
+        if r[11] or r[12]:
+            st = "received" if (r[11] == "state-final-paid") else "expecting"
+            stmts.append(_upsert("final", pid, code, st, r[12], r[13], "INV2-" + tag, "BR2-" + tag if st == "received" else None, None)); n["final"] += 1
     if stmts:
         sql("START TRANSACTION;\n" + "\n".join(stmts) + "\nCOMMIT;")
     print("[seed] 写入事实行：", n)
 
 
-def _upsert(domain, code, state, amount, biz_date, doc_no, bank_ref, conclusion):
+def _upsert(domain, pid, code, state, amount, biz_date, doc_no, bank_ref, conclusion):
     onto = DOMAINS[domain]["map"].get(state)
-    seed_receipt = "SEED-%s-%s" % (domain.upper()[:4], code)
-    return ("REPLACE INTO t_ext_fact (domain, project_code, state, onto_state, amount, biz_date,"
+    seed_receipt = "SEED-%s-%s" % (domain.upper()[:4], pid)
+    return ("REPLACE INTO t_ext_fact (domain, project_id, project_code, state, onto_state, amount, biz_date,"
             " doc_no, bank_ref, conclusion, ver, idem_key, receipt_no) VALUES ("
-            f"{q(domain)}, {q(code)}, {q(state)}, {q(onto)}, {q(amount or None)}, {q(biz_date or None)},"
+            f"{q(domain)}, {int(pid)}, {q(code)}, {q(state)}, {q(onto)}, {q(amount or None)}, {q(biz_date or None)},"
             f" {q(doc_no)}, {q(bank_ref)}, {q(conclusion)}, 1, NULL, {q(seed_receipt)});")
 
 
@@ -148,15 +150,19 @@ def nz(v):
     return None if v in ("", "NULL") else v
 
 
-def fetch(domain, code):
+def fetch(domain, pid):
+    if not ID_RE.match(str(pid or "")):
+        return None
     rows = sql(f"SELECT state, onto_state, amount, biz_date, doc_no, bank_ref, conclusion, ver,"
-               f" COALESCE(idem_key,''), COALESCE(receipt_no,'') FROM t_ext_fact"
-               f" WHERE domain={q(domain)} AND project_code={q(code)};", want_rows=True)
+               f" COALESCE(idem_key,''), COALESCE(receipt_no,''), COALESCE(project_code,'') FROM t_ext_fact"
+               f" WHERE domain={q(domain)} AND project_id={int(pid)};", want_rows=True)
     if not rows:
         return None
-    k = ["state", "onto_state", "amount", "biz_date", "doc_no", "bank_ref", "conclusion", "ver", "idem_key", "receipt_no"]
+    k = ["state", "onto_state", "amount", "biz_date", "doc_no", "bank_ref", "conclusion", "ver",
+         "idem_key", "receipt_no", "project_code"]
     row = dict(zip(k, rows[0]))
-    for key in ("onto_state", "amount", "biz_date", "doc_no", "bank_ref", "conclusion", "idem_key", "receipt_no"):
+    for key in ("onto_state", "amount", "biz_date", "doc_no", "bank_ref", "conclusion", "idem_key",
+                "receipt_no", "project_code"):
         row[key] = nz(row[key])
     row["ver"] = int(row["ver"])
     return row
@@ -184,32 +190,62 @@ def _doc(v, name):
     return str(v)
 
 
-def handle(domain, verb, code, body, headers):
-    """verb: register|amend|confirm  → 返回 (http, payload)"""
+def _project_name(v):
+    """项目名称：支持中文，1..256 字，禁控制字符。"""
+    s = str(v if v is not None else "").strip()
+    if not (1 <= len(s) <= 256) or any(ord(ch) < 32 for ch in s):
+        raise Reject(400, "param_invalid", "projectName 非法（1..256 字，禁控制字符）")
+    return s
+
+
+def _project_code(v):
+    """项目编号：可空；非空时必须是 1..64 位编号类 ASCII 字符（字母数字 _ . -）。"""
+    if v is None:
+        return None
+    s = str(v).strip()
+    if s == "":
+        return None
+    if not CODE_RE.match(s):
+        raise Reject(400, "param_invalid", "projectCode 非法（非空时须为 1..64 位字母数字_.-）")
+    return s
+
+
+def handle(domain, verb, pid, body, headers):
+    """verb: register|amend|confirm|void  → 返回 (http, payload)
+
+    路由键为项目内部序号 projectId（t_project.id）；projectCode 是业务编号（可空），
+    projectName 是项目名称（支持中文）。签约完成（contract confirm）必须确认 projectCode 非空。
+    """
     cfg = DOMAINS[domain]
-    if not CODE_RE.match(code):
-        raise Reject(400, "param_invalid", "projectCode 非法")
+    if not ID_RE.match(str(pid or "")):
+        raise Reject(400, "param_invalid", "projectId 须为内部序号（数字）")
     idem = (headers.get("Idempotency-Key") or "").strip()
     if not idem:
         raise Reject(400, "param_invalid", "缺少 Idempotency-Key")
-    row = fetch(domain, code)
+    row = fetch(domain, pid)
     amount = _amount(body.get("amount")) if body.get("amount") not in (None, "") else None
+    code_in = _project_code(body.get("projectCode"))
+    name_in = _project_name(body.get("projectName")) if body.get("projectName") not in (None, "") else None
 
     # 幂等重放：同键 → 原回执
     if row and row["idem_key"] == idem:
-        return 200, _receipt(domain, code, row, replayed=True)
+        return 200, _receipt(domain, pid, row, replayed=True)
 
     if_match = (headers.get("If-Match") or "").strip()
     if if_match and row and if_match != str(row["ver"]):
         raise Reject(409, "version_conflict", "版本不一致", {"expectedVersion": row["ver"], "ifMatch": if_match})
 
+    cur_code = row["project_code"] if row else None
     final_state = cfg["final"]
     if verb == "register":
         if row:
             raise Reject(409, "state_conflict", "已存在，不能重复登记", {"state": row["state"]})
+        if domain == "contract" and not name_in:
+            raise Reject(400, "param_invalid", "projectName 缺失")
         st = cfg["start"]
         vals = dict(state=st, amount=amount, biz_date=_date(body.get("date")) if body.get("date") else None,
-                    doc_no=_doc(body.get("docNo"), "docNo"), bank_ref=None, conclusion=None)
+                    doc_no=_doc(body.get("docNo"), "docNo"), bank_ref=None, conclusion=None,
+                    project_code=code_in)
     elif verb == "amend":
         if not row:
             raise Reject(409, "state_conflict", "尚无登记，不能变更")
@@ -218,7 +254,8 @@ def handle(domain, verb, code, body, headers):
         vals = dict(state=row["state"], amount=amount or Decimal(row["amount"] or 0),
                     biz_date=_date(body.get("date")) if body.get("date") else row["biz_date"],
                     doc_no=_doc(body.get("docNo") or row["doc_no"], "docNo"),
-                    bank_ref=row["bank_ref"], conclusion=row["conclusion"])
+                    bank_ref=row["bank_ref"], conclusion=row["conclusion"],
+                    project_code=(code_in if code_in is not None else cur_code))
     elif verb == "void":
         # 作废：仅合同服务；已登记、未作废才能作废。reason 落 conclusion 便于对账
         if domain != "contract":
@@ -229,7 +266,8 @@ def handle(domain, verb, code, body, headers):
             raise Reject(409, "duplicate", "已作废，不能重复作废", {"state": row["state"]})
         vals = dict(state="void", amount=row["amount"], biz_date=row["biz_date"],
                     doc_no=row["doc_no"], bank_ref=None,
-                    conclusion=str(body.get("reason") or "void")[:64])
+                    conclusion=str(body.get("reason") or "void")[:64],
+                    project_code=cur_code)
     else:  # confirm
         if not row:
             raise Reject(409, "state_conflict", "尚无登记，不能完成")
@@ -244,33 +282,39 @@ def handle(domain, verb, code, body, headers):
             vals = dict(state="passed", amount=amount or Decimal(row["amount"] or 0),
                         biz_date=_date(body.get("date")) if body.get("date") else row["biz_date"],
                         doc_no=_doc(body.get("docNo") or row["doc_no"], "docNo"),
-                        bank_ref=None, conclusion="pass")
+                        bank_ref=None, conclusion="pass", project_code=cur_code)
         elif domain == "contract":
+            # 签约完成必须确认项目编号：本次带的或已登记的都行，两者皆空则拒
+            eff_code = code_in or cur_code
+            if not eff_code:
+                raise Reject(400, "param_invalid", "签约完成必须确认 projectCode（不得为空）")
             # 账实一致：完成金额与已登记金额不一致即拒
             if amount is not None and row["amount"] and abs(amount - Decimal(row["amount"])) > Decimal("0.01"):
                 raise Reject(422, "business_rejected", "完成金额与登记金额不一致",
                              {"registered": row["amount"], "confirmed": str(amount)})
             vals = dict(state="effective", amount=amount or Decimal(row["amount"] or 0),
                         biz_date=_date(body.get("date")) if body.get("date") else row["biz_date"],
-                        doc_no=_doc(body.get("docNo") or row["doc_no"], "docNo"), bank_ref=None, conclusion=None)
+                        doc_no=_doc(body.get("docNo") or row["doc_no"], "docNo"), bank_ref=None, conclusion=None,
+                        project_code=eff_code)
         else:
             bank = _doc(body.get("bankRef"), "bankRef")
             vals = dict(state="received", amount=amount or Decimal(row["amount"] or 0),
                         biz_date=_date(body.get("date")) if body.get("date") else row["biz_date"],
-                        doc_no=_doc(body.get("docNo") or row["doc_no"], "docNo"), bank_ref=bank, conclusion=None)
+                        doc_no=_doc(body.get("docNo") or row["doc_no"], "docNo"), bank_ref=bank, conclusion=None,
+                        project_code=cur_code)
 
     ver = int(row["ver"]) + 1 if row else 1
     receipt = "RCPT-%s-%s-%s" % (cfg["system"][:4].upper(), datetime.now().strftime("%Y%m%d%H%M%S"), uuid.uuid4().hex[:6])
     onto = cfg["map"][vals["state"]]
-    sql(("REPLACE INTO t_ext_fact (domain, project_code, state, onto_state, amount, biz_date, doc_no,"
+    sql(("REPLACE INTO t_ext_fact (domain, project_id, project_code, state, onto_state, amount, biz_date, doc_no,"
          " bank_ref, conclusion, ver, idem_key, receipt_no) VALUES ("
-         f"{q(domain)}, {q(code)}, {q(vals['state'])}, {q(onto)}, {q(vals['amount'])}, {q(vals['biz_date'])},"
+         f"{q(domain)}, {int(pid)}, {q(vals['project_code'])}, {q(vals['state'])}, {q(onto)}, {q(vals['amount'])}, {q(vals['biz_date'])},"
          f" {q(vals['doc_no'])}, {q(vals['bank_ref'])}, {q(vals['conclusion'])}, {ver}, {q(idem)}, {q(receipt)});"))
-    fresh = fetch(domain, code)
-    return 200, _receipt(domain, code, fresh, replayed=False)
+    fresh = fetch(domain, pid)
+    return 200, _receipt(domain, pid, fresh, replayed=False)
 
 
-def _receipt(domain, code, row, replayed):
+def _receipt(domain, pid, row, replayed):
     cfg = DOMAINS[domain]
     return {
         "receiptId": row["receipt_no"],
@@ -278,7 +322,8 @@ def _receipt(domain, code, row, replayed):
         "authoritative": {
             "system": cfg["system"],
             "domain": domain,
-            "projectCode": code,
+            "projectId": int(pid),
+            "projectCode": row["project_code"],
             "state": row["state"],
             "ontoState": row["onto_state"],
             "amount": float(row["amount"]) if row["amount"] else None,
@@ -327,7 +372,7 @@ def make_handler(domain):
                     return self._send(404, {"status": "rejected", "code": "not_found"})
                 row = fetch(domain, m.group(1))
                 if not row:
-                    return self._send(404, {"status": "rejected", "code": "not_found", "detail": {"projectCode": m.group(1)}})
+                    return self._send(404, {"status": "rejected", "code": "not_found", "detail": {"projectId": m.group(1)}})
                 return self._send(200, _receipt(domain, m.group(1), row, replayed=True))
             except Exception as e:  # noqa: BLE001
                 return self._send(500, {"status": "rejected", "code": "external_fault", "message": str(e)[:200]})

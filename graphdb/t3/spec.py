@@ -208,7 +208,8 @@ class Spec(object):
 
     @staticmethod
     def _set_name(label):
-        m = {"登记族参数": "register", "变更族参数": "change", "完成族参数": "complete",
+        m = {"签约登记族参数": "sign-register",
+             "登记族参数": "register", "变更族参数": "change", "完成族参数": "complete",
              "作废族参数": "void", "查询族参数": "query", "报表族参数": "report",
              "邮件族参数": "email"}
         return m.get(label, label)

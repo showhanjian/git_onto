@@ -32,8 +32,10 @@ value_classes = {
 
 # ---------- 数据属性：名 -> (range, label, alt, src, note) ----------
 dp = [
-    ("projectCode", "xsd:string", "项目编号", "项目号、业务编号", "t_project.project_code", "唯一键"),
-    ("projectName", "xsd:string", "项目名称", "", "t_project.project_name", ""),
+    ("serialId", "xsd:integer", "内部序号", "序号、ID", "t_project.id", "系统分配，唯一索引；实例 IRI 依据"),
+    ("projectCode", "xsd:string", "项目编号", "项目号、业务编号", "t_project.project_code",
+     "业务编号，可空；非空唯一；签约完成必填"),
+    ("projectName", "xsd:string", "项目名称", "", "t_project.project_name", "必填，支持中文"),
     ("demandDept", "xsd:string", "需求部门", "需求方", "t_project.demand_dept", ""),
     ("workload", "xsd:decimal", "工作量", "人天", "t_project.workload", "TODO 整数/小数待定"),
     ("projectType", "pm:ProjectTypeValue", "项目类型", "", "t_project.project_type", "委托/一般"),
@@ -68,7 +70,7 @@ dp = [
     ("uploaderId", "xsd:string", "上传人", "", "t_voucher.uploader_id", ""),
     ("belongsStage", "pm:StageValue", "归属阶段", "", "t_voucher.belongs_stage", "TODO 取值个体文档未定义，暂建 4 个"),
 ]
-assert len(dp) == 35, len(dp)
+assert len(dp) == 36, len(dp)
 
 # ---------- 对象属性 ----------
 op = [
@@ -126,8 +128,8 @@ trans = [
 # ---------- 动作 A-01..A-17 ----------
 # (id, 名称, 策略, 前置形状, 迁移, 参数族, 幂等键, hitl)
 acts = [
-    ("A-01", "签约登记", "role-A", ["shape-code-unique"], [], "register", "{projectId}:sign",
-     ("true", "before_commit", "role-A", "录入项目与签约字段、合同订单", "approve|reject", "PT24H", "reject", "abort")),
+    ("A-01", "签约登记", "role-A", ["shape-code-unique"], [], "sign-register", "{projectId}:sign",
+     ("true", "before_commit", "role-A", "录入项目名称、签约字段、合同订单", "approve|reject", "PT24H", "reject", "abort")),
     ("A-02", "签约变更", "role-A", ["shape-sign-exists"], [], "change", "{requestId}",
      ("conditional", "before_commit", "role-B", "变更的金额/日期/跟踪信息", "approve|edit", "PT24H", "reject", "abort")),
     ("A-03", "签约作废", "role-A", ["shape-sign-unsigned"], ["T5"], "void", "{projectId}:void",
@@ -230,6 +232,11 @@ shapes = [
         ("项目编号重复", "SELECT $this WHERE { $this pm:projectCode ?c .\n"
                     "      ?other pm:projectCode ?c . FILTER (?other != $this) }"),
     ]},
+    {"id": "shape-sign-code-required", "label": "已签约项目须有编号", "target": "pm:Project", "sparl": [
+        ("已签约但项目编号为空", "SELECT $this WHERE { $this pm:signingState pm:state-sign-signed .\n"
+                           "      OPTIONAL { $this pm:projectCode ?c }\n"
+                           "      FILTER (!BOUND(?c) || ?c = \"\") }"),
+    ]},
     {"id": "shape-sign-exists", "label": "签约信息已建档", "target": "pm:Project",
      "props": [P("signingState", "签约信息尚未建档", minc=1)]},
     {"id": "shape-sign-unsigned", "label": "签约状态为未签约", "target": "pm:Project",
@@ -268,7 +275,7 @@ shapes = [
     {"id": "shape-voucher-report", "label": "报告凭证已挂", "target": "pm:Project",
      "sparl": [("报告凭证缺失或未挂到该项目", missing("vtype-report"))]},
 ]
-assert len(shapes) == 22, len(shapes)
+assert len(shapes) == 23, len(shapes)
 
 # 角色串 "role-A,B,C" -> [role-A, role-B, role-C]
 def roles_of(v):
@@ -296,7 +303,7 @@ w("@prefix dcterms: <http://purl.org/dc/terms/> .")
 w("")
 w("<http://example.org/pmg> a owl:Ontology ;")
 w('  dcterms:title "项目交付收款管理本体"@zh ;')
-w('  dcterms:description "事实 / 事理 / 行动三层：事实 3 类 / 4 对象属性 / 35 数据属性；事理 8 迁移 / 34 取值个体 / 22 形状（5 业务 + 17 前置）；行动 17 动作 / 17 策略 / 7 参数族。"@zh ;')
+w('  dcterms:description "事实 / 事理 / 行动三层：事实 3 类 / 4 对象属性 / 36 数据属性；事理 8 迁移 / 34 取值个体 / 23 形状（6 业务 + 17 前置）；行动 17 动作 / 17 策略 / 8 参数族。"@zh ;')
 w('  owl:versionInfo "4.0.0" .')
 w("")
 w("# ============ 元类 ============")
@@ -330,7 +337,7 @@ for cls, items in value_classes.items():
 w("")
 w("# ============ 数据属性（按所属类补 rdfs:domain） ============")
 dp_domain = {}
-for n in ["projectCode", "projectName", "demandDept", "workload", "projectType", "milestone",
+for n in ["serialId", "projectCode", "projectName", "demandDept", "workload", "projectType", "milestone",
           "signingState", "signingAmount", "signingDate", "signingTracking",
           "firstPaymentState", "firstPaymentAmount", "firstPaymentDate",
           "acceptanceState", "acceptanceAmount", "acceptanceDate", "actualMeeting", "acceptanceTracking",
@@ -366,25 +373,33 @@ for t, prop, f, to, a in trans:
 w("")
 w("# ============ 参数族（SHACL PropertyShape 表达入参，工具可直接生成 JSON Schema） ============")
 params = {
-    "register": [("projectId", "xsd:string", 1, None, "项目 IRI"),
+    "sign-register": [("projectName", "xsd:string", 1, None, "项目名称（支持中文）"),
+                      ("stage", "pm:StageValue", 1, ["pm:stage-sign", "pm:stage-first", "pm:stage-accept", "pm:stage-final"], "阶段"),
+                      ("projectCode", "xsd:string", 0, None, "项目编号，可空；签约完成时必填"),
+                      ("amount", "xsd:decimal", 0, None, "人工路径必填"),
+                      ("date", "xsd:date", 0, None, "人工路径必填"),
+                      ("trackingInfo", "xsd:string", 0, None, "仅签约/验收有属性"),
+                      ("voucherId", "xsd:string", 0, None, "凭证 IRI")],
+    "register": [("projectId", "xsd:string", 1, None, "项目内部序号（或实例 IRI）"),
                  ("stage", "pm:StageValue", 1, ["pm:stage-sign", "pm:stage-first", "pm:stage-accept", "pm:stage-final"], "阶段"),
                  ("amount", "xsd:decimal", 0, None, "人工路径必填"),
                  ("date", "xsd:date", 0, None, "人工路径必填"),
                  ("trackingInfo", "xsd:string", 0, None, "仅签约/验收有属性"),
                  ("voucherId", "xsd:string", 0, None, "凭证 IRI")],
     "change": [("requestId", "xsd:string", 1, None, "幂等键"),
-               ("projectId", "xsd:string", 1, None, "项目 IRI"),
+               ("projectId", "xsd:string", 1, None, "项目内部序号（或实例 IRI）"),
                ("stage", "pm:StageValue", 1, ["pm:stage-sign", "pm:stage-first", "pm:stage-accept", "pm:stage-final"], "阶段"),
                ("changes", "xsd:string", 1, None, "字段→新值；TODO 结构化 object 待定"),
                ("voucherId", "xsd:string", 0, None, "替换凭证")],
-    "complete": [("projectId", "xsd:string", 1, None, "项目 IRI"),
+    "complete": [("projectId", "xsd:string", 1, None, "项目内部序号（或实例 IRI）"),
                  ("stage", "pm:StageValue", 1, ["pm:stage-sign", "pm:stage-first", "pm:stage-accept", "pm:stage-final"], "阶段"),
                  ("amount", "xsd:decimal", 1, None, "完成金额"),
                  ("date", "xsd:date", 1, None, "完成日期"),
                  ("voucherId", "xsd:string", 1, None, "必备凭证"),
+                 ("projectCode", "xsd:string", 0, None, "签约完成必填；其他阶段忽略"),
                  ("bankRef", "xsd:string", 0, None, "到账流水，仅回执"),
                  ("approver", "xsd:string", 0, None, "hitl:required=true 时必填且≠operator")],
-    "void": [("projectId", "xsd:string", 1, None, "项目 IRI"),
+    "void": [("projectId", "xsd:string", 1, None, "项目内部序号（或实例 IRI）"),
              ("authCode", "xsd:string", 1, None, "一次性授权码")],
     "query": [("sparql", "xsd:string", 1, None, "只读 SPARQL")],
     "report": [("projectId", "xsd:string", 1, None, "报告所属项目"),
@@ -398,7 +413,7 @@ params = {
 param_props = []
 for fam, plist in params.items():
     parts = ["pm:params-%s a pm:ParameterSet ; rdfs:label \"%s族参数\"@zh" % (fam, {
-        "register": "登记", "change": "变更", "complete": "完成", "void": "作废",
+        "sign-register": "签约登记", "register": "登记", "change": "变更", "complete": "完成", "void": "作废",
         "query": "查询", "report": "报表", "email": "邮件"}[fam])]
     pshapes = []
     for idx, (pname, ptype, req, enum, note) in enumerate(plist, 1):
@@ -450,7 +465,7 @@ for sp_ in shapes:
         sblocks.append('[ sh:message "%s"@zh ;\n    sh:select """%s""" ]' % (msg, sel))
     if sblocks:
         head.append("sh:sparql " + " ,\n    ".join(sblocks))
-    if sp_["id"] in ("shape-amount", "shape-date-order", "shape-accept-date", "shape-voucher", "shape-event"):
+    if sp_["id"] in ("shape-amount", "shape-date-order", "shape-accept-date", "shape-voucher", "shape-event", "shape-sign-code-required"):
         head.append('skos:note "业务规则形状：按 sh:targetClass 执行，不挂 :guardedBy"@zh')
     w(" ;\n  ".join(head) + " .")
     w("")

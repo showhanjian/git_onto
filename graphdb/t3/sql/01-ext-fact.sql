@@ -2,7 +2,8 @@
 -- 库：pmg（MariaDB 11.8）
 CREATE TABLE IF NOT EXISTS `t_ext_fact` (
   `domain`       varchar(16)   NOT NULL COMMENT 'contract|first|acceptance|final',
-  `project_code` varchar(64)   NOT NULL COMMENT '调用键，与 t_project.project_code 对齐',
+  `project_id`   bigint(20) unsigned NOT NULL COMMENT '调用键，t_project.id（内部序号）',
+  `project_code` varchar(64)   DEFAULT NULL COMMENT '业务编号快照，可空；签约完成时确认',
   `state`        varchar(32)   NOT NULL COMMENT '外部状态：draft/effective/void/expecting/received/pending/passed',
   `onto_state`   varchar(32)   DEFAULT NULL COMMENT '对应本体状态本地名，如 state-sign-signed',
   `amount`       decimal(14,2) DEFAULT NULL,
@@ -14,7 +15,8 @@ CREATE TABLE IF NOT EXISTS `t_ext_fact` (
   `idem_key`     varchar(128)  DEFAULT NULL COMMENT '最近一次幂等键',
   `receipt_no`   varchar(64)   DEFAULT NULL COMMENT '最近一次回执号',
   `updated_at`   datetime      NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  PRIMARY KEY (`domain`,`project_code`),
+  PRIMARY KEY (`domain`,`project_id`),
+  KEY `idx_project` (`project_id`),
   KEY `idx_idem` (`idem_key`),
   CONSTRAINT `ck_ext_domain` CHECK (`domain` IN ('contract','first','acceptance','final')),
   CONSTRAINT `ck_ext_state`  CHECK (`state` IN ('draft','effective','void','expecting','received','pending','passed')),

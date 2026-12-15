@@ -57,9 +57,9 @@ def fresh_project():
     """已签约且未首付的项目，用于出 A-05 填充卡（不发外部调用）"""
     p = subprocess.run(["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123",
                         "-D", "pmg", "-N", "-B"], input=(
-        "SELECT p.project_code FROM t_project p WHERE p.sign_state='state-sign-signed' "
+        "SELECT p.id FROM t_project p WHERE p.sign_state='state-sign-signed' "
         "AND NOT EXISTS (SELECT 1 FROM t_ext_fact f WHERE f.domain='first' "
-        "AND f.project_code=p.project_code) ORDER BY p.project_code LIMIT 1;"),
+        "AND f.project_id=p.id) ORDER BY p.id LIMIT 1;"),
         capture_output=True, text=True, encoding="utf-8")
     out = (p.stdout or "").strip()
     return out.split("\n")[0].strip() if out else None
@@ -242,7 +242,7 @@ def main():
 
         r = m.request("tools/call", {"name": "pmg_act", "arguments": {
             "actionId": "A-05", "operatorId": "hostmcp", "tokenJti": "jti-hostmcp-test",
-            "params": {"projectId": P or "220385-25065", "stage": "first"}}})
+            "params": {"projectId": P or "6", "stage": "first"}}})  # 6 = 220385-25065 的内部序号
         res = r.get("result") or {}
         txt = ((res.get("content") or [{}])[0]).get("text", "")
         body = {}
@@ -273,7 +273,7 @@ def main():
 
         r = m.request("tools/call", {"name": "pmg_act", "arguments": {
             "actionId": "A-02", "operatorId": "hostmcp2", "tokenJti": "jti-hostmcp2-test",
-            "params": {"requestId": "q", "projectId": "220385-25065", "stage": "sign",
+            "params": {"requestId": "q", "projectId": "6", "stage": "sign",
                        "changes": "amount=1"}}})
         res = r.get("result") or {}
         check("H5.8 越权调用经 MCP 返回 isError（判定仍在门面）",

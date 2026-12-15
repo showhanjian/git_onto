@@ -34,12 +34,12 @@ def check(name, cond, detail=""):
 
 
 def fresh_project():
-    """已签约且未首付的项目（用于 A-05 出卡；卡内回填后走外部，不污染其他阶段）"""
+    """已签约且未首付的项目内部序号（用于 A-05 出卡；卡内回填后走外部，不污染其他阶段）"""
     p = subprocess.run(["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123",
                         "-D", "pmg", "-N", "-B"], input=(
-        "SELECT p.project_code FROM t_project p WHERE p.sign_state='state-sign-signed' "
+        "SELECT p.id FROM t_project p WHERE p.sign_state='state-sign-signed' "
         "AND NOT EXISTS (SELECT 1 FROM t_ext_fact f WHERE f.domain='first' "
-        "AND f.project_code=p.project_code) ORDER BY p.project_code LIMIT 1;"),
+        "AND f.project_id=p.id) ORDER BY p.id LIMIT 1;"),
         capture_output=True, text=True, encoding="utf-8")
     out = (p.stdout or "").strip()
     return out.split("\n")[0].strip() if out else None

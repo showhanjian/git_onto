@@ -46,8 +46,8 @@ def ev(trace, card, actor, aid, code, etype, outcome, payload, card_id_col="AUTO
     if card_id_col == "AUTO":
         pass
     pj = "NULL" if payload is None else "'%s'" % json.dumps(payload, ensure_ascii=False).replace("'", "''")
-    return ("INSERT INTO t_action_log (trace_id,card_id,actor,action_id,project_code,"
-            "event_type,outcome,payload,payload_sha) VALUES ('%s',%s,'%s','%s','%s','%s','%s',%s,'%s');"
+    return ("INSERT INTO t_action_log (trace_id,card_id,actor,action_id,project_id,"
+            "event_type,outcome,payload,payload_sha) VALUES ('%s',%s,'%s','%s',%s,'%s','%s',%s,'%s');"
             % (trace, cid, actor, aid, code, etype, outcome, pj, sha(payload or {})))
 
 
@@ -60,13 +60,13 @@ def main():
 
     # ---------- L3.1 事件约束 ----------
     print("\n[A] 事件与约束")
-    rc, _, err = sql(ev("t1", None, "role-C", "A-05", "260385-15", "gate_reject", "reject", {"a": 1}))
+    rc, _, err = sql(ev("t1", None, "role-C", "A-05", 1, "gate_reject", "reject", {"a": 1}))
     check("A1 gate_reject 可无 card_id", rc == 0, err)
-    rc, _, err = sql(ev("t1", "C1", "role-C", "A-05", "260385-15", "card_issue", "pending", {"missing": ["amount"]}))
+    rc, _, err = sql(ev("t1", "C1", "role-C", "A-05", 1, "card_issue", "pending", {"missing": ["amount"]}))
     check("A2 card_issue 需带 card_id", rc == 0, err)
-    rc, _, err = sql(ev("t2", None, "role-C", "A-05", "260385-15", "card_issue", "pending", {}))
+    rc, _, err = sql(ev("t2", None, "role-C", "A-05", 1, "card_issue", "pending", {}))
     check("A3 card_issue 缺 card_id → CHECK 拒绝", errno_of(err) == 4025, err)
-    rc, _, err = sql(ev("t3", None, "role-C", "A-05", "260385-15", "bogus_event", "pass", {}))
+    rc, _, err = sql(ev("t3", None, "role-C", "A-05", 1, "bogus_event", "pass", {}))
     check("A4 未知 event_type → CHECK 拒绝", errno_of(err) == 4025, err)
 
     # ---------- L3.2 状态推导 ----------
@@ -77,7 +77,7 @@ def main():
     rc, out, err = sql(q)
     check("B1 有 issue 无 consumed → 卡片开着", out.strip() == "1", out)
 
-    rc, _, err = sql(ev("t4", "C1", "role-C", "A-05", "260385-15", "card_consumed", "pass", {"amount": 100}))
+    rc, _, err = sql(ev("t4", "C1", "role-C", "A-05", 1, "card_consumed", "pass", {"amount": 100}))
     check("B2 首次消费成功", rc == 0, err)
     rc, out, _ = sql(q)
     check("B3 消费后卡片关闭", out.strip() == "0", out)
@@ -88,13 +88,13 @@ def main():
     rounds = 5
     for i in range(rounds):
         card = "C%04d" % (100 + i)
-        sql(ev("p%d" % i, card, "role-C", "A-05", "260385-15", "card_issue", "pending", {"missing": ["amount"]}))
+        sql(ev("p%d" % i, card, "role-C", "A-05", 1, "card_issue", "pending", {"missing": ["amount"]}))
         barrier = threading.Barrier(2)
         results = []
 
         def worker(n):
             barrier.wait()
-            rc, out, err = sql(ev("p%d" % i, card, "role-C", "A-05", "260385-15",
+            rc, out, err = sql(ev("p%d" % i, card, "role-C", "A-05", 1,
                                   "card_consumed", "pass", {"amount": 100 + n, "worker": n}))
             results.append((rc, errno_of(err)))
 

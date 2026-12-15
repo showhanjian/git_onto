@@ -11,7 +11,7 @@
 
 <http://example.org/pmg> a owl:Ontology ;
   dcterms:title "项目交付收款管理本体"@zh ;
-  dcterms:description "事实 / 事理 / 行动三层：事实 3 类 / 4 对象属性 / 35 数据属性；事理 8 迁移 / 34 取值个体 / 22 形状（5 业务 + 17 前置）；行动 17 动作 / 17 策略 / 7 参数族。"@zh ;
+  dcterms:description "事实 / 事理 / 行动三层：事实 3 类 / 4 对象属性 / 36 数据属性；事理 8 迁移 / 34 取值个体 / 23 形状（6 业务 + 17 前置）；行动 17 动作 / 17 策略 / 8 参数族。"@zh ;
   owl:versionInfo "4.0.0" .
 
 # ============ 元类 ============
@@ -52,8 +52,9 @@ pm:StageValue a owl:Class ; owl:oneOf ( pm:stage-sign pm:stage-first pm:stage-ac
 pm:RoleValue a owl:Class ; owl:oneOf ( pm:role-A pm:role-B pm:role-C pm:role-system ) .
 
 # ============ 数据属性（按所属类补 rdfs:domain） ============
-pm:projectCode a owl:DatatypeProperty ; rdfs:label "项目编号"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:string ; skos:notation "t_project.project_code" ; skos:altLabel "项目号、业务编号"@zh ; skos:note "唯一键"@zh .
-pm:projectName a owl:DatatypeProperty ; rdfs:label "项目名称"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:string ; skos:notation "t_project.project_name" .
+pm:serialId a owl:DatatypeProperty ; rdfs:label "内部序号"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:integer ; skos:notation "t_project.id" ; skos:altLabel "序号、ID"@zh ; skos:note "系统分配，唯一索引；实例 IRI 依据"@zh .
+pm:projectCode a owl:DatatypeProperty ; rdfs:label "项目编号"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:string ; skos:notation "t_project.project_code" ; skos:altLabel "项目号、业务编号"@zh ; skos:note "业务编号，可空；非空唯一；签约完成必填"@zh .
+pm:projectName a owl:DatatypeProperty ; rdfs:label "项目名称"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:string ; skos:notation "t_project.project_name" ; skos:note "必填，支持中文"@zh .
 pm:demandDept a owl:DatatypeProperty ; rdfs:label "需求部门"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:string ; skos:notation "t_project.demand_dept" ; skos:altLabel "需求方"@zh .
 pm:workload a owl:DatatypeProperty ; rdfs:label "工作量"@zh ; rdfs:domain pm:Project ; rdfs:range xsd:decimal ; skos:notation "t_project.workload" ; skos:altLabel "人天"@zh ; skos:note "TODO 整数/小数待定"@zh .
 pm:projectType a owl:DatatypeProperty ; rdfs:label "项目类型"@zh ; rdfs:domain pm:Project ; rdfs:range pm:ProjectTypeValue ; skos:notation "t_project.project_type" ; skos:note "委托/一般"@zh .
@@ -145,8 +146,17 @@ pm:T7 a pm:Transition ; pm:appliesToProperty pm:acceptanceState ; pm:fromState p
 pm:T8 a pm:Transition ; pm:appliesToProperty pm:finalPaymentState ; pm:fromState pm:state-final-unpaid ; pm:toState pm:state-final-paid ; pm:onAction pm:A-13 .
 
 # ============ 参数族（SHACL PropertyShape 表达入参，工具可直接生成 JSON Schema） ============
+pm:params-sign-register a pm:ParameterSet ; rdfs:label "签约登记族参数"@zh ;
+  sh:property [ sh:path pm:param-projectName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "项目名称（支持中文）"@zh ] ,
+    [ sh:path pm:param-stage ; sh:in ( pm:stage-sign pm:stage-first pm:stage-accept pm:stage-final ) ; sh:minCount 1 ; sh:order 2 ; sh:description "阶段"@zh ] ,
+    [ sh:path pm:param-projectCode ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 3 ; sh:description "项目编号，可空；签约完成时必填"@zh ] ,
+    [ sh:path pm:param-amount ; sh:datatype xsd:decimal ; sh:minCount 0 ; sh:order 4 ; sh:description "人工路径必填"@zh ] ,
+    [ sh:path pm:param-date ; sh:datatype xsd:date ; sh:minCount 0 ; sh:order 5 ; sh:description "人工路径必填"@zh ] ,
+    [ sh:path pm:param-trackingInfo ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 6 ; sh:description "仅签约/验收有属性"@zh ] ,
+    [ sh:path pm:param-voucherId ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 7 ; sh:description "凭证 IRI"@zh ] .
+
 pm:params-register a pm:ParameterSet ; rdfs:label "登记族参数"@zh ;
-  sh:property [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "项目 IRI"@zh ] ,
+  sh:property [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "项目内部序号（或实例 IRI）"@zh ] ,
     [ sh:path pm:param-stage ; sh:in ( pm:stage-sign pm:stage-first pm:stage-accept pm:stage-final ) ; sh:minCount 1 ; sh:order 2 ; sh:description "阶段"@zh ] ,
     [ sh:path pm:param-amount ; sh:datatype xsd:decimal ; sh:minCount 0 ; sh:order 3 ; sh:description "人工路径必填"@zh ] ,
     [ sh:path pm:param-date ; sh:datatype xsd:date ; sh:minCount 0 ; sh:order 4 ; sh:description "人工路径必填"@zh ] ,
@@ -155,22 +165,23 @@ pm:params-register a pm:ParameterSet ; rdfs:label "登记族参数"@zh ;
 
 pm:params-change a pm:ParameterSet ; rdfs:label "变更族参数"@zh ;
   sh:property [ sh:path pm:param-requestId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "幂等键"@zh ] ,
-    [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "项目 IRI"@zh ] ,
+    [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "项目内部序号（或实例 IRI）"@zh ] ,
     [ sh:path pm:param-stage ; sh:in ( pm:stage-sign pm:stage-first pm:stage-accept pm:stage-final ) ; sh:minCount 1 ; sh:order 3 ; sh:description "阶段"@zh ] ,
     [ sh:path pm:param-changes ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 4 ; sh:description "字段→新值；TODO 结构化 object 待定"@zh ] ,
     [ sh:path pm:param-voucherId ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 5 ; sh:description "替换凭证"@zh ] .
 
 pm:params-complete a pm:ParameterSet ; rdfs:label "完成族参数"@zh ;
-  sh:property [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "项目 IRI"@zh ] ,
+  sh:property [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "项目内部序号（或实例 IRI）"@zh ] ,
     [ sh:path pm:param-stage ; sh:in ( pm:stage-sign pm:stage-first pm:stage-accept pm:stage-final ) ; sh:minCount 1 ; sh:order 2 ; sh:description "阶段"@zh ] ,
     [ sh:path pm:param-amount ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:order 3 ; sh:description "完成金额"@zh ] ,
     [ sh:path pm:param-date ; sh:datatype xsd:date ; sh:minCount 1 ; sh:order 4 ; sh:description "完成日期"@zh ] ,
     [ sh:path pm:param-voucherId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 5 ; sh:description "必备凭证"@zh ] ,
-    [ sh:path pm:param-bankRef ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 6 ; sh:description "到账流水，仅回执"@zh ] ,
-    [ sh:path pm:param-approver ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 7 ; sh:description "hitl:required=true 时必填且≠operator"@zh ] .
+    [ sh:path pm:param-projectCode ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 6 ; sh:description "签约完成必填；其他阶段忽略"@zh ] ,
+    [ sh:path pm:param-bankRef ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 7 ; sh:description "到账流水，仅回执"@zh ] ,
+    [ sh:path pm:param-approver ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 8 ; sh:description "hitl:required=true 时必填且≠operator"@zh ] .
 
 pm:params-void a pm:ParameterSet ; rdfs:label "作废族参数"@zh ;
-  sh:property [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "项目 IRI"@zh ] ,
+  sh:property [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "项目内部序号（或实例 IRI）"@zh ] ,
     [ sh:path pm:param-authCode ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "一次性授权码"@zh ] .
 
 pm:params-query a pm:ParameterSet ; rdfs:label "查询族参数"@zh ;
@@ -195,7 +206,9 @@ pm:param-changes a rdf:Property .
 pm:param-date a rdf:Property .
 pm:param-format a rdf:Property .
 pm:param-period a rdf:Property .
+pm:param-projectCode a rdf:Property .
 pm:param-projectId a rdf:Property .
+pm:param-projectName a rdf:Property .
 pm:param-reportId a rdf:Property .
 pm:param-reportType a rdf:Property .
 pm:param-requestId a rdf:Property .
@@ -289,6 +302,15 @@ pm:shape-code-unique a sh:NodeShape ;
   sh:sparql [ sh:message "项目编号重复"@zh ;
     sh:select """SELECT $this WHERE { $this pm:projectCode ?c .
       ?other pm:projectCode ?c . FILTER (?other != $this) }""" ] .
+
+pm:shape-sign-code-required a sh:NodeShape ;
+  rdfs:label "已签约项目须有编号"@zh ;
+  sh:targetClass pm:Project ;
+  sh:sparql [ sh:message "已签约但项目编号为空"@zh ;
+    sh:select """SELECT $this WHERE { $this pm:signingState pm:state-sign-signed .
+      OPTIONAL { $this pm:projectCode ?c }
+      FILTER (!BOUND(?c) || ?c = "") }""" ] ;
+  skos:note "业务规则形状：按 sh:targetClass 执行，不挂 :guardedBy"@zh .
 
 pm:shape-sign-exists a sh:NodeShape ;
   rdfs:label "签约信息已建档"@zh ;
@@ -425,12 +447,12 @@ pm:A-01 a pm:Action ; rdfs:label "签约登记"@zh ;
   pm:appliesTo pm:Project ;
   pm:hasPolicy pm:policy-A01 ;
   pm:guardedBy pm:shape-code-unique ;
-  pm:hasParameter pm:params-register ;
+  pm:hasParameter pm:params-sign-register ;
   pm:idempotencyKey "{projectId}:sign" ;
   hitl:required "true" ;
   hitl:point "before_commit" ;
   hitl:actor pm:role-A ;
-  hitl:input "录入项目与签约字段、合同订单" ;
+  hitl:input "录入项目名称、签约字段、合同订单" ;
   hitl:decision "approve|reject" ;
   hitl:timeout "PT24H" ;
   hitl:on_timeout "reject" ;

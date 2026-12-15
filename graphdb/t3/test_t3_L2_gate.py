@@ -99,11 +99,14 @@ def main():
     r = gate.validate(S, "A-01", {}, extra)
     got_missing = {m["field"] for m in r.get("missing", [])}
     check("T3.1 A-01 空参 → param_missing", r["code"] == "param_missing", r["code"])
-    check("T3.2 A-01 缺 projectId/stage", {"projectId", "stage"} <= got_missing, got_missing)
-    check("T3.3 A-01 amount/date 因 requiredExtra 也必填", {"amount", "date"} <= got_missing, got_missing)
+    check("T3.2 A-01 缺 projectName/stage（不要求 projectId）",
+          {"projectName", "stage"} <= got_missing and "projectId" not in got_missing, got_missing)
+    check("T3.3 A-01 amount/date/voucherId 因 requiredExtra 也必填",
+          {"amount", "date", "voucherId"} <= got_missing, got_missing)
     check("T3.4 缺字段返回 need_input=True", r.get("need_input") is True, r.get("need_input"))
 
-    full = {"projectId": "260385-15", "stage": "sign", "amount": 1000, "date": "2026-12-14"}
+    full = {"projectName": "测试项目", "stage": "sign", "amount": 1000, "date": "2026-12-14",
+            "voucherId": "V1"}
     r = gate.validate(S, "A-01", full, extra)
     check("T3.5 A-01 参数齐备 → pass", r["ok"], r)
 
@@ -134,25 +137,26 @@ def main():
 
     # ---------- T4 前置（真实项目） ----------
     sec("[T4] G3 前置条件（打 pmg-vkg 真实数据）")
-    sign_unsigned = q("SELECT project_code FROM t_project WHERE sign_state='state-sign-unsigned' LIMIT 1")
+    # 前置判定打 pmg-vkg，实例 IRI 由内部序号（t_project.id）构造
+    sign_unsigned = q("SELECT id FROM t_project WHERE sign_state='state-sign-unsigned' LIMIT 1")
     c_unsigned = sign_unsigned[0][0] if sign_unsigned else None
     print("  样本：未签约 =", c_unsigned)
 
-    accept_absent = q("SELECT project_code FROM t_project WHERE milestone='ms-first' "
+    accept_absent = q("SELECT id FROM t_project WHERE milestone='ms-first' "
                       "AND accept_state IS NULL AND first_state='state-first-paid' LIMIT 1")
     c_accept_absent = accept_absent[0][0] if accept_absent else None
     print("  样本：验收未建档 =", c_accept_absent)
 
-    accept_pending = q("SELECT project_code FROM t_project WHERE milestone='ms-first' "
+    accept_pending = q("SELECT id FROM t_project WHERE milestone='ms-first' "
                        "AND accept_state='state-accept-pending' LIMIT 1")
     c_accept_pending = accept_pending[0][0] if accept_pending else None
     print("  样本：验收中 =", c_accept_pending)
 
-    signed = q("SELECT project_code FROM t_project WHERE sign_state='state-sign-signed' LIMIT 1")
+    signed = q("SELECT id FROM t_project WHERE sign_state='state-sign-signed' LIMIT 1")
     c_signed = signed[0][0] if signed else None
     print("  样本：已签约 =", c_signed)
 
-    ms_accept = q("SELECT project_code FROM t_project WHERE milestone='ms-accept' LIMIT 1")
+    ms_accept = q("SELECT id FROM t_project WHERE milestone='ms-accept' LIMIT 1")
     c_ms_accept = ms_accept[0][0] if ms_accept else None
     print("  样本：里程碑验收 =", c_ms_accept)
 

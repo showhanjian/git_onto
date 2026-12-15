@@ -14,7 +14,8 @@
 
 用法：
     python graphdb/demo/demo_all.py                # 自动挑项目（按还剩几段从少到多）
-    python graphdb/demo/demo_all.py 220385-25067   # 指定项目
+    python graphdb/demo/demo_all.py 12             # 指定项目（内部序号 t_project.id）
+    python graphdb/demo/demo_all.py 220385-25067   # 也可用业务编号 projectCode，自动换算内部序号
     python graphdb/demo/demo_all.py --reset        # 把一条已走完的链路退回起点，供再演示
 
 说明：
@@ -48,7 +49,7 @@ BASE_T3 = os.environ.get("T3_BASE", "http://127.0.0.1:7320")
 A_USER, C_USER = "fzr01", "caiwu01"
 TODAY = datetime.date.today().isoformat()
 TAG = "DEMO-%s" % datetime.datetime.now().strftime("%m%d%H%M%S")
-CUR = {"code": None}          # 当前演示项目，供回写使用
+CUR = {"id": None, "code": None}   # 当前演示项目：内部序号（t_project.id）与业务编号
 MS_ORDER = ["ms-sign", "ms-first", "ms-accept", "ms-final"]
 STATE_COL = [("state-sign-", "sign_state"), ("state-first-", "first_state"),
              ("state-accept-", "accept_state"), ("state-final-", "final_state")]
@@ -168,7 +169,7 @@ def show(r):
               % (b.get("traceId"), auth.get("receiptNo") or rec.get("receiptNo")))
         print("    外部权威状态=%s  本体状态=%s" % (auth.get("extState"), auth.get("ontoState")))
         if auth.get("ontoState"):
-            writeback(CUR["code"], auth.get("ontoState"))
+            writeback(CUR["id"], auth.get("ontoState"))
         return True
     if "rowCount" in b:
         print("    查询返回: rowCount=%s  regNo=%s  %s ms"
@@ -205,43 +206,70 @@ def drive(m, action, user, params, fill=None, label=""):
 
 # ---------- 事实库状态 / 外部回写 ----------
 
-def writeback(code, onto_state):
+def _pid(pid):
+    """内部序号（t_project.id）是 BIGINT，拼 SQL 前只接受纯数字。"""
+    s = str(pid if pid is not None else "").strip()
+    if not s.isdigit():
+        raise RuntimeError("内部序号须为数字：%r" % (pid,))
+    return s
+
+
+def writeback(pid, onto_state):
     """把外部权威状态落到事实库（真实环境由外部业务系统自己写；本演示的外部服务是桩，
     只回权威状态不写事实库，故显式补一步并打印出来）"""
-    if not code or not onto_state:
+    if not pid or not onto_state:
         return
     col = next((c for pre, c in STATE_COL if onto_state.startswith(pre)), None)
     if not col:
         return
-    sql("UPDATE t_project SET %s='%s' WHERE project_code='%s'" % (col, onto_state, code))
-    print("    ↳ 同步事实库（模拟外部回写）: t_project.%s = %s" % (col, onto_state))
+    sql("UPDATE t_project SET %s='%s' WHERE id=%s" % (col, onto_state, _pid(pid)))
+    print("    ↳ 同步事实库（模拟外部回写）: t_project.%s = %s（id=%s）" % (col, onto_state, pid))
     if onto_state == "state-first-paid":
-        advance_ms(code, "ms-first")
+        advance_ms(pid, "ms-first")
     elif onto_state == "state-accept-passed":
-        advance_ms(code, "ms-final")     # 验收通过后下一段是尾款，里程碑记为 ms-final
+        advance_ms(pid, "ms-final")     # 验收通过后下一段是尾款，里程碑记为 ms-final
     elif onto_state == "state-final-paid":
-        advance_ms(code, "ms-final")
+        advance_ms(pid, "ms-final")
 
 
-def advance_ms(code, target):
-    rows = sql("SELECT COALESCE(milestone,'') FROM t_project WHERE project_code='%s'" % code, rows=True)
+def advance_ms(pid, target):
+    rows = sql("SELECT COALESCE(milestone,'') FROM t_project WHERE id=%s" % _pid(pid), rows=True)
     cur = rows[0][0] if rows else ""
     cur_i = MS_ORDER.index(cur) if cur in MS_ORDER else -1
     if MS_ORDER.index(target) > cur_i:
-        sql("UPDATE t_project SET milestone='%s' WHERE project_code='%s'" % (target, code))
+        sql("UPDATE t_project SET milestone='%s' WHERE id=%s" % (target, _pid(pid)))
         print("    ↳ 里程碑推进: %s → %s" % (cur or "空", target))
 
 
-def states(code):
+def states(pid):
     rows = sql("SELECT CONCAT_WS('|', COALESCE(sign_state,''), COALESCE(first_state,''), "
                "COALESCE(accept_state,''), COALESCE(final_state,'')) FROM t_project "
-               "WHERE project_code='%s'" % code, rows=True)
+               "WHERE id=%s" % _pid(pid), rows=True)
     return rows[0][0].split("|") if rows else ["", "", "", ""]
 
 
-def milestone_of(code):
-    rows = sql("SELECT COALESCE(milestone,'') FROM t_project WHERE project_code='%s'" % code, rows=True)
+def milestone_of(pid):
+    rows = sql("SELECT COALESCE(milestone,'') FROM t_project WHERE id=%s" % _pid(pid), rows=True)
     return rows[0][0] if rows else ""
+
+
+def project_identity(pid):
+    """返回 (id, projectCode, projectName)；不存在返回 None。"""
+    rows = sql("SELECT id, COALESCE(project_code,''), COALESCE(project_name,'') FROM t_project "
+               "WHERE id=%s" % _pid(pid), rows=True)
+    return rows[0] if rows else None
+
+
+def resolve_project(arg):
+    """命令行参数：纯数字视为内部序号；否则按业务编号 projectCode 换算内部序号。"""
+    a = str(arg or "").strip()
+    if not a:
+        return None
+    if a.isdigit():
+        return a
+    rows = sql("SELECT id FROM t_project WHERE project_code='%s' LIMIT 1"
+               % a.replace("\\", "\\\\").replace("'", "''"), rows=True)
+    return rows[0][0] if rows else None
 
 
 def visible_codes(m):
@@ -273,39 +301,42 @@ def rank_of(sign, first, accept, final, ms):
 
 
 def pick_project(m):
-    rows = sql("SELECT CONCAT_WS('|', project_code, COALESCE(milestone,''), COALESCE(sign_state,''), "
-               "COALESCE(first_state,''), COALESCE(accept_state,''), COALESCE(final_state,'')) "
-               "FROM t_project", rows=True)
+    rows = sql("SELECT CONCAT_WS('|', id, COALESCE(project_code,''), COALESCE(milestone,''), "
+               "COALESCE(sign_state,''), COALESCE(first_state,''), COALESCE(accept_state,''), "
+               "COALESCE(final_state,'')) FROM t_project ORDER BY id", rows=True)
     rows = [r[0].split("|") for r in rows if r]
     vis = visible_codes(m)
     cands, hidden = [], []
-    for code, ms, sign, first, accept, final in rows:
+    for pid, code, ms, sign, first, accept, final in rows:
         rk = rank_of(sign, first, accept, final, ms)
         if rk is None:
             continue
-        (cands if code in vis else hidden).append((rk, code, ms, first, accept, final))
+        (cands if pid in vis else hidden).append((rk, int(pid), pid, code, ms, first, accept, final))
     cands.sort()
-    return (cands[0] if cands else None), [h[1] for h in hidden]
+    if not cands:
+        return None, [h[2] + ("(%s)" % h[3] if h[3] else "") for h in hidden]
+    _, _, pid, code, ms, first, accept, final = cands[0]
+    return (pid, code, ms, first, accept, final), [h[2] + ("(%s)" % h[3] if h[3] else "") for h in hidden]
 
 
 def do_reset():
     """把一条已走完（尾款已付）的项目退回链路起点，供再演示"""
-    rows = sql("SELECT p.project_code FROM t_project p WHERE p.sign_state='state-sign-signed' "
-               "AND p.final_state='state-final-paid' AND p.project_code IN "
-               "(SELECT DISTINCT f.project_code FROM t_ext_fact f WHERE f.domain='contract') "
-               "ORDER BY p.project_code LIMIT 1", rows=True)
+    rows = sql("SELECT p.id, COALESCE(p.project_code,'') FROM t_project p WHERE p.sign_state='state-sign-signed' "
+               "AND p.final_state='state-final-paid' AND EXISTS "
+               "(SELECT 1 FROM t_ext_fact f WHERE f.domain='contract' AND f.project_id=p.id) "
+               "ORDER BY p.id LIMIT 1", rows=True)
     if not rows:
-        print("没有可用于重置的项目（需要一个已签约、尾款已付、且外部事实齐全的项目）")
+        print("没有可用于重置的项目（需要一个已签约、尾款已付、且外部合同事实齐全的项目）")
         return 1
-    code = rows[0][0]
+    pid, code = rows[0][0], rows[0][1]
     sql("UPDATE t_project SET first_state=NULL, first_amount=NULL, first_date=NULL, "
         "accept_state=NULL, accept_amount=NULL, accept_date=NULL, "
         "final_state=NULL, final_amount=NULL, final_date=NULL, milestone='ms-first' "
-        "WHERE project_code='%s'" % code)
-    sql("DELETE FROM t_ext_fact WHERE project_code='%s' AND domain IN ('first','acceptance','final')" % code)
-    print("已重置项目 %s 到链路起点：签约已签、里程碑 ms-first、首付/验收/尾款清空，"
-          "并删掉它的 first/acceptance/final 外部事实。" % code)
-    print("再跑一次：python graphdb/demo/demo_all.py %s" % code)
+        "WHERE id=%s" % _pid(pid))
+    sql("DELETE FROM t_ext_fact WHERE project_id=%s AND domain IN ('first','acceptance','final')" % _pid(pid))
+    print("已重置项目 内部序号=%s（编号 %s）到链路起点：签约已签、里程碑 ms-first、首付/验收/尾款清空，"
+          "并删掉它的 first/acceptance/final 外部事实。" % (pid, code or "空"))
+    print("再跑一次：python graphdb/demo/demo_all.py %s" % pid)
     return 0
 
 
@@ -325,7 +356,8 @@ def main():
         return 1
 
     want = [a for a in sys.argv[1:] if not a.startswith("-")]
-    code = want[0] if want else None
+    arg = want[0] if want else None
+    pid = None
 
     m = Mcp()
     try:
@@ -339,13 +371,19 @@ def main():
             print("工具层异常：期望 8 个，实际 %d 个" % len(tools))
             return 1
 
-        sign = first = accept = final = ms = ""
-        if code:
-            sign, first, accept, final = states(code)
-            ms = milestone_of(code)
-            if not sign:
-                print("\n项目 %s 不在事实库" % code)
+        sign = first = accept = final = ms = code = ""
+        if arg:
+            pid = resolve_project(arg)
+            if not pid:
+                print("\n项目 %s 不在事实库（既非内部序号，也未匹配到 projectCode）" % arg)
                 return 1
+            ident = project_identity(pid)
+            if not ident:
+                print("\n项目内部序号 %s 不在事实库" % pid)
+                return 1
+            code = ident[1]
+            sign, first, accept, final = states(pid)
+            ms = milestone_of(pid)
         else:
             picked, hidden = pick_project(m)
             if not picked:
@@ -354,10 +392,10 @@ def main():
                     print("（以下项目在事实库可推进，但实例库 Ontop 映射看不到：%s）" % ", ".join(hidden[:6]))
                 print("重置一条已走完的链路再演示：python graphdb/demo/demo_all.py --reset")
                 return 1
-            _, code, ms, first, accept, final = picked
+            pid, code, ms, first, accept, final = picked
             sign = "state-sign-signed"
-        CUR["code"] = code
-        print("本次演示项目：%s" % code)
+        CUR["id"], CUR["code"] = pid, code
+        print("本次演示项目：内部序号 %s（项目编号 %s）" % (pid, code or "空"))
         print("当前状态：签约=%s（里程碑 %s） 首付=%s 验收=%s 尾款=%s"
               % (sign, ms or "空", first or "空", accept or "空", final or "空"))
 
@@ -366,10 +404,15 @@ def main():
         if sign == "state-sign-signed":
             print("  项目已在「已签约」态 —— 这就是链路起点，不再重复登记/完成")
         else:
-            drive(m, "A-01", A_USER, {"projectId": code, "stage": "sign"},
+            ident = project_identity(pid) or [pid, code, ""]
+            pname = ident[2] or ("演示项目 %s" % TAG)
+            pcode = code or ("DEMO-%s" % pid)
+            a1 = {"projectId": pid, "projectName": pname, "projectCode": pcode, "stage": "sign"}
+            drive(m, "A-01", A_USER, a1,
                   fill={"amount": 120000, "date": TODAY, "voucherId": "HT-%s" % TAG,
                         "trackingInfo": "签约会 %s" % TODAY}, label="1.1 签约登记")
-            drive(m, "A-04", A_USER, {"projectId": code, "stage": "sign", "amount": 120000,
+            drive(m, "A-04", A_USER, {"projectId": pid, "projectName": pname,
+                                      "projectCode": pcode, "stage": "sign", "amount": 120000,
                                       "date": TODAY, "voucherId": "HT-%s" % TAG,
                                       "bankRef": "BANK-HT-%s" % TAG}, label="1.2 签约完成")
 
@@ -379,12 +422,12 @@ def main():
             print("  首付已付，跳过本阶段")
         else:
             if first == "":
-                drive(m, "A-05", C_USER, {"projectId": code, "stage": "first"},
+                drive(m, "A-05", C_USER, {"projectId": pid, "stage": "first"},
                       fill={"amount": 48000, "date": TODAY, "voucherId": "SK-%s" % TAG},
                       label="2.1 首付登记（故意只传项目与阶段，走卡片补入）")
             else:
                 print("  首付已登记未收款（%s），跳过登记直接做完成" % first)
-            drive(m, "A-07", C_USER, {"projectId": code, "stage": "first", "amount": 48000,
+            drive(m, "A-07", C_USER, {"projectId": pid, "stage": "first", "amount": 48000,
                                       "date": TODAY, "voucherId": "SK-%s" % TAG,
                                       "bankRef": "BANK-SK-%s" % TAG}, label="2.2 首付完成")
 
@@ -394,13 +437,13 @@ def main():
             print("  验收已通过，跳过本阶段")
         else:
             if accept == "":
-                drive(m, "A-08", A_USER, {"projectId": code, "stage": "accept",
+                drive(m, "A-08", A_USER, {"projectId": pid, "stage": "accept",
                                           "trackingInfo": "验收会 %s" % TODAY},
                       fill={"amount": 5000, "date": TODAY, "voucherId": "YS-%s" % TAG},
                       label="3.1 验收登记")
             else:
                 print("  验收已登记未通过（%s），跳过登记直接做完成" % accept)
-            drive(m, "A-10", A_USER, {"projectId": code, "stage": "accept", "amount": 5000,
+            drive(m, "A-10", A_USER, {"projectId": pid, "stage": "accept", "amount": 5000,
                                       "date": TODAY, "voucherId": "YS-%s" % TAG,
                                       "bankRef": "BANK-YS-%s" % TAG}, label="3.2 验收完成")
 
@@ -410,19 +453,19 @@ def main():
             print("  尾款已付，跳过本阶段")
         else:
             if final == "":
-                drive(m, "A-11", C_USER, {"projectId": code, "stage": "final"},
+                drive(m, "A-11", C_USER, {"projectId": pid, "stage": "final"},
                       fill={"amount": 72000, "date": TODAY, "voucherId": "WK-%s" % TAG},
                       label="4.1 尾款登记")
             else:
                 print("  尾款已登记未收款（%s），跳过登记直接做完成" % final)
-            drive(m, "A-13", C_USER, {"projectId": code, "stage": "final", "amount": 72000,
+            drive(m, "A-13", C_USER, {"projectId": pid, "stage": "final", "amount": 72000,
                                       "date": TODAY, "voucherId": "WK-%s" % TAG,
                                       "bankRef": "BANK-WK-%s" % TAG}, label="4.2 尾款完成")
 
         # ---------- 收尾 ----------
         head("链路收尾：事实库状态 / 动作日志分布 / 回查方式")
-        s, f, a, fi = states(code)
-        print("  项目 %s 的四阶段状态：" % code)
+        s, f, a, fi = states(pid)
+        print("  项目 内部序号=%s（编号 %s）的四阶段状态：" % (pid, code or "空"))
         print("    签约 %-22s 首付 %-22s 验收 %-22s 尾款 %s" % (s, f or "空", a or "空", fi or "空"))
         expect = ["state-sign-signed", "state-first-paid", "state-accept-passed", "state-final-paid"]
         got = [s, f, a, fi]
@@ -438,7 +481,7 @@ def main():
               "\"SELECT ts,event_type,outcome,detail FROM t_action_log WHERE card_id='<cardId>' ORDER BY log_id\"")
         print("    项目轨迹: docker exec -i pmg-mysql mariadb -uroot -ppmg123 -D pmg -e "
               "\"SELECT ts,action_id,event_type,outcome,trace_id FROM t_action_log "
-              "WHERE project_code='%s' ORDER BY log_id\"" % code)
+              "WHERE project_id=%s ORDER BY log_id\"" % _pid(pid))
         print("    开放卡:   curl -s 'http://127.0.0.1:7320/pmg/kinetic/v1/cards?state=open' | python -m json.tool")
     finally:
         m.close()
