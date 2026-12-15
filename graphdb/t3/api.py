@@ -297,7 +297,7 @@ def forward(action_id, project, params, trace):
     b = (BINDING["actions"] or {}).get(action_id)
     if not b:
         return None, {"code": "binding_missing", "detail": action_id}
-    url = BINDING["base"][b["backend"]] + b["path"].format(code=project)
+    url = BINDING["base"][b["backend"]] + b["path"].format(code=urllib.parse.quote(str(project), safe=""))
     body = {}
     if params.get("amount") is not None:
         body["amount"] = params["amount"]
@@ -315,7 +315,7 @@ def forward(action_id, project, params, trace):
     req = urllib.request.Request(
         url, data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
         headers={"Content-Type": "application/json",
-                 "Idempotency-Key": idem_key(action_id, params),
+                 "Idempotency-Key": urllib.parse.quote(idem_key(action_id, params), safe=":"),
                  "X-Audit-Ref": trace},
         method="POST")
     try:

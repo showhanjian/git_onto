@@ -288,7 +288,7 @@ pm:shape-code-unique a sh:NodeShape ;
   sh:targetClass pm:Project ;
   sh:sparql [ sh:message "项目编号重复"@zh ;
     sh:select """SELECT $this WHERE { $this pm:projectCode ?c .
-      FILTER EXISTS { ?other pm:projectCode ?c . FILTER (?other != $this) } }""" ] .
+      ?other pm:projectCode ?c . FILTER (?other != $this) }""" ] .
 
 pm:shape-sign-exists a sh:NodeShape ;
   rdfs:label "签约信息已建档"@zh ;

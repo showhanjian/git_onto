@@ -228,7 +228,7 @@ shapes = [
     # ---- 动作前置形状（按阶段 × 条件，17 个） ----
     {"id": "shape-code-unique", "label": "项目编号唯一", "target": "pm:Project", "sparl": [
         ("项目编号重复", "SELECT $this WHERE { $this pm:projectCode ?c .\n"
-                    "      FILTER EXISTS { ?other pm:projectCode ?c . FILTER (?other != $this) } }"),
+                    "      ?other pm:projectCode ?c . FILTER (?other != $this) }"),
     ]},
     {"id": "shape-sign-exists", "label": "签约信息已建档", "target": "pm:Project",
      "props": [P("signingState", "签约信息尚未建档", minc=1)]},
