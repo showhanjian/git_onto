@@ -61,20 +61,20 @@
 - 是否可并行：是（与 T1 并行）
 - 状态：已完成（角色准入改为本体 A-14 permission；`03-identity-align.sql` + `04-identities-demo.sql` 对齐角色与演示身份）
 
-## T3 统一 MCP Server（8 个工具）
+## T3 统一 MCP Server（7 个工具 + 2 个发现资源；原 8 工具已收敛）
 
 - 优先级：P0
 - 前置依赖：T1、T2（服务可启动）；T3 门面与外部四服务可启动
 - 涉及文件/模块：`graphdb/mcp_server.py`（由 `graphdb/t3/mcp_server.py` 升位并扩展）、`graphdb/t3/mcp_server.py`（保留为薄转发或删除其一，二者不留双份实现）
 - 具体工作内容：
-  1. 工具清单扩为 8 个：`pmg_actions`、`pmg_context`（新）、`pmg_instances`（新）、`pmg_act`、`pmg_cards_open`、`pmg_card_view`、`pmg_card_submit`、`pmg_card_cancel`
-  2. `pmg_context` → T1 `POST /context`；`pmg_instances` → T2 `POST /instances`；其余 6 个转发 T3，身份参数一律 `operatorId + tokenJti`（已随统一身份改造）
+  1. 工具清单 7 个：`pmg_context`（新）、`pmg_instances`（新）、`pmg_act`、`pmg_cards_open`、`pmg_card_view`、`pmg_card_submit`、`pmg_card_cancel`；原 `pmg_actions` 已取消，发现改由 2 个资源承担：`pmg://queries/actions`、`pmg://queries/action-fields`（resources/list + read 取模板，经 `pmg_context` 执行）
+  2. `pmg_context` → T1 `POST /context`；`pmg_instances` → T2 `POST /instances`；其余 5 个转发 T3，身份参数一律 `operatorId + tokenJti`（已随统一身份改造）
   3. HTTP 状态映射：4xx/5xx → `isError:true` 且保留 `code`；未知工具 → -32601；参数缺失 → -32602
   4. 协议只走 stdout、日志只走 stderr；stdio 单客户端，不做多连接共享
   5. 工具描述仍由本体标签与参数族生成，不写死参数说明
 - 完成标准：
-  - `tools/list` 恰好返回 8 个工具，名称与上述完全一致
-  - 8 个工具各 `tools/call` 一次，均返回非协议错误（业务拒绝允许，协议错误不允许）；其中卡片提交 / 取消需先用「只传项目与阶段」的动作调用造出一张卡，再对该卡提交与取消
+  - `tools/list` 恰好返回 7 个工具，名称与上述完全一致；`resources/list` 返回 2 个发现模板
+  - 7 个工具各 `tools/call` 一次，均返回非协议错误（业务拒绝允许，协议错误不允许）；其中卡片提交 / 取消需先用「只传项目与阶段」的动作调用造出一张卡，再对该卡提交与取消
   - 用受禁角色的令牌调该动作 → `isError:true`、`code=prohibition`（判定仍在门面；角色由 `tokenJti` 解析，不接受请求体自报）
   - stdout 只含 JSON-RPC 帧：`python graphdb/mcp_server.py < requests.jsonl | python -c "import sys,json;[json.loads(l) for l in sys.stdin if l.strip()]"` 无异常
 - 验证方式：`python graphdb/test_mcp_unified.py`（15 项，含协议错误与 stdout 纯净）；L5 的 H5.1-H5.8 同步改为对统一入口验证

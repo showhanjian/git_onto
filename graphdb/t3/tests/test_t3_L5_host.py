@@ -5,7 +5,7 @@
     python graphdb/t3/api.py
 
 用法：
-    python graphdb/t3/test_t3_L5_host.py
+    python graphdb/t3/tests/test_t3_L5_host.py
 """
 
 import json
@@ -21,9 +21,10 @@ import urllib.parse
 import urllib.request
 
 BASE = os.environ.get("T3_BASE", "http://127.0.0.1:7320")
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)                      # graphdb/
-MCP = os.path.join(ROOT, "mcp_server.py")         # 统一工具层（8 工具）
+HERE = os.path.dirname(os.path.abspath(__file__))  # graphdb/t3/tests
+T3_DIR = os.path.dirname(HERE)                     # graphdb/t3
+ROOT = os.path.dirname(T3_DIR)                     # graphdb/
+MCP = os.path.join(ROOT, "mcp_server.py")          # 统一工具层（7 工具 + 2 发现资源）
 PY = sys.executable
 PASS, FAIL = [], []
 
@@ -231,14 +232,19 @@ def main():
         m.notify("notifications/initialized")
         r = m.request("tools/list")
         tools = {t["name"] for t in ((r.get("result") or {}).get("tools") or [])}
-        check("H5.2 八个工具齐备", tools == {"pmg_actions", "pmg_context", "pmg_instances",
+        check("H5.2 七个工具齐备", tools == {"pmg_context", "pmg_instances",
                                              "pmg_act", "pmg_cards_open", "pmg_card_view",
                                              "pmg_card_submit", "pmg_card_cancel"}, tools)
 
-        r = m.request("tools/call", {"name": "pmg_actions", "arguments": {"keyword": "首付"}})
-        txt = ((r.get("result") or {}).get("content") or [{}])[0].get("text", "")
-        check("H5.3 pmg_actions 可按中文名过滤并给出摘要",
-              "A-05" in txt and "首付登记" in txt, txt[:120])
+        r = m.request("resources/list")
+        res_uris = {x["uri"] for x in ((r.get("result") or {}).get("resources") or [])}
+        check("H5.2b 两个发现模板资源齐备",
+              res_uris == {"pmg://queries/actions", "pmg://queries/action-fields"}, res_uris)
+
+        r = m.request("resources/read", {"uri": "pmg://queries/actions"})
+        tmpl = ((r.get("result") or {}).get("contents") or [{}])[0].get("text", "")
+        check("H5.3 发现模板可取回且为 SELECT 查询",
+              "SELECT" in tmpl and "?actionId" in tmpl, tmpl[:120])
 
         r = m.request("tools/call", {"name": "pmg_act", "arguments": {
             "actionId": "A-05", "operatorId": "hostmcp", "tokenJti": "jti-hostmcp-test",

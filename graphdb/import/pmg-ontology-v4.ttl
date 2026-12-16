@@ -178,7 +178,7 @@ pm:params-complete a pm:ParameterSet ; rdfs:label "完成族参数"@zh ;
     [ sh:path pm:param-voucherId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 5 ; sh:description "必备凭证"@zh ] ,
     [ sh:path pm:param-projectCode ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 6 ; sh:description "签约完成必填；其他阶段忽略"@zh ] ,
     [ sh:path pm:param-bankRef ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 7 ; sh:description "到账流水，仅回执"@zh ] ,
-    [ sh:path pm:param-approver ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 8 ; sh:description "hitl:required=true 时必填且≠operator"@zh ] .
+    [ sh:path pm:param-approver ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 8 ; pm:deprecated true ; sh:description "hitl:required=true 时必填且≠operator"@zh ] .
 
 pm:params-void a pm:ParameterSet ; rdfs:label "作废族参数"@zh ;
   sh:property [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "项目内部序号（或实例 IRI）"@zh ] ,
@@ -218,6 +218,12 @@ pm:param-subject a rdf:Property .
 pm:param-to a rdf:Property .
 pm:param-trackingInfo a rdf:Property .
 pm:param-voucherId a rdf:Property .
+
+# 字段级废弃标记：本体即唯一定义源，判据侧不再硬编码排除列表
+pm:deprecated a owl:DatatypeProperty ;
+  rdfs:domain rdf:Property ; rdfs:range xsd:boolean ;
+  rdfs:label "字段已废弃"@zh ;
+  skos:definition "标记为 true 的字段不进入有效参数集与 HITL 卡片；发现查询据此过滤"@zh .
 
 # ============ 形状：5 业务规则 + 17 动作前置 =============
 pm:shape-amount a sh:NodeShape ;

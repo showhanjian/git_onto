@@ -7,21 +7,25 @@
       T2 :7302（python graphdb/t2/t2_service.py）
       T3 :7320（python graphdb/t3/api.py）
 
-八个工具，全部是后端 HTTP 的薄适配，本层不含任何判定：
-    发现类
-      pmg_actions       能力目录（13 个动作的中文名 / 角色 / 参数族 / 字段规格）
-      pmg_context       查定义库（动作、角色、规则、形状等本体定义）
+七个工具，全部是后端 HTTP 的薄适配，本层不含任何判定：
+    发现类（走 T1 / T2）
+      pmg_context       查定义库（动作、角色、规则、形状、字段规格等本体定义）
       pmg_instances     查实例库（业务数据投影，带登记留痕与角色准入）
-    执行类
+    执行类（走 T3）
       pmg_act           发起动作；参数不足或需确认时返回卡，需宿主渲染后走 pmg_card_submit
       pmg_cards_open    我的开放卡（宿主重启、换端后的恢复入口）
       pmg_card_view     单卡视图（重渲染 / 查状态）
       pmg_card_submit   卡片回填（提交 fields，可带 _confirm=true 表示确认）
       pmg_card_cancel   取消卡片（归属人本人，幂等）
 
+两个资源（发现模板，经 resources/read 取回后由 pmg_context 执行）：
+      pmg://queries/actions        动作清单：动作编号 / 中文名 / 角色 / 参数族 / 闸门 / HITL
+      pmg://queries/action-fields  字段规格：某参数族的字段名 / 类型 / 必填 / 枚举 / 顺序
+
 设计口径：
   · 工具只做「发现 / 转发」，授权与参数校验仍在服务端与本体，工具层不复制规则；
-  · 工具描述由本体 label 与参数族生成（运行时取 catalog），本体改口径无需改这里；
+  · 能力发现不再由独立工具承担：Agent 读 resources 取查询模板，用 pmg_context 查同一份本体定义，
+    与 T3 闸门同源（同一 pmg-def 定义库），本体改口径无需改工具层；
   · 身份一律 operatorId + tokenJti，角色由服务端按令牌解析，不接受请求体自报；
   · stdout 只走协议，日志一律 stderr，避免污染 JSON-RPC 流；
   · 协议错误与业务错误分离：业务拒绝走 result.isError=true（保留 code），
@@ -40,7 +44,24 @@ T1_BASE = os.environ.get("T1_BASE", "http://127.0.0.1:7301")
 T2_BASE = os.environ.get("T2_BASE", "http://127.0.0.1:7302")
 
 PROTOCOL = "2024-11-05"
-SERVER_INFO = {"name": "pmg-ontology-tools", "version": "1.1.0"}
+SERVER_INFO = {"name": "pmg-ontology-tools", "version": "1.2.0"}
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+QUERIES_DIR = os.path.join(HERE, "queries")
+
+# 发现模板：resources/read 直接回读 queries/*.rq 原文，Agent 用 pmg_context 执行。
+# 与 T3 闸门共读 pmg-def 定义库，同源一致。
+RESOURCES = [
+    {"uri": "pmg://queries/actions", "name": "动作清单查询模板",
+     "description": "规划阶段用：全部可执行动作编号 / 中文名 / 允许与禁止角色 / 参数族 / "
+                    "前置形状 / HITL 要求。取回原文作为 pmg_context 的单条 sparql 入参执行。",
+     "mimeType": "application/sparql-query", "file": "actions.rq"},
+    {"uri": "pmg://queries/action-fields", "name": "字段规格查询模板",
+     "description": "调用阶段用：某参数族的字段名 / 中文说明 / 类型 / 必填 / 枚举 / 顺序。"
+                    "执行前把模板中 FILTER 里的 A-05 替换为目标动作编号，再用 pmg_context 执行。",
+     "mimeType": "application/sparql-query", "file": "action-fields.rq"},
+]
+RESOURCE_BY_URI = {r["uri"]: r for r in RESOURCES}
 
 HINT_T3 = "请先启动门面：python graphdb/t3/api.py"
 HINT_T1 = "请先启动语义供给服务：python graphdb/t1/t1_service.py"
@@ -84,16 +105,14 @@ def text_result(obj, is_error=False, note=None):
     return {"content": [{"type": "text", "text": body}], "isError": is_error}
 
 
-def catalog():
-    st, obj = http(T3_BASE, "/pmg/kinetic/v1/actions", hint=HINT_T3)
-    return obj.get("actions", []) if st == 200 else []
-
-
-def action_summary(a):
-    need = [f["name"] for f in a.get("fields", []) if f.get("required")]
-    return "%s %s（执行角色 %s；参数族 %s；必填 %s；前置 %d 条）" % (
-        a["actionId"], a["title"], "/".join(a.get("permission") or ["-"]),
-        a.get("params") or "-", "/".join(need) or "无", len(a.get("guards") or []))
+def read_resource(uri):
+    """按 URI 读取查询模板原文；未知 URI 返回 None。"""
+    r = RESOURCE_BY_URI.get(uri)
+    if not r:
+        return None
+    path = os.path.join(QUERIES_DIR, r["file"])
+    with open(path, encoding="utf-8") as f:
+        return f.read()
 
 
 def rows_note(obj, label):
@@ -107,14 +126,6 @@ def rows_note(obj, label):
 
 
 TOOLS = [
-    {
-        "name": "pmg_actions",
-        "description": "列出动力层 13 个动作（签约/首付/验收/尾款）的本体定义：中文名、执行角色、"
-                       "禁止角色、参数族与字段规格、前置形状数。调 pmg_act 之前先看这里。",
-        "inputSchema": {"type": "object", "properties": {
-            "keyword": {"type": "string", "description": "按中文名或编号过滤，如 首付 / A-05"}},
-            "additionalProperties": False},
-    },
     {
         "name": "pmg_context",
         "description": "查定义库（本体自身）：动作定义、角色与禁止关系、闸门规则、参数形状。"
@@ -151,7 +162,7 @@ TOOLS = [
                             "tokenJti": {"type": "string",
                                          "description": "令牌标识；角色由服务端按令牌解析，不接受角色自报"},
                             "params": {"type": "object",
-                                       "description": "业务参数，键名见 pmg_actions 的 fields"}},
+                                       "description": "业务参数，键名见 resources pmg://queries/action-fields 的 field 列"}},
                         "required": ["actionId", "operatorId", "tokenJti", "params"],
                         "additionalProperties": False},
     },
@@ -221,17 +232,6 @@ def op(operator_id, token_jti):
 
 
 def call_tool(name, args):
-    if name == "pmg_actions":
-        acts = catalog()
-        kw = (args.get("keyword") or "").strip()
-        if kw:
-            acts = [a for a in acts if kw in a["actionId"] or kw in a["title"]]
-        if not acts:
-            return text_result({"actions": []}, is_error=False,
-                               note="未匹配到动作；不带 keyword 可取全部 13 个。")
-        lines = [action_summary(a) for a in acts]
-        return text_result({"actions": acts}, note="\n".join(lines))
-
     if name == "pmg_context":
         st, obj = http(T1_BASE, "/context", {"sparql": args["sparql"]}, hint=HINT_T1)
         return text_result(obj, is_error=st >= 400, note=rows_note(obj, "定义库"))
@@ -298,10 +298,12 @@ def handle(msg):
             want = params.get("protocolVersion") or PROTOCOL
             return {"jsonrpc": "2.0", "id": mid, "result": {
                 "protocolVersion": want if want in (PROTOCOL, "2025-03-26") else PROTOCOL,
-                "capabilities": {"tools": {"listChanged": False}},
+                "capabilities": {"tools": {"listChanged": False}, "resources": {"listChanged": False}},
                 "serverInfo": SERVER_INFO,
-                "instructions": "先 pmg_actions 看动作、pmg_context / pmg_instances 查定义与实例；"
-                                "再 pmg_act 发起；返回 need_input 时把卡片交给用户，"
+                "instructions": "先读 resources/list 取发现模板：resources/read 读 pmg://queries/actions "
+                                "取动作清单模板（读 action-fields 取字段模板），把模板原文作为 "
+                                "pmg_context 的单条 sparql 入参执行，得到动作与字段清单；"
+                                "实例数据用 pmg_instances 查；再 pmg_act 发起；返回 need_input 时把卡片交给用户，"
                                 "补入后用 pmg_card_submit 提交，放弃用 pmg_card_cancel。",
             }}
         if method in ("notifications/initialized", "initialized"):
@@ -310,6 +312,18 @@ def handle(msg):
             return {"jsonrpc": "2.0", "id": mid, "result": {}}
         if method == "tools/list":
             return {"jsonrpc": "2.0", "id": mid, "result": {"tools": TOOLS}}
+        if method == "resources/list":
+            items = [{k: r[k] for k in ("uri", "name", "description", "mimeType")}
+                     for r in RESOURCES]
+            return {"jsonrpc": "2.0", "id": mid, "result": {"resources": items}}
+        if method == "resources/read":
+            uri = params.get("uri")
+            text = read_resource(uri) if uri else None
+            if text is None:
+                raise RpcError(-32602, "unknown resource uri: %s" % uri)
+            return {"jsonrpc": "2.0", "id": mid,
+                    "result": {"contents": [{"uri": uri, "mimeType": "application/sparql-query",
+                                             "text": text}]}}
         if method == "tools/call":
             name = params.get("name")
             args = params.get("arguments") or {}

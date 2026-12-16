@@ -7,9 +7,11 @@
   - 22 个 sh:NodeShape → 4 类判定模式 + sparql 约束
 
 设计要点：
-  1. 只读，不缓存到磁盘；进程启动读一次，本体发布新版本才重载。
+  1. 只读、不缓存磁盘；每请求从 pmg-def 实时加载一次（判据始终跟随本体），
+     定义库查询合并为单条 UNION，实例库探测合并为单条 VALUES 批量查询。
   2. 认不出模式的形状不静默跳过，标 kind='unknown'，运行时返 501。
   3. 形状依赖的谓词在实例库无数据时标 unavailable，运行时返 SKIP（不是 fail）。
+  4. 字段废弃状态读本体 pm:deprecated，不再硬编码排除列表——本体是唯一定义源。
 
 用法：
     python graphdb/t3/spec.py            # 打印规格摘要
@@ -39,8 +41,8 @@ KINETIC_PREFIX = "A-"
 STAGE_MAP = {"stage-sign": "sign", "stage-first": "first",
              "stage-accept": "accept", "stage-final": "final"}
 
-# 旧口径残留：卡片方案不问审批人，必须从有效字段里排除（值为去前缀后的字段名）
-DEPRECATED_FIELDS = {"approver"}
+# 字段废弃状态从本体 pm:deprecated 读取（见 Q_FIELDS），不再硬编码。
+# 历史：approver 曾靠本文件硬编码排除；现已在 pmg-ontology-v4.ttl 标记为 pm:deprecated true。
 
 
 def _post(endpoint, query, timeout=30):
@@ -75,6 +77,83 @@ def _split_pipe(v):
     return out
 
 
+# 四条判据查询合并为一条 UNION（每请求仅 1 次定义库读）。
+# 各分支用投影常量 ?kind 标记类型，Python 侧按 kind 分流回原有内存结构。
+# 字段分支新增 ?dep 读本体 pm:deprecated，废弃状态不再硬编码。
+Q_DEF = PREFIX + """SELECT * WHERE {
+  {
+    SELECT ("action" AS ?kind) ?aid ?label
+     (GROUP_CONCAT(DISTINCT ?permS; separator=",") AS ?perm)
+     (GROUP_CONCAT(DISTINCT ?prohS; separator=",") AS ?proh)
+     (GROUP_CONCAT(DISTINCT ?dutyS; separator=",") AS ?duty)
+     (GROUP_CONCAT(DISTINCT ?actorS; separator=",") AS ?actor)
+     (GROUP_CONCAT(DISTINCT ?reqS; separator=",") AS ?req)
+     (GROUP_CONCAT(DISTINCT ?parS; separator=",") AS ?par)
+     (GROUP_CONCAT(DISTINCT ?grdS; separator=",") AS ?grd)
+     (GROUP_CONCAT(DISTINCT ?keyS; separator=",") AS ?key)
+     (GROUP_CONCAT(DISTINCT ?appS; separator=",") AS ?applies)
+    WHERE {
+      ?a a ?cls ; rdfs:label ?label ; pm:hasPolicy ?pol .
+      FILTER(?cls = pm:Action)
+      BIND(REPLACE(STR(?a), "^.*#", "") AS ?aid)
+      OPTIONAL { ?pol odrl:permission  [ odrl:assignee ?p ;  odrl:action ?a ] . BIND(REPLACE(STR(?p),  "^.*#", "") AS ?permS) }
+      OPTIONAL { ?pol odrl:prohibition [ odrl:assignee ?pr ; odrl:action ?a ] . BIND(REPLACE(STR(?pr), "^.*#", "") AS ?prohS) }
+      OPTIONAL { ?pol odrl:duty        [ odrl:assignee ?d ;  odrl:action ?da ] . BIND(CONCAT(REPLACE(STR(?d),"^.*#",""),":",REPLACE(STR(?da),"^.*#","")) AS ?dutyS) }
+      OPTIONAL { ?a hitl:actor ?ac . BIND(REPLACE(STR(?ac), "^.*#", "") AS ?actorS) }
+      OPTIONAL { ?a hitl:required ?rq . BIND(STR(?rq) AS ?reqS) }
+      OPTIONAL { ?a pm:hasParameter ?pp . BIND(REPLACE(STR(?pp), "^.*#", "") AS ?parS) }
+      OPTIONAL { ?a pm:guardedBy ?gg . BIND(REPLACE(STR(?gg), "^.*#", "") AS ?grdS) }
+      OPTIONAL { ?a pm:idempotencyKey ?kk . BIND(STR(?kk) AS ?keyS) }
+      OPTIONAL { ?a pm:appliesTo ?ap . BIND(REPLACE(STR(?ap), "^.*#", "") AS ?appS) }
+    }
+    GROUP BY ?aid ?label
+  }
+  UNION
+  {
+    SELECT ("param" AS ?kind) ?setLabel ?pname ?dt ?minC ?maxC ?order ?desc ?dep
+     (GROUP_CONCAT(DISTINCT ?enumV; separator="|") AS ?enum)
+    WHERE {
+      ?set a pm:ParameterSet ; rdfs:label ?setLabel ; sh:property ?f .
+      ?f sh:path ?path ; sh:order ?order .
+      BIND(REPLACE(STR(?path), "^.*#param-", "") AS ?pname)
+      OPTIONAL { ?f sh:datatype ?d . BIND(REPLACE(STR(?d), "^.*#", "") AS ?dt) }
+      OPTIONAL { ?f sh:minCount ?minC }
+      OPTIONAL { ?f sh:maxCount ?maxC }
+      OPTIONAL { ?f sh:description ?desc }
+      OPTIONAL { ?f pm:deprecated ?dp . BIND(STR(?dp) AS ?dep) }
+      OPTIONAL { ?f sh:in ?list . ?list rdf:rest*/rdf:first ?ev . BIND(REPLACE(STR(?ev), "^.*#", "") AS ?enumV) }
+    }
+    GROUP BY ?setLabel ?pname ?dt ?minC ?maxC ?order ?desc ?dep
+  }
+  UNION
+  {
+    SELECT ("shape_prop" AS ?kind) ?shape ?slabel ?msg ?path ?hasValue ?minC ?maxCount
+     (GROUP_CONCAT(DISTINCT ?enumV; separator="|") AS ?enum)
+    WHERE {
+      ?shape a sh:NodeShape ; sh:property ?ps .
+      ?ps sh:path ?path .
+      OPTIONAL { ?shape rdfs:label ?slabel }
+      OPTIONAL { ?ps sh:message ?msg }
+      OPTIONAL { ?ps sh:hasValue ?hv . BIND(REPLACE(STR(?hv), "^.*#", "") AS ?hasValue) }
+      OPTIONAL { ?ps sh:minCount ?minC }
+      OPTIONAL { ?ps sh:maxCount ?maxCount }
+      OPTIONAL { ?ps sh:in ?l . ?l rdf:rest*/rdf:first ?ev . BIND(REPLACE(STR(?ev), "^.*#", "") AS ?enumV) }
+    }
+    GROUP BY ?shape ?slabel ?msg ?path ?hasValue ?minC ?maxCount
+  }
+  UNION
+  {
+    SELECT ("shape_sparql" AS ?kind) ?shape ?slabel ?msg ?sel
+    WHERE {
+      ?shape a sh:NodeShape ; sh:sparql ?sp .
+      ?sp sh:select ?sel .
+      OPTIONAL { ?shape rdfs:label ?slabel }
+      OPTIONAL { ?sp sh:message ?msg }
+    }
+  }
+}"""
+
+# 保留四条原查询常量仅为兼容引用（如外部探针），判据加载统一走 Q_DEF。
 Q_ACTIONS = PREFIX + """SELECT ?aid ?label ?cls
  (GROUP_CONCAT(DISTINCT ?permS; separator=",") AS ?perm)
  (GROUP_CONCAT(DISTINCT ?prohS; separator=",") AS ?proh)
@@ -152,15 +231,21 @@ class Spec(object):
     # ---------- 加载 ----------
     @classmethod
     def load(cls):
+        """每请求实时加载：1 次定义库读（Q_DEF）+ 1 次实例库批量探测（VALUES）。"""
         s = cls()
-        s._load_actions()
-        s._load_params()
-        s._load_shapes()
+        rows = _post(DEF_ENDPOINT, Q_DEF)
+        s._load_actions(rows)
+        s._load_params(rows)
+        s._load_shapes(rows)
         s._probe_shapes()
         return s
 
-    def _load_actions(self):
-        for b in _post(DEF_ENDPOINT, Q_ACTIONS):
+    @staticmethod
+    def _of(rows, kind):
+        return [b for b in rows if _val(b, "kind") == kind]
+
+    def _load_actions(self, rows):
+        for b in self._of(rows, "action"):
             aid = _val(b, "aid")
             if not aid.startswith(KINETIC_PREFIX) and aid != "A-14":
                 pass
@@ -178,9 +263,9 @@ class Spec(object):
                 "applies_to": _split(_val(b, "applies")),
             }
 
-    def _load_params(self):
+    def _load_params(self, rows):
         raw = {}
-        for b in _post(DEF_ENDPOINT, Q_PARAMS):
+        for b in self._of(rows, "param"):
             set_label = _val(b, "setLabel")
             pname = _val(b, "pname")
             rec = {
@@ -192,7 +277,7 @@ class Spec(object):
                 "order": int(_val(b, "order") or 99),
                 "desc": _val(b, "desc"),
                 "enum": _split_pipe(_val(b, "enum")),
-                "deprecated": pname in DEPRECATED_FIELDS,
+                "deprecated": _val(b, "dep").lower() == "true",
             }
             raw.setdefault(set_label, {})[pname] = rec
         for set_label, fields in raw.items():
@@ -214,8 +299,8 @@ class Spec(object):
              "邮件族参数": "email"}
         return m.get(label, label)
 
-    def _load_shapes(self):
-        for b in _post(DEF_ENDPOINT, Q_SHAPE_PROP):
+    def _load_shapes(self, rows):
+        for b in self._of(rows, "shape_prop"):
             name = _local(_val(b, "shape"))
             sh = self.shapes.setdefault(name, {
                 "name": name, "label": _val(b, "slabel"), "kind": None,
@@ -236,7 +321,7 @@ class Spec(object):
                                 "minCount": int(mn or 0), "maxCount": int(mx) if mx else None,
                                 "enum": _split_pipe(_val(b, "enum")), "msg": _val(b, "msg")})
 
-        for b in _post(DEF_ENDPOINT, Q_SHAPE_SPARQL):
+        for b in self._of(rows, "shape_sparql"):
             name = _local(_val(b, "shape"))
             sel = _val(b, "sel")
             sh = self.shapes.setdefault(name, {
@@ -247,11 +332,15 @@ class Spec(object):
             sh["rules"].append({"kind": "sparql", "select": sel, "msg": _val(b, "msg")})
 
     def _probe_shapes(self):
-        """检测形状依赖的谓词在实例库里有没有数据。
-        sparql 类形状若依赖的谓词在 VKG 无任何三元组 → 标 unavailable，
-        运行时返 SKIP（不是 fail），避免把"数据源未接"误判成"业务条件不满足"。
+        """检测 sparql 形状依赖的关系谓词在实例库有没有数据（实时、批量）。
+
+        与旧版逐谓词查询不同：把所有依赖谓词放进一条 VALUES 查询一次问出存在性，
+        VKG 库读从「形状数 × 谓词数」降为固定 1 次。COUNT=0 的谓词对应的形状
+        标 available=False，运行时返 SKIP（不是 fail），避免把"数据源未接"
+        误判成"业务条件不满足"。
         """
-        queries = []
+        deps_of = {}
+        all_preds = set()
         for name, sh in self.shapes.items():
             if sh["kind"] != "sparql":
                 continue
@@ -260,16 +349,20 @@ class Spec(object):
             # 去掉被 $this 直接引用的数据属性（signingState 等），只留关系谓词
             rel = sorted(p for p in preds if p.startswith("project") or p == "voucherType")
             sh["deps"] = rel
-            queries.append((name, rel))
-        for name, rel in queries:
-            unbound = []
-            for p in rel:
-                q = PREFIX + "SELECT * WHERE { ?s pm:%s ?o } LIMIT 1" % p
-                try:
-                    if not _post(VKG_ENDPOINT, q, timeout=15):
-                        unbound.append(p)
-                except Exception:
-                    unbound.append(p)
+            deps_of[name] = rel
+            all_preds.update(rel)
+        if not all_preds:
+            return
+        values = " ".join("pm:%s" % p for p in sorted(all_preds))
+        q = PREFIX + ("SELECT ?p (COUNT(?s) AS ?n) WHERE { VALUES ?p { %s } ?s ?p ?o } "
+                      "GROUP BY ?p" % values)
+        try:
+            rows = _post(VKG_ENDPOINT, q, timeout=20)
+            present = {_local(_val(b, "p")): int(_val(b, "n") or 0) for b in rows}
+        except Exception:
+            present = {}  # 实例库不可达 → 全部视为未就绪（SKIP 降级，不误判业务违规）
+        for name, rel in deps_of.items():
+            unbound = [p for p in rel if present.get(p, 0) == 0]
             if unbound:
                 self.shapes[name]["available"] = False
                 self.shapes[name]["reason"] = "实例库无 %s 数据（mapping 未覆盖）" % ",".join(unbound)

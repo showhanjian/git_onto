@@ -367,9 +367,11 @@ def main():
         tools = [t["name"] for t in ((m.request("tools/list").get("result") or {}).get("tools") or [])]
         print("握手: %s %s，可用工具 %d 个：%s" % (info.get("name"), info.get("version"),
                                                 len(tools), "/".join(tools)))
-        if len(tools) != 8:
-            print("工具层异常：期望 8 个，实际 %d 个" % len(tools))
+        if len(tools) != 7:
+            print("工具层异常：期望 7 个，实际 %d 个" % len(tools))
             return 1
+        resources = [r["uri"] for r in ((m.request("resources/list").get("result") or {}).get("resources") or [])]
+        print("发现模板 %d 个：%s" % (len(resources), "/".join(resources)))
 
         sign = first = accept = final = ms = code = ""
         if arg:

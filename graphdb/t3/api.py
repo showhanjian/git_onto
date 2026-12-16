@@ -60,11 +60,29 @@ class SqlError(Exception):
         super().__init__((stderr or "").strip()[:300])
 
 
+class SpecUnavailable(Exception):
+    """判据加载失败：定义库/实例库不可达，请求须 fail-closed（503）。"""
+
+
 def boot():
-    global SPEC, BINDING
-    SPEC = spec_mod.Spec.load()
+    """启动只加载 binding 路由；判据不在此处固化，改为每请求实时读本体。"""
+    global BINDING
     with open(os.path.join(HERE, "binding.json"), encoding="utf-8") as f:
         BINDING = json.load(f)
+
+
+def refresh_spec():
+    """每请求实时加载判据。
+
+    判据来源 = GraphDB 定义库（Q_DEF 单条 UNION）+ 实例库批量探测（VALUES），
+    共 2 次库读。失败抛 SpecUnavailable，由请求入口转 503 dependency_unavailable。
+    ThreadingHTTPServer 下每次 load 产出独立 Spec 实例，不共享可变状态。
+    """
+    global SPEC
+    try:
+        SPEC = spec_mod.Spec.load()
+    except Exception as e:
+        raise SpecUnavailable(str(e)[:200])
 
 
 def sql(stmt, rows=False):
@@ -672,7 +690,11 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         try:
+            refresh_spec()
             return self._get()
+        except SpecUnavailable as e:
+            return self._send(503, {"status": "rejected", "code": "dependency_unavailable",
+                                    "reason": "本体判据加载失败", "detail": str(e)})
         except Exception as e:
             import traceback
             traceback.print_exc()
@@ -742,7 +764,11 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"status": "issued", "code": code})
 
         try:
+            refresh_spec()
             return self._route(body)
+        except SpecUnavailable as e:
+            return self._send(503, {"status": "rejected", "code": "dependency_unavailable",
+                                    "reason": "本体判据加载失败", "detail": str(e)})
         except Exception as e:  # 兜底：任何未预期异常都返回结构化 500，不断开连接
             import traceback
             traceback.print_exc()
@@ -773,8 +799,14 @@ class H(BaseHTTPRequestHandler):
 
 def main():
     boot()
-    print("T3 gate on http://127.0.0.1:%d  actions=%d"
-          % (PORT, len(SPEC.kinetic_actions())))
+    # 判据按请求实时加载，启动期只做一次可达性探针（失败不阻断启动，请求期 fail-closed）
+    try:
+        probe = spec_mod.Spec.load()
+        n_act = len(probe.kinetic_actions())
+    except Exception:
+        n_act = -1
+    print("T3 gate on http://127.0.0.1:%d  actions=%d (spec: realtime per request)"
+          % (PORT, n_act))
     ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
 
 

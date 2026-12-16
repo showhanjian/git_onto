@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""统一 MCP 工具层验证：8 个工具各自可调 + 协议错误分类 + stdout 纯净
+"""统一 MCP 工具层验证：7 个工具 + 2 个发现资源 + 协议错误分类 + stdout 纯净
 
 前置：T1 :7301、T2 :7302、T3 门面 :7320、外部四服务 7311-7314、pmg-mysql、GraphDB 7200
     python graphdb/t1/t1_service.py
@@ -118,13 +118,18 @@ def main():
 
         r = m.request("tools/list")
         tools = [t["name"] for t in ((r.get("result") or {}).get("tools") or [])]
-        want = ["pmg_actions", "pmg_context", "pmg_instances", "pmg_act",
+        want = ["pmg_context", "pmg_instances", "pmg_act",
                 "pmg_cards_open", "pmg_card_view", "pmg_card_submit", "pmg_card_cancel"]
-        check("U1.2 tools/list 恰好 8 个且名称一致", tools == want, tools)
+        check("U1.2 tools/list 恰好 7 个且名称一致", tools == want, tools)
 
-        # ---- 发现类 ----
-        r, res, txt, body = m.call("pmg_actions", {"keyword": "首付"})
-        check("U2 pmg_actions 可按中文名过滤", not res.get("isError") and "A-05" in txt, txt[:120])
+        # ---- 发现类：改走 resources 模板 + pmg_context ----
+        r = m.request("resources/list")
+        uris = {x["uri"] for x in ((r.get("result") or {}).get("resources") or [])}
+        check("U1.3 resources/list 两个发现模板齐备",
+              uris == {"pmg://queries/actions", "pmg://queries/action-fields"}, uris)
+        r = m.request("resources/read", {"uri": "pmg://queries/actions"})
+        tmpl = ((r.get("result") or {}).get("contents") or [{}])[0].get("text", "")
+        check("U2 发现模板可取回且为 SELECT", "SELECT" in tmpl and "?actionId" in tmpl, tmpl[:120])
 
         r, res, txt, body = m.call("pmg_context", {"sparql": PREFIX + "SELECT ?a WHERE { ?a a pm:Action }"})
         check("U3 pmg_context 查定义库返回动作清单",

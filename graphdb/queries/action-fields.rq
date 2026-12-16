@@ -1,0 +1,35 @@
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# T1 动作发现 · 字段规格（本方案约定的具名查询模板，非入参）
+# 用途：调用阶段取回某动作参数族的有效字段，一行一字段，直接对应 pmg_act 的 params 键名。
+# 执行方式：把下方 FILTER 中的 A-05 替换为目标动作编号，再作为 pmg_context 的单条 sparql 入参。
+# 列名已语义化，Agent 直接可读：
+#   field     参数名（已去 pm:param- 前缀），即 pmg_act.params 的键名
+#   label     字段中文说明（sh:description；本体的字段无 rdfs:label）
+#   type      数据类型（xsd:string / xsd:decimal / ...；枚举字段留空）
+#   required  true 表示 sh:minCount >= 1，必填
+#   enum      枚举取值（| 分隔，已去 IRI 前缀；非枚举为空）
+#   order     字段顺序（sh:order）
+# 同源声明：FILTER NOT EXISTS { ?f pm:deprecated true } 排除废弃字段，
+#   与 T3 闸门 spec.py 的 DEPRECATED_FIELDS 口径一致—— approver 不再出现在有效字段。
+SELECT ?field ?label ?type ?required
+       (GROUP_CONCAT(DISTINCT ?enumV; separator="|") AS ?enum)
+       ?order
+WHERE {
+  ?a a pm:Action ; pm:hasParameter ?ps .
+  FILTER(REPLACE(STR(?a), "^.*#", "") = "A-05")
+  ?ps sh:property ?f .
+  ?f sh:path ?path ; sh:order ?order .
+  FILTER NOT EXISTS { ?f pm:deprecated true }
+  BIND(REPLACE(STR(?path), "^.*#param-", "") AS ?field)
+  OPTIONAL { ?f sh:description ?d . BIND(STR(?d) AS ?label) }
+  OPTIONAL { ?f sh:datatype ?dt . BIND(REPLACE(STR(?dt), "^.*#", "") AS ?type) }
+  OPTIONAL { ?f sh:minCount ?mc . BIND(IF(?mc >= 1, "true", "false") AS ?required) }
+  OPTIONAL { ?f sh:in ?list . ?list rdf:rest*/rdf:first ?ev .
+             BIND(REPLACE(STR(?ev), "^.*#", "") AS ?enumV) }
+}
+GROUP BY ?field ?label ?type ?required ?order
+ORDER BY ?order

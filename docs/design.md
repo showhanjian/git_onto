@@ -18,12 +18,13 @@
 
 ```
 ┌──────────────────────────── 宿主 Agent（MCP 客户端）────────────────────────────┐
-│  发现 8 个工具 → 取语义 → 规划 → 取数 / 执行 → 渲染卡片 → 回填 / 取消              │
+│  读资源取发现模板 → 7 个工具：取语义 → 规划 → 取数 / 执行 → 渲染卡片 → 回填/取消 │
 └───────────────────────────────────┬──────────────────────────────────────────────┘
                              MCP · stdio · JSON-RPC 2.0
 ┌───────────────────────────────────┴──────────────────────────────────────────────┐
 │  统一 MCP Server（单进程，零判定）                                                │
-│  T1: pmg_context │ T2: pmg_instances │ T3: pmg_actions/pmg_act/pmg_card_*  ×6     │
+│  T1: pmg_context │ T2: pmg_instances │ T3: pmg_act/pmg_card_*  ×5               │
+│  资源: pmg://queries/actions │ pmg://queries/action-fields  （发现模板）         │
 └───────┬───────────────────┬────────────────────────────────┬─────────────────────┘
         │ HTTP              │ HTTP                           │ HTTP
 ┌───────┴───────┐   ┌───────┴────────┐              ┌────────┴─────────┐
@@ -56,18 +57,18 @@
 | T1 语义服务 | `graphdb/t1/t1_service.py`（新增） | 接收单条 SPARQL → 执行 → 返回 bindings；空结果与错误分类 | 不拼 SPARQL、不做多跳循环、不做意图解析 | GraphDB `pmg-def` |
 | T2 实例服务 | `graphdb/t2/t2_service.py`（由 PoC 收编） | 令牌索引解析角色 → 事前登记 → 角色准入 → 形态检查 → 执行 → 结果留痕 | 不做模板化、不做行级范围注入、不返回登记外的元数据 | GraphDB `pmg-vkg`、MariaDB |
 | T3 门面 | `graphdb/t3/api.py`（现状沿用） | 三闸门 + 卡片 + 装配段 + 转发 + 留痕 | 不重做身份、不做推送 | 四外部服务、MariaDB、GraphDB |
-| 本体规格装载 | `graphdb/t3/spec.py` | 启动读定义库，生成动作 / 参数族 / 形状 / 真值表 | 不缓存到磁盘 | GraphDB |
+| 本体规格装载 | `graphdb/t3/spec.py` | 每请求实时读定义库（合并单条 UNION），生成动作 / 参数族 / 形状 / 真值表；实例库谓词就绪用单条 VALUES 批量探测 | 不缓存到磁盘；判据随本体即时生效 | GraphDB |
 | 闸门纯函数 | `graphdb/t3/gate.py` | 授权、参数、前置三类判定 | 不含 IO、不含日志 | — |
 | 外部 mock | `graphdb/t3/ext_services.py` | 四阶段十二端点、幂等、CAS | 不做治理 | MariaDB |
 | 演示脚本 | `graphdb/demo/demo_all.py`（新增） | 一条命令跑四阶段并打印证据 | 不做断言替代测试 | MCP 或 HTTP |
-| 回归 | `graphdb/t3/test_*.py`、`graphdb/t2/run_cases.py` | 既有用例 | — | — |
+| 回归 | `graphdb/t3/tests/test_*.py`、`graphdb/test_mcp_unified.py`、`graphdb/t2/run_cases.py` | 既有用例（6 个 T3 测试集中在 `t3/tests/`） | — | — |
 
 ## 4. 端到端数据流
 
 **认知路径（读语义）**
 
-1. 宿主调工具目录 → 取得 8 个工具及参数说明（描述来自本体标签与参数族）。
-2. 宿主调 T1（单条 SPARQL）→ T1 直接转发 GraphDB `pmg-def` → 返回 bindings。
+1. 宿主读资源目录（resources/list + resources/read）→ 取回两个发现模板（`pmg://queries/actions`、`pmg://queries/action-fields`）；工具目录 tools/list 为 7 个工具。
+2. 宿主把模板原文作为单条 SPARQL 调 T1 → T1 直接转发 GraphDB `pmg-def` → 返回语义化列名的 bindings（动作清单 / 字段规格），与 T3 闸门同源。
 3. 宿主在自身侧按约定装配事实 / 事理 / 行动三层语义包；服务端不参与装配。
 4. 宿主据此规划：需要数据→T2；需要写入→T3。
 
@@ -112,11 +113,10 @@
 
 ## 6. 关键接口设计
 
-### 6.1 MCP 工具（8 个）
+### 6.1 MCP 工具（7 个）
 
 | 工具 | 入参 | 转发 | 成功返回 | 失败返回 |
 |---|---|---|---|---|
-| `pmg_actions` | `keyword?` | `GET /actions` | 目录项数组 + 字段规格 | 服务不可达 → isError |
 | `pmg_context`（新） | `sparql`（单条 SELECT） | `POST :7301/context` | `{bindings, rowCount, elapsedMs}` | 400 非单条只读查询 / 504 超时 |
 | `pmg_instances`（新） | `sparql`、`operatorId`、`tokenJti?` | `POST :7302/instances` | `{regNo, rows, rowCount}` | 401 / 403 / 400 / 502 |
 | `pmg_act` | `actionId`、`operatorId`、`tokenJti`、`params` | `POST /actions/{id}` | 回执 或 卡片 | 403 / 400 / 409 |
@@ -125,7 +125,16 @@
 | `pmg_card_submit` | `actionId`、`cardId`、`operatorId`、`tokenJti`、`fields` | `POST /actions/{id}/card` | 回执 | 400 / 409 |
 | `pmg_card_cancel` | `actionId`、`cardId`、`operatorId`、`tokenJti`、`reason?` | `POST /actions/{id}/card/cancel` | `{status:"cancelled"}` | 409 |
 
-MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/call`、`ping`。其中 `initialize` / `notifications/initialized` / `ping` 为协议握手与保活所必需，**不构成对宿主的功能承诺**（proposal 的 8 个工具才是）。错误映射：HTTP 4xx/5xx → `isError: true` 且正文保留 `code`；协议层异常 → JSON-RPC error（-32602 参数非法 / -32601 未知工具）。
+**发现资源（2 个，经 resources/list + resources/read 取回模板原文，由 pmg_context 执行）**
+
+| 资源 URI | 内容 | 用途 |
+|---|---|---|
+| `pmg://queries/actions` | `queries/actions.rq` | 规划阶段：动作编号 / 中文名 / 角色 / 参数族 / 闸门 / HITL |
+| `pmg://queries/action-fields` | `queries/action-fields.rq` | 调用阶段：某动作参数族的字段规格（替换模板中 A-05） |
+
+能力发现原由 `pmg_actions` 独立工具承担，现收敛为「资源模板 + `pmg_context` 执行」：二者共读 `pmg-def` 定义库，与 T3 闸门同源；`GET /actions` 端点保留为 T3 内部调试用，不再对 Agent 暴露。
+
+MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/call`、`resources/list`、`resources/read`、`ping`。其中 `initialize` / `notifications/initialized` / `ping` 为协议握手与保活所必需，**不构成对宿主的功能承诺**（7 个工具 + 2 个发现资源才是）。错误映射：HTTP 4xx/5xx → `isError: true` 且正文保留 `code`；协议层异常 → JSON-RPC error（-32602 参数非法 / -32601 未知工具/未知资源）。
 
 ### 6.2 服务端 HTTP
 
@@ -214,7 +223,7 @@ MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/
 
 ```
 graphdb/
-├── mcp_server.py            # 统一 MCP 服务（8 工具，零判定）  ※由 t3/mcp_server.py 升位
+├── mcp_server.py            # 统一 MCP 服务（7 工具 + 2 发现资源，零判定）  ※由 t3/mcp_server.py 升位
 ├── demo/
 │   └── demo_all.py          # 四阶段一条命令演示
 ├── t1/
@@ -229,8 +238,8 @@ graphdb/
 │   ├── api.py  gate.py  spec.py  binding.json  demo_t3.py
 │   ├── ext_services.py      # 外部四服务 :7311-7314
 │   ├── sql/                 # 外部事实表、动作日志表
-│   └── test_t3_L1..L5       # 112 项
-├── queries/*.rq             # T1 参考查询
+│   └── tests/               # 6 个测试（test_ext_services + test_t3_L1..L5）
+├── queries/*.rq             # T1 参考查询 + 2 个发现模板（actions.rq / action-fields.rq）
 ├── import/vkg.obda          # Ontop 映射
 └── data*/                   # 运行数据（不入库）
 ```
