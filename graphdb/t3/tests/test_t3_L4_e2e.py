@@ -6,7 +6,7 @@
       python graphdb/t3/api.py
 
 用法：
-    python graphdb/t3/test_t3_L4_e2e.py
+    python graphdb/t3/tests/test_t3_L4_e2e.py
 """
 
 import json

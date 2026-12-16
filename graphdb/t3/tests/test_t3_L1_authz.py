@@ -10,8 +10,8 @@
       FINAL = PERM and not PROH
 
 用法：
-    python graphdb/t3/test_t3_L1_authz.py            # 跑全部断言
-    python graphdb/t3/test_t3_L1_authz.py --matrix   # 额外打印 13x3 矩阵
+    python graphdb/t3/tests/test_t3_L1_authz.py            # 跑全部断言
+    python graphdb/t3/tests/test_t3_L1_authz.py --matrix   # 额外打印 13x3 矩阵
 环境变量：
     T3_ENDPOINT  默认 http://localhost:7200/repositories/pmg-def
 """

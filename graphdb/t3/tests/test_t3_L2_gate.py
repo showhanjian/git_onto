@@ -4,14 +4,17 @@
 不写库、不起服务。判据来自 Spec（pmg-def），取证打 pmg-vkg，样本取自 t_project。
 
 用法：
-    python graphdb/t3/test_t3_L2_gate.py
-    python graphdb/t3/test_t3_L2_gate.py -v     # 打印每格明细
+    python graphdb/t3/tests/test_t3_L2_gate.py
+    python graphdb/t3/tests/test_t3_L2_gate.py -v     # 打印每格明细
 """
 
+import os
 import subprocess
 import sys
 
-sys.path.insert(0, "graphdb/t3")
+HERE = os.path.dirname(os.path.abspath(__file__))
+T3_DIR = os.path.dirname(HERE)          # graphdb/t3（gate.py / spec.py 所在）
+sys.path.insert(0, T3_DIR)
 
 import gate                      # noqa: E402
 import spec as spec_mod          # noqa: E402

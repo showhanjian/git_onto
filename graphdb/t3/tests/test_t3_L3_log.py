@@ -5,15 +5,19 @@
 这是"卡片不落状态字段、只写日志"方案唯一的真风险点。
 
 用法：
-    python graphdb/t3/test_t3_L3_log.py
+    python graphdb/t3/tests/test_t3_L3_log.py
 """
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import threading
 import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+T3_DIR = os.path.dirname(HERE)          # graphdb/t3（sql/ 所在）
 
 DB = ["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123",
       "-D", "pmg", "-N", "-B"]
@@ -53,7 +57,8 @@ def ev(trace, card, actor, aid, code, etype, outcome, payload, card_id_col="AUTO
 
 def main():
     print("[准备] 重建日志表")
-    rc, out, err = sql(open("graphdb/t3/sql/02-action-log.sql", encoding="utf-8").read())
+    sql_path = os.path.join(T3_DIR, "sql", "02-action-log.sql")
+    rc, out, err = sql(open(sql_path, encoding="utf-8").read())
     if rc != 0:
         print("建表失败:", err[:300])
         return 1

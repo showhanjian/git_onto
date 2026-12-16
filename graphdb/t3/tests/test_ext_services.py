@@ -2,7 +2,7 @@
 """四服务接口冒烟：17 个用例，覆盖 12 端点 + 幂等/并发/错误码/隔离。
 
 前置：python graphdb/t3/ext_services.py --init --seed 已执行，四服务在 7311-7314 运行
-用法：python graphdb/t3/test_ext_services.py
+用法：python graphdb/t3/tests/test_ext_services.py
 """
 import json
 import subprocess
