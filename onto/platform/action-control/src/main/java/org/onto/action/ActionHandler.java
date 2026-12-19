@@ -139,8 +139,8 @@ class ActionHandler implements HttpHandler {
 
     /** 首发/回填统一执行路径。 */
     private void execute(HttpExchange ex, JsonNode req, String actionId, boolean fromCard) throws IOException {
-        String tokenJti = txt(req, "tokenJti");
-        String operatorId = txt(req, "operatorId");
+        String tokenJti = principalToken(req);
+        String operatorId = principalId(req);
         IdentityResolver.Principal p = identity.resolve(tokenJti, operatorId);
         ActionSpec.Action a = spec.get(actionId);
         if (a == null) {
@@ -162,11 +162,15 @@ class ActionHandler implements HttpHandler {
             return;
         }
 
-        // 参数：回填时从卡片 payload 合并
+        // 参数：回填时读 fields（回执卡）并合并卡片已存参数
         Map<String, Object> params = new LinkedHashMap<>();
-        JsonNode pj = req.get("params");
+        JsonNode pj = fromCard && req.has("fields") ? req.get("fields") : req.get("params");
         if (pj != null && pj.isObject()) {
-            pj.fields().forEachRemaining(e -> params.put(e.getKey(), M.convertValue(e.getValue(), Object.class)));
+            pj.fields().forEachRemaining(e -> {
+                if (!"_confirm".equals(e.getKey())) {
+                    params.put(e.getKey(), M.convertValue(e.getValue(), Object.class));
+                }
+            });
         }
         String cardId = txt(req, "cardId");
         String projectId = txt(req, "projectId");
@@ -258,8 +262,8 @@ class ActionHandler implements HttpHandler {
     }
 
     private void cancelCard(HttpExchange ex, JsonNode req, String actionId) throws IOException {
-        String tokenJti = txt(req, "tokenJti");
-        String operatorId = txt(req, "operatorId");
+        String tokenJti = principalToken(req);
+        String operatorId = principalId(req);
         IdentityResolver.Principal p = identity.resolve(tokenJti, operatorId);
         String cardId = txt(req, "cardId");
         if (cardId == null) {
@@ -281,8 +285,8 @@ class ActionHandler implements HttpHandler {
     }
 
     private void issueAuthCode(HttpExchange ex, JsonNode req) throws IOException {
-        String tokenJti = txt(req, "tokenJti");
-        String operatorId = txt(req, "operatorId");
+        String tokenJti = principalToken(req);
+        String operatorId = principalId(req);
         IdentityResolver.Principal p = identity.resolve(tokenJti, operatorId);
         if (!"role-B".equals(p.role)) {
             send(ex, 403, ApiException.noPermission("仅 role-B 可签发授权码").payload());
@@ -308,6 +312,19 @@ class ActionHandler implements HttpHandler {
     private static String txt(JsonNode n, String k) {
         if (n == null || !n.has(k) || n.get(k).isNull()) return null;
         return n.get(k).asText();
+    }
+
+    /** 身份令牌：优先取嵌套 operator.tokenJti（设计口径 {operator:{id,tokenJti}}），回退顶层。 */
+    private static String principalToken(JsonNode req) {
+        JsonNode op = req.get("operator");
+        if (op != null && op.isObject() && op.hasNonNull("tokenJti")) return op.get("tokenJti").asText();
+        return txt(req, "tokenJti");
+    }
+
+    private static String principalId(JsonNode req) {
+        JsonNode op = req.get("operator");
+        if (op != null && op.isObject() && op.hasNonNull("id")) return op.get("id").asText();
+        return txt(req, "operatorId");
     }
 
     private static String queryParam(HttpExchange ex, String k) {

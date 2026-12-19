@@ -1,0 +1,34 @@
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX hitl: <http://example.org/pmg/hitl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# T1 动作发现 · 清单（本方案约定的具名查询模板，非入参）
+# 用途：规划阶段一次取回全部可执行动作及其调用要点，一行一动作。
+# 执行方式：Agent 读本模板原文，作为 pmg_context 的单条 sparql 入参执行。
+# 列名已语义化，Agent 直接可读：
+#   actionId      动作编号（A-01..A-14，已去 IRI 前缀）
+#   title         动作中文名（rdfs:label）
+#   rolesAllowed  允许角色（ODRL permission.assignee，逗号分隔）
+#   rolesDenied   禁止角色（ODRL prohibition.assignee，逗号分隔；命中即 DENY）
+#   paramFamily   参数族名（已去 params- 前缀），对应 action-fields.rq 的入参
+#   guards        前置形状名（已去 IRI 前缀）
+#   hitlRequired  HITL 要求原值（true / conditional / false；conditional 时执行中可能出卡）
+# 同源声明：本模板判据与 T3 闸门共用同一份 pmg-def 定义库，无需改 T1 代码。
+SELECT ?actionId ?title
+       (GROUP_CONCAT(DISTINCT ?allow; separator=",") AS ?rolesAllowed)
+       (GROUP_CONCAT(DISTINCT ?deny;  separator=",") AS ?rolesDenied)
+       (GROUP_CONCAT(DISTINCT ?fam;   separator=",") AS ?paramFamily)
+       (GROUP_CONCAT(DISTINCT ?guard; separator=",") AS ?guards)
+       (GROUP_CONCAT(DISTINCT ?hr;    separator=",") AS ?hitlRequired)
+WHERE {
+  ?a a pm:Action ; rdfs:label ?title ; pm:hasPolicy ?pol .
+  BIND(REPLACE(STR(?a), "^.*#", "") AS ?actionId)
+  OPTIONAL { ?pol odrl:permission  [ odrl:assignee ?p ] . BIND(REPLACE(STR(?p), "^.*#", "") AS ?allow) }
+  OPTIONAL { ?pol odrl:prohibition [ odrl:assignee ?q ] . BIND(REPLACE(STR(?q), "^.*#", "") AS ?deny) }
+  OPTIONAL { ?a pm:hasParameter ?ps . BIND(REPLACE(STR(?ps), "^.*params-", "") AS ?fam) }
+  OPTIONAL { ?a pm:guardedBy ?g . BIND(REPLACE(STR(?g), "^.*#", "") AS ?guard) }
+  OPTIONAL { ?a hitl:required ?h . BIND(STR(?h) AS ?hr) }
+}
+GROUP BY ?actionId ?title
+ORDER BY ?actionId
