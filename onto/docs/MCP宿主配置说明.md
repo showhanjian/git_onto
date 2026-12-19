@@ -1,0 +1,233 @@
+# MCP 宿主配置说明（stdio）
+
+> 适用：业务本体平台 Java 版 MCP 服务（`onto/app/mcp-server.jar`，T3-6/T3-8）
+> 依据：`docs/migration/design.md`（§5.3、§6.2、§8）、`docs/migration/服务清单.md`、`T4-4 执行记录`
+> 配套：`部署手册.md`、`运行手册.md`
+
+---
+
+## 1. 概述与工作方式
+
+- **形态**：独立 Java 进程，经 **stdio** 与宿主通信（换行分隔 JSON-RPC 2.0，UTF-8 字节流）；不监听任何网络端口。
+- **定位**：薄适配层（`Backend`），只做协议分发与 HTTP 转发；授权、参数校验、闸门判定全部在后端服务完成，不复制判定规则。
+- **后端依赖**（需已启动，`healthcheck.ps1` 7/7 UP）：
+  - ContextDiscover `http://127.0.0.1:7301`（`pmg_context`、资源模板辅助）
+  - InstancesQuery `http://127.0.0.1:7302`（`pmg_instances`）
+  - ActionControl `http://127.0.0.1:7303`（`pmg_act`/`pmg_cards`/`pmg_card_submit`/`pmg_card_cancel`）
+- **输出约定**：stdout 仅输出 JSON-RPC 帧；日志一律 stderr（`[mcp]` 前缀），避免污染协议流。
+- **协议版本**：支持 `2024-11-05` 与 `2025-03-26`（未知版本回退 `2024-11-05`）；`serverInfo = pmg-ontology-tools / 1.3.0`；能力声明 `tools.listChanged=false`、`resources.listChanged=false`。
+
+---
+
+## 2. 前置条件
+
+| 项 | 要求 | 核验 |
+|---|---|---|
+| JDK | Java 17（`C:\Program Files\Java\jdk-17\bin\java.exe`） | `java -version` |
+| MCP 包 | `onto\app\mcp-server.jar`（构建产物，不入库；由 `mvn package` 拷入） | 文件存在 |
+| 资源模板 | `onto\conf\queries\actions.rq`、`action-fields.rq` | 文件存在；或通过 `MCP_QUERIES_DIR` 指定目录 |
+| 后端服务 | 7301/7302/7303 已健康（建议 7/7 UP） | `healthcheck.ps1` 返回 0 |
+| 权限 | 宿主进程可读写 `onto\conf\queries` 及执行 java.exe | 宿主配置的 `command` 路径可执行 |
+
+---
+
+## 3. 宿主配置
+
+### 3.1 通用配置示例（`mcpServers` 格式）
+
+在宿主配置文件中加入（路径按实际部署位置，示例为本机唯一根目录；JSON 中反斜杠需双写）：
+
+```json
+{
+  "mcpServers": {
+    "pmg-ontology": {
+      "command": "C:\\Program Files\\Java\\jdk-17\\bin\\java.exe",
+      "args": [
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+        "-Dsun.stdout.encoding=UTF-8",
+        "-Dsun.stderr.encoding=UTF-8",
+        "-Duser.timezone=Asia/Shanghai",
+        "-jar",
+        "D:\\My_play\\业务本体mcp研究\\onto\\app\\mcp-server.jar"
+      ],
+      "env": {
+        "T1_BASE": "http://127.0.0.1:7301",
+        "T2_BASE": "http://127.0.0.1:7302",
+        "T3_BASE": "http://127.0.0.1:7303",
+        "MCP_QUERIES_DIR": "D:\\My_play\\业务本体mcp研究\\onto\\conf\\queries"
+      }
+    }
+  }
+}
+```
+
+- **启动命令**：`java -Dfile.encoding=UTF-8 -jar "D:\My_play\业务本体mcp研究\onto\app\mcp-server.jar"`（推荐同时带上 `-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8`，Windows 下双保险）。
+- 宿主若不支持 `env` 字段，可省略（默认值即 `http://127.0.0.1:7301/7302/7303` 与相对探测 `conf/queries`）；但建议显式配置 `MCP_QUERIES_DIR` 为绝对路径，避免宿主工作目录不确定导致资源读取失败。
+- 若宿主以工作目录方式启动，工作目录可设为 `D:\My_play\业务本体mcp研究\onto`（`DbConfig`/资源探测的默认相对路径基于此）；命令行参数中的路径必须使用绝对路径并保持在 JSON 中双引号内（由宿主按数组传参，无需额外嵌套引号）。
+
+### 3.2 手工启动验证（不经宿主）
+
+```powershell
+# 以管道喂入一行 initialize 请求（每行一条 JSON-RPC 消息）
+'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"probe","version":"0"}}}' |
+  & "C:\Program Files\Java\jdk-17\bin\java.exe" -Dfile.encoding=UTF-8 -jar "D:\My_play\业务本体mcp研究\onto\app\mcp-server.jar"
+# 期望：stdout 返回一行 JSON-RPC 结果（protocolVersion=2024-11-05、serverInfo pmg-ontology-tools 1.3.0），
+#       stderr 打印 [mcp] started, t1=... t2=... t3=... tools=6 queries=...
+```
+
+### 3.3 环境变量
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `T1_BASE` | `http://127.0.0.1:7301` | ContextDiscover 基址（`pmg_context` 后端） |
+| `T2_BASE` | `http://127.0.0.1:7302` | InstancesQuery 基址（`pmg_instances` 后端） |
+| `T3_BASE` | `http://127.0.0.1:7303` | ActionControl 基址（动作/卡片工具后端） |
+| `MCP_QUERIES_DIR` | 依次探测 `onto/conf/queries`、`conf/queries`、`../conf/queries`、`../../conf/queries` | 资源模板所在目录；建议显式绝对路径 |
+
+> 设计 §5.3 映射说明：旧栈 `T1_BASE`/`T2_BASE`/`T3_BASE` → 目标 `CD_BASE`/`IQ_BASE`/`AC_BASE`，端口 7301/7302/7303 不变；服务端实现以 `CD_PORT`/`IQ_PORT`/`AC_PORT` 及端点环境变量配置，MCP 宿主侧仍使用 `T1_BASE`/`T2_BASE`/`T3_BASE` 指向同端口。不要同时让宿主指向旧栈实现（见 §8）。
+
+---
+
+## 4. 协议与握手
+
+- **传输**：stdio，UTF-8；消息以换行分隔；支持单请求对象与批量数组；通知（无 `id`）不应答；解析失败返回 `-32700`。
+- **方法**：`initialize`、`notifications/initialized`、`ping`、`tools/list`、`tools/call`、`resources/list`、`resources/read`。
+- **握手示例**：
+
+请求：
+```json
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"host","version":"1.0"}}}
+```
+响应（result 关键字段）：
+```json
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":false},"resources":{"listChanged":false}},"serverInfo":{"name":"pmg-ontology-tools","version":"1.3.0"},"instructions":"先读 resources/list 取发现模板：resources/read 读 pmg://queries/actions 取动作清单模板…"}}
+```
+
+- `ping` 返回空结果 `{}`；`tools/list` 返回 6 工具；`resources/list` 返回 2 资源。
+- `tools/call` 结构：`{"name":"<工具>","arguments":{...}}`；成功为 `result.content` 文本（JSON 字符串）；业务拒绝为 `result.isError=true` 且文本携带服务端 `code`。
+
+---
+
+## 5. 工具与资源清单
+
+| 工具 | 必填参数 | 可选参数 | 后端 | 说明 |
+|---|---|---|---|---|
+| `pmg_context` | `sparql` | — | 7301 `/context` | 单条只读 SPARQL SELECT 查定义库（本体自身）；未写 LIMIT 由服务端补 |
+| `pmg_instances` | `sparql`、`operatorId`、`tokenJti` | — | 7302 `/instances` | 查实例虚拟图；服务端按令牌解析角色并做本体准入；被拒也留痕并返回登记号 |
+| `pmg_act` | `actionId`、`operatorId`、`tokenJti`、`params` | — | 7303 `/pmg/kinetic/v1/actions/{A-nn}` | 发起动作（A-01..A-13）；参数齐全无需确认直接执行并回执；否则返回 `need_input` 卡片 |
+| `pmg_cards` | `op`（`list` 或 `view`） | `operatorId`（list 必填）、`cardId`（view 必填）、`limit`（1–100，默认 20） | 7303 `/pmg/kinetic/v1/cards*` | 只读查询开放卡片/单卡视图；不写数据 |
+| `pmg_card_submit` | `actionId`、`cardId`、`operatorId`、`tokenJti`、`fields` | `fields._confirm=true`（确认卡） | 7303 卡片提交 | 回填/确认卡片；重跑参数与前置闸门，通过才执行外部调用 |
+| `pmg_card_cancel` | `actionId`、`cardId`、`operatorId`、`tokenJti` | `reason` | 7303 卡片取消 | 只撤卡，不写业务数据、不调外部；归属人可撤，幂等 |
+
+资源（模板原文，`mimeType=application/sparql-query`）：
+
+| URI | 文件 | 用途 |
+|---|---|---|
+| `pmg://queries/actions` | `actions.rq` | 动作清单模板（编号/中文名/允许与禁止角色/参数族/前置形状/HITL 要求），作为 `pmg_context` 的 `sparql` 执行 |
+| `pmg://queries/action-fields` | `action-fields.rq` | 字段规格模板；将 FILTER 中 `A-05` 替换为目标动作编号后作为 `pmg_context` 的 `sparql` 执行 |
+
+**推荐调用顺序**：`resources/list` → `resources/read(pmg://queries/actions)` → `pmg_context`（取动作与字段规格）→ `pmg_instances`（查实例）→ `pmg_act` 发起 → 若 `need_input`，将卡片交用户补入/确认后 `pmg_card_submit`；放弃则 `pmg_card_cancel`；宿主重启后用 `pmg_cards(op=list/view)` 恢复未完成交互。
+
+---
+
+## 6. 错误与诊断
+
+### 6.1 协议层错误
+
+| code | 场景 | 宿主侧建议 |
+|---|---|---|
+| `-32700` | JSON 解析失败 | 检查宿主发送的消息帧（必须单行 JSON，UTF-8） |
+| `-32601` | 未知方法/未知工具 | 核对方法名与 6 个工具名 |
+| `-32602` | 参数无效/缺参/非法 `op`/未知资源 URI | 按 `inputSchema` 补参；资源 URI 仅 2 个 |
+| `-32603` | 服务内部异常 | 查看宿主捕获 stderr 的 `[mcp]` 日志 |
+
+### 6.2 工具层错误（`result.isError=true`）
+
+- 后端返回非 2xx 时透传后端错误码（如 `project_code_duplicate`、`param_invalid`、`guard_unmet`、`no_permission`、`card_consumed` 等），错误码语义见 `运行手册.md` §7；
+- `service_unreachable`：后端不可达（7301/7302/7303 未启动，或 `T*_BASE` 配错）；
+- `non_json`：后端返回非 JSON（通常为代理错误页/服务未就绪）。
+
+### 6.3 宿主接入排查
+
+| 现象 | 可能原因 | 处置 |
+|---|---|---|
+| 宿主显示 MCP 启动失败 | `command` 路径错误/未找到 java | 用绝对路径 `C:\Program Files\Java\jdk-17\bin\java.exe`，确认 `java -version` 可用 |
+| 握手无响应 | 宿主使用了旧 Python 原型入口（已废弃） | 改为 Java 版命令 `java -Dfile.encoding=UTF-8 -jar "…\onto\app\mcp-server.jar"` |
+| 工具返回 `service_unreachable` | 后端服务未启动或 `T1_BASE/T2_BASE/T3_BASE` 配错 | 先运行 `healthcheck.ps1` 确认 7/7 UP；核对 env 端口 7301/7302/7303 |
+| `resources/read` 失败/为空 | `MCP_QUERIES_DIR` 未指向含 `actions.rq`/`action-fields.rq` 的目录 | 设置 `MCP_QUERIES_DIR` 为 `onto\conf\queries` 绝对路径 |
+| 中文乱码 | 未传 UTF-8 JVM 参数/宿主按 GBK 解码 | 保留 `-Dfile.encoding=UTF-8` 及 `stdout/stderr.encoding`；确认宿主按 UTF-8 读取 stdio |
+| stdout 混入日志导致宿主解析失败 | 宿主把 stderr 合并进 stdout | 不要合并流；日志只读 stderr（`[mcp]` 前缀） |
+| 工具返回 401/403 | `operatorId`/`tokenJti` 无效或角色无权限 | 核对令牌有效性/角色；详见 `运行手册.md` §7 |
+
+---
+
+## 7. 安全与权限
+
+- **stdio 隔离**：MCP 不经网络监听、不暴露端口；仅宿主可启动进程。
+- **身份不自报**：`operatorId`/`tokenJti` 由宿主调用参数传入，角色由后端按令牌在治理库解析（`t_user_token` 仅治理账号可见）；不得在宿主提示词或日志中泄露令牌。
+- **口令零接触**：MCP 不读取数据库口令，`db.env`/`vkg.properties.local` 与宿主配置无关。
+- **后端权威**：权限、闸门、审计均由后端落库；MCP 不缓存业务判定结果。
+- **配置不含口令**：宿主配置仅含 Java 路径、jar 路径、三个本机基址与模板目录。
+
+---
+
+## 8. 旧入口替换与回退口径
+
+### 8.1 旧入口废弃
+
+- 旧版 Python 原型入口（`graphdb/mcp_server.py`）**已废弃**，不得再作为宿主 `command` 配置；原宿主配置中的旧入口命令须整体替换为本说明 §3.1 的 Java 命令（本手册不复述旧命令）。
+- 新版入口统一为：`java -Dfile.encoding=UTF-8 -jar "D:\My_play\业务本体mcp研究\onto\app\mcp-server.jar"`，协议与工具契约与金标准 `svc-mcp-handshake.json` 逐字段一致（6 工具 2 资源）。
+
+### 8.2 切换操作
+
+1. 在宿主中停止旧的 MCP 会话/进程；
+2. 将宿主配置中该 server 条目的 `command/args/env` 替换为 §3.1 内容（保留或重建 server 名称键，如 `pmg-ontology`）；
+3. 重启宿主（或重载 MCP 配置）；
+4. 握手验证：`initialize` 协议版本与 `serverInfo` → `tools/list`（6）→ `resources/list`（2）→ `resources/read` 两模板 → `ping`；
+5. 业务冒烟：`pmg_context`（定义库查询）、`pmg_instances`（带有效 `operatorId`/`tokenJti`）、`pmg_cards(op=list)`；
+6. 确认宿主日志无 `[mcp]` 异常、stdout 仅协议帧。
+
+### 8.3 回退口径
+
+- **触发**：Java 版 MCP 或其后端（7301/7302/7303）不可用、握手失败或工具调用持续异常，且无法在窗口内修复。
+- **原则**：MCP 是薄适配，**必须与后端栈整体切换**；禁止让旧 MCP 入口混连新后端或让新 MCP 连旧后端（环境变量/端口相同但实现不同，混绑会产生契约偏差）。
+- **步骤**（与 `运行手册.md` §9 整体回退同步，总窗口 ≤30 分钟）：
+  1. 停新栈 MCP 宿主会话与业务服务；
+  2. 按切换前备份恢复宿主配置（旧栈入口及其后端配置），旧栈只读窗口内保留的旧栈服务重新开放写入口；
+  3. 按 `t_query_log.seq` 升序原文回灌切换窗口新增数据（不重算哈希）；
+  4. 启动旧栈服务与旧 MCP 入口，执行握手与冒烟；
+  5. 核对数据不丢（行数、审计链 `bad_rowhash=0`、`chain_broken=0`）并归档 `docs/migration/演练记录.md` 与 `onto/backup/rollback/`。
+- **回退验证**：旧栈 `initialize` 握手成功、6 工具可列、`pmg_context` 冒烟返回 `isError=false`；业务数据行数与切换前基线一致。本手册不复述旧入口命令，回退按切换包中的旧栈配置备份执行。
+
+---
+
+## 9. 快速验证 Payload
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"probe","version":"0"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+{"jsonrpc":"2.0","id":3,"method":"resources/list"}
+{"jsonrpc":"2.0","id":4,"method":"resources/read","params":{"uri":"pmg://queries/actions"}}
+{"jsonrpc":"2.0","id":5,"method":"ping"}
+```
+
+`pmg_context` 调用示例（将上一步 `resources/read` 返回的 SPARQL 原文填入 `sparql`）：
+
+```json
+{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"pmg_context","arguments":{"sparql":"SELECT ?s WHERE { ?s ?p ?o } LIMIT 1"}}}
+```
+
+---
+
+## 10. 版本与文件
+
+| 文件 | 说明 |
+|---|---|
+| `onto/app/mcp-server.jar` | MCP stdio 服务（构建产物，不入库；6 工具 2 资源，主类 `org.onto.mcp.McpServerApplication`） |
+| `onto/conf/queries/actions.rq`、`action-fields.rq` | 资源模板（入库） |
+| `onto/docs/MCP宿主配置说明.md` | 本文件 |
+
+MCP 版本：`pmg-ontology-tools 1.3.0`；支持的协议版本：`2024-11-05`（默认回退）、`2025-03-26`。
