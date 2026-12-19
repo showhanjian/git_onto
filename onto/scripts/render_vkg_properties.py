@@ -40,10 +40,16 @@ def main() -> int:
         return 1
     with open(SRC, "r", encoding="utf-8") as f:
         text = f.read()
-    if "${ONTO_RO_PASSWORD}" not in text:
-        print("ERROR: vkg.properties 缺少 ${ONTO_RO_PASSWORD} 占位符", file=sys.stderr)
+    if "jdbc.password=${ONTO_RO_PASSWORD}" not in text:
+        print("ERROR: vkg.properties 的 jdbc.password 行缺少 ${ONTO_RO_PASSWORD} 占位符", file=sys.stderr)
         return 1
-    text = text.replace("${ONTO_RO_PASSWORD}", pwd)
+    # 只替换 jdbc.password= 行，避免注释中的占位符说明被写入真实口令（防泄漏）
+    lines = []
+    for line in text.splitlines(keepends=True):
+        if line.startswith("jdbc.password="):
+            line = line.replace("${ONTO_RO_PASSWORD}", pwd)
+        lines.append(line)
+    text = "".join(lines)
     with open(DST, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     # 权限：Windows 无 chmod 600 语义，靠 .gitignore 保证不入库
