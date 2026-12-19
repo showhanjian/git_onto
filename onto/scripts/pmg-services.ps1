@@ -270,7 +270,7 @@ function Stop-OneService {
             }
         }
         $pf = Join-Path $script:RunDir "$Name.pid"
-        Remove-Item -LiteralPath $pf -Force -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath $pf) { Remove-Item -LiteralPath $pf -Force }
     }
     foreach ($port in $script:ServicePorts[$Name]) {
         if (-not (Wait-PortClosed -Port $port -TimeoutSec 20)) {

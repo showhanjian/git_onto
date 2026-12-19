@@ -58,3 +58,5 @@ onto/data/logs/
 onto/app/*.jar
 # WinSW 运行时二进制（v2.15.0，按需下载；定义 XML 入库，exe 不入库）（T5-1a）
 onto/app/*.exe
+# 备份与恢复产物（运行期数据，可由脚本重建，不入库）（T5-2）
+onto/backup/
