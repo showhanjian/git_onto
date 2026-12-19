@@ -1,6 +1,8 @@
 package org.onto.action;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.onto.common.ApiException;
+import org.onto.common.ErrorCode;
 import org.onto.common.SparqlHttpClient;
 
 import java.util.*;
@@ -269,8 +271,15 @@ public class Spec {
             for (JsonNode b : bindings(vkg.query(q))) {
                 present.put(local(val(b, "p")), parseInt(val(b, "n"), 0));
             }
+        } catch (ApiException e) {
+            // 实例库不可达/超时 → fail-closed 503（Spec.load 抛错 → ActionHandler 503）
+            if (e.error() == ErrorCode.DEPENDENCY_UNAVAILABLE || e.error() == ErrorCode.TIMEOUT) {
+                throw e;
+            }
+            // 其它（如引擎不支持探测构造）→ 全部视为未就绪（SKIP 降级，不误判业务违规）
+            present.clear();
         } catch (Exception e) {
-            // 实例库不可达/不支持探测 → 全部视为未就绪（SKIP 降级，不误判业务违规）
+            // 解析异常等 → 全部视为未就绪（SKIP 降级，不误判业务违规）
             present.clear();
         }
         for (Map.Entry<String, List<String>> e : depsOf.entrySet()) {

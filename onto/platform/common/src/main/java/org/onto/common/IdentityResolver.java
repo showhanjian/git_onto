@@ -30,6 +30,8 @@ public class IdentityResolver implements AutoCloseable {
         hc.setDriverClassName("org.mariadb.jdbc.Driver");
         hc.setMaximumPoolSize(4);
         hc.setConnectionTimeout(5000);
+        // 启动不因治理库暂不可达而崩溃：请求期连接失败统一映射 503 dependency_unavailable（T4-3 故障注入）
+        hc.setInitializationFailTimeout(-1);
         hc.setPoolName("identity-pool");
         this.ds = new HikariDataSource(hc);
     }

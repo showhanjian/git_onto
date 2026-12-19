@@ -99,6 +99,16 @@ class ActionHandler implements HttpHandler {
         return p;
     }
 
+    /** 身份失败时的留痕：依赖库同时不可用时不得覆盖原始 401/503 错误信封。 */
+    private void logQuiet(String trace, String cardId, String actor, String actionId, String project,
+                          String event, String outcome, Map<String, Object> payload) {
+        try {
+            cards.log(trace, cardId, actor, actionId, project, event, outcome, payload);
+        } catch (RuntimeException ignored) {
+            // fail-closed：返回身份解析的原始错误码（401/503）
+        }
+    }
+
     @Override
     public void handle(HttpExchange ex) throws IOException {
         try {
@@ -126,6 +136,8 @@ class ActionHandler implements HttpHandler {
             routeGet(ex, spec);
         } catch (SpecUnavailable e) {
             sendUnchecked(ex, 503, specUnavailable(e.getMessage()));
+        } catch (ApiException e) {
+            sendUnchecked(ex, e.httpStatus(), e.payload());
         } catch (Exception e) {
             sendUnchecked(ex, 500, internalError(e));
         }
@@ -241,6 +253,8 @@ class ActionHandler implements HttpHandler {
                 routePost(ex, path, body, spec);
             } catch (SpecUnavailable e) {
                 send(ex, 503, specUnavailable(e.getMessage()));
+            } catch (ApiException e) {
+                send(ex, e.httpStatus(), e.payload());
             } catch (Exception e) {
                 send(ex, 500, internalError(e));
             }
@@ -317,7 +331,7 @@ class ActionHandler implements HttpHandler {
             pl.put("stage", "identity");
             pl.put("code", p.err.error().code());
             pl.put("detail", clip(p.err.detail(), 160));
-            cards.log(trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
+            logQuiet(trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
             Map<String, Object> out = new LinkedHashMap<>(p.err.payload());
             out.put("stage", "identity");
             out.put("traceId", trace);
@@ -455,7 +469,7 @@ class ActionHandler implements HttpHandler {
             pl.put("stage", "identity");
             pl.put("code", p.err.error().code());
             pl.put("detail", clip(p.err.detail(), 160));
-            cards.log(trace, cardId, actor, actionId, null, "gate_reject", "reject", pl);
+            logQuiet(trace, cardId, actor, actionId, null, "gate_reject", "reject", pl);
             Map<String, Object> out = new LinkedHashMap<>(p.err.payload());
             out.put("stage", "identity");
             out.put("traceId", trace);

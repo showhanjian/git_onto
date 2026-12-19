@@ -63,6 +63,8 @@ public final class DbConfig {
         String port = get("DB_PORT", "3306");
         String db = get("DB_NAME", "onto");
         return "jdbc:mariadb://" + host + ":" + port + "/" + db
-                + "?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai";
+                + "?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai"
+                // 容器不可达/暂停时连接与读操作有界（T4-3 故障注入：停容器 → 503，不悬挂）
+                + "&connectTimeout=3000&socketTimeout=4000";
     }
 }
