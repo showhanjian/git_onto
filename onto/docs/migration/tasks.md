@@ -362,7 +362,7 @@
 
 ## S5 服务化与切换（M8）
 
-### T5-1a WinSW 服务定义　P1【待办】
+### T5-1a WinSW 服务定义　P1【已完成 · e45689c（定义/中文路径实测通过；管理员会话 install 状态验证待补）】
 - 前置依赖：T4-1a~f（接口冻结）
 - 涉及文件/模块：`onto/app/*.xml`（WinSW 定义）、`onto/docs/migration/服务清单.md`
 - 具体工作内容：6 个常驻服务（MariaDB 容器、Fuseki、Ontop、三业务服务、Ext_Services 按口径）WinSW 定义；UTF-8 with BOM、路径双引号；日志与重启策略。
