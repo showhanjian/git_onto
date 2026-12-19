@@ -94,7 +94,7 @@
 - 验证方式：`curl -s -H 'Accept: application/sparql-results+json' --data-urlencode 'query=SELECT (COUNT(*) AS ?c) WHERE {?s ?p ?o}' http://127.0.0.1:3030/onto-def/sparql` → 1516。
 - 是否可并行：否
 
-### T2-2a Ontop endpoint 安装与接库　P0【已完成 · 见执行记录】
+### T2-2a Ontop endpoint 安装与接库　P0【已完成 · 98c4aca】
 - 前置依赖：T1-4
 - 涉及文件/模块：`onto/runtime/ontop-5.1.0/`、`onto/conf/vkg.properties`
 - 具体工作内容：解压 Ontop 5.1.0；启动 endpoint（:8080 `/sparql`）接 `onto`；驱动入 `jdbc\`；JDK 17 启动验证（R7 锁 5.1.0）；内存 512M–1G。
@@ -102,7 +102,7 @@
 - 验证方式：`curl -s --data-urlencode 'query=SELECT (COUNT(*) AS ?c) WHERE {?s a <http://example.org/pmg#Project>}' http://127.0.0.1:8080/sparql` 返回 51（S0 现网值）。
 - 是否可并行：是（与 T2-1 并行）
 
-### T2-2b Ontop 查询入口与驱动兜底　P0【已完成 · 见执行记录】
+### T2-2b Ontop 查询入口与驱动兜底　P0【已完成 · 98c4aca】
 - 前置依赖：T2-2a
 - 涉及文件/模块：`onto/conf/vkg.properties`、`onto/docs/migration/差分报告.md`
 - 具体工作内容：验证 vkg 查询入口与 8 条源 SQL 映射；如 Connector/J 3.x 不被识别，连同实例退 Connector/J 9.x（`onto/runtime/ontop-5.1.0/jdbc/` 已备）；记录驱动选择。

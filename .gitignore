@@ -47,8 +47,9 @@ onto/conf/db.env
 # Ontop 数据源渲染配置（含从 db.env 注入的 onto_ro 真实口令，绝不入库）
 onto/conf/vkg.properties.local
 
-# Fuseki 运行时（第三方原样解压，可从官方包重建；含启动脚本/文本/二进制，整体不入库）（T2-1a）
+# 第三方运行时（原样解压，可从官方包重建；含启动脚本/文本/二进制，整体不入库）（T2-1a/T2-2a）
 onto/runtime/fuseki-5.6.0/
+onto/runtime/ontop-5.1.0/
 # Fuseki 运行时数据（TDB2 二进制，可由本体 ttl 重建）/ 日志（T2-1a）
 onto/data/fuseki-data/
 onto/data/logs/
