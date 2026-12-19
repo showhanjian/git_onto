@@ -250,7 +250,7 @@
 - 验证方式：重复请求结果一致；与 `svc-ext-*` diff。
 - 是否可并行：否
 
-### T3-6 mcp-server（stdio 6 工具 2 资源）　P0【已完成 · 见执行记录】
+### T3-6 mcp-server（stdio 6 工具 2 资源）　P0【已完成 · ef84181】
 - 前置依赖：T3-1a
 - 涉及文件/模块：`onto/platform/mcp-server/`
 - 具体工作内容：换行分隔 JSON-RPC 2.0；`System.in/out` 字节流 + 显式 UTF-8（日志走 stderr）；`pmg_context`/`pmg_instances`/`pmg_act`/`pmg_cards(op=list|view)`/`pmg_card_submit`/`pmg_card_cancel` 六工具；`pmg://queries/actions`、`pmg://queries/action-fields` 两资源；错误 `-32601`/`-32602`、业务拒绝 `isError=true`；经 HTTP 调业务服务（保持进程边界）。
