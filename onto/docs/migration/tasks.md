@@ -30,7 +30,7 @@
 - 验证方式：清单逐项与 `design.md` §1/§5.3/§11 比对；`grep -rn 'pmg-def\|pmg-vkg' onto/docs/migration/版本与命名清单.md` 仅出现在「现网」列。
 - 是否可并行：是（与 T0-1 并行）
 
-### T0-3 建 onto-platform 多模块骨架　P0【待办】
+### T0-3 建 onto-platform 多模块骨架　P0【已完成 · 4a80132】
 - 前置依赖：T0-2
 - 涉及文件/模块：`onto/platform/pom.xml` 及 8 个模块目录
 - 具体工作内容：父 POM（artifact `onto-platform`，Spring Boot 3.3.x BOM、Jackson、HikariCP、JUnit 5）；建 common / context-discover / instances-query / action-control / ext-services / mcp-server / admin-cli / tests 八模块；统一 `-Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai`。
