@@ -234,7 +234,7 @@
 - 验证方式：对比脚本 + 契约测试全绿。
 - 是否可并行：否
 
-### T3-5a ext-services 四端口框架　P0【已完成 · 见执行记录】
+### T3-5a ext-services 四端口框架　P0【已完成 · 5a59a0e】
 - 前置依赖：T3-1b、T1-3
 - 涉及文件/模块：`onto/platform/ext-services/`
 - 具体工作内容：单进程四端口（7311–7314）对应 contract/first/acceptance/final；`GET /facts/{project_id}` 路由。
@@ -242,7 +242,7 @@
 - 验证方式：`for p in 7311 7312 7313 7314; do curl .../facts/8; done`。
 - 是否可并行：是（T3-1 完成后）
 
-### T3-5b ext-services upsert/幂等/回执　P0【已完成 · 见执行记录】
+### T3-5b ext-services upsert/幂等/回执　P0【已完成 · 5a59a0e】
 - 前置依赖：T3-5a
 - 涉及文件/模块：`onto/platform/ext-services/`（t_ext_fact 访问）
 - 具体工作内容：`t_ext_fact` upsert（幂等键 1062）；权威回执字段；中文 UTF-8。
