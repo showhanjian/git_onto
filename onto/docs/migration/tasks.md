@@ -162,7 +162,7 @@
 - 验证方式：故障注入单测 + 标签查询响应级对比（T4-1a）。
 - 是否可并行：否
 
-### T3-3a instances-query 骨架与令牌准入　P0【待办】
+### T3-3a instances-query 骨架与令牌准入　P0【已完成 · 见执行记录】
 - 前置依赖：T3-1b、T2-2b、T1-3
 - 涉及文件/模块：`onto/platform/instances-query/`
 - 具体工作内容：`/health`、`/instances`（`{sparql,operatorId,tokenJti}`）；令牌解析 + A-14 角色准入；接 Ontop `IQ_VKG` 与治理表。
@@ -170,7 +170,7 @@
 - 验证方式：`curl .../health`；用 `t_user_token` 样例 token 做正负向请求。
 - 是否可并行：是（T3-2 完成后）
 
-### T3-3b instances-query 改写/限额与审计　P0【待办】
+### T3-3b instances-query 改写/限额与审计　P0【已完成 · 见执行记录】
 - 前置依赖：T3-3a
 - 涉及文件/模块：`onto/platform/instances-query/`（rewrite_not_exists、sp_audit_append 调用）
 - 具体工作内容：`rewrite_not_exists` 改写（负向返 502）；查询限额；事前 register / 结果 result 经 `onto_audit_app` 调 `sp_audit_append` 写链。
@@ -178,7 +178,7 @@
 - 验证方式：负向查询断言 502；审计行数 +1 且链校验通过。
 - 是否可并行：否
 
-### T3-3c instances-query 响应级对比　P0【待办】
+### T3-3c instances-query 响应级对比　P0【已完成 · 见执行记录】
 - 前置依赖：T3-3b
 - 涉及文件/模块：`onto/platform/instances-query/`（对比测试）
 - 具体工作内容：用 `svc-t2-instances` 金标准逐字段比对状态码/错误码/行序（按集合语义）。
