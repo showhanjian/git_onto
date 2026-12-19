@@ -258,7 +258,7 @@
 - 验证方式：复用 `capture_golden_services.py` 的 MCP 握手探针，比对工具/资源清单。
 - 是否可并行：是（T3-1 完成后）
 
-### T3-7 admin-cli　P1【已完成 · 见执行记录】
+### T3-7 admin-cli　P1【已完成 · 5103de6】
 - 前置依赖：T3-1b
 - 涉及文件/模块：`onto/platform/admin-cli/`
 - 具体工作内容：本体装载、健康检查、重载、造数 CLI 子命令（替代 demo/probe/ETL 的一次性操作）。
