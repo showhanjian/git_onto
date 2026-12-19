@@ -50,7 +50,7 @@
 - 验证方式：`docker exec -i pmg-mysql mariadb -N -B -e "SHOW GRANTS FOR 'onto_ro'@'%'" ...`；负向 `SELECT ... t_user_token` 期望 ERROR 1142。
 - 是否可并行：否（T1-2/T1-4 前置）
 
-### T1-2 DDL 合并为单库脚本并初始化　P0【待办】
+### T1-2 DDL 合并为单库脚本并初始化　P0【已完成 · bbdfad0】
 - 前置依赖：T1-1
 - 涉及文件/模块：`onto/db/schema/01-business.sql`、`02-governance.sql`、`03-audit.sql`
 - 具体工作内容：三份 DDL 按业务 6 表 → 治理 4 表 → 审计 3 表 + 触发器 + 过程 + 视图合并，统一 `USE onto`；跨库引用去库名（视图 `t_gate_config`、`CALL` 前缀）；经 `docker exec -i pmg-mysql mariadb` 导入（不经 JDBC 拆句）。
