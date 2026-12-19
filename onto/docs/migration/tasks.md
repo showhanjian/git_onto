@@ -22,7 +22,7 @@
 - 验证方式：`python onto/scripts/capture_golden.py` 与 `capture_golden_services.py` 重跑比对；`grep -c '^| U' onto/docs/migration/用例映射表.md` = 172。
 - 是否可并行：否（后续全部任务的验收基准）
 
-### T0-2 冻结版本组合、目录规范与命名清单　P0【待办】
+### T0-2 冻结版本组合、目录规范与命名清单　P0【已完成 · 352bd7d】
 - 前置依赖：无
 - 涉及文件/模块：`onto/docs/migration/版本与命名清单.md`（待建）
 - 具体工作内容：冻结 Temurin 17 / Spring Boot 3.3.x 末版 / Fuseki 5.6.0 / Ontop 5.1.0 / MariaDB Connector/J 3.x / WinSW / 容器镜像标签的具体版本与 SHA256；固化中文根路径 UTF-8 与引号规则、端口表（3030/8080/7301-7303/7311-7314/3306）；列出 §2.1 命名清单（工程/模块/jar/服务名/数据集/单库表/账号授权矩阵/配置键）。
