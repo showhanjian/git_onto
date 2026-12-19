@@ -378,7 +378,7 @@
 - 验证方式：从停机状态执行 `start-all.ps1`，逐个 `/health` 200。
 - 是否可并行：否
 
-### T5-2 PowerShell 脚本集　P1【待办】
+### T5-2 PowerShell 脚本集　P1【已完成 · c352a6c（Console 回退模式实测；WinSW 服务模式待管理员安装后复验）】
 - 前置依赖：T5-1b
 - 涉及文件/模块：`onto/scripts/stop-all.ps1`、`healthcheck.ps1`、`backup.ps1`、`reload.ps1`
 - 具体工作内容：起停、健康检查聚合、备份（`mariadb-dump onto` + TDB2 目录）、本体重载；UTF-8 with BOM、路径双引号。
