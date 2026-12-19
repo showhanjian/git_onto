@@ -78,7 +78,7 @@
 
 ## S2 图运行层（M5）
 
-### T2-1a Fuseki 安装与 onto-def 数据集　P0【已完成 · 见执行记录】
+### T2-1a Fuseki 安装与 onto-def 数据集　P0【已完成 · 9946351】
 - 前置依赖：T0-2
 - 涉及文件/模块：`onto/runtime/fuseki-5.6.0/`、`onto/conf/onto-def.ttl`、`onto/data/fuseki-data/`
 - 具体工作内容：解压 Fuseki 5.6.0（原样不改）；建 TDB2 数据集 `onto-def`；配置 `/onto-def/sparql`；UTF-8 与中文路径（`--loc` 加引号）；只绑 127.0.0.1。
