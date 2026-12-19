@@ -370,7 +370,7 @@
 - 验证方式：逐个 `winsw status` 输出已安装且路径正确。
 - 是否可并行：是（与 T5-1b 并行）
 
-### T5-1b 启动顺序与依赖链验证　P1【待办】
+### T5-1b 启动顺序与依赖链验证　P1【已完成 · f7b480b（Console 回退模式实测通过；WinSW 服务模式待管理员安装后复验）】
 - 前置依赖：T5-1a
 - 涉及文件/模块：`onto/scripts/start-all.ps1`
 - 具体工作内容：实现依赖链 `容器就绪 → Fuseki → Ontop → Ext_Services → Action_Control → Instances_Query → Context_Discover`；MCP 由宿主按需启动；失败即停并告警。
