@@ -310,7 +310,7 @@
 - 验证方式：`mvn -q ... -Dtest=ExtServicesTest`。
 - 是否可并行：是
 
-### T4-1e JUnit 迁移：Action_Control 112 项　P0【待办】
+### T4-1e JUnit 迁移：Action_Control 112 项　P0【已完成 · a897c37】
 - 前置依赖：T3-4f、T3-8
 - 涉及文件/模块：`onto/platform/tests/`
 - 具体工作内容：112 项 1:1 迁 JUnit 5（G1/G2/G3/13 动作/卡片/日志/错误码）；写端点按契约与不变量断言。
