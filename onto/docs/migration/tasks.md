@@ -350,7 +350,7 @@
 - 验证方式：`mvn -q ... -Dtest=FaultInjectionTest` + 手工停服务验证。
 - 是否可并行：否
 
-### T4-4 E2E 与 MCP 宿主联调　P0【待办】
+### T4-4 E2E 与 MCP 宿主联调　P0【已完成 · 4dfc2c7】
 - 前置依赖：T4-1a~f
 - 涉及文件/模块：`onto/platform/tests/`（E2E）、`onto/docs/migration/E2E报告.md`
 - 具体工作内容：商机→签约→首付→验收→尾款全链；宿主以 `java -jar` 启动 mcp-server 走 stdio；报告含端点指纹。
