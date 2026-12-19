@@ -125,7 +125,7 @@ trans = [
     ("T8", "finalPaymentState", "state-final-unpaid", "state-final-paid", "A-13"),
 ]
 
-# ---------- 动作 A-01..A-17 ----------
+# ---------- 动作 A-01..A-14 ----------
 # (id, 名称, 策略, 前置形状, 迁移, 参数族, 幂等键, hitl)
 acts = [
     ("A-01", "签约登记", "role-A", ["shape-code-unique"], [], "sign-register", "{projectId}:sign",
@@ -162,16 +162,10 @@ acts = [
      ("true", "before_commit", "role-A", "流水号+到账日", "approve|reject", "PT24H", "reject", "abort")),
     ("A-14", "SPARQL 查询", "role-A,B,C", [], [], "query", None,
      ("false", "before_commit", "", "", "approve|reject", "PT24H", "reject", "abort")),
-    ("A-15", "季度报告（写 evt-report 事件）", "role-B", [], [], "report", "{projectId}:{reportType}:{period}",
-     ("true", "after_commit", "role-B", "报告口径", "approve|edit", "PT24H", "reject", "abort")),
-    ("A-16", "年度报告（写 evt-report 事件）", "role-B", [], [], "report", "{projectId}:{reportType}:{period}",
-     ("true", "after_commit", "role-B", "报告口径", "approve|edit", "PT24H", "reject", "abort")),
-    ("A-17", "邮件发送", "role-B", ["shape-voucher-report"], [], "email", "{messageId}",
-     ("true", "before_execute", "role-B", "收件人与报告", "approve|reject", "PT24H", "reject", "abort")),
 ]
-assert len(acts) == 17
+assert len(acts) == 14
 
-# ---------- 形状：5 业务规则 + 17 动作前置，每个都带 targetClass 与 sh:message ----------
+# ---------- 形状：6 业务规则 + 16 动作前置，每个都带 targetClass 与 sh:message ----------
 def P(path, msg, datatype=None, pattern=None, minc=None, maxc=None, inlist=None, has=None):
     return {"path": path, "msg": msg, "datatype": datatype, "pattern": pattern,
             "minc": minc, "maxc": maxc, "in": inlist, "has": has}
@@ -227,7 +221,7 @@ shapes = [
                                 "      OPTIONAL { $this pm:afterValue ?a }\n"
                                 "      FILTER (!BOUND(?b) || !BOUND(?a)) }"),
     ]},
-    # ---- 动作前置形状（按阶段 × 条件，17 个） ----
+    # ---- 动作前置形状（按阶段 × 条件，16 个） ----
     {"id": "shape-code-unique", "label": "项目编号唯一", "target": "pm:Project", "sparl": [
         ("项目编号重复", "SELECT $this WHERE { $this pm:projectCode ?c .\n"
                     "      ?other pm:projectCode ?c . FILTER (?other != $this) }"),
@@ -272,10 +266,8 @@ shapes = [
      "props": [P("finalPaymentState", "尾款状态不是未收款", has="state-final-unpaid")]},
     {"id": "shape-voucher-final-invoice", "label": "尾款发票已挂", "target": "pm:Project",
      "sparl": [("尾款发票缺失或未挂到该项目", missing("vtype-final-invoice"))]},
-    {"id": "shape-voucher-report", "label": "报告凭证已挂", "target": "pm:Project",
-     "sparl": [("报告凭证缺失或未挂到该项目", missing("vtype-report"))]},
 ]
-assert len(shapes) == 23, len(shapes)
+assert len(shapes) == 22, len(shapes)
 
 # 角色串 "role-A,B,C" -> [role-A, role-B, role-C]
 def roles_of(v):
@@ -303,7 +295,7 @@ w("@prefix dcterms: <http://purl.org/dc/terms/> .")
 w("")
 w("<http://example.org/pmg> a owl:Ontology ;")
 w('  dcterms:title "项目交付收款管理本体"@zh ;')
-w('  dcterms:description "事实 / 事理 / 行动三层：事实 3 类 / 4 对象属性 / 36 数据属性；事理 8 迁移 / 34 取值个体 / 23 形状（6 业务 + 17 前置）；行动 17 动作 / 17 策略 / 8 参数族。"@zh ;')
+w('  dcterms:description "事实 / 事理 / 行动三层：事实 3 类 / 4 对象属性 / 36 数据属性；事理 8 迁移 / 34 取值个体 / 22 形状（6 业务 + 16 前置）；行动 14 动作 / 14 策略 / 6 参数族。"@zh ;')
 w('  owl:versionInfo "4.0.0" .')
 w("")
 w("# ============ 元类 ============")
@@ -402,19 +394,12 @@ params = {
     "void": [("projectId", "xsd:string", 1, None, "项目内部序号（或实例 IRI）"),
              ("authCode", "xsd:string", 1, None, "一次性授权码")],
     "query": [("sparql", "xsd:string", 1, None, "只读 SPARQL")],
-    "report": [("projectId", "xsd:string", 1, None, "报告所属项目"),
-               ("reportType", "xsd:string", 1, ["quarterly", "annual"], "报告类型"),
-               ("period", "xsd:string", 1, None, "周期，如 2026Q3"),
-               ("format", "xsd:string", 0, ["pdf", "xlsx"], "输出格式")],
-    "email": [("reportId", "xsd:string", 1, None, "报告凭证 IRI"),
-              ("to", "xsd:string", 1, None, "收件人数组；TODO 多值"),
-              ("subject", "xsd:string", 0, None, "主题")],
 }
 param_props = []
 for fam, plist in params.items():
     parts = ["pm:params-%s a pm:ParameterSet ; rdfs:label \"%s族参数\"@zh" % (fam, {
         "sign-register": "签约登记", "register": "登记", "change": "变更", "complete": "完成", "void": "作废",
-        "query": "查询", "report": "报表", "email": "邮件"}[fam])]
+        "query": "查询"}[fam])]
     pshapes = []
     for idx, (pname, ptype, req, enum, note) in enumerate(plist, 1):
         prop = "param-%s" % pname
@@ -436,7 +421,7 @@ for prop in sorted(set(param_props)):
     w("pm:%s a rdf:Property ." % prop)
 w("")
 
-w("# ============ 形状：5 业务规则 + 17 动作前置 =============")
+w("# ============ 形状：6 业务规则 + 16 动作前置 =============")
 for sp_ in shapes:
     head = ["pm:%s a sh:NodeShape" % sp_["id"],
             'rdfs:label "%s"@zh' % sp_["label"],
@@ -515,7 +500,7 @@ w("# ============ HITL 参数声明 =============")
 for p in ["required", "point", "actor", "input", "decision", "timeout", "on_timeout", "on_reject"]:
     w("hitl:%s a rdf:Property ; rdfs:label \"%s\"@zh ." % (p, p))
 w("")
-w("# 授权码签发（A-03 的 ODRL 义务动作，不是业务动作，不计入 17 个动作）")
+w("# 授权码签发（A-03 的 ODRL 义务动作，不是业务动作，不计入 14 个动作）")
 w('pm:issueAuthCode a odrl:Action ; rdfs:label "签发一次性授权码"@zh .')
 w("")
 text = "\n".join(out)

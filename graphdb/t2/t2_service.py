@@ -5,14 +5,16 @@
     GET  /health                                     → 服务名 / 虚拟库 / 可达性 / 可查角色
 
 链路（顺序不可交换）：
-    令牌解析 → 写登记(拿 regNo) → 角色准入 → 形态检查 → 执行 → 结果留痕
+    令牌解析 → G1 角色准入 → G2 语句安全闸门 → 执行 → 审计跟踪
 
-两道闸门，都在本体里：
-  ① 角色准入：角色必须出现在本体 **A-14「SPARQL 查询」的 odrl:permission** 中
-     （当前 role-A / role-B / role-C）。许可集每次从 pmg-def 读，不维护第二份名单。
-  ② 事前登记与结果留痕：`register` / `result` 两行写 pmg_audit.t_query_log，
-     只追加 + 哈希链（复用 t2_gate.audit_append 的唯一写入口 sp_audit_append）。
-     登记在准入之前——被拒的请求也有登记行，这才是「事前」的含义。
+两道闸门 + 一条审计跟踪：
+  G1 角色准入：角色必须出现在本体 **A-14「SPARQL 查询」的 odrl:permission** 中
+     （当前 role-A / role-B / role-C）。许可集每请求实时从 pmg-def 读（不缓存），不维护第二份名单。
+  G2 语句安全闸门：判定语句非法性与安全合规——非空、仅 1 条语句、首关键字 SELECT
+     （只读）；未写 LIMIT 时补默认上限。纯文本判定，不读本体。
+  审计跟踪：结果行 `result` 写 pmg_audit.t_query_log，只追加 + 哈希链
+     （复用 t2_gate.audit_append 的唯一写入口 sp_audit_append）。
+     拒绝请求同样写 `result` 行（decision=deny）；写不进则不返回数据。
 
 不做：模板/槽位/谓词白名单、行级范围注入（自由 SPARQL 无可注入）、结果落库。
 
@@ -59,8 +61,6 @@ Q_A14_ROLES = """PREFIX pm: <http://example.org/pmg#>
 PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
 SELECT DISTINCT ?r WHERE { pm:A-14 pm:hasPolicy ?p . ?p odrl:permission [ odrl:assignee ?r ] }"""
 
-_A14 = {"roles": None, "ts": 0.0}
-
 
 def log(msg):
     sys.stderr.write("[t2] %s\n" % msg)
@@ -90,16 +90,12 @@ def sparql(url, query, timeout=None):
         raise Upstream("timeout", str(e))
 
 
-def a14_roles(max_age=60.0):
-    """角色准入的唯一判据：本体 A-14 的 permission。读不到即 fail-closed。"""
-    now = time.time()
-    if _A14["roles"] is not None and now - _A14["ts"] < max_age:
-        return _A14["roles"]
+def a14_roles():
+    """角色准入的唯一判据：本体 A-14 的 permission。每请求实时读 pmg-def，不缓存；读不到即 fail-closed。"""
     rows = sparql(DEF, Q_A14_ROLES, timeout=min(TIMEOUT, 15))
     roles = sorted(r["r"]["value"].split("#")[-1] for r in rows)
     if not roles:
         raise Upstream("upstream", "本体 A-14 未声明任何 permission，拒绝全部查询")
-    _A14["roles"], _A14["ts"] = roles, now
     return roles
 
 
@@ -114,14 +110,14 @@ def digest_of(rows):
 
 
 def deny(reg_no, user, role, sparql_text, status, code, why, elapsed=None, ip="127.0.0.1"):
-    """拒绝也要有 result 行：计划（register）与事实（result）成对才能对账。
+    """拒绝也要写 result 行：审计跟踪记录判定与拒绝原因（decision=deny）。
     deny_reason 列宽 128：只放「码 + 摘要」，完整上游报错在响应体里，不入库。"""
     try:
         gate2.audit_append("result", reg_no, user, role, "RAW_SPARQL", None, None, "",
                            sparql_text, "deny", ("%s:%s" % (code, why))[:120], status,
                            0, None, elapsed or 0, ip)
     except RuntimeError as e:
-        log("result 留痕失败: %s" % e)
+        log("审计跟踪失败: %s" % e)
     return status, {"status": "rejected", "regNo": reg_no, "code": code, "detail": why}
 
 
@@ -137,18 +133,7 @@ def query(body, ip="127.0.0.1"):
         return e.status, dict(e.payload(), regNo=reg_no)
     user, role = p["userId"], p["role"]
 
-    # ---- 2 事前登记（闸门②前半）：写不进就不执行 ----
-    plan = {"chars": len(sparql_text),
-            "sha256_16": hashlib.sha256(sparql_text.encode("utf-8")).hexdigest()[:16]}
-    try:
-        gate2.audit_append("register", reg_no, user, role, "RAW_SPARQL", plan, None, "",
-                           sparql_text, None, None, 0, None, None, 0, ip)
-    except RuntimeError as e:
-        log("登记失败，拒绝执行: %s" % e)
-        return 503, {"status": "error", "regNo": reg_no, "code": "audit_unavailable",
-                     "detail": "事前登记写不进，按 fail-closed 拒绝执行"}
-
-    # ---- 3 角色准入（闸门①）：角色 ∈ 本体 A-14 permission ----
+    # ---- 2 角色准入（G1）：角色 ∈ 本体 A-14 permission ----
     try:
         allowed = a14_roles()
     except Upstream as e:
@@ -160,14 +145,14 @@ def query(body, ip="127.0.0.1"):
                     "角色 %s 不在 A-14 许可内（%s）" % (role, ",".join(allowed)),
                     int((time.time() - t0) * 1000), ip)
 
-    # ---- 4 形态检查（非闸门）：单条、只读、补上限 ----
+    # ---- 3 语句安全闸门（G2）：语句非法性与安全合规——单条、只读、补上限 ----
     ok, code, why = sparql_guard.analyze(sparql_text)
     if not ok:
         return deny(reg_no, user, role, sparql_text, 400, code, why,
                     int((time.time() - t0) * 1000), ip)
     q = sparql_guard.ensure_limit(sparql_text, MAX_ROWS)
 
-    # ---- 5 执行 ----
+    # ---- 4 执行 ----
     try:
         bindings = sparql(VKG, q)
     except Upstream as e:
@@ -183,14 +168,16 @@ def query(body, ip="127.0.0.1"):
     rows = rows_of(bindings)
     elapsed = int((time.time() - t0) * 1000)
 
-    # ---- 6 结果留痕（闸门②后半）：只存行数与摘要，不落数据 ----
+    # ---- 5 审计跟踪：只存行数与摘要，不落数据 ----
+    plan = {"chars": len(sparql_text),
+            "sha256_16": hashlib.sha256(sparql_text.encode("utf-8")).hexdigest()[:16]}
     try:
         gate2.audit_append("result", reg_no, user, role, "RAW_SPARQL", plan, None, "",
                            q, "allow", None, 200, len(rows), digest_of(rows), elapsed, ip)
     except RuntimeError as e:
-        log("结果留痕失败: %s" % e)
+        log("审计跟踪失败: %s" % e)
         return 503, {"status": "error", "regNo": reg_no, "code": "audit_unavailable",
-                     "detail": "结果留痕写不进，不返回数据（避免无痕交付）"}
+                     "detail": "审计跟踪写不进，不返回数据（避免无痕交付）"}
 
     return 200, {"regNo": reg_no, "rows": rows, "rowCount": len(rows), "elapsedMs": elapsed}
 
@@ -227,12 +214,10 @@ class H(BaseHTTPRequestHandler):
                 return self._send(404, {"status": "rejected", "code": "not_found"})
             reachable, roles, ver = True, None, None
             try:
-                a14_roles(0)
+                roles = a14_roles()
             except Upstream as e:
                 reachable = False
                 roles = str(e.detail)[:120]
-            else:
-                roles = _A14["roles"]
             try:
                 ver = sparql(DEF, "SELECT ?v WHERE { ?s <http://www.w3.org/2002/07/owl#versionInfo> ?v } LIMIT 1",
                              timeout=10)[0]["v"]["value"]

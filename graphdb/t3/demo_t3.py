@@ -4,7 +4,7 @@
 前置（三样都必须在跑）：
     docker start pmg-mysql            # 事实库 / 日志库
     python graphdb/t3/ext_services.py --serve   # 外部四服务 7311-7314
-    python graphdb/t3/api.py                    # 门面 7320
+    python graphdb/t3/api.py                    # 受控行动 7303
     （GraphDB 7200 需在跑，用于本体判据与形状查询）
 
 用法：
@@ -22,7 +22,7 @@ import sys
 import urllib.error
 import urllib.request
 
-BASE = os.environ.get("T3_BASE", "http://127.0.0.1:7320")
+BASE = os.environ.get("T3_BASE", "http://127.0.0.1:7303")
 DB = ["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123",
       "-D", "pmg", "-N", "-B"]
 
@@ -86,17 +86,17 @@ def pick_project():
 
 def main():
     print("=" * 78)
-    print("T3 链路手工验证（门面 :7320 → 三闸门 → HITL 卡片 → 外部服务 → 动作日志）")
+    print("T3 链路手工验证（受控行动 :7303 → 三闸门 → HITL 卡片 → 外部服务 → 动作日志）")
     print("=" * 78)
 
     # ---------- 0 健康 ----------
     try:
         st, h = call("/health", method="GET")
     except Exception as e:
-        print("门面未启动：%s" % e)
+        print("受控行动未启动：%s" % e)
         print("请先执行：python graphdb/t3/api.py")
         return 1
-    show("【0】门面健康检查", None, st, h,
+    show("【0】受控行动健康检查", None, st, h,
          "actions=13 说明本体 13 个动力层动作已加载；logRows 为动作日志累计行数")
 
     P = sys.argv[1] if len(sys.argv) > 1 else pick_project()

@@ -9,7 +9,7 @@
     python graphdb/t1/t1_service.py              # 7301 定义库
     python graphdb/t2/t2_service.py              # 7302 实例库
     python graphdb/t3/ext_services.py --serve    # 7311-7314 外部四服务
-    python graphdb/t3/api.py                     # 7320 门面
+    python graphdb/t3/api.py                     # 7303 受控行动
     # GraphDB 7200 需在跑（本体判据与形状）
 
 用法：
@@ -43,7 +43,7 @@ MCP = os.path.join(ROOT, "mcp_server.py")
 PY = sys.executable
 DB = ["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123",
       "-D", "pmg", "-N", "-B"]
-BASE_T3 = os.environ.get("T3_BASE", "http://127.0.0.1:7320")
+BASE_T3 = os.environ.get("T3_BASE", "http://127.0.0.1:7303")
 
 # 角色：签约与验收由负责人（role-A）做，首付与尾款由财务（role-C）做
 A_USER, C_USER = "fzr01", "caiwu01"
@@ -349,10 +349,10 @@ def main():
     try:
         with urllib.request.urlopen(BASE_T3 + "/health", timeout=5) as r:
             h = json.loads(r.read())
-        print("门面健康: actions=%s logRows=%s openCards=%s"
+        print("受控行动健康: actions=%s logRows=%s openCards=%s"
               % (h.get("actions"), h.get("logRows"), h.get("openCards")))
     except Exception as e:
-        print("门面未启动（%s）\n请先执行：python graphdb/t3/api.py" % e)
+        print("受控行动未启动（%s）\n请先执行：python graphdb/t3/api.py" % e)
         return 1
 
     want = [a for a in sys.argv[1:] if not a.startswith("-")]
@@ -367,8 +367,8 @@ def main():
         tools = [t["name"] for t in ((m.request("tools/list").get("result") or {}).get("tools") or [])]
         print("握手: %s %s，可用工具 %d 个：%s" % (info.get("name"), info.get("version"),
                                                 len(tools), "/".join(tools)))
-        if len(tools) != 7:
-            print("工具层异常：期望 7 个，实际 %d 个" % len(tools))
+        if len(tools) != 6:
+            print("工具层异常：期望 6 个，实际 %d 个" % len(tools))
             return 1
         resources = [r["uri"] for r in ((m.request("resources/list").get("result") or {}).get("resources") or [])]
         print("发现模板 %d 个：%s" % (len(resources), "/".join(resources)))
@@ -484,7 +484,7 @@ def main():
         print("    项目轨迹: docker exec -i pmg-mysql mariadb -uroot -ppmg123 -D pmg -e "
               "\"SELECT ts,action_id,event_type,outcome,trace_id FROM t_action_log "
               "WHERE project_id=%s ORDER BY log_id\"" % _pid(pid))
-        print("    开放卡:   curl -s 'http://127.0.0.1:7320/pmg/kinetic/v1/cards?state=open' | python -m json.tool")
+        print("    开放卡:   curl -s 'http://127.0.0.1:7303/pmg/kinetic/v1/cards?state=open' | python -m json.tool")
     finally:
         m.close()
 

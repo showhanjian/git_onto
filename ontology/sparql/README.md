@@ -1,6 +1,6 @@
 # 验收业务流程 · SPARQL 查询集
 
-针对 `ontology/pmg-ontology-v4.ttl`（4.0.0）编写，共 12 条查询（q1–q11 加 q4b），均已在 rdflib 7.6 上实际执行验证通过，并已按 Protégé 内置 Sesame 引擎的能力改写（见「一之一」）。
+针对 `ontology/pmg-ontology-v4.ttl`（4.0.0）编写，共 14 条查询（q1–q13 加 q4b），均已在 rdflib 7.6 上实际执行验证通过，并已按 Protégé 内置 Sesame 引擎的能力改写（见「一之一」）。
 每条查询存为独立 `.rq` 文件，Protégé 一次只能执行一条，直接整文件复制进 SPARQL 页即可。
 
 ## 一、Protégé 操作要点
@@ -46,6 +46,8 @@ org.openrdf.query.QueryEvaluationException: Unknown function 'http://www.w3.org/
 | `q9_is_ready_to_complete.rq` | 某项目能否提交验收完成（两条前置同时满足），返回 true/false | 实例 | 是 |
 | `q10_acceptance_board.rq` | 筛出当前可提交验收完成的项目（前置全过） | 实例 | 是 |
 | `q11_rule_violations.rq` | 用 SPARQL 复现业务规则，列出违规项目（等价于形状，便于后台巡检） | 实例 | 是 |
+| `q12_first_payment_conditions.rq` | **首付收款（A-07 首付完成）条件清单**：前置形状 / 发起角色 / HITL / 必填入参 / 完成后状态 / 幂等键（15 行） | 元模型 | 否 |
+| `q13_first_payment_rules.rq` | 业务规则形状中对首付的约束：首付金额不得为负、首付已收款但缺收款日期 | 元模型 | 否 |
 
 ## 三、模型层面能查什么、不能查什么
 
@@ -85,6 +87,6 @@ pm:nextAction          a owl:ObjectProperty ; rdfs:domain pm:Action ; rdfs:range
 - Sesame 兼容化（2026-12-07）：按 Protégé 实际报错 `Unknown function ...#concat`，把 q2 / q3 / q4 / q6 / q10 里的 `CONCAT`、`REPLACE`、`GROUP_CONCAT`、`IF` 全部移除，改为纯图模式；现仅使用 SPARQL 1.0 构造（`OPTIONAL`、`FILTER`、`a`）加 `BIND` 常量，Sesame 2.x 可直接执行。
 
 - 样例数据过 pyshacl（shapes = 本体，advanced=True）：5 条业务规则形状（`shape-amount`、`shape-date-order`、`shape-accept-date`、`shape-voucher`、`shape-event`）全部 0 违规。
-- 同时报出的 `shape-voucher-contract`、`shape-voucher-first-invoice`、`shape-voucher-final-invoice`、`shape-voucher-report` 属**前置形状的预期噪音**：它们只应在"某动作的候选图"上执行，全量校验时必然对尚未走到该环节的项目报缺。全量校验请只跑业务规则形状；前置形状按动作逐个跑（`pm:guardedBy` 已指明挂载关系）。
+- 同时报出的 `shape-voucher-contract`、`shape-voucher-first-invoice`、`shape-voucher-final-invoice` 属**前置形状的预期噪音**：它们只应在"某动作的候选图"上执行，全量校验时必然对尚未走到该环节的项目报缺。全量校验请只跑业务规则形状；前置形状按动作逐个跑（`pm:guardedBy` 已指明挂载关系）。
 - 样例数据过 pyshacl（shapes = 本体，advanced=True）：5 条业务规则形状（`shape-amount`、`shape-date-order`、`shape-accept-date`、`shape-voucher`、`shape-event`）全部 0 违规。
-- 同时报出的 `shape-voucher-contract`、`shape-voucher-first-invoice`、`shape-voucher-final-invoice`、`shape-voucher-report` 属**前置形状的预期噪音**：它们只应在"某动作的候选图"上执行，全量校验时必然对尚未走到该环节的项目报缺。全量校验请只跑业务规则形状；前置形状按动作逐个跑（`pm:guardedBy` 已指明挂载关系）。
+- 同时报出的 `shape-voucher-contract`、`shape-voucher-first-invoice`、`shape-voucher-final-invoice` 属**前置形状的预期噪音**：它们只应在"某动作的候选图"上执行，全量校验时必然对尚未走到该环节的项目报缺。全量校验请只跑业务规则形状；前置形状按动作逐个跑（`pm:guardedBy` 已指明挂载关系）。

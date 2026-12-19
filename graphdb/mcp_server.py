@@ -5,18 +5,21 @@
     python graphdb/mcp_server.py
 前置：T1 :7301（python graphdb/t1/t1_service.py）
       T2 :7302（python graphdb/t2/t2_service.py）
-      T3 :7320（python graphdb/t3/api.py）
+      T3 :7303（python graphdb/t3/api.py）
 
-七个工具，全部是后端 HTTP 的薄适配，本层不含任何判定：
+六个工具，全部是后端 HTTP 的薄适配，本层不含任何判定：
     发现类（走 T1 / T2）
       pmg_context       查定义库（动作、角色、规则、形状、字段规格等本体定义）
       pmg_instances     查实例库（业务数据投影，带登记留痕与角色准入）
     执行类（走 T3）
       pmg_act           发起动作；参数不足或需确认时返回卡，需宿主渲染后走 pmg_card_submit
-      pmg_cards_open    我的开放卡（宿主重启、换端后的恢复入口）
-      pmg_card_view     单卡视图（重渲染 / 查状态）
+      pmg_cards         只读卡片：op=list 列出我的开放卡 / op=view 取单卡视图（读合并）
       pmg_card_submit   卡片回填（提交 fields，可带 _confirm=true 表示确认）
       pmg_card_cancel   取消卡片（归属人本人，幂等）
+
+  HITL 四卡片工具收敛为「读合并 + 写分离」：两个只读工具（开放卡列表 / 单卡视图）合并为
+  pmg_cards（op 判别），两个写工具（submit / cancel）保持独立——互斥语义与独立 description
+  是防误用护栏，且各自 required 精确，不合并。
 
 两个资源（发现模板，经 resources/read 取回后由 pmg_context 执行）：
       pmg://queries/actions        动作清单：动作编号 / 中文名 / 角色 / 参数族 / 闸门 / HITL
@@ -39,12 +42,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-T3_BASE = os.environ.get("T3_BASE", "http://127.0.0.1:7320")
+T3_BASE = os.environ.get("T3_BASE", "http://127.0.0.1:7303")
 T1_BASE = os.environ.get("T1_BASE", "http://127.0.0.1:7301")
 T2_BASE = os.environ.get("T2_BASE", "http://127.0.0.1:7302")
 
 PROTOCOL = "2024-11-05"
-SERVER_INFO = {"name": "pmg-ontology-tools", "version": "1.2.0"}
+SERVER_INFO = {"name": "pmg-ontology-tools", "version": "1.3.0"}
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 QUERIES_DIR = os.path.join(HERE, "queries")
@@ -63,7 +66,7 @@ RESOURCES = [
 ]
 RESOURCE_BY_URI = {r["uri"]: r for r in RESOURCES}
 
-HINT_T3 = "请先启动门面：python graphdb/t3/api.py"
+HINT_T3 = "请先启动受控行动：python graphdb/t3/api.py"
 HINT_T1 = "请先启动语义供给服务：python graphdb/t1/t1_service.py"
 HINT_T2 = "请先启动实例查询服务：python graphdb/t2/t2_service.py"
 
@@ -167,26 +170,24 @@ TOOLS = [
                         "additionalProperties": False},
     },
     {
-        "name": "pmg_cards_open",
-        "description": "列出某人当前仍开放的 HITL 卡片（有签发、无消费/取消、未过期）。"
-                       "宿主重启或换端后用它恢复未完成的交互。",
+        "name": "pmg_cards",
+        "description": "只读 HITL 卡片，按 op 二选一：op=list 列出某人当前仍开放的卡片（有签发、无消费/取消、"
+                       "未过期），宿主重启或换端后用 op=view 恢复未完成的交互；op=view 按 cardId 取单卡完整视图"
+                       "（state/title/fields 当前值/缺失项/过期剩余秒/可用操作）。本工具不写任何数据。",
         "inputSchema": {"type": "object",
                         "properties": {
-                            "operatorId": {"type": "string"},
-                            "limit": {"type": "integer", "minimum": 1, "maximum": 100}},
-                        "required": ["operatorId"], "additionalProperties": False},
-    },
-    {
-        "name": "pmg_card_view",
-        "description": "按 cardId 取单卡完整视图（state/title/fields 当前值/缺失项/过期剩余秒/可用操作）。",
-        "inputSchema": {"type": "object",
-                        "properties": {"cardId": {"type": "string"}},
-                        "required": ["cardId"], "additionalProperties": False},
+                            "op": {"type": "string", "enum": ["list", "view"],
+                                   "description": "list=按 operatorId 列开放卡；view=按 cardId 取单卡视图"},
+                            "operatorId": {"type": "string", "description": "op=list 时必填，操作者工号"},
+                            "cardId": {"type": "string", "description": "op=view 时必填"},
+                            "limit": {"type": "integer", "minimum": 1, "maximum": 100,
+                                      "description": "op=list 时可选，默认 20"}},
+                        "required": ["op"], "additionalProperties": False},
     },
     {
         "name": "pmg_card_submit",
         "description": "提交卡片：把用户补入或确认的字段回填。确认卡需 fields 带 _confirm=true。"
-                       "提交后门面会重跑参数与前置闸门，通过才执行外部调用。",
+                       "提交后受控行动会重跑参数与前置闸门，通过才执行外部调用。",
         "inputSchema": {"type": "object",
                         "properties": {
                             "actionId": {"type": "string"},
@@ -260,14 +261,20 @@ def call_tool(name, args):
         return text_result(obj, is_error=st >= 400,
                            note=None if st < 400 else "动作被拒（%s）：%s" % (st, obj.get("code")))
 
-    if name == "pmg_cards_open":
-        st, obj = http(T3_BASE, "/pmg/kinetic/v1/cards?state=open&operator=%s&limit=%s"
-                       % (urllib.parse.quote(args.get("operatorId") or ""),
-                          int(args.get("limit") or 20)), hint=HINT_T3)
-        return text_result(obj, is_error=st >= 400)
-
-    if name == "pmg_card_view":
-        st, obj = http(T3_BASE, "/pmg/kinetic/v1/cards/" + args["cardId"], hint=HINT_T3)
+    if name == "pmg_cards":
+        card_op = args.get("op")
+        if card_op not in ("list", "view"):
+            raise RpcError(-32602, "pmg_cards: op must be 'list' or 'view'")
+        if card_op == "list":
+            if not args.get("operatorId"):
+                raise RpcError(-32602, "pmg_cards: op=list requires operatorId")
+            st, obj = http(T3_BASE, "/pmg/kinetic/v1/cards?state=open&operator=%s&limit=%s"
+                           % (urllib.parse.quote(args["operatorId"]),
+                              int(args.get("limit") or 20)), hint=HINT_T3)
+        else:  # view
+            if not args.get("cardId"):
+                raise RpcError(-32602, "pmg_cards: op=view requires cardId")
+            st, obj = http(T3_BASE, "/pmg/kinetic/v1/cards/" + args["cardId"], hint=HINT_T3)
         return text_result(obj, is_error=st >= 400)
 
     if name == "pmg_card_submit":

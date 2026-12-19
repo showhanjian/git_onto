@@ -5,10 +5,9 @@ T2 闸门 v3（精简版）：输入为单条 SPARQL，运行期两道闸门
 
 链路
   1 主体解析：user_id + token_jti 查 t_user_token，角色不由请求体声明
-  2 事前登记（闸门②前半）：先写 register 事件拿 reg_no，再判定与执行；失败也留痕
-  3 角色准入（闸门①）：t_query_role.can_query = 1 才放行（role-A / role-B）
-  4 形态前置（非闸门）：仅 SELECT、禁写关键字、无 LIMIT 时补默认上限
-  5 执行后写 result（闸门②后半）：只存行数与结果摘要，不落结果数据
+  2 角色准入（G1）：t_query_role.can_query = 1 才放行（role-A / role-B）
+  3 语句安全闸门（G2）：仅 SELECT、禁写关键字、无 LIMIT 时补默认上限
+  4 执行后审计跟踪：写 result 行，只存行数与结果摘要，不落结果数据
 
 依赖：docker CLI（mariadb 客户端在容器内）、stdlib urllib
 """
@@ -120,7 +119,7 @@ WRITE_KW = re.compile(r"\b(INSERT|DELETE|LOAD|CLEAR|DROP|CREATE|ADD|MOVE|COPY|WI
 
 
 def prepare(sparql, max_rows):
-    """形态前置（非闸门）：仅 SELECT、禁写关键字、无 LIMIT 时补默认上限。
+    """语句安全闸门（G2）：仅 SELECT、禁写关键字、无 LIMIT 时补默认上限。
     只做"能否安全执行"的形状判断，不做谓词白名单——自由 SPARQL 下不存在白名单。"""
     q = (sparql or "").strip()
     if not q:
@@ -148,7 +147,7 @@ def sparql_query(query):
 
 
 def query(user_id, token_jti, sparql, intent="", client_ip="127.0.0.1"):
-    """输入为单条 SPARQL；两道闸门：① 角色准入、② 事前登记与结果留痕
+    """输入为单条 SPARQL；两道闸门：G1 角色准入、G2 语句安全；结果写审计跟踪
     返回 dict：reg_no / http_status / decision / reason / rows / sparql / audit_seq"""
     t0 = time.time()
     req_id = uuid.uuid4().hex[:26].upper()
@@ -171,34 +170,26 @@ def query(user_id, token_jti, sparql, intent="", client_ip="127.0.0.1"):
     # ---- 1 主体解析 ----
     principal, err = resolve_principal(user_id, token_jti)
     if err:
-        result["audit_seq"].append(audit_append(
-            "register", req_id, user_id, "unknown", "RAW_SPARQL", plan, None, intent,
-            sparql, None, None, 0, None, None, 0, client_ip))
         return deny(401, "auth:" + err, "unknown")
     role = principal["role"]
 
-    # ---- 2 事前登记（闸门②前半）：先写登记，再判定与执行 ----
-    result["audit_seq"].append(audit_append(
-        "register", req_id, user_id, role, "RAW_SPARQL", plan, None, intent,
-        sparql, None, None, 0, None, None, 0, client_ip))
-
-    # ---- 3 角色准入（闸门①）----
+    # ---- 2 角色准入（G1）----
     info, err = role_info(role)
     if err:
         return deny(403, err, role)
     if not info["can_query"]:
         return deny(403, "role_not_permitted:" + role, role)
 
-    # ---- 4 形态前置（非闸门）：仅 SELECT、禁写、补默认 LIMIT ----
+    # ---- 3 语句安全闸门（G2）：仅 SELECT、禁写、补默认 LIMIT ----
     q, bad = prepare(sparql, int(cfg.get("max_rows", "200")))
     if bad:
         return deny(400, bad, role)
 
-    # ---- 5 行级范围：自由 SPARQL 无法注入，开关一旦打开即拒绝 ----
+    # ---- 4 行级范围：自由 SPARQL 无法注入，开关一旦打开即拒绝 ----
     if cfg.get("scope_mode") == "on":
         return deny(403, "scope_unsupported:free_sparql", role, q)
 
-    # ---- 6 执行 + 结果留痕（闸门②后半）----
+    # ---- 5 执行 + 审计跟踪 ----
     result["sparql"] = q
     rows, err = sparql_query(q)
     if err:

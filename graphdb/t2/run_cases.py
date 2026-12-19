@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""T2 闸门 v3 验收用例：输入即 SPARQL，两道闸门（角色准入 / 事前登记与结果留痕）
+"""T2 闸门 v3 验收用例：输入即 SPARQL，两道闸门（G1 角色准入 / G2 语句安全）+ 审计跟踪
 覆盖：授权内查询、角色拒绝、伪造令牌、登记时序、只读账号、审计不可改、链校验、
      审计员通道、范围开关 fail-closed、写语句与自动 LIMIT、篡改定位、绕过路径
 """
@@ -89,17 +89,17 @@ r = g.query("u-owner01", "jti-forged-000",
             ex("E01_amount_threshold", threshold=0), "越权尝试")
 show(r)
 rec("C4", r["http_status"] == 401 and r["decision"] == "deny",
-    "401，register + result 两条留痕")
+    "401，审计跟踪 result 行留痕")
 
-# ---------------------------------------------------------------- C5 事前登记
-title("C5 事前登记：登记行必须早于结果行，且登记行无判定")
+# ---------------------------------------------------------------- C5 审计跟踪
+title("C5 审计跟踪：拒绝请求仅 1 条 result 行（无事前登记行），decision=deny")
 regs, _ = g.sql("audit", "SELECT seq,event_type,decision,template_id FROM t_query_log "
                          "WHERE request_id='%s' ORDER BY seq;" % r["reg_no"])
 print("  reg_no=%s 记录=%s" % (r["reg_no"], regs))
-ok_reg = (len(regs) == 2 and regs[0][1] == "register" and regs[0][2] == "NULL"
-          and regs[1][1] == "result" and regs[0][3] == "RAW_SPARQL")
-rec("C5", ok_reg, "register(seq=%s, 无判定, 标 RAW_SPARQL) 先于 result(seq=%s)"
-    % (regs[0][0] if regs else "?", regs[1][0] if len(regs) > 1 else "?"))
+ok_reg = (len(regs) == 1 and regs[0][1] == "result" and regs[0][2] == "deny"
+          and regs[0][3] == "RAW_SPARQL")
+rec("C5", ok_reg, "仅 result(seq=%s, decision=deny, 标 RAW_SPARQL)，无 register 行"
+    % (regs[0][0] if regs else "?"))
 
 # ---------------------------------------------------------------- C6 只读账号
 title("C6 业务库只读：pmg_ro 尝试改业务数据")
@@ -161,12 +161,12 @@ rec("C10", r3["http_status"] == 403 and r3["reason"] == "scope_unsupported:free_
     "开关打开即拒绝，不静默放行；默认 off，全量可见 + 留痕")
 
 # ---------------------------------------------------------------- C11 写语句
-title("C11 只读前置：SPARQL 更新语句被拒（非闸门，形态校验）")
+title("C11 语句安全闸门（G2）：SPARQL 更新语句被拒")
 r4 = g.query("u-owner01", "jti-owner01-a1b2c3",
              "DELETE WHERE { ?s ?p ?o }", "删除所有三元组")
 print("  status=%s reason=%s" % (r4["http_status"], r4["reason"]))
 rec("C11", r4["http_status"] == 400 and r4["reason"] == "sparql_not_read_only",
-    "400，且 register/result 均已留痕")
+    "400，且审计跟踪 result 行已留痕")
 
 # ---------------------------------------------------------------- C12 自动 LIMIT
 title("C12 自动上限：查询未写 LIMIT 时补默认值")
@@ -196,7 +196,9 @@ req = urllib.request.Request(url, headers={"Accept": "application/sparql-results
 with urllib.request.urlopen(req, timeout=30) as resp:
     n = json.loads(resp.read())["results"]["bindings"][0]["n"]["value"]
 print("  匿名请求返回 Project 实例数=%s（无令牌、无留痕）" % n)
-rec("C14", n == "49", "GraphDB 免费版无 RBAC，7200 绑定 0.0.0.0 —— 必须网络隔离")
+out3, _ = sql_root("pmg", "SELECT COUNT(*) FROM t_project;")
+expect_n = (out3 or "").strip().split("\n")[0].strip()
+rec("C14", n == expect_n, "GraphDB 免费版无 RBAC，7200 绑定 0.0.0.0 —— 必须网络隔离")
 
 # ---------------------------------------------------------------- 汇总
 title("汇总")

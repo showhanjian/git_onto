@@ -2,8 +2,8 @@
 """T3 本体规格加载器
 
 把 GraphDB 定义库（pmg-def）里的三份声明读成内存结构，供闸门使用：
-  - 17 个 pm:Action  → 权限矩阵 / hitl / 参数族 / 前置形状 / 幂等键
-  - 7 个 pm:ParameterSet → 字段规格（required / type / enum / order）
+  - 14 个 pm:Action  → 权限矩阵 / hitl / 参数族 / 前置形状 / 幂等键
+  - 6 个 pm:ParameterSet → 字段规格（required / type / enum / order）
   - 22 个 sh:NodeShape → 4 类判定模式 + sparql 约束
 
 设计要点：
@@ -295,8 +295,7 @@ class Spec(object):
     def _set_name(label):
         m = {"签约登记族参数": "sign-register",
              "登记族参数": "register", "变更族参数": "change", "完成族参数": "complete",
-             "作废族参数": "void", "查询族参数": "query", "报表族参数": "report",
-             "邮件族参数": "email"}
+             "作废族参数": "void", "查询族参数": "query"}
         return m.get(label, label)
 
     def _load_shapes(self, rows):
@@ -369,7 +368,7 @@ class Spec(object):
 
     # ---------- 派生 ----------
     def kinetic_actions(self):
-        """动力层 = A-01..A-13。A-14 查询 / A-15~17 报表邮件不在本轮。"""
+        """动力层 = A-01..A-13。A-14 查询不在本轮。"""
         out = []
         for a in sorted(self.actions):
             m = re.match(r"^A-(\d\d)$", a)

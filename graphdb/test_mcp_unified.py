@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""统一 MCP 工具层验证：7 个工具 + 2 个发现资源 + 协议错误分类 + stdout 纯净
+"""统一 MCP 工具层验证：6 个工具（HITL 读合并+写分离）+ 2 个发现资源 + 协议错误分类 + stdout 纯净
 
-前置：T1 :7301、T2 :7302、T3 门面 :7320、外部四服务 7311-7314、pmg-mysql、GraphDB 7200
+前置：T1 :7301、T2 :7302、T3 受控行动 :7303、外部四服务 7311-7314、pmg-mysql、GraphDB 7200
     python graphdb/t1/t1_service.py
     python graphdb/t2/t2_service.py
     python graphdb/t3/api.py
@@ -119,8 +119,8 @@ def main():
         r = m.request("tools/list")
         tools = [t["name"] for t in ((r.get("result") or {}).get("tools") or [])]
         want = ["pmg_context", "pmg_instances", "pmg_act",
-                "pmg_cards_open", "pmg_card_view", "pmg_card_submit", "pmg_card_cancel"]
-        check("U1.2 tools/list 恰好 7 个且名称一致", tools == want, tools)
+                "pmg_cards", "pmg_card_submit", "pmg_card_cancel"]
+        check("U1.2 tools/list 恰好 6 个且名称一致（读合并+写分离）", tools == want, tools)
 
         # ---- 发现类：改走 resources 模板 + pmg_context ----
         r = m.request("resources/list")
@@ -133,7 +133,7 @@ def main():
 
         r, res, txt, body = m.call("pmg_context", {"sparql": PREFIX + "SELECT ?a WHERE { ?a a pm:Action }"})
         check("U3 pmg_context 查定义库返回动作清单",
-              not res.get("isError") and body.get("rowCount") == 17, (res.get("isError"), body.get("rowCount")))
+              not res.get("isError") and body.get("rowCount") == 14, (res.get("isError"), body.get("rowCount")))
 
         r, res, txt, body = m.call("pmg_context", {"sparql": "INSERT DATA { <urn:x> <urn:p> 1 }"})
         check("U4 pmg_context 写语句被拒且保留 code",
@@ -144,9 +144,13 @@ def main():
             "sparql": PREFIX + "SELECT (COUNT(*) AS ?c) WHERE { ?s a pm:Project }",
             "operatorId": "fzr01", "tokenJti": "jti-fzr01-test"})
         rows = body.get("rows") or [{}]
+        q = subprocess.run(["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123",
+                            "-D", "pmg", "-N", "-B"], input="SELECT COUNT(*) FROM t_project;",
+                           capture_output=True, text=True, encoding="utf-8")
+        expect_n = (q.stdout or "").strip().split("\n")[0].strip()
         check("U5 pmg_instances 授权角色（role-A）返回行与登记号",
-              not res.get("isError") and body.get("regNo") and rows[0].get("c") == "49",
-              (res.get("isError"), body.get("regNo"), rows))
+              not res.get("isError") and body.get("regNo") and rows[0].get("c") == expect_n,
+              (res.get("isError"), body.get("regNo"), rows, expect_n))
 
         r, res, txt, body = m.call("pmg_instances", {
             "sparql": PREFIX + "SELECT (COUNT(*) AS ?c) WHERE { ?s a pm:Project }",
@@ -168,10 +172,14 @@ def main():
                   (proj, body.get("status"), body.get("code")))
 
             if cid:
-                r, res, txt, body2 = m.call("pmg_card_view", {"cardId": cid})
-                check("U8 pmg_card_view 返回 open 卡与缺失项",
+                r, res, txt, body2 = m.call("pmg_cards", {"op": "view", "cardId": cid})
+                check("U8 pmg_cards[view] 返回 open 卡与缺失项",
                       not res.get("isError") and body2.get("state") == "open" and cid == body2.get("cardId"),
                       (res.get("isError"), body2.get("state")))
+
+                r0 = m.request("tools/call", {"name": "pmg_cards", "arguments": {"op": "view"}})
+                check("U8b pmg_cards 条件必填缺 cardId → -32602",
+                      ((r0.get("error") or {}).get("code")) == -32602, r0)
 
                 r, res, txt, body2 = m.call("pmg_card_submit", {
                     "actionId": "A-05", "cardId": cid, "operatorId": "hostmcp",
@@ -184,12 +192,16 @@ def main():
                       and (body2.get("receipt") or body2.get("result") or body2.get("traceId")),
                       (res.get("isError"), body2.get("status"), body2.get("code")))
 
-                r, res, txt, body3 = m.call("pmg_cards_open", {"operatorId": "hostmcp"})
+                r, res, txt, body3 = m.call("pmg_cards", {"op": "list", "operatorId": "hostmcp"})
                 cards = body3.get("cards") if isinstance(body3.get("cards"), list) else \
                     (body3 if isinstance(body3, list) else [])
                 ids = [c.get("cardId") for c in cards if isinstance(c, dict)]
-                check("U10 pmg_cards_open 不含已消费卡", not res.get("isError") and cid not in ids,
+                check("U10 pmg_cards[list] 不含已消费卡", not res.get("isError") and cid not in ids,
                       (res.get("isError"), ids[:5]))
+
+                r0 = m.request("tools/call", {"name": "pmg_cards", "arguments": {"op": "list"}})
+                check("U10b pmg_cards 条件必填缺 operatorId → -32602",
+                      ((r0.get("error") or {}).get("code")) == -32602, r0)
 
             # 再造一张卡用于取消
             proj2 = fresh_project()

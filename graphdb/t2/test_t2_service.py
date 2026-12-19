@@ -4,8 +4,8 @@
 覆盖：
   T2.1 健康检查（服务名 / 虚拟库 / 可达性 / 可查角色）
   T2.2 授权角色有结果且带登记号（role-A）
-  T2.3 无权角色 403 no_permission，且登记行 +1（拒绝也留痕）
-  T2.4 写语句 400 query_not_select（登记照写）
+  T2.3 无权角色 403 no_permission，且审计跟踪行 +1（拒绝也留痕）
+  T2.4 写语句 400 query_not_select（语句安全闸门拦截，result 照写）
   T2.5 未写上限自动补（rowCount ≤ 上限）
   T2.6 不可下推构造 502 rewrite_unavailable
   T2.7 虚拟库不可达 503 dependency_unavailable
@@ -107,10 +107,10 @@ def audit_row(reg_no):
 
 
 def audit_count(user_id):
-    """登记行计数：查留痕表（root 只读，用例自身不改表）"""
+    """审计跟踪行计数：查 t_query_log 的 result 行（root 只读，用例自身不改表）"""
     p = subprocess.run(["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123",
                         "-D", "pmg_audit", "-N", "-B"], input=(
-        "SELECT COUNT(*) FROM t_query_log WHERE user_id='%s' AND event_type='register';" % user_id),
+        "SELECT COUNT(*) FROM t_query_log WHERE user_id='%s' AND event_type='result';" % user_id),
         capture_output=True, text=True, encoding="utf-8")
     out = (p.stdout or "").strip()
     return int(out) if out else -1
@@ -130,11 +130,16 @@ def t2_1():
 
 def t2_2():
     q = ("SELECT (COUNT(*) AS ?c) WHERE { ?s a <http://example.org/pmg#Project> }")
+    # 期望值动态读库（项目行数随演示/重置变化，写死会漂移）
+    p = subprocess.run(["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123",
+                        "-D", "pmg", "-N", "-B"], input="SELECT COUNT(*) FROM t_project;",
+                       capture_output=True, text=True, encoding="utf-8")
+    expect_n = (p.stdout or "").strip().split("\n")[0].strip()
     st, b = call(BASE, "/instances", {"sparql": q, "operatorId": "u-owner01", "tokenJti": TOKEN_A})
     assert st == 200, "状态码 %s body=%s" % (st, json.dumps(b, ensure_ascii=False)[:300])
     assert len(b.get("regNo") or "") == 26, "regNo=%r" % b.get("regNo")
     assert b.get("rowCount") == 1, "rowCount=%r" % b.get("rowCount")
-    assert b["rows"][0].get("c") == "49", "计数=%r" % b["rows"][0].get("c")
+    assert b["rows"][0].get("c") == expect_n, "计数=%r 期望=%r" % (b["rows"][0].get("c"), expect_n)
     assert isinstance(b.get("elapsedMs"), int), "elapsedMs 类型错"
 
 
@@ -146,7 +151,7 @@ def t2_3():
     after = audit_count("u-system01")
     assert st == 403, "状态码 %s" % st
     assert b.get("code") == "no_permission", "code=%r" % b.get("code")
-    assert after == before + 1, "登记行 %s → %s（拒绝也要留痕）" % (before, after)
+    assert after == before + 1, "审计跟踪行 %s → %s（拒绝也要留痕）" % (before, after)
 
 
 def t2_4():
@@ -172,8 +177,8 @@ def t2_6():
     assert st == 502, "状态码 %s body=%s" % (st, json.dumps(b, ensure_ascii=False)[:200])
     assert b.get("code") == "rewrite_unavailable", "code=%r" % b.get("code")
     rows = audit_row(b.get("regNo") or "")
-    assert [r[0] for r in rows] == ["register", "result"], "留痕不成对: %r" % rows
-    assert rows[1][1] == "deny" and rows[1][2] == "502", "result 行=%r" % rows[1]
+    assert [r[0] for r in rows] == ["result"], "审计跟踪应为单条 result 行: %r" % rows
+    assert rows[0][1] == "deny" and rows[0][2] == "502", "result 行=%r" % rows[0]
 
 
 def t2_7():
@@ -199,7 +204,7 @@ def main():
     print("T2 实例查询服务用例（base=%s）" % BASE)
     case("T2.1 健康检查：服务名 / 虚拟库 / 可查角色", t2_1)
     case("T2.2 授权角色有结果且带登记号（role-A）", t2_2)
-    case("T2.3 无权角色 403 no_permission，登记行 +1", t2_3)
+    case("T2.3 无权角色 403 no_permission，审计跟踪行 +1", t2_3)
     case("T2.4 写语句 400 query_not_select", t2_4)
     case("T2.5 未写上限自动补（rowCount=200）", t2_5)
     case("T2.6 不可下推构造 502 rewrite_unavailable", t2_6)

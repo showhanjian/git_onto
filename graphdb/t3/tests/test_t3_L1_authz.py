@@ -30,7 +30,7 @@ PREFIX hitl: <http://example.org/pmg/hitl#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 """
 
-# 动力层 13 个动作（A-14..A-17 属查询/报表/邮件，不在本轮范围）
+# 动力层 13 个动作（A-14 属查询，不在本轮范围）
 KINETIC = ["A-%02d" % i for i in range(1, 14)]
 ROLES = ["role-A", "role-B", "role-C"]
 ROLE_LABEL = {"role-A": "项目负责人", "role-B": "管理者", "role-C": "出纳"}
@@ -120,9 +120,9 @@ def main():
     acts = load()
     print("动作载入:", len(acts), "个\n")
 
-    # ---- A1 覆盖性：17 个动作全在 ----
+    # ---- A1 覆盖性：14 个动作全在 ----
     print("[A] 判据完整性")
-    check("A1 动作数=17", len(acts) == 17, "实际 %d" % len(acts))
+    check("A1 动作数=14", len(acts) == 14, "实际 %d" % len(acts))
     expect_kinetic = set(KINETIC)
     check("A2 A-01..A-13 齐备", expect_kinetic.issubset(acts.keys()),
           "缺 %s" % (expect_kinetic - set(acts.keys())))
@@ -142,7 +142,7 @@ def main():
     n_false = sum(1 for v in acts.values() if "false" in v["req"])
     self_review = [k for k, v in acts.items() if v["perm"] and v["actor"] and v["perm"] == v["actor"]]
     diff_review = [k for k, v in acts.items() if v["perm"] and v["actor"] and v["perm"] != v["actor"]]
-    # 动力层内的自审（A-15/16/17 属报表/邮件，不在本轮）
+    # 动力层内的自审
     self_review_k = [k for k in KINETIC if acts[k]["perm"] and acts[k]["actor"]
                      and acts[k]["perm"] == acts[k]["actor"]]
     print("  prohibition=%d  duty=%d  required: true=%d cond=%d false=%d"
@@ -152,13 +152,13 @@ def main():
     check("B1 prohibition 共 6 条", n_proh == 6, "实际 %d" % n_proh)
     check("B2 duty 共 1 条且为 A-03/role-B", acts["A-03"]["duty"] == ["role-B:issueAuthCode"],
           str(acts["A-03"]["duty"]))
-    check("B3 required=true 共 13 条", n_true == 13, "实际 %d" % n_true)
+    check("B3 required=true 共 10 条", n_true == 10, "实际 %d" % n_true)
     check("B4 required=conditional 共 3 条", n_cond == 3, "实际 %d" % n_cond)
     check("B5 conditional 为 A-02/05/11",
           sorted(k for k, v in acts.items() if "conditional" in v["req"]) == ["A-02", "A-05", "A-11"])
     check("B6 动力层内自审 7 处", len(self_review_k) == 7,
           "实际 %d %s" % (len(self_review_k), self_review_k))
-    check("B7 全部动作自审 10 处（含 A-15/16/17 报表邮件）", len(self_review) == 10,
+    check("B7 全部动作自审 7 处", len(self_review) == 7,
           "实际 %d %s" % (len(self_review), self_review))
 
     # ---- C 核心：prohibition 在当前数据下是否改变结论 ----

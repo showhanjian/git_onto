@@ -1,0 +1,17 @@
+# Q13 业务规则形状中对「首付」的约束（按类生效，不挂动作）
+# 用途：补齐"作首付收款时数据本身要合法"这一层
+# 说明：业务规则形状按 sh:targetClass pm:Project 命中，与动作无 :guardedBy 关系；
+#       这里按失败提示文案筛出与首付直接相关的两条
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+
+SELECT ?rule ?message
+WHERE {
+  ?shape rdfs:label ?rule ;
+         sh:targetClass pm:Project ;
+         sh:sparql ?sp .
+  ?sp sh:message ?message .
+  FILTER (?message = "首付金额不得为负"@zh || ?message = "首付已收款但缺收款日期"@zh)
+}
+ORDER BY ?rule

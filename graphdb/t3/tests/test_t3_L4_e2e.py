@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""T3 测试 L4：端到端（门面 → 三闸门 → 卡片 → 转发 → 日志）
+"""T3 测试 L4：端到端（受控行动 → 三闸门 → 卡片 → 转发 → 日志）
 
-前提：pmg-mysql、GraphDB 7200、四外部服务 7311-7314、门面 7320 均在运行。
+前提：pmg-mysql、GraphDB 7200、四外部服务 7311-7314、受控行动 7303 均在运行。
       python graphdb/t3/ext_services.py --serve
       python graphdb/t3/api.py
 
@@ -16,7 +16,7 @@ import threading
 import urllib.error
 import urllib.request
 
-BASE = "http://127.0.0.1:7320"
+BASE = "http://127.0.0.1:7303"
 DB = ["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123",
       "-D", "pmg", "-N", "-B"]
 PASS, FAIL = [], []
@@ -72,7 +72,7 @@ def main():
     print("[健康检查]")
     with urllib.request.urlopen(BASE + "/health", timeout=10) as r:
         h = json.loads(r.read())
-    print("  门面:", h["actions"], "动作, 日志", h["logRows"], "行")
+    print("  受控行动:", h["actions"], "动作, 日志", h["logRows"], "行")
     if h["actions"] != 13:
         print("  动作数不足，中止")
         return 1

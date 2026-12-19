@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""T3 门面：Action_Control
+"""T3 受控行动：Action_Control
 
     POST /pmg/kinetic/v1/actions/{actionId}         首发：判权 → 校参 → （缺则出卡 / 需确认则出卡）→ 前置 → 转发
     POST /pmg/kinetic/v1/actions/{actionId}/card    回填：校验卡 → 合并 → 重跑校参与前置 → 转发
@@ -11,7 +11,7 @@
     GET  /health, GET /log/{cardId}                 观测
 
 一次请求的完整链路：
-    令牌 → G2 授权 → G1 参数 → 卡片（缺字段/需确认）→ G3 前置 → binding 转发 → 日志
+    令牌 → G1 权限检查 → G2 参数校验 → 卡片（缺字段/需确认）→ G3 前置条件 → binding 转发 → 日志
 
 本模块只编排，判定规则全部委托 gate.py，判据全部来自本体（spec.py）。
 所有交互痕迹只写 t_action_log（append-only），卡片状态全部由事件推导：
@@ -46,7 +46,7 @@ DB_ARGS = ["docker", "exec", "-i", "pmg-mysql", "mariadb", "-uroot", "-ppmg123",
            "-D", "pmg", "-N", "-B"]
 SQL_LOCK = threading.Lock()
 CARD_TTL_SEC = 15 * 60
-PORT = int(os.environ.get("T3_PORT", "7320"))
+PORT = int(os.environ.get("T3_PORT", "7303"))
 
 SPEC = None
 BINDING = None

@@ -7,7 +7,7 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 # 用途：规划阶段一次取回全部可执行动作及其调用要点，一行一动作。
 # 执行方式：Agent 读本模板原文，作为 pmg_context 的单条 sparql 入参执行。
 # 列名已语义化，Agent 直接可读：
-#   actionId      动作编号（A-01..A-17，已去 IRI 前缀）
+#   actionId      动作编号（A-01..A-14，已去 IRI 前缀）
 #   title         动作中文名（rdfs:label）
 #   rolesAllowed  允许角色（ODRL permission.assignee，逗号分隔）
 #   rolesDenied   禁止角色（ODRL prohibition.assignee，逗号分隔；命中即 DENY）

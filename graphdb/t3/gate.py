@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """T3 三道闸门（纯函数 + 一次只读取证）
 
-  G2 authorize()     授权：permission ∧ ¬prohibition，禁止优先；A-03 另需授权码凭据
-  G1 validate()      参数：本体参数族 → 必填 / 类型 / 枚举
-  G3 precondition()  前置：4 类形状模式 → SPARQL 取证 → 判定
+  G1 authorize()     权限检查：permission ∧ ¬prohibition，禁止优先；A-03 另需授权码凭据
+  G2 validate()      参数校验：本体参数族 → 必填 / 类型 / 枚举
+  G3 precondition()  前置条件：4 类形状模式 → SPARQL 取证 → 判定
 
 本模块不写库、不调外部服务。precondition 通过 ask_fn 注入查询函数，
 便于单测替换（默认打 pmg-vkg）。
@@ -38,7 +38,7 @@ def deny(code, reason, **kw):
     return d
 
 
-# ---------------- G2 授权 ----------------
+# ---------------- G1 权限检查 ----------------
 
 def authorize(spec, action_id, roles, auth_code_ok=None):
     """纯角色判定。
@@ -78,7 +78,7 @@ def authorize(spec, action_id, roles, auth_code_ok=None):
     return ok(matched=allowed_by, duty=duties)
 
 
-# ---------------- G1 参数 ----------------
+# ---------------- G2 参数校验 ----------------
 
 def _coerce(spec_type, v):
     """类型容忍：JSON 里数字可能被序列化成字符串。"""
@@ -155,7 +155,7 @@ def validate(spec, action_id, params, extra_required=None):
     return ok(params=accepted, ignored=ignored)
 
 
-# ---------------- G3 前置 ----------------
+# ---------------- G3 前置条件 ----------------
 
 _NOT_EXISTS = re.compile(
     r"FILTER\s+NOT\s+EXISTS\s*\{((?:[^{}]|\{[^{}]*\})*)\}", re.I)

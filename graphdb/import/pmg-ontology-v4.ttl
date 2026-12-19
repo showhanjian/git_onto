@@ -11,7 +11,7 @@
 
 <http://example.org/pmg> a owl:Ontology ;
   dcterms:title "项目交付收款管理本体"@zh ;
-  dcterms:description "事实 / 事理 / 行动三层：事实 3 类 / 4 对象属性 / 36 数据属性；事理 8 迁移 / 34 取值个体 / 23 形状（6 业务 + 17 前置）；行动 17 动作 / 17 策略 / 8 参数族。"@zh ;
+  dcterms:description "事实 / 事理 / 行动三层：事实 3 类 / 4 对象属性 / 36 数据属性；事理 8 迁移 / 34 取值个体 / 22 形状（6 业务 + 16 前置）；行动 14 动作 / 14 策略 / 6 参数族。"@zh ;
   owl:versionInfo "4.0.0" .
 
 # ============ 元类 ============
@@ -187,35 +187,18 @@ pm:params-void a pm:ParameterSet ; rdfs:label "作废族参数"@zh ;
 pm:params-query a pm:ParameterSet ; rdfs:label "查询族参数"@zh ;
   sh:property [ sh:path pm:param-sparql ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "只读 SPARQL"@zh ] .
 
-pm:params-report a pm:ParameterSet ; rdfs:label "报表族参数"@zh ;
-  sh:property [ sh:path pm:param-projectId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "报告所属项目"@zh ] ,
-    [ sh:path pm:param-reportType ; sh:in ( "quarterly" "annual" ) ; sh:minCount 1 ; sh:order 2 ; sh:description "报告类型"@zh ] ,
-    [ sh:path pm:param-period ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 3 ; sh:description "周期，如 2026Q3"@zh ] ,
-    [ sh:path pm:param-format ; sh:in ( "pdf" "xlsx" ) ; sh:minCount 0 ; sh:order 4 ; sh:description "输出格式"@zh ] .
-
-pm:params-email a pm:ParameterSet ; rdfs:label "邮件族参数"@zh ;
-  sh:property [ sh:path pm:param-reportId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "报告凭证 IRI"@zh ] ,
-    [ sh:path pm:param-to ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "收件人数组；TODO 多值"@zh ] ,
-    [ sh:path pm:param-subject ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 3 ; sh:description "主题"@zh ] .
-
 pm:param-amount a rdf:Property .
 pm:param-approver a rdf:Property .
 pm:param-authCode a rdf:Property .
 pm:param-bankRef a rdf:Property .
 pm:param-changes a rdf:Property .
 pm:param-date a rdf:Property .
-pm:param-format a rdf:Property .
-pm:param-period a rdf:Property .
 pm:param-projectCode a rdf:Property .
 pm:param-projectId a rdf:Property .
 pm:param-projectName a rdf:Property .
-pm:param-reportId a rdf:Property .
-pm:param-reportType a rdf:Property .
 pm:param-requestId a rdf:Property .
 pm:param-sparql a rdf:Property .
 pm:param-stage a rdf:Property .
-pm:param-subject a rdf:Property .
-pm:param-to a rdf:Property .
 pm:param-trackingInfo a rdf:Property .
 pm:param-voucherId a rdf:Property .
 
@@ -225,7 +208,7 @@ pm:deprecated a owl:DatatypeProperty ;
   rdfs:label "字段已废弃"@zh ;
   skos:definition "标记为 true 的字段不进入有效参数集与 HITL 卡片；发现查询据此过滤"@zh .
 
-# ============ 形状：5 业务规则 + 17 动作前置 =============
+# ============ 形状：6 业务规则 + 16 动作前置 =============
 pm:shape-amount a sh:NodeShape ;
   rdfs:label "金额规则"@zh ;
   sh:targetClass pm:Project ;
@@ -439,14 +422,6 @@ pm:shape-voucher-final-invoice a sh:NodeShape ;
     sh:select """SELECT $this WHERE {
       FILTER NOT EXISTS { $this pm:projectHasDocument ?d .
                           ?d pm:voucherType pm:vtype-final-invoice } }""" ] .
-
-pm:shape-voucher-report a sh:NodeShape ;
-  rdfs:label "报告凭证已挂"@zh ;
-  sh:targetClass pm:Project ;
-  sh:sparql [ sh:message "报告凭证缺失或未挂到该项目"@zh ;
-    sh:select """SELECT $this WHERE {
-      FILTER NOT EXISTS { $this pm:projectHasDocument ?d .
-                          ?d pm:voucherType pm:vtype-report } }""" ] .
 
 # ============ 动作契约 ============
 pm:A-01 a pm:Action ; rdfs:label "签约登记"@zh ;
@@ -662,49 +637,6 @@ pm:A-14 a pm:Action ; rdfs:label "SPARQL 查询"@zh ;
   hitl:on_timeout "reject" ;
   hitl:on_reject "abort" .
 
-pm:A-15 a pm:Action ; rdfs:label "季度报告（写 evt-report 事件）"@zh ;
-  pm:appliesTo pm:Project ;
-  pm:hasPolicy pm:policy-A15 ;
-  pm:hasParameter pm:params-report ;
-  pm:idempotencyKey "{projectId}:{reportType}:{period}" ;
-  hitl:required "true" ;
-  hitl:point "after_commit" ;
-  hitl:actor pm:role-B ;
-  hitl:input "报告口径" ;
-  hitl:decision "approve|edit" ;
-  hitl:timeout "PT24H" ;
-  hitl:on_timeout "reject" ;
-  hitl:on_reject "abort" .
-
-pm:A-16 a pm:Action ; rdfs:label "年度报告（写 evt-report 事件）"@zh ;
-  pm:appliesTo pm:Project ;
-  pm:hasPolicy pm:policy-A16 ;
-  pm:hasParameter pm:params-report ;
-  pm:idempotencyKey "{projectId}:{reportType}:{period}" ;
-  hitl:required "true" ;
-  hitl:point "after_commit" ;
-  hitl:actor pm:role-B ;
-  hitl:input "报告口径" ;
-  hitl:decision "approve|edit" ;
-  hitl:timeout "PT24H" ;
-  hitl:on_timeout "reject" ;
-  hitl:on_reject "abort" .
-
-pm:A-17 a pm:Action ; rdfs:label "邮件发送"@zh ;
-  pm:appliesTo pm:Project ;
-  pm:hasPolicy pm:policy-A17 ;
-  pm:guardedBy pm:shape-voucher-report ;
-  pm:hasParameter pm:params-email ;
-  pm:idempotencyKey "{messageId}" ;
-  hitl:required "true" ;
-  hitl:point "before_execute" ;
-  hitl:actor pm:role-B ;
-  hitl:input "收件人与报告" ;
-  hitl:decision "approve|reject" ;
-  hitl:timeout "PT24H" ;
-  hitl:on_timeout "reject" ;
-  hitl:on_reject "abort" .
-
 # ============ ODRL 策略 =============
 pm:policy-A01 a odrl:Set ;
   odrl:permission [ odrl:assignee pm:role-A ; odrl:action pm:A-01 ; odrl:target pm:Project ] .
@@ -757,15 +689,6 @@ pm:policy-A14 a odrl:Set ;
   odrl:permission [ odrl:assignee pm:role-B ; odrl:action pm:A-14 ; odrl:target pm:Project ] ;
   odrl:permission [ odrl:assignee pm:role-C ; odrl:action pm:A-14 ; odrl:target pm:Project ] .
 
-pm:policy-A15 a odrl:Set ;
-  odrl:permission [ odrl:assignee pm:role-B ; odrl:action pm:A-15 ; odrl:target pm:Project ] .
-
-pm:policy-A16 a odrl:Set ;
-  odrl:permission [ odrl:assignee pm:role-B ; odrl:action pm:A-16 ; odrl:target pm:Project ] .
-
-pm:policy-A17 a odrl:Set ;
-  odrl:permission [ odrl:assignee pm:role-B ; odrl:action pm:A-17 ; odrl:target pm:Project ] .
-
 # ============ HITL 参数声明 =============
 hitl:required a rdf:Property ; rdfs:label "required"@zh .
 hitl:point a rdf:Property ; rdfs:label "point"@zh .
@@ -776,5 +699,5 @@ hitl:timeout a rdf:Property ; rdfs:label "timeout"@zh .
 hitl:on_timeout a rdf:Property ; rdfs:label "on_timeout"@zh .
 hitl:on_reject a rdf:Property ; rdfs:label "on_reject"@zh .
 
-# 授权码签发（A-03 的 ODRL 义务动作，不是业务动作，不计入 17 个动作）
+# 授权码签发（A-03 的 ODRL 义务动作，不是业务动作，不计入 14 个动作）
 pm:issueAuthCode a odrl:Action ; rdfs:label "签发一次性授权码"@zh .

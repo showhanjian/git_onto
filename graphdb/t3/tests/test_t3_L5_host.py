@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """T3 测试 L5：宿主协同（目录 / 开放卡 / 单卡视图 / 取消 / MCP 工具层）
 
-前置：pmg-mysql、GraphDB 7200、门面 7320 在跑（外部四服务非必需，本层不触达外部）
+前置：pmg-mysql、GraphDB 7200、受控行动 7303 在跑（外部四服务非必需，本层不触达外部）
     python graphdb/t3/api.py
 
 用法：
@@ -20,7 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-BASE = os.environ.get("T3_BASE", "http://127.0.0.1:7320")
+BASE = os.environ.get("T3_BASE", "http://127.0.0.1:7303")
 HERE = os.path.dirname(os.path.abspath(__file__))  # graphdb/t3/tests
 T3_DIR = os.path.dirname(HERE)                     # graphdb/t3
 ROOT = os.path.dirname(T3_DIR)                     # graphdb/
@@ -130,7 +130,7 @@ def main():
     try:
         st, h = call("/health")
     except Exception as e:
-        print("  门面未启动：%s\n  请先 python graphdb/t3/api.py" % e)
+        print("  受控行动未启动：%s\n  请先 python graphdb/t3/api.py" % e)
         return 1
     if st != 200:
         print("  /health 异常", st, h)
@@ -232,8 +232,8 @@ def main():
         m.notify("notifications/initialized")
         r = m.request("tools/list")
         tools = {t["name"] for t in ((r.get("result") or {}).get("tools") or [])}
-        check("H5.2 七个工具齐备", tools == {"pmg_context", "pmg_instances",
-                                             "pmg_act", "pmg_cards_open", "pmg_card_view",
+        check("H5.2 六个工具齐备（读合并+写分离）", tools == {"pmg_context", "pmg_instances",
+                                             "pmg_act", "pmg_cards",
                                              "pmg_card_submit", "pmg_card_cancel"}, tools)
 
         r = m.request("resources/list")
@@ -268,10 +268,13 @@ def main():
                 "tokenJti": "jti-hostmcp-test", "reason": "MCP 测试"}})
             txt = (((r.get("result") or {}).get("content") or [{}])[0]).get("text", "")
             check("H5.5 pmg_card_cancel 生效", "cancelled" in txt, txt[:160])
-            r = m.request("tools/call", {"name": "pmg_card_view",
-                                         "arguments": {"cardId": mcp_cid}})
+            r = m.request("tools/call", {"name": "pmg_cards",
+                                         "arguments": {"op": "view", "cardId": mcp_cid}})
             txt = (((r.get("result") or {}).get("content") or [{}])[0]).get("text", "")
-            check("H5.6 pmg_card_view 看到 cancelled", '"state": "cancelled"' in txt, txt[:160])
+            check("H5.6 pmg_cards[view] 看到 cancelled", '"state": "cancelled"' in txt, txt[:160])
+            r = m.request("tools/call", {"name": "pmg_cards", "arguments": {"op": "bad"}})
+            check("H5.6b pmg_cards 非法 op → -32602",
+                  ((r.get("error") or {}).get("code")) == -32602, r)
 
         r = m.request("tools/call", {"name": "no_such_tool", "arguments": {}})
         check("H5.7 未知工具 → 协议错误 -32601",
@@ -282,7 +285,7 @@ def main():
             "params": {"requestId": "q", "projectId": "6", "stage": "sign",
                        "changes": "amount=1"}}})
         res = r.get("result") or {}
-        check("H5.8 越权调用经 MCP 返回 isError（判定仍在门面）",
+        check("H5.8 越权调用经 MCP 返回 isError（判定仍在受控行动）",
               res.get("isError") is True and "prohibition" in json.dumps(res, ensure_ascii=False),
               json.dumps(res, ensure_ascii=False)[:200])
     finally:

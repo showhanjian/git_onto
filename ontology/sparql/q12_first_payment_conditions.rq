@@ -1,0 +1,122 @@
+# Q12 做「首付收款」（A-07 首付完成）需要满足什么条件
+# 用途：把 A-07 的条件一次性拉成清单——前置形状 / 可发起角色 / HITL 确认 / 必填入参 / 完成后状态 / 幂等键
+# 读法：?kind 为条件类别，?item 为对象，?detail 为约束或说明
+# 兼容：不使用任何函数（Protégé 内置 Sesame 引擎可跑）
+PREFIX pm:   <http://example.org/pmg#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX hitl: <http://example.org/pmg/hitl#>
+
+SELECT ?kind ?item ?detail
+WHERE {
+  # 1 前置形状（动作级：由 :guardedBy 挂载，不满足则提交失败）
+  {
+    pm:A-07 pm:guardedBy ?shape .
+    ?shape rdfs:label ?shapeLabel ;
+           sh:property ?ps .
+    ?ps sh:message ?message .
+    BIND("1 前置形状" AS ?kind)
+    BIND(?shapeLabel AS ?item)
+    BIND(?message AS ?detail)
+  }
+  UNION
+  {
+    pm:A-07 pm:guardedBy ?shape .
+    ?shape rdfs:label ?shapeLabel ;
+           sh:sparql ?sp .
+    ?sp sh:message ?message .
+    BIND("1 前置形状" AS ?kind)
+    BIND(?shapeLabel AS ?item)
+    BIND(?message AS ?detail)
+  }
+  UNION
+
+  # 2 可发起角色（ODRL：permission / prohibition）
+  {
+    pm:A-07 pm:hasPolicy ?policy .
+    ?policy odrl:permission ?rule .
+    ?rule odrl:assignee ?role .
+    ?role rdfs:label ?roleLabel .
+    BIND("2 可发起角色" AS ?kind)
+    BIND(?roleLabel AS ?item)
+    BIND("permission 允许" AS ?detail)
+  }
+  UNION
+  {
+    pm:A-07 pm:hasPolicy ?policy .
+    ?policy odrl:prohibition ?rule .
+    ?rule odrl:assignee ?role .
+    ?role rdfs:label ?roleLabel .
+    BIND("2 可发起角色" AS ?kind)
+    BIND(?roleLabel AS ?item)
+    BIND("prohibition 禁止" AS ?detail)
+  }
+  UNION
+
+  # 3 HITL 确认（只确认，不审批）
+  {
+    pm:A-07 hitl:actor ?role .
+    ?role rdfs:label ?roleLabel .
+    BIND("3 HITL 确认" AS ?kind)
+    BIND("确认人 (hitl:actor)" AS ?item)
+    BIND(?roleLabel AS ?detail)
+  }
+  UNION
+  {
+    pm:A-07 hitl:point ?v .
+    BIND("3 HITL 确认" AS ?kind)
+    BIND("确认时点 (hitl:point)" AS ?item)
+    BIND(?v AS ?detail)
+  }
+  UNION
+  {
+    pm:A-07 hitl:decision ?v .
+    BIND("3 HITL 确认" AS ?kind)
+    BIND("可选决定 (hitl:decision)" AS ?item)
+    BIND(?v AS ?detail)
+  }
+  UNION
+  {
+    pm:A-07 hitl:required ?v .
+    BIND("3 HITL 确认" AS ?kind)
+    BIND("是否必须 (hitl:required)" AS ?item)
+    BIND(?v AS ?detail)
+  }
+  UNION
+
+  # 4 必填入参（sh:minCount 1）
+  {
+    pm:A-07 pm:hasParameter ?paramSet .
+    ?paramSet sh:property ?prop .
+    ?prop sh:path ?param ;
+          sh:minCount 1 .
+    OPTIONAL { ?prop sh:description ?description }
+    BIND("4 必填入参" AS ?kind)
+    BIND(?param AS ?item)
+    BIND(?description AS ?detail)
+  }
+  UNION
+
+  # 5 完成后状态（触发迁移 T6）
+  {
+    pm:A-07 pm:triggersTransition ?transition .
+    ?transition pm:appliesToProperty ?prop ;
+                pm:toState ?toState .
+    ?prop rdfs:label ?propLabel .
+    ?toState rdfs:label ?toStateLabel .
+    BIND("5 完成后状态" AS ?kind)
+    BIND(?propLabel AS ?item)
+    BIND(?toStateLabel AS ?detail)
+  }
+  UNION
+
+  # 6 幂等键
+  {
+    pm:A-07 pm:idempotencyKey ?key .
+    BIND("6 幂等键" AS ?kind)
+    BIND("幂等键模板" AS ?item)
+    BIND(?key AS ?detail)
+  }
+}
+ORDER BY ?kind ?item

@@ -53,7 +53,7 @@ def main():
     ROLES = ["role-A", "role-B", "role-C"]
 
     # ---------- T1 39 格 ----------
-    sec("[T1] G2 授权 13×3 = 39 格")
+    sec("[T1] G1 权限检查 13×3 = 39 格")
     truth = S.decision_table()
     bad = []
     for aid in S.kinetic_actions():
@@ -72,7 +72,7 @@ def main():
     check("T1.2 期望 ALLOW=13 格", n_allow == 13, n_allow)
 
     # ---------- T2 特例 ----------
-    sec("[T2] G2 特例")
+    sec("[T2] G1 特例")
     r = gate.authorize(S, "A-02", ["role-B"], auth_code_ok=None)
     check("T2.1 role-B 执行 A-02 → prohibition", r["code"] == "prohibition", r)
 
@@ -97,7 +97,7 @@ def main():
     check("T2.6 未声明动作 → unknown_action", r["code"] == "unknown_action", r)
 
     # ---------- T3 参数 ----------
-    sec("[T3] G1 参数校验")
+    sec("[T3] G2 参数校验")
     extra = gate.DEFAULT_EXTRA_REQUIRED
     r = gate.validate(S, "A-01", {}, extra)
     got_missing = {m["field"] for m in r.get("missing", [])}
