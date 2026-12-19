@@ -17,12 +17,13 @@ public class InstancesQueryApplication {
     public static final String SERVICE = "pmg-t2-instances";
     public static final String VKG_URL = "http://127.0.0.1:8080/sparql";
     public static final String DEF_URL = "http://127.0.0.1:3030/onto-def/sparql";
-    private static final int PORT = 7302;
+    private static final int DEFAULT_PORT = 7302;
 
     public static void main(String[] args) throws Exception {
         String vkgUrl = System.getenv().getOrDefault("IQ_VKG", VKG_URL);
         String defUrl = System.getenv().getOrDefault("IQ_DEF", DEF_URL);
         int timeout = Integer.parseInt(System.getenv().getOrDefault("IQ_TIMEOUT_MS", "15000"));
+        int PORT = Integer.parseInt(System.getenv().getOrDefault("IQ_PORT", String.valueOf(DEFAULT_PORT)));
         SparqlHttpClient vkg = new SparqlHttpClient(vkgUrl, SparqlHttpClient.EndpointKind.ONTOP, timeout);
         SparqlHttpClient def = new SparqlHttpClient(defUrl, SparqlHttpClient.EndpointKind.FUSEKI, timeout);
         DbConfig cfg = DbConfig.load();
@@ -31,7 +32,7 @@ public class InstancesQueryApplication {
 
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
         server.createContext("/health", new HealthHandler(def, vkgUrl, defUrl));
-        server.createContext("/instances", new QueryHandler(vkg, def, identity, audit));
+        server.createContext("/instances", new QueryHandler(vkg, def, identity, audit, new GateConfig(cfg)));
         server.setExecutor(Executors.newFixedThreadPool(8));
         server.start();
         System.out.println("instances-query started: 127.0.0.1:" + PORT + " vkg=" + vkgUrl + " def=" + defUrl);

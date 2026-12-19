@@ -17,12 +17,13 @@ public class ActionControlApplication {
     public static final String SERVICE = "pmg-t3-action";
     public static final String DEF_URL = "http://127.0.0.1:3030/onto-def/sparql";
     public static final String VKG_URL = "http://127.0.0.1:8080/sparql";
-    private static final int PORT = 7303;
+    private static final int DEFAULT_PORT = 7303;
 
     public static void main(String[] args) throws Exception {
         String defUrl = System.getenv().getOrDefault("AC_DEF", DEF_URL);
         String vkgUrl = System.getenv().getOrDefault("AC_VKG", VKG_URL);
         int timeout = Integer.parseInt(System.getenv().getOrDefault("AC_TIMEOUT_MS", "15000"));
+        int PORT = Integer.parseInt(System.getenv().getOrDefault("AC_PORT", String.valueOf(DEFAULT_PORT)));
         SparqlHttpClient def = new SparqlHttpClient(defUrl, SparqlHttpClient.EndpointKind.FUSEKI, timeout);
         SparqlHttpClient vkg = new SparqlHttpClient(vkgUrl, SparqlHttpClient.EndpointKind.ONTOP, timeout);
 

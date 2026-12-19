@@ -16,11 +16,12 @@ import java.util.concurrent.Executors;
 public class ContextDiscoverApplication {
     public static final String SERVICE = "pmg-t1-context";
     public static final String DEF_URL = "http://127.0.0.1:3030/onto-def/sparql";
-    private static final int PORT = 7301;
+    private static final int DEFAULT_PORT = 7301;
 
     public static void main(String[] args) throws Exception {
         String defUrl = System.getenv().getOrDefault("CD_DEF", DEF_URL);
         int timeout = Integer.parseInt(System.getenv().getOrDefault("CD_TIMEOUT_MS", "10000"));
+        int PORT = Integer.parseInt(System.getenv().getOrDefault("CD_PORT", String.valueOf(DEFAULT_PORT)));
         SparqlHttpClient client = new SparqlHttpClient(defUrl, SparqlHttpClient.EndpointKind.FUSEKI, timeout);
         LabelIndex labelIndex = new LabelIndex(client);
 

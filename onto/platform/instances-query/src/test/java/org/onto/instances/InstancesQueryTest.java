@@ -41,7 +41,7 @@ class InstancesQueryTest {
         server.createContext("/health", new HealthHandler(def, "http://127.0.0.1:8080/sparql",
                 "http://127.0.0.1:3030/onto-def/sparql"));
         server.createContext("/instances", new QueryHandler(vkg, def,
-                new IdentityResolver(cfg), new AuditWriter(cfg)));
+                new IdentityResolver(cfg), new AuditWriter(cfg), new GateConfig(cfg)));
         server.start();
     }
 
@@ -88,7 +88,8 @@ class InstancesQueryTest {
         JsonNode r = post("/instances", body);
         assertEquals(26, r.path("regNo").asText().length());
         assertEquals(1, r.path("rowCount").asInt());
-        assertEquals("51", r.path("rows").get(0).path("c").path("value").asText());
+        // 响应 rows 为扁平化行 {var:value}（与 svc-t2-instances 金标准一致）
+        assertEquals("51", r.path("rows").get(0).path("c").asText());
     }
 
     @Test

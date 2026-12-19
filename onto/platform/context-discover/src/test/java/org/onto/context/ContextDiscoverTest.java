@@ -100,7 +100,8 @@ class ContextDiscoverTest {
         }
         assertEquals(400, c.getResponseCode());
         JsonNode err = M.readTree(read(c.getErrorStream()));
-        assertEquals("query_invalid", err.path("code").asText());
+        // 语句安全闸门细分码（T4-1a 对齐）：非 SELECT 归 query_not_select
+        assertEquals("query_not_select", err.path("code").asText());
     }
 
     @Test

@@ -13,6 +13,9 @@ package org.onto.common;
  */
 public enum ErrorCode {
     QUERY_INVALID(400, "query_invalid"),
+    QUERY_EMPTY(400, "query_empty"),
+    QUERY_NOT_SINGLE(400, "query_not_single"),
+    QUERY_NOT_SELECT(400, "query_not_select"),
     UNAUTHORIZED(401, "unauthorized"),
     NO_PERMISSION(403, "no_permission"),
     NOT_FOUND(404, "not_found"),

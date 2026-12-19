@@ -6,6 +6,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import org.onto.common.ApiException;
 import org.onto.common.ErrorCode;
+import org.onto.common.SparqlGuard;
 import org.onto.common.SparqlHttpClient;
 
 import java.io.IOException;
@@ -36,6 +37,8 @@ class ContextHandler implements HttpHandler {
             if (sparql == null || sparql.trim().isEmpty()) {
                 throw ApiException.queryInvalid("缺少 sparql 参数");
             }
+            // 单条只读 SELECT 守卫（query_empty / query_not_single / query_not_select）
+            SparqlGuard.requireSelect(sparql);
             JsonNode result = client.query(sparql);
             List<Map<String, Object>> bindings = SparqlHttpClient.bindings(result);
             Map<String, Object> resp = new LinkedHashMap<>();

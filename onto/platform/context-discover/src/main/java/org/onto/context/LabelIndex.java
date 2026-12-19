@@ -27,7 +27,11 @@ public class LabelIndex {
 
     public LabelIndex(SparqlHttpClient client) {
         this.client = client;
-        reload();
+        // 启动容错：定义库不可达时不阻断服务启动（/health 报 reachable=false；查询期重试）
+        try {
+            reload();
+        } catch (Exception ignored) {
+        }
     }
 
     /** 从 Fuseki 拉语料（启动/定时调用）。 */
@@ -63,8 +67,14 @@ public class LabelIndex {
         }
     }
 
-    /** 返回 top-N 命中。 */
+    /** 返回 top-N 命中。空索引时尝试懒加载一次（容错）。 */
     public List<Hit> search(String intent, int topN) {
+        if (corpus.isEmpty()) {
+            try {
+                reload();
+            } catch (Exception ignored) {
+            }
+        }
         List<Hit> out = new ArrayList<>();
         for (Map.Entry<String, Set<String>> e : corpus.entrySet()) {
             double best = 0.0;

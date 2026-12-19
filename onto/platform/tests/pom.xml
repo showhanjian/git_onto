@@ -11,4 +11,12 @@
   <artifactId>tests</artifactId>
   <name>tests</name>
   <description>测试套件 172 项 JUnit 5</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.onto</groupId>
+      <artifactId>common</artifactId>
+      <version>1.0.0</version>
+    </dependency>
+  </dependencies>
 </project>
