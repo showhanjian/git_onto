@@ -18,5 +18,11 @@
       <artifactId>common</artifactId>
       <version>1.0.0</version>
     </dependency>
+    <dependency>
+      <groupId>org.onto</groupId>
+      <artifactId>action-control</artifactId>
+      <version>1.0.0</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 </project>
