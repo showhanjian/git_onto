@@ -1,0 +1,565 @@
+{
+  "group": "shape-selects",
+  "description": "10 个 SPARQL 形状的 17 段 sh:select，按原型 gate.py 口径（NOT EXISTS 改写、?this 汇总）在旧栈 pmg-vkg 上的违反项目集合",
+  "definitionEndpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-vkg",
+  "capturedAt": "2026-12-20T00:02:24",
+  "projectCount": 51,
+  "ruleCount": 17,
+  "rules": [
+    {
+      "shape": "shape-accept-date",
+      "label": "上会日期规则",
+      "message": "实际上会日期早于验收日期",
+      "select": "SELECT $this WHERE { $this pm:acceptanceDate ?ad ; pm:actualMeeting ?m .\n      FILTER (?m < ?ad) }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE { ?this pm:acceptanceDate ?ad ; pm:actualMeeting ?m .\n      FILTER (?m < ?ad) }",
+      "vars": [
+        "this",
+        "ad",
+        "m"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "ad",
+            "m"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "ad": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#date",
+                "type": "literal",
+                "value": "2026-05-21"
+              },
+              "m": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#date",
+                "type": "literal",
+                "value": "2026-05-14"
+              },
+              "this": {
+                "type": "uri",
+                "value": "http://example.org/pmg#project/40"
+              }
+            },
+            {
+              "ad": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#date",
+                "type": "literal",
+                "value": "2026-06-30"
+              },
+              "m": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#date",
+                "type": "literal",
+                "value": "2026-06-25"
+              },
+              "this": {
+                "type": "uri",
+                "value": "http://example.org/pmg#project/18"
+              }
+            },
+            {
+              "ad": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#date",
+                "type": "literal",
+                "value": "2026-09-11"
+              },
+              "m": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#date",
+                "type": "literal",
+                "value": "2026-09-10"
+              },
+              "this": {
+                "type": "uri",
+                "value": "http://example.org/pmg#project/11"
+              }
+            },
+            {
+              "ad": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#date",
+                "type": "literal",
+                "value": "2027-05-31"
+              },
+              "m": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#date",
+                "type": "literal",
+                "value": "2027-03-31"
+              },
+              "this": {
+                "type": "uri",
+                "value": "http://example.org/pmg#project/25"
+              }
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "rowCount": 4
+    },
+    {
+      "shape": "shape-amount",
+      "label": "金额规则",
+      "message": "一般项目验收金额须大于 0",
+      "select": "SELECT $this WHERE { $this pm:projectType pm:ptype-general .\n      $this pm:acceptanceAmount ?ac . FILTER (?ac <= 0) }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE { ?this pm:projectType pm:ptype-general .\n      ?this pm:acceptanceAmount ?ac . FILTER (?ac <= 0) }",
+      "vars": [
+        "this",
+        "ac"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "ac"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "ac": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+                "type": "literal",
+                "value": "0.00"
+              },
+              "this": {
+                "type": "uri",
+                "value": "http://example.org/pmg#project/13"
+              }
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "rowCount": 1
+    },
+    {
+      "shape": "shape-amount",
+      "label": "金额规则",
+      "message": "尾款金额不得为负",
+      "select": "SELECT $this WHERE { $this pm:finalPaymentAmount ?v . FILTER (?v < 0) }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE { ?this pm:finalPaymentAmount ?v . FILTER (?v < 0) }",
+      "vars": [
+        "this",
+        "v"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "v"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "status": 200,
+      "rowCount": 0
+    },
+    {
+      "shape": "shape-amount",
+      "label": "金额规则",
+      "message": "签约金额须大于 0",
+      "select": "SELECT $this WHERE { $this pm:signingAmount ?a . FILTER (?a <= 0) }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE { ?this pm:signingAmount ?a . FILTER (?a <= 0) }",
+      "vars": [
+        "this",
+        "a"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "a"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "status": 200,
+      "rowCount": 0
+    },
+    {
+      "shape": "shape-amount",
+      "label": "金额规则",
+      "message": "首付金额不得为负",
+      "select": "SELECT $this WHERE { $this pm:firstPaymentAmount ?f . FILTER (?f < 0) }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE { ?this pm:firstPaymentAmount ?f . FILTER (?f < 0) }",
+      "vars": [
+        "this",
+        "f"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "f"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "status": 200,
+      "rowCount": 0
+    },
+    {
+      "shape": "shape-code-unique",
+      "label": "项目编号唯一",
+      "message": "项目编号重复",
+      "select": "SELECT $this WHERE { $this pm:projectCode ?c .\n      ?other pm:projectCode ?c . FILTER (?other != $this) }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE { ?this pm:projectCode ?c .\n      ?other pm:projectCode ?c . FILTER (?other != ?this) }",
+      "vars": [
+        "this",
+        "c",
+        "other"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "c",
+            "other"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "status": 200,
+      "rowCount": 0
+    },
+    {
+      "shape": "shape-date-order",
+      "label": "收款日期规则",
+      "message": "尾款已收款但缺收款日期",
+      "select": "SELECT $this WHERE { $this pm:finalPaymentState pm:state-final-paid .\n      FILTER NOT EXISTS { $this pm:finalPaymentDate ?d } }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE { ?this pm:finalPaymentState pm:state-final-paid .\n      OPTIONAL { ?this pm:finalPaymentDate ?d BIND(1 AS ?__np) } FILTER(!BOUND(?__np)) }",
+      "vars": [
+        "this",
+        "d",
+        "__np"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "d",
+            "__np"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "this": {
+                "type": "uri",
+                "value": "http://example.org/pmg#project/27"
+              }
+            },
+            {
+              "this": {
+                "type": "uri",
+                "value": "http://example.org/pmg#project/30"
+              }
+            },
+            {
+              "this": {
+                "type": "uri",
+                "value": "http://example.org/pmg#project/31"
+              }
+            },
+            {
+              "this": {
+                "type": "uri",
+                "value": "http://example.org/pmg#project/33"
+              }
+            },
+            {
+              "this": {
+                "type": "uri",
+                "value": "http://example.org/pmg#project/34"
+              }
+            },
+            {
+              "this": {
+                "type": "uri",
+                "value": "http://example.org/pmg#project/35"
+              }
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "rowCount": 6
+    },
+    {
+      "shape": "shape-date-order",
+      "label": "收款日期规则",
+      "message": "尾款日期早于验收日期",
+      "select": "SELECT $this WHERE { $this pm:acceptanceDate ?ad ; pm:finalPaymentDate ?fd .\n      FILTER (?fd < ?ad) }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE { ?this pm:acceptanceDate ?ad ; pm:finalPaymentDate ?fd .\n      FILTER (?fd < ?ad) }",
+      "vars": [
+        "this",
+        "ad",
+        "fd"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "ad",
+            "fd"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "status": 200,
+      "rowCount": 0
+    },
+    {
+      "shape": "shape-date-order",
+      "label": "收款日期规则",
+      "message": "首付已收款但缺收款日期",
+      "select": "SELECT $this WHERE { $this pm:firstPaymentState pm:state-first-paid .\n      FILTER NOT EXISTS { $this pm:firstPaymentDate ?d } }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE { ?this pm:firstPaymentState pm:state-first-paid .\n      OPTIONAL { ?this pm:firstPaymentDate ?d BIND(1 AS ?__np) } FILTER(!BOUND(?__np)) }",
+      "vars": [
+        "this",
+        "d",
+        "__np"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "d",
+            "__np"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "status": 200,
+      "rowCount": 0
+    },
+    {
+      "shape": "shape-event",
+      "label": "事件归属规则",
+      "message": "变更类事件缺变更前值或后值",
+      "select": "SELECT $this WHERE { $this pm:actionType pm:act-modify .\n      OPTIONAL { $this pm:beforeValue ?b }\n      OPTIONAL { $this pm:afterValue ?a }\n      FILTER (!BOUND(?b) || !BOUND(?a)) }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE { ?this pm:actionType pm:act-modify .\n      OPTIONAL { ?this pm:beforeValue ?b }\n      OPTIONAL { ?this pm:afterValue ?a }\n      FILTER (!BOUND(?b) || !BOUND(?a)) }",
+      "vars": [
+        "this",
+        "b",
+        "a"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "b",
+            "a"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "status": 200,
+      "rowCount": 0
+    },
+    {
+      "shape": "shape-sign-code-required",
+      "label": "已签约项目须有编号",
+      "message": "已签约但项目编号为空",
+      "select": "SELECT $this WHERE { $this pm:signingState pm:state-sign-signed .\n      OPTIONAL { $this pm:projectCode ?c }\n      FILTER (!BOUND(?c) || ?c = \"\") }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE { ?this pm:signingState pm:state-sign-signed .\n      OPTIONAL { ?this pm:projectCode ?c }\n      FILTER (!BOUND(?c) || ?c = \"\") }",
+      "vars": [
+        "this",
+        "c"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "c"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "status": 200,
+      "rowCount": 0
+    },
+    {
+      "shape": "shape-voucher-acceptance",
+      "label": "验收报告已挂且唯一",
+      "message": "验收报告多于 1 份",
+      "select": "SELECT $this WHERE {\n      $this pm:projectHasDocument ?d1 , ?d2 .\n      ?d1 pm:voucherType pm:vtype-acceptance .\n      ?d2 pm:voucherType pm:vtype-acceptance .\n      FILTER (?d1 != ?d2) }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE {\n      ?this pm:projectHasDocument ?d1 , ?d2 .\n      ?d1 pm:voucherType pm:vtype-acceptance .\n      ?d2 pm:voucherType pm:vtype-acceptance .\n      FILTER (?d1 != ?d2) }",
+      "vars": [
+        "this",
+        "d1",
+        "d2"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "d1",
+            "d2"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "status": 200,
+      "rowCount": 0
+    },
+    {
+      "shape": "shape-voucher-acceptance",
+      "label": "验收报告已挂且唯一",
+      "message": "验收报告缺失",
+      "select": "SELECT $this WHERE {\n      FILTER NOT EXISTS { $this pm:projectHasDocument ?d .\n                          ?d pm:voucherType pm:vtype-acceptance } }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE {\n      OPTIONAL { ?this pm:projectHasDocument ?d .\n                          ?d pm:voucherType pm:vtype-acceptance BIND(1 AS ?__np) } FILTER(!BOUND(?__np)) }",
+      "vars": [
+        "this",
+        "d",
+        "__np"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "d",
+            "__np"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {}
+          ]
+        }
+      },
+      "status": 200,
+      "rowCount": 1
+    },
+    {
+      "shape": "shape-voucher-contract",
+      "label": "合同订单已挂且唯一",
+      "message": "合同订单多于 1 份",
+      "select": "SELECT $this WHERE {\n      $this pm:projectHasDocument ?d1 , ?d2 .\n      ?d1 pm:voucherType pm:vtype-contract .\n      ?d2 pm:voucherType pm:vtype-contract .\n      FILTER (?d1 != ?d2) }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE {\n      ?this pm:projectHasDocument ?d1 , ?d2 .\n      ?d1 pm:voucherType pm:vtype-contract .\n      ?d2 pm:voucherType pm:vtype-contract .\n      FILTER (?d1 != ?d2) }",
+      "vars": [
+        "this",
+        "d1",
+        "d2"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "d1",
+            "d2"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "status": 200,
+      "rowCount": 0
+    },
+    {
+      "shape": "shape-voucher-contract",
+      "label": "合同订单已挂且唯一",
+      "message": "合同订单缺失",
+      "select": "SELECT $this WHERE {\n      FILTER NOT EXISTS { $this pm:projectHasDocument ?d .\n                          ?d pm:voucherType pm:vtype-contract } }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE {\n      OPTIONAL { ?this pm:projectHasDocument ?d .\n                          ?d pm:voucherType pm:vtype-contract BIND(1 AS ?__np) } FILTER(!BOUND(?__np)) }",
+      "vars": [
+        "this",
+        "d",
+        "__np"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "d",
+            "__np"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {}
+          ]
+        }
+      },
+      "status": 200,
+      "rowCount": 1
+    },
+    {
+      "shape": "shape-voucher-final-invoice",
+      "label": "尾款发票已挂",
+      "message": "尾款发票缺失或未挂到该项目",
+      "select": "SELECT $this WHERE {\n      FILTER NOT EXISTS { $this pm:projectHasDocument ?d .\n                          ?d pm:voucherType pm:vtype-final-invoice } }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE {\n      OPTIONAL { ?this pm:projectHasDocument ?d .\n                          ?d pm:voucherType pm:vtype-final-invoice BIND(1 AS ?__np) } FILTER(!BOUND(?__np)) }",
+      "vars": [
+        "this",
+        "d",
+        "__np"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "d",
+            "__np"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {}
+          ]
+        }
+      },
+      "status": 200,
+      "rowCount": 1
+    },
+    {
+      "shape": "shape-voucher-first-invoice",
+      "label": "首付发票已挂",
+      "message": "首付发票缺失或未挂到该项目",
+      "select": "SELECT $this WHERE {\n      FILTER NOT EXISTS { $this pm:projectHasDocument ?d .\n                          ?d pm:voucherType pm:vtype-first-invoice } }",
+      "rewritten": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT * WHERE {\n      OPTIONAL { ?this pm:projectHasDocument ?d .\n                          ?d pm:voucherType pm:vtype-first-invoice BIND(1 AS ?__np) } FILTER(!BOUND(?__np)) }",
+      "vars": [
+        "this",
+        "d",
+        "__np"
+      ],
+      "result": {
+        "head": {
+          "vars": [
+            "this",
+            "d",
+            "__np"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {}
+          ]
+        }
+      },
+      "status": 200,
+      "rowCount": 1
+    }
+  ]
+}
