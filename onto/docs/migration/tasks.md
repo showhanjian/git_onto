@@ -58,7 +58,7 @@
 - 验证方式：`docker exec -i pmg-mysql mariadb -N -B -e "SHOW TABLES" onto` 得 13 表 + 1 视图；`SHOW TRIGGERS`/`SHOW PROCEDURE STATUS` 各 2。
 - 是否可并行：否
 
-### T1-3 历史数据回灌与 C7/C8 自校验　P0【已完成 · 见执行记录】
+### T1-3 历史数据回灌与 C7/C8 自校验　P0【已完成 · d24165b】
 - 前置依赖：T1-2
 - 涉及文件/模块：`onto/db/seed/*.sql`、`onto/docs/migration/迁移记录.md`
 - 具体工作内容：按 `seq` 升序、原 `created_at` 与 LONGTEXT 原文回灌历史；以旧 `t_audit_head.last_seq/last_hash` 作 onto 链头种子（不重算哈希）；动作日志延续；行数核对 + C8 哈希链自校验 + 抽样逐字段比对。
