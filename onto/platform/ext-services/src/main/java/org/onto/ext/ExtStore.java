@@ -2,15 +2,18 @@ package org.onto.ext;
 
 import org.onto.common.DbConfig;
 
+import java.math.BigDecimal;
 import java.sql.*;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 /**
  * t_ext_fact 访问（T3-5b）：REPLACE INTO upsert（幂等键 idem_key），权威回执 authoritative。
  * 主键 (domain, project_id)；四域共享一张表。中文 UTF-8 原样存取。
+ * 口径对齐原型 graphdb/t3/ext_services.py（fetch/_receipt/_upsert）。
  */
 public class ExtStore {
     private final DbConfig cfg;
@@ -25,8 +28,9 @@ public class ExtStore {
         return DriverManager.getConnection(cfg.govJdbcUrl(), "onto_app", cfg.require("ONTO_APP_PASSWORD"));
     }
 
-    /** 读权威事实行。 */
+    /** 读权威事实行；projectId 非内部序号格式返回 null。 */
     public Map<String, Object> fetch(String domain, String projectId) {
+        if (projectId == null || !projectId.matches("^\\d{1,20}$")) return null;
         String sql = "SELECT domain,project_id,project_code,state,onto_state,amount,biz_date,doc_no,"
                 + "bank_ref,conclusion,ver,idem_key,receipt_no FROM onto.t_ext_fact "
                 + "WHERE domain=? AND project_id=?";
@@ -58,10 +62,19 @@ public class ExtStore {
         }
     }
 
-    /** upsert 一行事实（REPLACE INTO，幂等键 idem_key 由调用方控制）。 */
+    /** upsert 一行事实（双精度金额入口，保留给历史调用方）。 */
     public void upsert(String domain, long projectId, String projectCode, String state,
                        String ontoState, Double amount, String bizDate, String docNo,
                        String bankRef, String conclusion, int ver, String idemKey, String receiptNo) {
+        write(domain, projectId, projectCode, state, ontoState,
+                amount == null ? null : BigDecimal.valueOf(amount), bizDate, docNo,
+                bankRef, conclusion, ver, idemKey, receiptNo);
+    }
+
+    /** upsert 一行事实（REPLACE INTO，幂等键 idem_key 由调用方控制）。 */
+    public void write(String domain, long projectId, String projectCode, String state,
+                      String ontoState, BigDecimal amount, String bizDate, String docNo,
+                      String bankRef, String conclusion, int ver, String idemKey, String receiptNo) {
         String sql = "REPLACE INTO onto.t_ext_fact (domain,project_id,project_code,state,onto_state,"
                 + "amount,biz_date,doc_no,bank_ref,conclusion,ver,idem_key,receipt_no) "
                 + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
@@ -71,7 +84,7 @@ public class ExtStore {
             ps.setString(3, projectCode);
             ps.setString(4, state);
             ps.setString(5, ontoState);
-            if (amount == null) ps.setNull(6, Types.DECIMAL); else ps.setDouble(6, amount);
+            if (amount == null) ps.setNull(6, Types.DECIMAL); else ps.setBigDecimal(6, amount);
             ps.setString(7, bizDate);
             ps.setString(8, docNo);
             ps.setString(9, bankRef);
@@ -85,7 +98,7 @@ public class ExtStore {
         }
     }
 
-    /** 权威回执（字段与 svc-ext-* 一致）。 */
+    /** 权威回执（字段与 svc-ext-* 一致；receivedAt 到秒）。 */
     public static Map<String, Object> receipt(String domain, String system, String projectId,
                                               Map<String, Object> row, boolean replayed) {
         Map<String, Object> m = new LinkedHashMap<>();
@@ -109,7 +122,7 @@ public class ExtStore {
         echo.put("idempotencyKey", row.get("idemKey"));
         echo.put("replayed", replayed);
         m.put("echo", echo);
-        m.put("receivedAt", java.time.OffsetDateTime.now(ZoneId.systemDefault())
+        m.put("receivedAt", OffsetDateTime.now(ZoneId.systemDefault()).truncatedTo(ChronoUnit.SECONDS)
                 .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
         return m;
     }

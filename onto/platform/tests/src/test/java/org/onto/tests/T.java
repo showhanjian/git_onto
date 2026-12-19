@@ -71,11 +71,16 @@ final class T {
     }
 
     static Res call(String base, String path, Object body, int timeoutSeconds) {
+        return call(base, path, body, null, timeoutSeconds);
+    }
+
+    static Res call(String base, String path, Object body, Map<String, String> headers, int timeoutSeconds) {
         try {
             String payload = body == null ? null : (body instanceof String s ? s : M.writeValueAsString(body));
             HttpRequest.Builder rb = HttpRequest.newBuilder(java.net.URI.create(base + path))
                     .timeout(java.time.Duration.ofSeconds(timeoutSeconds))
                     .header("Accept", "application/json");
+            if (headers != null) headers.forEach(rb::header);
             if (payload == null) {
                 rb.GET();
             } else {
@@ -121,6 +126,10 @@ final class T {
 
     static Res post(String base, String path, Object body) {
         return call(base, path, body, 30);
+    }
+
+    static Res postH(String base, String path, Object body, Map<String, String> headers) {
+        return call(base, path, body, headers, 30);
     }
 
     static Map<String, Object> map(Object... kv) {

@@ -40,8 +40,13 @@ public class ExtServicesApplication {
             @SuppressWarnings("unchecked") Map<String, String> stateMap = (Map<String, String>) c[2];
             String finalState = (String) c[3];
             @SuppressWarnings("unchecked") Map<String, String> routes = (Map<String, String>) c[4];
+            String start = switch (domain) {
+                case "contract" -> "draft";
+                case "acceptance" -> "pending";
+                default -> "expecting";
+            };
             HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
-            s.createContext("/", new ExtHandler(domain, system, stateMap, finalState, routes, store));
+            s.createContext("/", new ExtHandler(domain, system, stateMap, finalState, start, routes, store));
             s.setExecutor(Executors.newFixedThreadPool(4));
             s.start();
             SERVERS.add(s);
