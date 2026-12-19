@@ -1,0 +1,20 @@
+{
+  "group": "q10-acceptance-board",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "description": "SPARQL 语料 q10_acceptance_board.rq",
+  "capturedAt": "2026-12-19T20:57:36+0800",
+  "elapsedMs": 14,
+  "query": "# Q10 当前可提交「验收完成」（A-10）的项目清单（Protégé / Sesame 兼容版，无函数）\n# 判定 = 两条前置同时成立，等价于 shape-accept-pending + shape-voucher-acceptance：\n#   ① 验收状态 = 未验收\n#   ② 已挂验收报告，且只挂 1 份（多份会被判\"验收报告多于 1 份\"）\n# 原版是\"每项目一行、是/否两列\"的看板，依赖 IF/COUNT，Sesame 不支持；\n# 这里改为直接筛出满足条件的项目，语义等价、结果更有用。\n# 需要实例数据（sample-acceptance.ttl）才有结果。\nPREFIX pm: <http://example.org/pmg#>\n\nSELECT ?projectCode ?acceptanceDate ?acceptanceAmount\nWHERE {\n  ?p a pm:Project ;\n     pm:projectCode ?projectCode ;\n     pm:acceptanceState pm:state-accept-pending ;\n     pm:projectHasDocument ?d .\n  ?d pm:voucherType pm:vtype-acceptance .\n  OPTIONAL { ?p pm:acceptanceDate ?acceptanceDate }\n  OPTIONAL { ?p pm:acceptanceAmount ?acceptanceAmount }\n  FILTER NOT EXISTS {\n    ?p pm:projectHasDocument ?d2 .\n    ?d2 pm:voucherType pm:vtype-acceptance .\n    FILTER (?d2 != ?d)\n  }\n}\nORDER BY ?projectCode\n",
+  "result": {
+    "head": {
+      "vars": [
+        "projectCode",
+        "acceptanceDate",
+        "acceptanceAmount"
+      ]
+    },
+    "results": {
+      "bindings": []
+    }
+  }
+}

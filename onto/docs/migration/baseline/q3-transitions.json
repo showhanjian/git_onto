@@ -1,0 +1,101 @@
+{
+  "group": "q3-transitions",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "description": "SPARQL 语料 q3_transitions.rq",
+  "capturedAt": "2026-12-19T20:57:36+0800",
+  "elapsedMs": 23,
+  "query": "# Q3 验收环节的状态迁移（Protégé / Sesame 兼容版，无函数）\n# 用途：验证「验收」在状态机上的位置——首付完成之后、尾款之前\n# 说明：由验收动作触发的迁移共三条 T2（里程碑 首付->验收）、T7（验收状态 未验收->已验收）、T3（里程碑 验收->尾款）\nPREFIX pm:   <http://example.org/pmg#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?transition ?propLabel ?fromLabel ?toLabel ?actionLabel\nWHERE {\n  ?transition a pm:Transition ;\n              pm:appliesToProperty ?prop ;\n              pm:fromState ?from ;\n              pm:toState ?to ;\n              pm:onAction ?action .\n  ?prop rdfs:label ?propLabel .\n  ?from rdfs:label ?fromLabel .\n  ?to   rdfs:label ?toLabel .\n  ?action rdfs:label ?actionLabel .\n  FILTER (?action = pm:A-08 || ?action = pm:A-09 || ?action = pm:A-10)\n}\nORDER BY ?transition\n",
+  "result": {
+    "head": {
+      "vars": [
+        "transition",
+        "propLabel",
+        "fromLabel",
+        "toLabel",
+        "actionLabel"
+      ]
+    },
+    "results": {
+      "bindings": [
+        {
+          "actionLabel": {
+            "type": "literal",
+            "value": "验收完成",
+            "xml:lang": "zh"
+          },
+          "fromLabel": {
+            "type": "literal",
+            "value": "未验收",
+            "xml:lang": "zh"
+          },
+          "propLabel": {
+            "type": "literal",
+            "value": "验收状态",
+            "xml:lang": "zh"
+          },
+          "toLabel": {
+            "type": "literal",
+            "value": "已验收",
+            "xml:lang": "zh"
+          },
+          "transition": {
+            "type": "uri",
+            "value": "http://example.org/pmg#T7"
+          }
+        },
+        {
+          "actionLabel": {
+            "type": "literal",
+            "value": "验收完成",
+            "xml:lang": "zh"
+          },
+          "fromLabel": {
+            "type": "literal",
+            "value": "验收",
+            "xml:lang": "zh"
+          },
+          "propLabel": {
+            "type": "literal",
+            "value": "项目里程碑",
+            "xml:lang": "zh"
+          },
+          "toLabel": {
+            "type": "literal",
+            "value": "尾款",
+            "xml:lang": "zh"
+          },
+          "transition": {
+            "type": "uri",
+            "value": "http://example.org/pmg#T3"
+          }
+        },
+        {
+          "actionLabel": {
+            "type": "literal",
+            "value": "验收登记",
+            "xml:lang": "zh"
+          },
+          "fromLabel": {
+            "type": "literal",
+            "value": "首付",
+            "xml:lang": "zh"
+          },
+          "propLabel": {
+            "type": "literal",
+            "value": "项目里程碑",
+            "xml:lang": "zh"
+          },
+          "toLabel": {
+            "type": "literal",
+            "value": "验收",
+            "xml:lang": "zh"
+          },
+          "transition": {
+            "type": "uri",
+            "value": "http://example.org/pmg#T2"
+          }
+        }
+      ]
+    }
+  }
+}

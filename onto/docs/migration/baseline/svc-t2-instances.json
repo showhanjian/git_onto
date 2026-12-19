@@ -1,0 +1,22 @@
+{
+  "group": "svc-t2-instances",
+  "description": "T2 实例查询（role-A 准入）",
+  "endpoint": "http://127.0.0.1:7302/instances",
+  "capturedAt": "2026-12-19T21:42:11+0800",
+  "elapsedMs": 338,
+  "status": 200,
+  "request": {
+    "sparql": "SELECT (COUNT(*) AS ?c) WHERE { ?s a <http://example.org/pmg#Project> }",
+    "operatorId": "u-owner01",
+    "tokenJti": "jti-owner01-a1b2c3"
+  },
+  "response": {
+    "regNo": "2EF8D53C5F9A4909A242171F70",
+    "rows": [
+      {
+        "c": "51"
+      }
+    ],
+    "rowCount": 1
+  }
+}

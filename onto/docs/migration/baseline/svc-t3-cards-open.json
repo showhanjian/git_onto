@@ -1,0 +1,14 @@
+{
+  "group": "svc-t3-cards-open",
+  "description": "T3 开放卡列表（只读）",
+  "endpoint": "http://127.0.0.1:7303/pmg/kinetic/v1/cards?operator=u-owner01&state=open",
+  "capturedAt": "2026-12-19T21:42:12+0800",
+  "elapsedMs": 261,
+  "status": 200,
+  "request": null,
+  "response": {
+    "count": 0,
+    "state": "open",
+    "cards": []
+  }
+}

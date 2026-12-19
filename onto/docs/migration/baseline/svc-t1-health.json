@@ -1,0 +1,18 @@
+{
+  "group": "svc-t1-health",
+  "description": "T1 健康检查/版本声明",
+  "endpoint": "http://127.0.0.1:7301/health",
+  "capturedAt": "2026-12-19T21:42:11+0800",
+  "elapsedMs": 64,
+  "status": 200,
+  "request": null,
+  "response": {
+    "ok": true,
+    "service": "pmg-t1-context",
+    "repository": "http://127.0.0.1:7200/repositories/pmg-def",
+    "reachable": true,
+    "version": "4.0.0",
+    "versionSource": "owl:versionInfo(fallback)",
+    "note": "无 manifest 元数据，版本取自本体 owl:versionInfo"
+  }
+}

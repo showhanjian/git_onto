@@ -1,0 +1,1091 @@
+{
+  "group": "svc-t3-actions",
+  "description": "T3 能力目录（宿主发现入口）",
+  "endpoint": "http://127.0.0.1:7303/pmg/kinetic/v1/actions",
+  "capturedAt": "2026-12-19T21:42:11+0800",
+  "elapsedMs": 136,
+  "status": 200,
+  "request": null,
+  "response": {
+    "actions": [
+      {
+        "actionId": "A-01",
+        "title": "签约登记",
+        "permission": [
+          "role-A"
+        ],
+        "prohibition": [],
+        "duty": [],
+        "params": "sign-register",
+        "hitlRequired": "true",
+        "guards": [
+          "shape-code-unique"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "projectName",
+            "label": "项目名称（支持中文）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "项目名称（支持中文）",
+            "value": null
+          },
+          {
+            "name": "stage",
+            "label": "阶段",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "sign",
+              "first",
+              "accept",
+              "final"
+            ],
+            "order": 2,
+            "desc": "阶段",
+            "value": null
+          },
+          {
+            "name": "projectCode",
+            "label": "项目编号，可空；签约完成时必填",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 3,
+            "desc": "项目编号，可空；签约完成时必填",
+            "value": null
+          },
+          {
+            "name": "amount",
+            "label": "人工路径必填",
+            "type": "decimal",
+            "required": false,
+            "enum": [],
+            "order": 4,
+            "desc": "人工路径必填",
+            "value": null
+          },
+          {
+            "name": "date",
+            "label": "人工路径必填",
+            "type": "date",
+            "required": false,
+            "enum": [],
+            "order": 5,
+            "desc": "人工路径必填",
+            "value": null
+          },
+          {
+            "name": "trackingInfo",
+            "label": "仅签约/验收有属性",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 6,
+            "desc": "仅签约/验收有属性",
+            "value": null
+          },
+          {
+            "name": "voucherId",
+            "label": "凭证 IRI",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 7,
+            "desc": "凭证 IRI",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actionId": "A-02",
+        "title": "签约变更",
+        "permission": [
+          "role-A"
+        ],
+        "prohibition": [
+          "role-B"
+        ],
+        "duty": [],
+        "params": "change",
+        "hitlRequired": "conditional",
+        "guards": [
+          "shape-sign-exists"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "requestId",
+            "label": "幂等键",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "幂等键",
+            "value": null
+          },
+          {
+            "name": "projectId",
+            "label": "项目内部序号（或实例 IRI）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 2,
+            "desc": "项目内部序号（或实例 IRI）",
+            "value": null
+          },
+          {
+            "name": "stage",
+            "label": "阶段",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "sign",
+              "first",
+              "accept",
+              "final"
+            ],
+            "order": 3,
+            "desc": "阶段",
+            "value": null
+          },
+          {
+            "name": "changes",
+            "label": "字段→新值；TODO 结构化 object 待定",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 4,
+            "desc": "字段→新值；TODO 结构化 object 待定",
+            "value": null
+          },
+          {
+            "name": "voucherId",
+            "label": "替换凭证",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 5,
+            "desc": "替换凭证",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actionId": "A-03",
+        "title": "签约作废",
+        "permission": [
+          "role-A"
+        ],
+        "prohibition": [
+          "role-B"
+        ],
+        "duty": [
+          "role-B:issueAuthCode"
+        ],
+        "params": "void",
+        "hitlRequired": "true",
+        "guards": [
+          "shape-sign-unsigned"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "projectId",
+            "label": "项目内部序号（或实例 IRI）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "项目内部序号（或实例 IRI）",
+            "value": null
+          },
+          {
+            "name": "authCode",
+            "label": "一次性授权码",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 2,
+            "desc": "一次性授权码",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actionId": "A-04",
+        "title": "签约完成",
+        "permission": [
+          "role-A"
+        ],
+        "prohibition": [
+          "role-B"
+        ],
+        "duty": [],
+        "params": "complete",
+        "hitlRequired": "true",
+        "guards": [
+          "shape-sign-unsigned",
+          "shape-voucher-contract"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "projectId",
+            "label": "项目内部序号（或实例 IRI）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "项目内部序号（或实例 IRI）",
+            "value": null
+          },
+          {
+            "name": "stage",
+            "label": "阶段",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "sign",
+              "first",
+              "accept",
+              "final"
+            ],
+            "order": 2,
+            "desc": "阶段",
+            "value": null
+          },
+          {
+            "name": "amount",
+            "label": "完成金额",
+            "type": "decimal",
+            "required": true,
+            "enum": [],
+            "order": 3,
+            "desc": "完成金额",
+            "value": null
+          },
+          {
+            "name": "date",
+            "label": "完成日期",
+            "type": "date",
+            "required": true,
+            "enum": [],
+            "order": 4,
+            "desc": "完成日期",
+            "value": null
+          },
+          {
+            "name": "voucherId",
+            "label": "必备凭证",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 5,
+            "desc": "必备凭证",
+            "value": null
+          },
+          {
+            "name": "projectCode",
+            "label": "签约完成必填；其他阶段忽略",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 6,
+            "desc": "签约完成必填；其他阶段忽略",
+            "value": null
+          },
+          {
+            "name": "bankRef",
+            "label": "到账流水，仅回执",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 7,
+            "desc": "到账流水，仅回执",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actionId": "A-05",
+        "title": "首付登记",
+        "permission": [
+          "role-C"
+        ],
+        "prohibition": [],
+        "duty": [],
+        "params": "register",
+        "hitlRequired": "conditional",
+        "guards": [
+          "shape-milestone-in-first-accept-final",
+          "shape-first-absent"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "projectId",
+            "label": "项目内部序号（或实例 IRI）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "项目内部序号（或实例 IRI）",
+            "value": null
+          },
+          {
+            "name": "stage",
+            "label": "阶段",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "sign",
+              "first",
+              "accept",
+              "final"
+            ],
+            "order": 2,
+            "desc": "阶段",
+            "value": null
+          },
+          {
+            "name": "amount",
+            "label": "人工路径必填",
+            "type": "decimal",
+            "required": false,
+            "enum": [],
+            "order": 3,
+            "desc": "人工路径必填",
+            "value": null
+          },
+          {
+            "name": "date",
+            "label": "人工路径必填",
+            "type": "date",
+            "required": false,
+            "enum": [],
+            "order": 4,
+            "desc": "人工路径必填",
+            "value": null
+          },
+          {
+            "name": "trackingInfo",
+            "label": "仅签约/验收有属性",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 5,
+            "desc": "仅签约/验收有属性",
+            "value": null
+          },
+          {
+            "name": "voucherId",
+            "label": "凭证 IRI",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 6,
+            "desc": "凭证 IRI",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actionId": "A-06",
+        "title": "首付变更",
+        "permission": [
+          "role-C"
+        ],
+        "prohibition": [],
+        "duty": [],
+        "params": "change",
+        "hitlRequired": "true",
+        "guards": [
+          "shape-first-unpaid"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "requestId",
+            "label": "幂等键",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "幂等键",
+            "value": null
+          },
+          {
+            "name": "projectId",
+            "label": "项目内部序号（或实例 IRI）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 2,
+            "desc": "项目内部序号（或实例 IRI）",
+            "value": null
+          },
+          {
+            "name": "stage",
+            "label": "阶段",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "sign",
+              "first",
+              "accept",
+              "final"
+            ],
+            "order": 3,
+            "desc": "阶段",
+            "value": null
+          },
+          {
+            "name": "changes",
+            "label": "字段→新值；TODO 结构化 object 待定",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 4,
+            "desc": "字段→新值；TODO 结构化 object 待定",
+            "value": null
+          },
+          {
+            "name": "voucherId",
+            "label": "替换凭证",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 5,
+            "desc": "替换凭证",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actionId": "A-07",
+        "title": "首付完成",
+        "permission": [
+          "role-C"
+        ],
+        "prohibition": [
+          "role-A"
+        ],
+        "duty": [],
+        "params": "complete",
+        "hitlRequired": "true",
+        "guards": [
+          "shape-first-unpaid",
+          "shape-voucher-first-invoice"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "projectId",
+            "label": "项目内部序号（或实例 IRI）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "项目内部序号（或实例 IRI）",
+            "value": null
+          },
+          {
+            "name": "stage",
+            "label": "阶段",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "sign",
+              "first",
+              "accept",
+              "final"
+            ],
+            "order": 2,
+            "desc": "阶段",
+            "value": null
+          },
+          {
+            "name": "amount",
+            "label": "完成金额",
+            "type": "decimal",
+            "required": true,
+            "enum": [],
+            "order": 3,
+            "desc": "完成金额",
+            "value": null
+          },
+          {
+            "name": "date",
+            "label": "完成日期",
+            "type": "date",
+            "required": true,
+            "enum": [],
+            "order": 4,
+            "desc": "完成日期",
+            "value": null
+          },
+          {
+            "name": "voucherId",
+            "label": "必备凭证",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 5,
+            "desc": "必备凭证",
+            "value": null
+          },
+          {
+            "name": "projectCode",
+            "label": "签约完成必填；其他阶段忽略",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 6,
+            "desc": "签约完成必填；其他阶段忽略",
+            "value": null
+          },
+          {
+            "name": "bankRef",
+            "label": "到账流水，仅回执",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 7,
+            "desc": "到账流水，仅回执",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actionId": "A-08",
+        "title": "验收登记",
+        "permission": [
+          "role-A"
+        ],
+        "prohibition": [],
+        "duty": [],
+        "params": "register",
+        "hitlRequired": "true",
+        "guards": [
+          "shape-milestone-first",
+          "shape-accept-absent"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "projectId",
+            "label": "项目内部序号（或实例 IRI）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "项目内部序号（或实例 IRI）",
+            "value": null
+          },
+          {
+            "name": "stage",
+            "label": "阶段",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "sign",
+              "first",
+              "accept",
+              "final"
+            ],
+            "order": 2,
+            "desc": "阶段",
+            "value": null
+          },
+          {
+            "name": "amount",
+            "label": "人工路径必填",
+            "type": "decimal",
+            "required": false,
+            "enum": [],
+            "order": 3,
+            "desc": "人工路径必填",
+            "value": null
+          },
+          {
+            "name": "date",
+            "label": "人工路径必填",
+            "type": "date",
+            "required": false,
+            "enum": [],
+            "order": 4,
+            "desc": "人工路径必填",
+            "value": null
+          },
+          {
+            "name": "trackingInfo",
+            "label": "仅签约/验收有属性",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 5,
+            "desc": "仅签约/验收有属性",
+            "value": null
+          },
+          {
+            "name": "voucherId",
+            "label": "凭证 IRI",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 6,
+            "desc": "凭证 IRI",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actionId": "A-09",
+        "title": "验收变更",
+        "permission": [
+          "role-A"
+        ],
+        "prohibition": [],
+        "duty": [],
+        "params": "change",
+        "hitlRequired": "true",
+        "guards": [
+          "shape-accept-pending"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "requestId",
+            "label": "幂等键",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "幂等键",
+            "value": null
+          },
+          {
+            "name": "projectId",
+            "label": "项目内部序号（或实例 IRI）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 2,
+            "desc": "项目内部序号（或实例 IRI）",
+            "value": null
+          },
+          {
+            "name": "stage",
+            "label": "阶段",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "sign",
+              "first",
+              "accept",
+              "final"
+            ],
+            "order": 3,
+            "desc": "阶段",
+            "value": null
+          },
+          {
+            "name": "changes",
+            "label": "字段→新值；TODO 结构化 object 待定",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 4,
+            "desc": "字段→新值；TODO 结构化 object 待定",
+            "value": null
+          },
+          {
+            "name": "voucherId",
+            "label": "替换凭证",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 5,
+            "desc": "替换凭证",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actionId": "A-10",
+        "title": "验收完成",
+        "permission": [
+          "role-A"
+        ],
+        "prohibition": [
+          "role-B"
+        ],
+        "duty": [],
+        "params": "complete",
+        "hitlRequired": "true",
+        "guards": [
+          "shape-accept-pending",
+          "shape-voucher-acceptance"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "projectId",
+            "label": "项目内部序号（或实例 IRI）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "项目内部序号（或实例 IRI）",
+            "value": null
+          },
+          {
+            "name": "stage",
+            "label": "阶段",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "sign",
+              "first",
+              "accept",
+              "final"
+            ],
+            "order": 2,
+            "desc": "阶段",
+            "value": null
+          },
+          {
+            "name": "amount",
+            "label": "完成金额",
+            "type": "decimal",
+            "required": true,
+            "enum": [],
+            "order": 3,
+            "desc": "完成金额",
+            "value": null
+          },
+          {
+            "name": "date",
+            "label": "完成日期",
+            "type": "date",
+            "required": true,
+            "enum": [],
+            "order": 4,
+            "desc": "完成日期",
+            "value": null
+          },
+          {
+            "name": "voucherId",
+            "label": "必备凭证",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 5,
+            "desc": "必备凭证",
+            "value": null
+          },
+          {
+            "name": "projectCode",
+            "label": "签约完成必填；其他阶段忽略",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 6,
+            "desc": "签约完成必填；其他阶段忽略",
+            "value": null
+          },
+          {
+            "name": "bankRef",
+            "label": "到账流水，仅回执",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 7,
+            "desc": "到账流水，仅回执",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actionId": "A-11",
+        "title": "尾款登记",
+        "permission": [
+          "role-C"
+        ],
+        "prohibition": [],
+        "duty": [],
+        "params": "register",
+        "hitlRequired": "conditional",
+        "guards": [
+          "shape-milestone-final",
+          "shape-final-absent"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "projectId",
+            "label": "项目内部序号（或实例 IRI）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "项目内部序号（或实例 IRI）",
+            "value": null
+          },
+          {
+            "name": "stage",
+            "label": "阶段",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "sign",
+              "first",
+              "accept",
+              "final"
+            ],
+            "order": 2,
+            "desc": "阶段",
+            "value": null
+          },
+          {
+            "name": "amount",
+            "label": "人工路径必填",
+            "type": "decimal",
+            "required": false,
+            "enum": [],
+            "order": 3,
+            "desc": "人工路径必填",
+            "value": null
+          },
+          {
+            "name": "date",
+            "label": "人工路径必填",
+            "type": "date",
+            "required": false,
+            "enum": [],
+            "order": 4,
+            "desc": "人工路径必填",
+            "value": null
+          },
+          {
+            "name": "trackingInfo",
+            "label": "仅签约/验收有属性",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 5,
+            "desc": "仅签约/验收有属性",
+            "value": null
+          },
+          {
+            "name": "voucherId",
+            "label": "凭证 IRI",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 6,
+            "desc": "凭证 IRI",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actionId": "A-12",
+        "title": "尾款变更",
+        "permission": [
+          "role-C"
+        ],
+        "prohibition": [],
+        "duty": [],
+        "params": "change",
+        "hitlRequired": "true",
+        "guards": [
+          "shape-final-unpaid"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "requestId",
+            "label": "幂等键",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "幂等键",
+            "value": null
+          },
+          {
+            "name": "projectId",
+            "label": "项目内部序号（或实例 IRI）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 2,
+            "desc": "项目内部序号（或实例 IRI）",
+            "value": null
+          },
+          {
+            "name": "stage",
+            "label": "阶段",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "sign",
+              "first",
+              "accept",
+              "final"
+            ],
+            "order": 3,
+            "desc": "阶段",
+            "value": null
+          },
+          {
+            "name": "changes",
+            "label": "字段→新值；TODO 结构化 object 待定",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 4,
+            "desc": "字段→新值；TODO 结构化 object 待定",
+            "value": null
+          },
+          {
+            "name": "voucherId",
+            "label": "替换凭证",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 5,
+            "desc": "替换凭证",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actionId": "A-13",
+        "title": "尾款完成",
+        "permission": [
+          "role-C"
+        ],
+        "prohibition": [
+          "role-A"
+        ],
+        "duty": [],
+        "params": "complete",
+        "hitlRequired": "true",
+        "guards": [
+          "shape-final-unpaid",
+          "shape-voucher-final-invoice"
+        ],
+        "appliesTo": [
+          "Project"
+        ],
+        "fields": [
+          {
+            "name": "projectId",
+            "label": "项目内部序号（或实例 IRI）",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 1,
+            "desc": "项目内部序号（或实例 IRI）",
+            "value": null
+          },
+          {
+            "name": "stage",
+            "label": "阶段",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "sign",
+              "first",
+              "accept",
+              "final"
+            ],
+            "order": 2,
+            "desc": "阶段",
+            "value": null
+          },
+          {
+            "name": "amount",
+            "label": "完成金额",
+            "type": "decimal",
+            "required": true,
+            "enum": [],
+            "order": 3,
+            "desc": "完成金额",
+            "value": null
+          },
+          {
+            "name": "date",
+            "label": "完成日期",
+            "type": "date",
+            "required": true,
+            "enum": [],
+            "order": 4,
+            "desc": "完成日期",
+            "value": null
+          },
+          {
+            "name": "voucherId",
+            "label": "必备凭证",
+            "type": "string",
+            "required": true,
+            "enum": [],
+            "order": 5,
+            "desc": "必备凭证",
+            "value": null
+          },
+          {
+            "name": "projectCode",
+            "label": "签约完成必填；其他阶段忽略",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 6,
+            "desc": "签约完成必填；其他阶段忽略",
+            "value": null
+          },
+          {
+            "name": "bankRef",
+            "label": "到账流水，仅回执",
+            "type": "string",
+            "required": false,
+            "enum": [],
+            "order": 7,
+            "desc": "到账流水，仅回执",
+            "value": null
+          }
+        ]
+      }
+    ]
+  }
+}

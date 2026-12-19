@@ -1,0 +1,44 @@
+{
+  "group": "q13-first-payment-rules",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "description": "SPARQL 语料 q13_first_payment_rules.rq",
+  "capturedAt": "2026-12-19T20:57:37+0800",
+  "elapsedMs": 21,
+  "query": "# Q13 业务规则形状中对「首付」的约束（按类生效，不挂动作）\n# 用途：补齐\"作首付收款时数据本身要合法\"这一层\n# 说明：业务规则形状按 sh:targetClass pm:Project 命中，与动作无 :guardedBy 关系；\n#       这里按失败提示文案筛出与首付直接相关的两条\nPREFIX pm:   <http://example.org/pmg#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\n\nSELECT ?rule ?message\nWHERE {\n  ?shape rdfs:label ?rule ;\n         sh:targetClass pm:Project ;\n         sh:sparql ?sp .\n  ?sp sh:message ?message .\n  FILTER (?message = \"首付金额不得为负\"@zh || ?message = \"首付已收款但缺收款日期\"@zh)\n}\nORDER BY ?rule\n",
+  "result": {
+    "head": {
+      "vars": [
+        "rule",
+        "message"
+      ]
+    },
+    "results": {
+      "bindings": [
+        {
+          "message": {
+            "type": "literal",
+            "value": "首付已收款但缺收款日期",
+            "xml:lang": "zh"
+          },
+          "rule": {
+            "type": "literal",
+            "value": "收款日期规则",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "message": {
+            "type": "literal",
+            "value": "首付金额不得为负",
+            "xml:lang": "zh"
+          },
+          "rule": {
+            "type": "literal",
+            "value": "金额规则",
+            "xml:lang": "zh"
+          }
+        }
+      ]
+    }
+  }
+}

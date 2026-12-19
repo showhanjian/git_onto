@@ -1,0 +1,32 @@
+{
+  "group": "svc-ext-7311",
+  "description": "外部桩 contract 事实查询(project_id=8)",
+  "endpoint": "http://127.0.0.1:7311/facts/8",
+  "capturedAt": "2026-12-19T21:42:12+0800",
+  "elapsedMs": 160,
+  "status": 200,
+  "request": null,
+  "response": {
+    "receiptId": "SEED-CONT-220385-25067",
+    "status": "applied",
+    "authoritative": {
+      "system": "contract",
+      "domain": "contract",
+      "projectId": 8,
+      "projectCode": "220385-25067",
+      "state": "effective",
+      "ontoState": "state-sign-signed",
+      "amount": 3768000.0,
+      "date": "2025-06-02",
+      "docNo": "HT-220385-25067",
+      "bankRef": null,
+      "conclusion": null,
+      "version": 1
+    },
+    "echo": {
+      "idempotencyKey": null,
+      "replayed": true
+    },
+    "receivedAt": "2026-12-19T21:42:12+08:00"
+  }
+}

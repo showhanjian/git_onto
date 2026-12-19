@@ -1,0 +1,121 @@
+{
+  "group": "q1-acceptance-actions",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "description": "SPARQL 语料 q1_acceptance_actions.rq",
+  "capturedAt": "2026-12-19T20:57:36+0800",
+  "elapsedMs": 23,
+  "query": "# Q1 验收组动作骨架\n# 用途：先确认「验收」这一组在本体里到底是哪几个动作（避免把 A-11 尾款登记 误当验收）\n# 返回：3 行（A-08 验收登记 / A-09 验收变更 / A-10 验收完成）\nPREFIX pm:   <http://example.org/pmg#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX hitl: <http://example.org/pmg/hitl#>\n\nSELECT ?act ?actLabel ?policy ?approverLabel ?hitlPoint ?hitlRequired ?idemKey\nWHERE {\n  VALUES ?act { pm:A-08 pm:A-09 pm:A-10 }\n  ?act a pm:Action ;\n       rdfs:label ?actLabel .\n  OPTIONAL { ?act pm:hasPolicy ?policy }\n  OPTIONAL { ?act hitl:actor ?approver . ?approver rdfs:label ?approverLabel }\n  OPTIONAL { ?act hitl:point ?hitlPoint }\n  OPTIONAL { ?act hitl:required ?hitlRequired }\n  OPTIONAL { ?act pm:idempotencyKey ?idemKey }\n}\nORDER BY ?act\n",
+  "result": {
+    "head": {
+      "vars": [
+        "act",
+        "actLabel",
+        "policy",
+        "approverLabel",
+        "hitlPoint",
+        "hitlRequired",
+        "idemKey"
+      ]
+    },
+    "results": {
+      "bindings": [
+        {
+          "act": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-08"
+          },
+          "actLabel": {
+            "type": "literal",
+            "value": "验收登记",
+            "xml:lang": "zh"
+          },
+          "approverLabel": {
+            "type": "literal",
+            "value": "项目负责人",
+            "xml:lang": "zh"
+          },
+          "hitlPoint": {
+            "type": "literal",
+            "value": "before_commit"
+          },
+          "hitlRequired": {
+            "type": "literal",
+            "value": "true"
+          },
+          "idemKey": {
+            "type": "literal",
+            "value": "{projectId}:accept"
+          },
+          "policy": {
+            "type": "uri",
+            "value": "http://example.org/pmg#policy-A08"
+          }
+        },
+        {
+          "act": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-09"
+          },
+          "actLabel": {
+            "type": "literal",
+            "value": "验收变更",
+            "xml:lang": "zh"
+          },
+          "approverLabel": {
+            "type": "literal",
+            "value": "项目负责人",
+            "xml:lang": "zh"
+          },
+          "hitlPoint": {
+            "type": "literal",
+            "value": "before_commit"
+          },
+          "hitlRequired": {
+            "type": "literal",
+            "value": "true"
+          },
+          "idemKey": {
+            "type": "literal",
+            "value": "{requestId}"
+          },
+          "policy": {
+            "type": "uri",
+            "value": "http://example.org/pmg#policy-A09"
+          }
+        },
+        {
+          "act": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-10"
+          },
+          "actLabel": {
+            "type": "literal",
+            "value": "验收完成",
+            "xml:lang": "zh"
+          },
+          "approverLabel": {
+            "type": "literal",
+            "value": "管理者",
+            "xml:lang": "zh"
+          },
+          "hitlPoint": {
+            "type": "literal",
+            "value": "before_commit"
+          },
+          "hitlRequired": {
+            "type": "literal",
+            "value": "true"
+          },
+          "idemKey": {
+            "type": "literal",
+            "value": "{projectId}:accept:complete"
+          },
+          "policy": {
+            "type": "uri",
+            "value": "http://example.org/pmg#policy-A10"
+          }
+        }
+      ]
+    }
+  }
+}

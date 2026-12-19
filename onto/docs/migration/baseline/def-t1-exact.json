@@ -1,0 +1,276 @@
+{
+  "group": "def-t1-exact",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "description": "T1 精确查询模板",
+  "capturedAt": "2026-12-19T20:57:36+0800",
+  "elapsedMs": 109,
+  "query": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\n# T1 精确路：标签/别名/定义/物理列名 → 本体 IRI\n# 将下面的关键词替换为实际用户意图片段，如 签约、首付、验收\nSELECT DISTINCT ?element ?text ?route\nWHERE {\n  { ?element rdfs:label ?text .       BIND(\"label\" AS ?route) }\n  UNION { ?element skos:altLabel ?text .    BIND(\"alias\" AS ?route) }\n  UNION { ?element skos:definition ?text .  BIND(\"definition\" AS ?route) }\n  UNION { ?element skos:notation ?text .    BIND(\"notation\" AS ?route) }\n  FILTER(CONTAINS(LCASE(STR(?text)), \"签约\"))\n}\nORDER BY ?route ?element\n",
+  "result": {
+    "head": {
+      "vars": [
+        "element",
+        "text",
+        "route"
+      ]
+    },
+    "results": {
+      "bindings": [
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-01"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约登记",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-02"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约变更",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-03"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约作废",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-04"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约完成",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#evt-sign"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#ms-sign"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#params-sign-register"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约登记族参数",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#shape-sign-code-required"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "已签约项目须有编号",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#shape-sign-exists"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约信息已建档",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#shape-sign-unsigned"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约状态为未签约",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#signingAmount"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约金额",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#signingDate"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约日期",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#signingState"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约状态",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#signingTracking"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约跟踪信息",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#stage-sign"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "签约阶段",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#state-sign-signed"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "已签约",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "element": {
+            "type": "uri",
+            "value": "http://example.org/pmg#state-sign-unsigned"
+          },
+          "route": {
+            "type": "literal",
+            "value": "label"
+          },
+          "text": {
+            "type": "literal",
+            "value": "未签约",
+            "xml:lang": "zh"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "group": "def-t1-sign-transitions",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "description": "T1 状态迁移",
+  "capturedAt": "2026-12-19T20:57:36+0800",
+  "elapsedMs": 22,
+  "query": "PREFIX pm: <http://example.org/pmg#>\n\n# T1 精确模式：状态迁移表（事理层）\n# 取签约相关的动作-状态迁移，Agent 据此知道\"做完某动作后状态变成什么\"\n# T1/T4: A-04 签约完成 → 里程碑推进 + 未签约转已签约\n# T5:    A-03 签约作废 → 未签约转已作废\nSELECT ?trans ?prop ?from ?to ?action\nWHERE {\n  ?trans a pm:Transition ;\n         pm:fromState ?from ;\n         pm:toState ?to ;\n         pm:onAction ?action ;\n         pm:appliesToProperty ?prop .\n  FILTER (?from = pm:ms-sign || ?from = pm:state-sign-unsigned)\n}\nORDER BY ?trans\n",
+  "result": {
+    "head": {
+      "vars": [
+        "trans",
+        "prop",
+        "from",
+        "to",
+        "action"
+      ]
+    },
+    "results": {
+      "bindings": [
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-03"
+          },
+          "from": {
+            "type": "uri",
+            "value": "http://example.org/pmg#state-sign-unsigned"
+          },
+          "prop": {
+            "type": "uri",
+            "value": "http://example.org/pmg#signingState"
+          },
+          "to": {
+            "type": "uri",
+            "value": "http://example.org/pmg#state-sign-void"
+          },
+          "trans": {
+            "type": "uri",
+            "value": "http://example.org/pmg#T5"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-04"
+          },
+          "from": {
+            "type": "uri",
+            "value": "http://example.org/pmg#ms-sign"
+          },
+          "prop": {
+            "type": "uri",
+            "value": "http://example.org/pmg#milestone"
+          },
+          "to": {
+            "type": "uri",
+            "value": "http://example.org/pmg#ms-first"
+          },
+          "trans": {
+            "type": "uri",
+            "value": "http://example.org/pmg#T1"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-04"
+          },
+          "from": {
+            "type": "uri",
+            "value": "http://example.org/pmg#state-sign-unsigned"
+          },
+          "prop": {
+            "type": "uri",
+            "value": "http://example.org/pmg#signingState"
+          },
+          "to": {
+            "type": "uri",
+            "value": "http://example.org/pmg#state-sign-signed"
+          },
+          "trans": {
+            "type": "uri",
+            "value": "http://example.org/pmg#T4"
+          }
+        }
+      ]
+    }
+  }
+}

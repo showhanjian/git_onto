@@ -1,0 +1,32 @@
+{
+  "group": "svc-ext-7313",
+  "description": "外部桩 acceptance 事实查询(project_id=8)",
+  "endpoint": "http://127.0.0.1:7313/facts/8",
+  "capturedAt": "2026-12-19T21:42:12+0800",
+  "elapsedMs": 150,
+  "status": 200,
+  "request": null,
+  "response": {
+    "receiptId": "SEED-ACCE-220385-25067",
+    "status": "applied",
+    "authoritative": {
+      "system": "acceptance",
+      "domain": "acceptance",
+      "projectId": 8,
+      "projectCode": "220385-25067",
+      "state": "passed",
+      "ontoState": "state-accept-passed",
+      "amount": 3554716.98,
+      "date": "2026-06-25",
+      "docNo": "ACC-220385-25067",
+      "bankRef": null,
+      "conclusion": "pass",
+      "version": 1
+    },
+    "echo": {
+      "idempotencyKey": null,
+      "replayed": true
+    },
+    "receivedAt": "2026-12-19T21:42:12+08:00"
+  }
+}

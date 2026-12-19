@@ -1,0 +1,62 @@
+{
+  "group": "q4b-shape-logic",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "description": "SPARQL 语料 q4b_shape_logic.rq",
+  "capturedAt": "2026-12-19T20:57:36+0800",
+  "elapsedMs": 62,
+  "query": "# Q4b 直接读形状的判定逻辑（sh:select 原文）\n# 用途：需要看「怎么判的」而不只是「判失败怎么说」时用\n# 提示：结果里的 $this 是 SHACL 的焦点节点占位符，不是 SPARQL 变量；把 $this 换成\n#       ?this 或具体项目 IRI 后，该 SELECT 可在 Protégé 的 SPARQL 页直接跑\nPREFIX pm:   <http://example.org/pmg#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\n\nSELECT ?act ?shapeLabel ?message ?logic\nWHERE {\n  VALUES ?act { pm:A-08 pm:A-09 pm:A-10 }\n  ?act pm:guardedBy ?shape .\n  ?shape rdfs:label ?shapeLabel ;\n         sh:sparql ?sp .\n  ?sp sh:message ?message ;\n      sh:select ?logic .\n}\nORDER BY ?act ?shapeLabel\n",
+  "result": {
+    "head": {
+      "vars": [
+        "act",
+        "shapeLabel",
+        "message",
+        "logic"
+      ]
+    },
+    "results": {
+      "bindings": [
+        {
+          "act": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-10"
+          },
+          "logic": {
+            "type": "literal",
+            "value": "SELECT $this WHERE {\n      $this pm:projectHasDocument ?d1 , ?d2 .\n      ?d1 pm:voucherType pm:vtype-acceptance .\n      ?d2 pm:voucherType pm:vtype-acceptance .\n      FILTER (?d1 != ?d2) }"
+          },
+          "message": {
+            "type": "literal",
+            "value": "验收报告多于 1 份",
+            "xml:lang": "zh"
+          },
+          "shapeLabel": {
+            "type": "literal",
+            "value": "验收报告已挂且唯一",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "act": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-10"
+          },
+          "logic": {
+            "type": "literal",
+            "value": "SELECT $this WHERE {\n      FILTER NOT EXISTS { $this pm:projectHasDocument ?d .\n                          ?d pm:voucherType pm:vtype-acceptance } }"
+          },
+          "message": {
+            "type": "literal",
+            "value": "验收报告缺失",
+            "xml:lang": "zh"
+          },
+          "shapeLabel": {
+            "type": "literal",
+            "value": "验收报告已挂且唯一",
+            "xml:lang": "zh"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,727 @@
+{
+  "group": "vkg-project-list",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-vkg",
+  "description": "项目清单（内部序号 IRI + 业务编号 + 中文名）",
+  "capturedAt": "2026-12-19T20:57:37+0800",
+  "elapsedMs": 236,
+  "query": "PREFIX pm: <http://example.org/pmg#> SELECT ?s ?code ?name WHERE { ?s a pm:Project . OPTIONAL { ?s pm:projectCode ?code } OPTIONAL { ?s pm:projectName ?name } } ORDER BY ?s",
+  "result": {
+    "head": {
+      "vars": [
+        "s",
+        "code",
+        "name"
+      ]
+    },
+    "results": {
+      "bindings": [
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-24045"
+          },
+          "name": {
+            "type": "literal",
+            "value": "云平台技术支持服务项目2024年"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/1"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-24052"
+          },
+          "name": {
+            "type": "literal",
+            "value": "户外生活项目二期"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/2"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25062"
+          },
+          "name": {
+            "type": "literal",
+            "value": "“恋爱记”线上发卡业务整合项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/3"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25063"
+          },
+          "name": {
+            "type": "literal",
+            "value": "个人贷款可视化数据看板及提示反馈功能项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/4"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25064"
+          },
+          "name": {
+            "type": "literal",
+            "value": "对公涉赌涉诈二期"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/5"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25065"
+          },
+          "name": {
+            "type": "literal",
+            "value": "高速ETC扩展应用改造"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/6"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25066"
+          },
+          "name": {
+            "type": "literal",
+            "value": "烟草商叶云贷二期项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/7"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25067"
+          },
+          "name": {
+            "type": "literal",
+            "value": "2025年存量物理子系统云原生与信创改造"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/8"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25068"
+          },
+          "name": {
+            "type": "literal",
+            "value": "烟草手机银行线上签约项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/9"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25069"
+          },
+          "name": {
+            "type": "literal",
+            "value": "结算部风险预警控制"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/10"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25070"
+          },
+          "name": {
+            "type": "literal",
+            "value": "数字对公长尾二期"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/11"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25071"
+          },
+          "name": {
+            "type": "literal",
+            "value": "技术创新专项贷项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/12"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25072"
+          },
+          "name": {
+            "type": "literal",
+            "value": "云平台技术支持服务项目2025年"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/13"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25073"
+          },
+          "name": {
+            "type": "literal",
+            "value": "宜昌公积金个贷合同线上面签项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/14"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25074"
+          },
+          "name": {
+            "type": "literal",
+            "value": "黑灰产数据探测系统"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/15"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25075"
+          },
+          "name": {
+            "type": "literal",
+            "value": "两农信用价值贷项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/16"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25076"
+          },
+          "name": {
+            "type": "literal",
+            "value": "个人贷款债项管理（优化升级）项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/17"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25077"
+          },
+          "name": {
+            "type": "literal",
+            "value": "对公押品电子权证数据端口搭建项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/18"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220385-25078"
+          },
+          "name": {
+            "type": "literal",
+            "value": "建行到家社保卡发卡-社保卡集约化发卡"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/19"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "220390"
+          },
+          "name": {
+            "type": "literal",
+            "value": "新技术能力共享推广项目(穿山甲P5迁移项目)"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/20"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-1"
+          },
+          "name": {
+            "type": "literal",
+            "value": "数字智慧网金二期"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/21"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-10"
+          },
+          "name": {
+            "type": "literal",
+            "value": "2026房金个贷管理类型项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/22"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-11"
+          },
+          "name": {
+            "type": "literal",
+            "value": "数字食堂缴费"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/23"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-12"
+          },
+          "name": {
+            "type": "literal",
+            "value": "湖北分行2026年反赌反诈更新项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/24"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-13"
+          },
+          "name": {
+            "type": "literal",
+            "value": "对公账户涉赌涉诈实时预警管控项目三期"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/25"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-14"
+          },
+          "name": {
+            "type": "literal",
+            "value": "风险预警平台项目二期"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/26"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-15"
+          },
+          "name": {
+            "type": "literal",
+            "value": "三峡水运新通道监管银行项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/27"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-16"
+          },
+          "name": {
+            "type": "literal",
+            "value": "裕农快贷（农担贷）优化项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/28"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-17"
+          },
+          "name": {
+            "type": "literal",
+            "value": "数字网金三期(AI)"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/29"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-18"
+          },
+          "name": {
+            "type": "literal",
+            "value": "普惠金融利率白名单申报审核项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/30"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-19"
+          },
+          "name": {
+            "type": "literal",
+            "value": "“中小企业融资信用平台”直连项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/31"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-2"
+          },
+          "name": {
+            "type": "literal",
+            "value": "商业价值信用贷与知识价值信用贷项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/32"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-20"
+          },
+          "name": {
+            "type": "literal",
+            "value": "湖北省房地市场外部数据接入项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/33"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-21"
+          },
+          "name": {
+            "type": "literal",
+            "value": "湖北分行烟草商叶云贷优化项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/34"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-22"
+          },
+          "name": {
+            "type": "literal",
+            "value": "社保卡集约化发卡功能优化项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/35"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-23"
+          },
+          "name": {
+            "type": "literal",
+            "value": "E校通数字账户银联业务系统改造项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/36"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-24"
+          },
+          "name": {
+            "type": "literal",
+            "value": "湖北三资监管系统对接项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/37"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-25"
+          },
+          "name": {
+            "type": "literal",
+            "value": "分行2026年智慧政务、招投标类客户特色业务迭代优化项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/38"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-26"
+          },
+          "name": {
+            "type": "literal",
+            "value": "云平台技术支持服务项目2026年"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/39"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-3"
+          },
+          "name": {
+            "type": "literal",
+            "value": "省公共资源交易中心商机直连项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/40"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-4"
+          },
+          "name": {
+            "type": "literal",
+            "value": "抖音信用卡、联名卡及互联网头部平台对账"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/41"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-5"
+          },
+          "name": {
+            "type": "literal",
+            "value": "电子评估报告"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/42"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-6"
+          },
+          "name": {
+            "type": "literal",
+            "value": "分行信创改造二期"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/43"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-7"
+          },
+          "name": {
+            "type": "literal",
+            "value": "市场采购贸易试点项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/44"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-8"
+          },
+          "name": {
+            "type": "literal",
+            "value": "社保集约化发卡补换卡项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/45"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "260385-9"
+          },
+          "name": {
+            "type": "literal",
+            "value": "反洗钱穿透（网金部）"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/46"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "BIZ-2026-01"
+          },
+          "name": {
+            "type": "literal",
+            "value": "楚垣电子采购平台二期"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/47"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "BIZ-2026-02"
+          },
+          "name": {
+            "type": "literal",
+            "value": "大额取现录像存储项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/48"
+          }
+        },
+        {
+          "code": {
+            "type": "literal",
+            "value": "BIZ-2026-03"
+          },
+          "name": {
+            "type": "literal",
+            "value": "薪享通、智慧食堂平台联动和应用场景功能优化项目"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/49"
+          }
+        },
+        {
+          "name": {
+            "type": "literal",
+            "value": "测试项目123"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/53"
+          }
+        },
+        {
+          "name": {
+            "type": "literal",
+            "value": "测试项目123"
+          },
+          "s": {
+            "type": "uri",
+            "value": "http://example.org/pmg#project/54"
+          }
+        }
+      ]
+    }
+  }
+}

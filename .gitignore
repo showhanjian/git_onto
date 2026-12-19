@@ -32,3 +32,8 @@ __pycache__/
 
 # docs 目录备份压缩包（内容已入库，二进制快照不重复提交）
 docs.zip
+
+# 迁移工程运行时依赖包（可从 Maven Central 重下，不入库）
+onto/runtime/**/*.jar
+onto/runtime/**/*.tar.gz
+onto/runtime/**/*.zip

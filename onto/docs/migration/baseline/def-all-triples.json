@@ -1,0 +1,26 @@
+{
+  "group": "def-all-triples",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "description": "定义库三元组总数",
+  "capturedAt": "2026-12-19T20:57:35+0800",
+  "elapsedMs": 152,
+  "query": "SELECT (COUNT(*) AS ?c) WHERE { ?s ?p ?o }",
+  "result": {
+    "head": {
+      "vars": [
+        "c"
+      ]
+    },
+    "results": {
+      "bindings": [
+        {
+          "c": {
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "type": "literal",
+            "value": "1516"
+          }
+        }
+      ]
+    }
+  }
+}

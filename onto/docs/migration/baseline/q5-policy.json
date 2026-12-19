@@ -1,0 +1,119 @@
+{
+  "group": "q5-policy",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "description": "SPARQL 语料 q5_policy.rq",
+  "capturedAt": "2026-12-19T20:57:36+0800",
+  "elapsedMs": 38,
+  "query": "# Q5 谁能做验收动作（ODRL 允许 / 禁止）\n# 用途：核对角色边界。prohibition 是「另外三个角色不能做」，不是审批关系\nPREFIX pm:   <http://example.org/pmg#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX odrl: <http://www.w3.org/ns/odrl/2/>\n\nSELECT ?act ?actLabel ?effect ?roleLabel ?policy\nWHERE {\n  VALUES ?act { pm:A-08 pm:A-09 pm:A-10 }\n  ?act rdfs:label ?actLabel ;\n       pm:hasPolicy ?policy .\n  {\n    ?policy odrl:permission ?rule .\n    BIND(\"permission\" AS ?effect)\n  }\n  UNION\n  {\n    ?policy odrl:prohibition ?rule .\n    BIND(\"prohibition\" AS ?effect)\n  }\n  ?rule odrl:assignee ?role .\n  ?role rdfs:label ?roleLabel .\n}\nORDER BY ?act ?effect\n",
+  "result": {
+    "head": {
+      "vars": [
+        "act",
+        "actLabel",
+        "effect",
+        "roleLabel",
+        "policy"
+      ]
+    },
+    "results": {
+      "bindings": [
+        {
+          "act": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-08"
+          },
+          "actLabel": {
+            "type": "literal",
+            "value": "验收登记",
+            "xml:lang": "zh"
+          },
+          "effect": {
+            "type": "literal",
+            "value": "permission"
+          },
+          "policy": {
+            "type": "uri",
+            "value": "http://example.org/pmg#policy-A08"
+          },
+          "roleLabel": {
+            "type": "literal",
+            "value": "项目负责人",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "act": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-09"
+          },
+          "actLabel": {
+            "type": "literal",
+            "value": "验收变更",
+            "xml:lang": "zh"
+          },
+          "effect": {
+            "type": "literal",
+            "value": "permission"
+          },
+          "policy": {
+            "type": "uri",
+            "value": "http://example.org/pmg#policy-A09"
+          },
+          "roleLabel": {
+            "type": "literal",
+            "value": "项目负责人",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "act": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-10"
+          },
+          "actLabel": {
+            "type": "literal",
+            "value": "验收完成",
+            "xml:lang": "zh"
+          },
+          "effect": {
+            "type": "literal",
+            "value": "permission"
+          },
+          "policy": {
+            "type": "uri",
+            "value": "http://example.org/pmg#policy-A10"
+          },
+          "roleLabel": {
+            "type": "literal",
+            "value": "项目负责人",
+            "xml:lang": "zh"
+          }
+        },
+        {
+          "act": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-10"
+          },
+          "actLabel": {
+            "type": "literal",
+            "value": "验收完成",
+            "xml:lang": "zh"
+          },
+          "effect": {
+            "type": "literal",
+            "value": "prohibition"
+          },
+          "policy": {
+            "type": "uri",
+            "value": "http://example.org/pmg#policy-A10"
+          },
+          "roleLabel": {
+            "type": "literal",
+            "value": "管理者",
+            "xml:lang": "zh"
+          }
+        }
+      ]
+    }
+  }
+}

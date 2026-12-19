@@ -1,0 +1,22 @@
+{
+  "group": "svc-t2-health",
+  "description": "T2 健康检查/角色声明",
+  "endpoint": "http://127.0.0.1:7302/health",
+  "capturedAt": "2026-12-19T21:42:11+0800",
+  "elapsedMs": 32,
+  "status": 200,
+  "request": null,
+  "response": {
+    "ok": true,
+    "service": "pmg-t2-instances",
+    "repository": "http://127.0.0.1:7200/repositories/pmg-vkg",
+    "defRepository": "http://127.0.0.1:7200/repositories/pmg-def",
+    "reachable": true,
+    "queryRoles": [
+      "role-A",
+      "role-B",
+      "role-C"
+    ],
+    "ontologyVersion": "4.0.0"
+  }
+}

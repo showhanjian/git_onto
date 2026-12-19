@@ -1,0 +1,20 @@
+{
+  "group": "q7-project-snapshot",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "description": "SPARQL 语料 q7_project_snapshot.rq",
+  "capturedAt": "2026-12-19T20:57:36+0800",
+  "elapsedMs": 14,
+  "query": "# Q7 单个项目的验收组快照（事实层字段）\n# 用途：确认某项目当前验收环节到底填了哪些值，逐行一条\n# 用法：把 VALUES 里的 pm:p-1001 换成要查的项目 IRI\nPREFIX pm:   <http://example.org/pmg#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?attr ?value ?valueLabel\nWHERE {\n  VALUES ?p { pm:p-1001 }\n  {\n    ?p pm:acceptanceState ?value .\n    BIND(\"验收状态\" AS ?attr)\n    ?value rdfs:label ?valueLabel\n  }\n  UNION\n  {\n    ?p pm:milestone ?value .\n    BIND(\"当前里程碑\" AS ?attr)\n    ?value rdfs:label ?valueLabel\n  }\n  UNION\n  {\n    ?p pm:acceptanceAmount ?value . BIND(\"验收金额\" AS ?attr)\n  }\n  UNION\n  {\n    ?p pm:acceptanceDate ?value . BIND(\"验收日期\" AS ?attr)\n  }\n  UNION\n  {\n    ?p pm:actualMeeting ?value . BIND(\"实际上会日期\" AS ?attr)\n  }\n  UNION\n  {\n    ?p pm:acceptanceTracking ?value . BIND(\"验收跟踪信息\" AS ?attr)\n  }\n}\nORDER BY ?attr\n",
+  "result": {
+    "head": {
+      "vars": [
+        "attr",
+        "value",
+        "valueLabel"
+      ]
+    },
+    "results": {
+      "bindings": []
+    }
+  }
+}

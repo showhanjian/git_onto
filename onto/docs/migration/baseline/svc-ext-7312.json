@@ -1,0 +1,32 @@
+{
+  "group": "svc-ext-7312",
+  "description": "外部桩 fund 事实查询(project_id=8)",
+  "endpoint": "http://127.0.0.1:7312/facts/8",
+  "capturedAt": "2026-12-19T21:42:12+0800",
+  "elapsedMs": 145,
+  "status": 200,
+  "request": null,
+  "response": {
+    "receiptId": "RCPT-FUND-20261214172957-0cb214",
+    "status": "applied",
+    "authoritative": {
+      "system": "fund",
+      "domain": "first",
+      "projectId": 8,
+      "projectCode": "220385-25067",
+      "state": "expecting",
+      "ontoState": "state-first-unpaid",
+      "amount": 48000.0,
+      "date": "2026-12-14",
+      "docNo": "SK-DEMO-1214172955",
+      "bankRef": null,
+      "conclusion": null,
+      "version": 1
+    },
+    "echo": {
+      "idempotencyKey": "220385-25067:first",
+      "replayed": true
+    },
+    "receivedAt": "2026-12-19T21:42:12+08:00"
+  }
+}

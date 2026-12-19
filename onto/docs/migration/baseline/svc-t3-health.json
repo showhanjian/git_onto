@@ -1,0 +1,21 @@
+{
+  "group": "svc-t3-health",
+  "description": "T3 健康检查/动作计数",
+  "endpoint": "http://127.0.0.1:7303/health",
+  "capturedAt": "2026-12-19T21:42:11+0800",
+  "elapsedMs": 374,
+  "status": 200,
+  "request": null,
+  "response": {
+    "ok": true,
+    "actions": 13,
+    "logRows": 97,
+    "openCards": 0,
+    "base": {
+      "contract": "http://127.0.0.1:7311",
+      "first": "http://127.0.0.1:7312",
+      "acceptance": "http://127.0.0.1:7313",
+      "final": "http://127.0.0.1:7314"
+    }
+  }
+}

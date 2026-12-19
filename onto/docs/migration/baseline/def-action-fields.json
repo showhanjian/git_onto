@@ -1,0 +1,182 @@
+{
+  "group": "def-action-fields",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "description": "字段规格（MCP resources 模板，含 VALUES 占位需替换）",
+  "capturedAt": "2026-12-19T20:57:36+0800",
+  "elapsedMs": 77,
+  "query": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\n# T1 动作发现 · 字段规格（本方案约定的具名查询模板，非入参）\n# 用途：调用阶段取回某动作参数族的有效字段，一行一字段，直接对应 pmg_act 的 params 键名。\n# 执行方式：把下方 FILTER 中的 A-05 替换为目标动作编号，再作为 pmg_context 的单条 sparql 入参。\n# 列名已语义化，Agent 直接可读：\n#   field     参数名（已去 pm:param- 前缀），即 pmg_act.params 的键名\n#   label     字段中文说明（sh:description；本体的字段无 rdfs:label）\n#   type      数据类型（xsd:string / xsd:decimal / ...；枚举字段留空）\n#   required  true 表示 sh:minCount >= 1，必填\n#   enum      枚举取值（| 分隔，已去 IRI 前缀；非枚举为空）\n#   order     字段顺序（sh:order）\n# 同源声明：FILTER NOT EXISTS { ?f pm:deprecated true } 排除废弃字段，\n#   与 T3 闸门 spec.py 的 DEPRECATED_FIELDS 口径一致—— approver 不再出现在有效字段。\nSELECT ?field ?label ?type ?required\n       (GROUP_CONCAT(DISTINCT ?enumV; separator=\"|\") AS ?enum)\n       ?order\nWHERE {\n  ?a a pm:Action ; pm:hasParameter ?ps .\n  FILTER(REPLACE(STR(?a), \"^.*#\", \"\") = \"A-05\")\n  ?ps sh:property ?f .\n  ?f sh:path ?path ; sh:order ?order .\n  FILTER NOT EXISTS { ?f pm:deprecated true }\n  BIND(REPLACE(STR(?path), \"^.*#param-\", \"\") AS ?field)\n  OPTIONAL { ?f sh:description ?d . BIND(STR(?d) AS ?label) }\n  OPTIONAL { ?f sh:datatype ?dt . BIND(REPLACE(STR(?dt), \"^.*#\", \"\") AS ?type) }\n  OPTIONAL { ?f sh:minCount ?mc . BIND(IF(?mc >= 1, \"true\", \"false\") AS ?required) }\n  OPTIONAL { ?f sh:in ?list . ?list rdf:rest*/rdf:first ?ev .\n             BIND(REPLACE(STR(?ev), \"^.*#\", \"\") AS ?enumV) }\n}\nGROUP BY ?field ?label ?type ?required ?order\nORDER BY ?order\n",
+  "result": {
+    "head": {
+      "vars": [
+        "field",
+        "label",
+        "type",
+        "required",
+        "enum",
+        "order"
+      ]
+    },
+    "results": {
+      "bindings": [
+        {
+          "enum": {
+            "type": "literal",
+            "value": ""
+          },
+          "field": {
+            "type": "literal",
+            "value": "amount"
+          },
+          "label": {
+            "type": "literal",
+            "value": "人工路径必填"
+          },
+          "order": {
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "type": "literal",
+            "value": "3"
+          },
+          "required": {
+            "type": "literal",
+            "value": "false"
+          },
+          "type": {
+            "type": "literal",
+            "value": "decimal"
+          }
+        },
+        {
+          "enum": {
+            "type": "literal",
+            "value": ""
+          },
+          "field": {
+            "type": "literal",
+            "value": "date"
+          },
+          "label": {
+            "type": "literal",
+            "value": "人工路径必填"
+          },
+          "order": {
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "type": "literal",
+            "value": "4"
+          },
+          "required": {
+            "type": "literal",
+            "value": "false"
+          },
+          "type": {
+            "type": "literal",
+            "value": "date"
+          }
+        },
+        {
+          "enum": {
+            "type": "literal",
+            "value": ""
+          },
+          "field": {
+            "type": "literal",
+            "value": "projectId"
+          },
+          "label": {
+            "type": "literal",
+            "value": "项目内部序号（或实例 IRI）"
+          },
+          "order": {
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "type": "literal",
+            "value": "1"
+          },
+          "required": {
+            "type": "literal",
+            "value": "true"
+          },
+          "type": {
+            "type": "literal",
+            "value": "string"
+          }
+        },
+        {
+          "enum": {
+            "type": "literal",
+            "value": ""
+          },
+          "field": {
+            "type": "literal",
+            "value": "trackingInfo"
+          },
+          "label": {
+            "type": "literal",
+            "value": "仅签约/验收有属性"
+          },
+          "order": {
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "type": "literal",
+            "value": "5"
+          },
+          "required": {
+            "type": "literal",
+            "value": "false"
+          },
+          "type": {
+            "type": "literal",
+            "value": "string"
+          }
+        },
+        {
+          "enum": {
+            "type": "literal",
+            "value": ""
+          },
+          "field": {
+            "type": "literal",
+            "value": "voucherId"
+          },
+          "label": {
+            "type": "literal",
+            "value": "凭证 IRI"
+          },
+          "order": {
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "type": "literal",
+            "value": "6"
+          },
+          "required": {
+            "type": "literal",
+            "value": "false"
+          },
+          "type": {
+            "type": "literal",
+            "value": "string"
+          }
+        },
+        {
+          "enum": {
+            "type": "literal",
+            "value": "stage-sign|stage-first|stage-accept|stage-final"
+          },
+          "field": {
+            "type": "literal",
+            "value": "stage"
+          },
+          "label": {
+            "type": "literal",
+            "value": "阶段"
+          },
+          "order": {
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "type": "literal",
+            "value": "2"
+          },
+          "required": {
+            "type": "literal",
+            "value": "true"
+          }
+        }
+      ]
+    }
+  }
+}

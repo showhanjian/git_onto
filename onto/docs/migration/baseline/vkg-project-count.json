@@ -1,0 +1,26 @@
+{
+  "group": "vkg-project-count",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-vkg",
+  "description": "项目实例数",
+  "capturedAt": "2026-12-19T20:57:37+0800",
+  "elapsedMs": 36,
+  "query": "SELECT (COUNT(*) AS ?c) WHERE { ?s a <http://example.org/pmg#Project> }",
+  "result": {
+    "head": {
+      "vars": [
+        "c"
+      ]
+    },
+    "results": {
+      "bindings": [
+        {
+          "c": {
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "type": "literal",
+            "value": "51"
+          }
+        }
+      ]
+    }
+  }
+}

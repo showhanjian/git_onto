@@ -1,0 +1,201 @@
+{
+  "group": "def-t1-sign-contracts",
+  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "description": "T1 签约合同",
+  "capturedAt": "2026-12-19T20:57:36+0800",
+  "elapsedMs": 27,
+  "query": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX hitl: <http://example.org/pmg/hitl#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\n# T1 精确模式（第二跳）：锚点 → 动作契约\n# 用途：Agent 拿到 A-01~A-04 后，取每个动作的守卫、参数集、幂等键、审批角色与决策分支\n# 说明：hitl:* 谓词在 http://example.org/pmg/hitl# 命名空间，不是 pmg#\nSELECT ?action ?label ?input ?actor ?decision ?guard ?param ?idemKey\nWHERE {\n  VALUES ?action { pm:A-01 pm:A-02 pm:A-03 pm:A-04 }\n  ?action rdfs:label ?label ;\n          pm:guardedBy ?guard ;\n          pm:hasParameter ?param ;\n          pm:idempotencyKey ?idemKey ;\n          hitl:input    ?input ;\n          hitl:actor    ?actor ;\n          hitl:decision ?decision .\n}\nORDER BY ?action\n",
+  "result": {
+    "head": {
+      "vars": [
+        "action",
+        "label",
+        "input",
+        "actor",
+        "decision",
+        "guard",
+        "param",
+        "idemKey"
+      ]
+    },
+    "results": {
+      "bindings": [
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-01"
+          },
+          "actor": {
+            "type": "uri",
+            "value": "http://example.org/pmg#role-A"
+          },
+          "decision": {
+            "type": "literal",
+            "value": "approve|reject"
+          },
+          "guard": {
+            "type": "uri",
+            "value": "http://example.org/pmg#shape-code-unique"
+          },
+          "idemKey": {
+            "type": "literal",
+            "value": "{projectId}:sign"
+          },
+          "input": {
+            "type": "literal",
+            "value": "录入项目名称、签约字段、合同订单"
+          },
+          "label": {
+            "type": "literal",
+            "value": "签约登记",
+            "xml:lang": "zh"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#params-sign-register"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-02"
+          },
+          "actor": {
+            "type": "uri",
+            "value": "http://example.org/pmg#role-B"
+          },
+          "decision": {
+            "type": "literal",
+            "value": "approve|edit"
+          },
+          "guard": {
+            "type": "uri",
+            "value": "http://example.org/pmg#shape-sign-exists"
+          },
+          "idemKey": {
+            "type": "literal",
+            "value": "{requestId}"
+          },
+          "input": {
+            "type": "literal",
+            "value": "变更的金额/日期/跟踪信息"
+          },
+          "label": {
+            "type": "literal",
+            "value": "签约变更",
+            "xml:lang": "zh"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#params-change"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-03"
+          },
+          "actor": {
+            "type": "uri",
+            "value": "http://example.org/pmg#role-B"
+          },
+          "decision": {
+            "type": "literal",
+            "value": "approve|reject"
+          },
+          "guard": {
+            "type": "uri",
+            "value": "http://example.org/pmg#shape-sign-unsigned"
+          },
+          "idemKey": {
+            "type": "literal",
+            "value": "{projectId}:void"
+          },
+          "input": {
+            "type": "literal",
+            "value": "一次性授权码、删除确认"
+          },
+          "label": {
+            "type": "literal",
+            "value": "签约作废",
+            "xml:lang": "zh"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#params-void"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-04"
+          },
+          "actor": {
+            "type": "uri",
+            "value": "http://example.org/pmg#role-B"
+          },
+          "decision": {
+            "type": "literal",
+            "value": "approve|reject|edit"
+          },
+          "guard": {
+            "type": "uri",
+            "value": "http://example.org/pmg#shape-sign-unsigned"
+          },
+          "idemKey": {
+            "type": "literal",
+            "value": "{projectId}:sign:complete"
+          },
+          "input": {
+            "type": "literal",
+            "value": "项目信息确认单"
+          },
+          "label": {
+            "type": "literal",
+            "value": "签约完成",
+            "xml:lang": "zh"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#params-complete"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-04"
+          },
+          "actor": {
+            "type": "uri",
+            "value": "http://example.org/pmg#role-B"
+          },
+          "decision": {
+            "type": "literal",
+            "value": "approve|reject|edit"
+          },
+          "guard": {
+            "type": "uri",
+            "value": "http://example.org/pmg#shape-voucher-contract"
+          },
+          "idemKey": {
+            "type": "literal",
+            "value": "{projectId}:sign:complete"
+          },
+          "input": {
+            "type": "literal",
+            "value": "项目信息确认单"
+          },
+          "label": {
+            "type": "literal",
+            "value": "签约完成",
+            "xml:lang": "zh"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#params-complete"
+          }
+        }
+      ]
+    }
+  }
+}

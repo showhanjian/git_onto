@@ -1,0 +1,100 @@
+{
+  "group": "svc-t1-context",
+  "description": "T1 上下文查询（动作清单）",
+  "endpoint": "http://127.0.0.1:7301/context",
+  "capturedAt": "2026-12-19T21:42:11+0800",
+  "elapsedMs": 27,
+  "status": 200,
+  "request": {
+    "sparql": "PREFIX pm: <http://example.org/pmg#>\nSELECT ?a ?n WHERE { ?a a pm:Action . OPTIONAL { ?a pm:actionName ?n } } ORDER BY ?a LIMIT 20"
+  },
+  "response": {
+    "bindings": [
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-01"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-02"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-03"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-04"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-05"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-06"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-07"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-08"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-09"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-10"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-11"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-12"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-13"
+        }
+      },
+      {
+        "a": {
+          "type": "uri",
+          "value": "http://example.org/pmg#A-14"
+        }
+      }
+    ],
+    "rowCount": 14
+  }
+}
