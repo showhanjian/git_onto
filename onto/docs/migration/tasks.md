@@ -42,7 +42,7 @@
 
 ## S1 数据库（M3 / M4 / P0-5 / P0-6）
 
-### T1-1 容器复用与单库 onto 建库授权　P0【待办】
+### T1-1 容器复用与单库 onto 建库授权　P0【已完成 · 8ac8f33】
 - 前置依赖：T0-2
 - 涉及文件/模块：`onto/db/schema/00-grants.sql`、`onto/conf/db.env.example`
 - 具体工作内容：核对 `pmg-mysql` 镜像标签/数据卷/3306 发布（未发布按原镜像卷加 `-p 127.0.0.1:3306:3306` 重建）；建单库 `onto`；建 `onto_app`/`onto_ro`/`onto_gov_app`/`onto_audit_app` 四账号按 design §9.1 表级授权（禁 `ON onto.*`）；口令首次生成随机值注入环境变量，不写死。
