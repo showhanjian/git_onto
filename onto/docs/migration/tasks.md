@@ -66,7 +66,7 @@
 - 验证方式：`CALL onto.sp_audit_verify()`（或校验脚本）返回通过；抽样 `SELECT` 与源库逐字段 diff = 0。
 - 是否可并行：否
 
-### T1-4 Ontop 数据源配置与权限复核　P0【已完成 · 见执行记录】
+### T1-4 Ontop 数据源配置与权限复核　P0【已完成 · 060adfa】
 - 前置依赖：T1-1、T1-2
 - 涉及文件/模块：`onto/conf/vkg.properties`、`onto/conf/vkg.obda`、`onto/runtime/ontop-5.1.0/jdbc/`
 - 具体工作内容：`vkg.properties` 库名改 `onto`、`jdbc:mariadb://127.0.0.1:3306/onto?...`、账号改 `onto_ro`；`vkg.obda` 8 条源 SQL 无库前缀仅复核；装 MariaDB Connector/J 3.x 工程依赖与 runtime 驱动；扫描旧前缀残留（白名单限本体词表与现网说明）。
