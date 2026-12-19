@@ -326,7 +326,7 @@
 - 验证方式：`mvn -q ... -Dtest=McpServerTest`。
 - 是否可并行：是
 
-### T4-2a 差分回归：查询层　P0【待办】
+### T4-2a 差分回归：查询层　P0【已完成 · f9ab341】
 - 前置依赖：T2-3、T4-1a、T4-1b
 - 涉及文件/模块：`onto/scripts/diff_queries.py`、`onto/docs/migration/差分报告.md`
 - 具体工作内容：def 七组/vkg/16 段 `sh:select` 逐字段比对金标准（状态码/错误码/行序按集合语义）。
