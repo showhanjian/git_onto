@@ -130,7 +130,7 @@
 
 ## S3 服务重写（M6）
 
-### T3-1a common：SPARQL 守卫与 HTTP 客户端　P0【待办】
+### T3-1a common：SPARQL 守卫与 HTTP 客户端　P0【已完成 · 见执行记录】
 - 前置依赖：T0-3
 - 涉及文件/模块：`onto/platform/common/`
 - 具体工作内容：SPARQL 守卫（单条/只读检查）；`SparqlHttpClient`（Fuseki/Ontop 两类端点）；统一错误码映射表（400/502/503/504，禁裸 500）；JSON 信封；UTF-8 stdio 基础。
@@ -138,7 +138,7 @@
 - 验证方式：`mvn -q -f onto/platform/pom.xml test -pl common` 全绿。
 - 是否可并行：否（全部服务前置）
 
-### T3-1b common：JDBC/身份与错误映射单测　P0【待办】
+### T3-1b common：JDBC/身份与错误映射单测　P0【已完成 · 见执行记录】
 - 前置依赖：T3-1a
 - 涉及文件/模块：`onto/platform/common/`（JDBC 身份层、错误码表补全）
 - 具体工作内容：JDBC 数据源（HikariCP）、令牌/JTI 身份解析、SQL 异常映射（1062/1142/45000）；错误码映射表单测补齐。
