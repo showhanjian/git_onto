@@ -41,7 +41,7 @@
 | 编号 | 需求（必须做） | 验收要点 |
 |---|---|---|
 | M1 | 冻结现网基线：172 项用例清单、关键查询金标准结果、本体/DDL/映射/binding 哈希清单、版本与命名清单 | 同一查询两次抓取一致；命名清单无遗漏；详见 P0-1/P0-2 |
-| M2 | 建立 `onto-platform` Maven 多模块骨架（父 POM + 7 模块），可编译 | `mvn -q package` 成功 |
+| M2 | 建立 `onto-platform` Maven 多模块骨架（父 POM + 8 模块：common + 6 服务 + tests），可编译 | `mvn -q package` 成功 |
 | M3 | 沿用容器 `pmg-mysql`，容器内建单库 `onto` 集中 13 表 + 视图 + 过程 + 触发器；跨库引用改同库；建 `onto_*` 四账号表级授权 | 表数/行数对齐；C7/C8 自校验通过；授权矩阵符合 §7 负向用例 |
 | M4 | 历史审计链与动作日志**延续**至 `onto`：按 LONGTEXT 原文迁移，以旧 `t_audit_head.last_seq/last_hash` 作链头种子 | C8 哈希链自校验通过；抽样逐字段一致 |
 | M5 | 图运行层落地：Fuseki 5.6.0 建 `onto-def` TDB2 数据集并装载本体；Ontop 5.1.0 接 `onto` | 三元组数比对；def/vkg 查询差分 = 0 或逐条有书面解释；`NOT EXISTS`/`SERVICE` 行为与现网一致 |

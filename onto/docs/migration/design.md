@@ -292,7 +292,7 @@ onto/
 | proposal 需求 | design 章节 | 覆盖说明 |
 |---|---|---|
 | M1 冻结现网基线 | §5.2/§6.2/§11 | 金标准 35 组已抓（S0）；三元组基线 1516；MCP 6 工具 2 资源清单；命名/版本清单继承方案 §2.1 |
-| M2 Maven 骨架 | §1 S-2、§11 | 父 POM + 7 模块（common + 6 服务 + tests），`mvn -q package` 可编译 |
+| M2 Maven 骨架 | §1 S-2、§11 | 父 POM + 8 模块（common + 6 服务 + tests），`mvn -q package` 可编译 |
 | M3 单库 onto + 四账号 | §5.1/§9.1 | 三库合并 DDL、跨库去前缀、13 表 + 视图 + 过程/触发器、表级授权矩阵（Phase 2 决策 2：单库 onto） |
 | M4 历史审计链延续 | §7.2 | 旧 `t_audit_head` 链头种子、LONGTEXT 原文回灌、C7/C8 自校验 |
 | M5 图运行层落地 | §1 S-3/S-4/S-8、§5.2、§8 | Fuseki onto-def + Ontop；三元组 1516 差分；推理降级；NOT EXISTS/SERVICE 行为 |
