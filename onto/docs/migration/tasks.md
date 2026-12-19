@@ -146,7 +146,7 @@
 - 验证方式：`mvn -q -f onto/platform/pom.xml test -pl common` 全绿且覆盖三类 SQL 异常。
 - 是否可并行：否
 
-### T3-2a context-discover 骨架与端点　P0【已完成 · 见执行记录】
+### T3-2a context-discover 骨架与端点　P0【已完成 · 24a74c6】
 - 前置依赖：T3-1a、T2-1b
 - 涉及文件/模块：`onto/platform/context-discover/`
 - 具体工作内容：`/health`、`/context`（`{sparql}` 入参）端点；接 Fuseki `CD_DEF`；响应字段 `{rowCount,bindings,elapsedMs}`。
@@ -154,7 +154,7 @@
 - 验证方式：`curl -s http://127.0.0.1:7301/health`；`curl -s -H 'Content-Type: application/json' -d '{"sparql":...}' .../context` 与金标准 diff。
 - 是否可并行：是（T3-1 完成后）
 
-### T3-2b context-discover 校验/错误映射与 LabelIndex　P0【已完成 · 见执行记录】
+### T3-2b context-discover 校验/错误映射与 LabelIndex　P0【已完成 · 24a74c6】
 - 前置依赖：T3-2a
 - 涉及文件/模块：`onto/platform/context-discover/`（守卫、LabelIndex）
 - 具体工作内容：`query_invalid` 400 / 503 / 504 映射；标签相似度索引（token 重叠 + 编辑距离 top-N），分数基线不沿用旧值。
