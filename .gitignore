@@ -53,3 +53,6 @@ onto/runtime/ontop-5.1.0/
 # Fuseki 运行时数据（TDB2 二进制，可由本体 ttl 重建）/ 日志（T2-1a）
 onto/data/fuseki-data/
 onto/data/logs/
+
+# onto/app 运行期 jar 产物（由 mvn package 拷入；二进制不入库）
+onto/app/*.jar

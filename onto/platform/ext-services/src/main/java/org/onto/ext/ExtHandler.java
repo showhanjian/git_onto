@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 
 /**
  * 外部桩端点（T3-5a/b）。每域一个实例：
+ * GET  /health → 健康检查（T3-8 起统一）
  * GET  /facts/{id} → 权威回执（200/404）
  * POST /{path}/{verb} → upsert + 权威回执（200）
  * 幂等：请求头/体 idempotencyKey 命中已有行则 replayed=true（不重复写）。
@@ -43,6 +44,15 @@ class ExtHandler implements HttpHandler {
         try {
             String path = ex.getRequestURI().getPath();
             if ("GET".equalsIgnoreCase(ex.getRequestMethod())) {
+                if (path.equals("/health")) {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("ok", true);
+                    m.put("service", "pmg-ext-services");
+                    m.put("domain", domain);
+                    m.put("system", system);
+                    send(ex, 200, m);
+                    return;
+                }
                 Matcher fm = Pattern.compile("^/facts/([^/]+)$").matcher(path);
                 if (fm.matches()) {
                     Map<String, Object> row = store.fetch(domain, fm.group(1));

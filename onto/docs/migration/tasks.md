@@ -266,7 +266,7 @@
 - 验证方式：逐个 CLI 子命令冒烟。
 - 是否可并行：是
 
-### T3-8 fat jar 产出与拷贝　P0【待办】
+### T3-8 fat jar 产出与拷贝　P0【已完成 · 见执行记录】
 - 前置依赖：T3-2b、T3-3c、T3-4f、T3-5b、T3-6、T3-7
 - 涉及文件/模块：`onto/platform/*/target/*.jar` → `onto/app/`
 - 具体工作内容：6 个可执行 fat jar 打包并拷入 `onto/app/`（context-discover/instances-query/action-control/ext-services/mcp-server/admin-cli）；`-Dfile.encoding=UTF-8` 启动参数固化；运行期不访问 `platform/`。
