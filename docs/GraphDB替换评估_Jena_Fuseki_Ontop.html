@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GraphDB 替换评估 · Jena（Fuseki/TDB2）+ Ontop 可行性分析</title>
+<style>
+:root{--ink:#1f2328;--ink2:#57606a;--ink3:#8b949e;--line:#e3e7ed;--soft:#f6f8fa;--accent:#185FA5;--teal:#0F6E56;--amber:#854F0B;--red:#A32D2D;--purple:#5B3A8E}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.75}
+.wrap{max-width:1100px;margin:0 auto;padding:44px 32px 110px}
+.hero{border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:8px}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--ink2);text-transform:uppercase}
+h1{font-size:26px;margin:10px 0 8px;font-weight:600;line-height:1.32;letter-spacing:-.01em}
+.sub{font-size:15.5px;font-weight:500;color:var(--ink2);margin:0 0 14px}
+.meta{font-size:12.5px;color:var(--ink2);line-height:1.9}
+.meta b{color:var(--ink);font-weight:500;margin-left:3px}
+h2{font-size:19px;font-weight:600;margin:46px 0 12px;padding:6px 0 6px 12px;border-left:3px solid var(--accent);line-height:1.4}
+h3{font-size:15px;font-weight:600;margin:28px 0 8px;color:#24292f}
+h4{font-size:13.5px;font-weight:600;margin:20px 0 6px;color:var(--ink2)}
+p{margin:9px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:3px 0}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:12.5px}
+th{background:var(--soft);text-align:left;font-weight:600;padding:8px 9px;border:1px solid var(--line);vertical-align:top;color:#24292f}
+td{padding:8px 9px;border:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#fcfdfe}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px;font-family:ui-monospace,Consolas,monospace}
+pre{background:#f6f8fa;border:1px solid var(--line);border-radius:8px;padding:12px 15px;font-size:12px;line-height:1.65;overflow-x:auto;font-family:ui-monospace,Consolas,monospace;margin:14px 0}
+.small{font-size:12.5px;color:var(--ink2)}
+.mini{font-size:11.5px;color:var(--ink2)}
+.note{border-left:3px solid var(--accent);background:#f2f7fc;padding:13px 16px;margin:16px 0;font-size:13.2px;border-radius:0 6px 6px 0}
+.note.ok{border-left-color:var(--teal);background:#f0f9f5}
+.note.warn{border-left-color:var(--amber);background:#fdf8ef}
+.note.crit{border-left-color:var(--red);background:#fcf3f3}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:9px;white-space:nowrap;font-weight:600}
+.t-y{background:#fcf3f3;color:var(--red)}
+.t-n{background:#e6f5ef;color:var(--teal)}
+.t-v{background:#fdf3e6;color:var(--amber)}
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:16px 22px;margin:24px 0 10px;font-size:13px}
+.toc h3{margin:0 0 8px;font-size:14px}
+.toc ol{margin:6px 0;padding-left:20px;columns:2;column-gap:36px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid #cfd6df}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.flow{border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:18px 0 6px}
+.flow-row{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.flow-row:last-child{border-bottom:0}
+.flow-row .fl{width:150px;flex:0 0 150px;padding:10px 14px;font-weight:600;font-size:12.5px;border-right:1px solid var(--line);display:flex;align-items:center}
+.flow-row .fb{flex:1;padding:10px 16px;font-size:12.5px;color:var(--ink2)}
+.flow-row .fb b{color:var(--ink);font-weight:500}
+.fl-1{background:#eef5fc;color:#185FA5}
+.fl-2{background:#e8f5f0;color:#0F6E56}
+.fl-3{background:#f2eef9;color:#5B3A8E}
+.fl-4{background:#fdf3e6;color:#854F0B}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.kv .card{border:1px solid var(--line);border-radius:9px;padding:13px 15px;background:#fff}
+.kv .card .n{font-size:22px;font-weight:600;line-height:1.2}
+.kv .card .k{font-size:12px;color:var(--ink2);margin-top:4px}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink2);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+<div class="kicker">技术选型评估 · 决策备忘录</div>
+<h1>GraphDB 替换评估：Jena（Fuseki / TDB2）+ Ontop 可行性分析</h1>
+<p class="sub">结论：可行。替换的是「运行承载」，不是「语义引擎」——唯一需要专门替代的是相似度索引</p>
+<div class="meta">
+<b>评估日期</b> 2026-12-16　·　<b>基线</b> GraphDB 10.8.0（内置 Ontop 5.1.0）＋ 本体 v4　·　<b>替换目标</b> Apache Jena Fuseki（TDB2）＋ Ontop 独立端点　·　<b>证据范围</b> <code>graphdb/</code> 运行代码、<code>ontology/</code> 本体与映射、<code>docs/</code> 设计与实测记录
+</div>
+</div>
+
+<div class="note crit">
+<b>决策结论（2026-12-16）：未采纳，维持现状。</b>经评审决定<b>不替换</b> GraphDB 与 MySQL/MariaDB：运行环境保持 GraphDB 10.8.0（内置 Ontop 5.1.0）＋ MySQL/MariaDB 不变，T1/T2/T3 端点、映射文件、治理库与审计链均未做任何改动。本报告仅作为评估过程与结论的存档备查。<br><b>后续变更（2026-12-19）：</b>因新约束（JDK 17 ｜ MySQL ｜ Windows ｜ 所有程序用 Java）启动迁移规划，实施方案与任务规划见 <a href="迁移实施方案_Jena_Fuseki_Ontop_Java17_Windows.html">《迁移实施方案与任务规划》</a>；本章及各节的技术核对结论仍为实施依据。
+</div>
+
+<div class="toc">
+<h3>目录</h3>
+<ol>
+<li><a href="#s1">结论摘要</a></li>
+<li><a href="#s2">现状：GraphDB 实际承担了什么</a></li>
+<li><a href="#s3">目标架构与逐项替换映射</a></li>
+<li><a href="#s4">差距分档：无差异 / 配置即换 / 需替换 / 会失去</a></li>
+<li><a href="#s5">关键风险与缓解措施</a></li>
+<li><a href="#s6">迁移实施计划与工作量</a></li>
+<li><a href="#s7">决策建议与待确认事项</a></li>
+<li><a href="#s8">附：本体定义逐项支持核对</a></li>
+<li><a href="#s9">附：多跳语义探索能力核对</a></li>
+<li><a href="#s10">附：融合 Jena + Fuseki + Ontop 的运行环境最低要求</a></li>
+</ol>
+</div>
+
+<h2 id="s1">1　结论摘要</h2>
+
+<p><b>可行，风险中低，建议分阶段替换。</b>依据不是一般性的“开源替代商业”论证，而是对本项目代码依赖的逐条核对：</p>
+
+<ol>
+<li><b>判据链只用到 SPARQL over HTTP。</b> T1 是单条只读 SELECT 的透传代理；T2/T3 只读 <code>pmg-def</code> 与 <code>pmg-vkg</code>；运行期没有任何 SPARQL Update、事务或 GraphDB REST 判据调用。<code>INSERT / DELETE</code> 仅出现在“必须被拒绝”的负向用例中。</li>
+<li><b>虚拟实例库本来就不是 GraphDB 的能力，而是 Ontop 的。</b> <code>graphdb:OntopRepository</code> 内嵌的是 <b>Ontop 5.1.0</b>，映射文件 <code>vkg.obda</code>（8 条 mapping）是标准 Ontop OBDA 语法。换成独立 Ontop，等于把同一引擎从 GraphDB 里搬出来单独部署。</li>
+<li><b>定义库当前不依赖推理。</b> <code>pmg-ontology-v4.ttl</code> 实测 <b>0 条</b> <code>rdfs:subClassOf</code> / <code>owl:equivalentClass</code> / <code>owl:Restriction</code> / <code>owl:disjointWith</code> / <code>owl:inverseOf</code> / <code>owl:FunctionalProperty</code>。T3 的 SHACL 校验是 Python 读形状后自己解释，不走 GraphDB 的 SHACL 引擎。</li>
+<li><b>唯一真正的 GraphDB 专有依赖是相似度索引</b>（<code>pmg_labels</code>、<code>sim:searchTerm</code>、<code>/rest/similarity</code>）。它目前只出现在探针脚本 <code>agent_t1_probe.py</code> 与两份查询模板中，不在 T1/T2/T3 的判据路径上，且标签语料规模很小，完全可以用应用层排序替代。</li>
+</ol>
+
+<div class="kv">
+<div class="card"><div class="n">1 项</div><div class="k">GraphDB 专有功能依赖<br>（相似度索引，非判据路径）</div></div>
+<div class="card"><div class="n">0 条</div><div class="k">本体推理公理<br>（无 subClassOf / Restriction）</div></div>
+<div class="card"><div class="n">5–6 个</div><div class="k">需改的环境变量<br>（端点 URL，核心代码不动）</div></div>
+<div class="card"><div class="n">2–3 人周</div><div class="k">POC＋生产化粗估<br>（含回归、打包、文档与回退演练）</div></div>
+</div>
+
+<p class="small"><b>为什么不是「直接换一下端口」这么简单：</b>功能面差异小，验证面与运维面差异大。现有 177 项回归中，T1/T2 的测试在真实端点不可达时会自行拉起桩服务，全绿并不能证明兼容；必须以真实 Fuseki＋Ontop 重跑，并做“同一查询集、结果集比对”的差分回归。这是本次迁移的主要工作量所在。</p>
+
+<h2 id="s2">2　现状：GraphDB 实际承担了什么</h2>
+
+<p>下表按“能力—代码证据—是否专有”逐条核对，是可行性判断的事实基础。结论先行：<b>8 项能力中 6 项与 GraphDB 无关或可被标准实现覆盖，1 项（虚拟库）是内嵌 Ontop，1 项（相似度）是专有。</b></p>
+
+<table>
+<thead><tr><th style="width:15%">能力</th><th style="width:27%">代码 / 资产证据</th><th style="width:36%">代码事实</th><th style="width:22%">替换判断</th></tr></thead>
+<tbody>
+<tr>
+<td><b>① 定义库存储与查询</b><br><span class="mini">pmg-def</span></td>
+<td><code>t1/t1_service.py</code>（POST <code>/context</code> 透传）；<code>t2/t2_service.py</code>（读 A-14 许可）；<code>t3/spec.py</code>（每请求读动作 / 参数族 / 形状）</td>
+<td>仅单条 SELECT，返回 SPARQL JSON；用到子查询、<code>VALUES</code>、<code>BIND</code>、<code>REPLACE</code>、<code>GROUP_CONCAT</code>、<code>NOT EXISTS</code> 等标准 SPARQL 1.1</td>
+<td><span class="tag t-n">非专有</span><br>Fuseki / ARQ 原生支持</td>
+</tr>
+<tr>
+<td><b>② OWL / RDFS 推理</b></td>
+<td>旧 <code>pmg-def-config.ttl</code> 曾配 <code>owl2-rl-optimized</code>；现行 <code>config.ttl</code> 为默认 Sail</td>
+<td>本体 v4 无任何类公理、限制、逆属性、函数属性；查询均以显式 <code>rdf:type</code> 命中</td>
+<td><span class="tag t-v">待实测确认</span><br>当前应无依赖；domain/range 推断需回归验证</td>
+</tr>
+<tr>
+<td><b>③ 虚拟实例图</b><br><span class="mini">pmg-vkg</span></td>
+<td><code>data108/data/repositories/pmg-vkg/config.ttl</code>（<code>graphdb:OntopRepository</code>）；<code>import/vkg.obda</code>（8 条 mapping）；<code>vkg-onto.ttl</code>（无公理）；<code>vkg.properties</code>（MySQL JDBC）</td>
+<td>SPARQL 由 Ontop 重写为 SQL 直读 MySQL；<code>FILTER NOT EXISTS</code> 不受支持，故 T3 已有 <code>rewrite_not_exists()</code></td>
+<td><span class="tag t-v">同引擎换壳</span><br>Ontop 5.x 独立端点，映射文件不改</td>
+</tr>
+<tr>
+<td><b>④ 相似度索引</b><br><span class="mini">pmg_labels</span></td>
+<td><code>queries/create-pmg-labels-index.ru</code>（建索引）；<code>queries/t1-similarity.rq</code>（<code>sim:searchTerm</code>）；<code>agent_t1_probe.py</code>（HOP 1 向量路）；文档中的 <code>/rest/similarity</code></td>
+<td>GraphDB similarity 插件，词向量 + IDF；<b>不在 T1 服务内</b>（T1 只有 <code>/context</code> 与 <code>/health</code>），属 Agent 侧召回模板</td>
+<td><span class="tag t-y">专有</span><br>需应用层或 Lucene 替代</td>
+</tr>
+<tr>
+<td><b>⑤ SHACL 形状校验</b></td>
+<td><code>t3/spec.py</code> 读 4 类判定模式（<code>hasValue / maxCount0 / minCount1 / sparql</code>）；<code>t3/gate.py</code> 逐形状取证</td>
+<td>形状作为 RDF 数据读入，由 Python 解释执行；未调用 GraphDB SHACL 引擎</td>
+<td><span class="tag t-n">非专有</span><br>无需迁移；如需引擎可另配 jena-shacl</td>
+</tr>
+<tr>
+<td><b>⑥ ODRL 权限 / 策略</b></td>
+<td>本体中 14 个 <code>odrl:Set</code>、23 个 <code>odrl:target</code>；<code>t3/gate.py authorize()</code>、<code>t2_service.py a14_roles()</code></td>
+<td>ODRL 作为普通 RDF 三元组查询后在内存判定（permission ∧ ¬prohibition，禁止优先）</td>
+<td><span class="tag t-n">非专有</span><br>无需迁移</td>
+</tr>
+<tr>
+<td><b>⑦ 管理接口 / Workbench</b></td>
+<td><code>/rest/repositories</code>（建库、导入）、<code>/rest/similarity</code>（重建索引）；Workbench 图形浏览</td>
+<td>仅运维与建库期使用，不在运行时判据链</td>
+<td><span class="tag t-v">形态改变</span><br>脚本化导入；失去图形界面</td>
+</tr>
+<tr>
+<td><b>⑧ 事务 / 写入</b></td>
+<td><code>t2_gate.py</code>、<code>t3/api.py</code> 只读 GraphDB；审计写 MariaDB</td>
+<td>运行期零写入；<code>INSERT DATA</code> / <code>DELETE WHERE</code> 仅出现在拒绝用例与测试断言中</td>
+<td><span class="tag t-n">无影响</span><br>新栈可整体设为只读</td>
+</tr>
+</tbody>
+</table>
+
+<div class="note">
+<b>两条容易误判的事实。</b>（1）<code>pmg-def</code> 的 <code>config.ttl</code> 里没有写明规则集，但本体没有可推理的公理，所以默认规则集当前不产生额外三元组；若未来给本体加上 <code>subClassOf</code> 或 <code>domain/range</code> 依赖，Fuseki 默认是“无推理”的，必须显式配置或离线物化，否则会出现“GraphDB 上查得到、替换后查不到”的静默差异。（2）<code>t2_6</code> 用例用 <code>SERVICE</code> 联邦查询访问 <code>pmg-def</code> 并断言返回 502；这是“期望失败”的用例，换栈后仍应返回 502，但触发原因会从“Ontop 不支持下推/改写失败”变成“独立 Ontop 对 SERVICE 的处理差异”，需实测确认映射结果不变。
+</div>
+
+<h2 id="s3">3　目标架构与逐项替换映射</h2>
+
+<h3>3.1 目标拓扑</h3>
+
+<div class="flow">
+<div class="flow-row"><div class="fl fl-1">L1 宿主与工具层</div><div class="fb">MCP Server（<code>graphdb/mcp_server.py</code>）：<b>不改</b>，仍只做转发，判定不下沉</div></div>
+<div class="flow-row"><div class="fl fl-2">L2 能力引擎</div><div class="fb">T1 语义供给 :7301　·　T2 实例查询 :7302　·　T3 受控行动 :7303　（<b>核心逻辑不改</b>，仅端点配置）</div></div>
+<div class="flow-row"><div class="fl fl-3">L3 语义承载</div><div class="fb"><b>Fuseki 5.x（TDB2，只读）</b> :3030/pmg-def　‖　<b>Ontop 5.x 独立端点</b> :8080/sparql<br><span class="mini">前者承接原 pmg-def，后者承接原 pmg-vkg；两者都只读，无写入路径</span></div></div>
+<div class="flow-row"><div class="fl fl-4">L4 数据层</div><div class="fb">MariaDB <code>pmg</code>（t_project / t_event / t_voucher 等）　←JDBC→　Ontop 重写为 SQL 直查，数据零搬运</div></div>
+</div>
+
+<p class="small">部署形态从「1 个 GraphDB JVM」变为「Fuseki + Ontop 2 个 JVM」。两者均支持 Docker 运行与本地压缩包运行；建议统一用同一 JDK 17 运行时，并锁定具体小版本。</p>
+
+<h3>3.2 配置替换清单（核心代码不动）</h3>
+
+<table>
+<thead><tr><th style="width:22%">位置</th><th style="width:24%">环境变量 / 常量</th><th style="width:30%">现值（GraphDB）</th><th style="width:24%">替换值（示例）</th></tr></thead>
+<tbody>
+<tr><td>T1 语义服务</td><td><code>PMG_GRAPHDB_DEF</code></td><td><code>http://127.0.0.1:7200/repositories/pmg-def</code></td><td><code>http://127.0.0.1:3030/pmg-def/sparql</code></td></tr>
+<tr><td>T2 实例服务</td><td><code>PMG_GRAPHDB_VKG</code></td><td><code>http://127.0.0.1:7200/repositories/pmg-vkg</code></td><td><code>http://127.0.0.1:8080/sparql</code></td></tr>
+<tr><td>T2 实例服务</td><td><code>PMG_GRAPHDB_DEF</code></td><td><code>http://127.0.0.1:7200/repositories/pmg-def</code></td><td><code>http://127.0.0.1:3030/pmg-def/sparql</code></td></tr>
+<tr><td>T2 闸门 PoC</td><td><code>PMG_GRAPHDB</code></td><td><code>http://localhost:7200/repositories/pmg-vkg</code></td><td>Ontop 端点</td></tr>
+<tr><td>T3 规格 / 闸门</td><td><code>T3_DEF</code>、<code>T3_VKG</code>、<code>make_ask_fn()</code> 默认参数</td><td>7200 两个仓库</td><td>Fuseki / Ontop 端点；默认常量与 <code>t3/tests/*</code> 中的硬编码需同步</td></tr>
+<tr><td>探针 / 演示</td><td><code>agent_t1_probe.py</code>、<code>t2/run_cases.py</code>、<code>demo_all.py</code></td><td>硬编码 <code>localhost:7200</code></td><td>改为读环境变量，或统一配置文件</td></tr>
+</tbody>
+</table>
+
+<div class="note warn">
+<b>URL 形态的一个细节。</b>T1 的 <code>run_select()</code> 是对“仓库基地址”直接 POST 表单（GraphDB 接受在 <code>/repositories/pmg-def</code> 上 POST），而 Fuseki 的查询入口是 <code>dataset/sparql</code>（或 <code>/query</code>）；Ontop 端点的入口是 <code>/sparql</code>，且需要实测它是否接受 <code>application/x-www-form-urlencoded</code> 的表单 POST（T1/T2 服务用表单 POST，<code>t2_gate</code> 用 GET 查询参数，T3 <code>spec._post</code> 用表单 POST）。这属于“接入形态”风险，不是引擎能力风险，P1 阶段用三条真实请求各验一次即可。</div>
+
+<h3>3.3 逐项替换对照</h3>
+
+<table>
+<thead><tr><th style="width:16%">能力</th><th style="width:22%">现承载</th><th style="width:24%">替换后</th><th style="width:38%">差异与需要做的动作</th></tr></thead>
+<tbody>
+<tr><td>定义库存储</td><td>GraphDB <code>pmg-def</code></td><td>Fuseki + TDB2，只读 dataset</td><td>导入：<code>tdb2.tdbloader</code> 离线装载或 Graph Store PUT；重载必须“先清后装”（TDB2 装载是追加），并校验三元组数与版本</td></tr>
+<tr><td>SPARQL 1.1 查询</td><td>GraphDB 查询引擎</td><td>Jena ARQ</td><td>本项目查询均为标准语法；<code>NOT EXISTS</code> 在 ARQ 可用（与 Ontop 的限制无关）。需比对错误码：Fuseki 语法错返回 400，执行错 500，T1 恰好按 400 判 <code>query_invalid</code></td></tr>
+<tr><td>推理</td><td>GraphDB 默认规则集（旧配置曾用 <code>owl2-rl-optimized</code>）</td><td>默认无推理；按需在 assembler 中启用 RDFS 规则推理或离线物化</td><td>当前 v4 无公理，预期零差异；回归中加一条“关闭推理后全部查询结果不变”的检查，防止未来加公理时静默漂移</td></tr>
+<tr><td>虚拟实例图</td><td>GraphDB 内置 Ontop 5.1.0</td><td>独立 Ontop 5.x 端点（建议锁 5.1.0）</td><td><code>vkg.obda</code> / <code>vkg-onto.ttl</code> / JDBC 属性原样复用；<code>vkg-onto.ttl</code> 无公理，故 Ontop 的 OWL 2 QL 改写与嵌入式一致；<code>FILTER NOT EXISTS</code> 仍不支持，保留 <code>rewrite_not_exists()</code></td></tr>
+<tr><td>相似度召回</td><td>GraphDB similarity 插件</td><td>方案 A：应用层排序；方案 B：jena-text；方案 C：外部向量检索</td><td>见 4.3 节。现有分数基线（0.573 / 0.858）不可迁移，只能按 top-k 召回重标定</td></tr>
+<tr><td>SHACL</td><td>Python 解释 4 类形状</td><td>不变；需要时另加 jena-shacl 或 pySHACL 做离线体检</td><td>判据链无改动；注意 Jena SHACL 对 SPARQL 型约束的支持以所选版本为准，若引入需单测覆盖</td></tr>
+<tr><td>管理面</td><td>Workbench、<code>/rest/*</code></td><td>Fuseki 管理页、<code>tdb2.*</code> 工具、Ontop CLI、脚本</td><td>建库、导入、重载、备份全部脚本化；失去图可视化与相似度索引重建按钮</td></tr>
+<tr><td>运行期写入</td><td>无</td><td>无</td><td>Fuseki 只发布查询服务（不暴露 update 端点）更贴合“fail-closed / 判据唯一来源”的红线</td></tr>
+</tbody>
+</table>
+
+<h2 id="s4">4　差距分档：无差异 / 配置即换 / 需替换 / 会失去</h2>
+
+<h3>4.1 无差异（直接可用）</h3>
+<ul>
+<li>所有“本体作为数据来读”的判据查询：动作清单、参数族、形状、ODRL 策略、<code>owl:versionInfo</code> 健康检查。</li>
+<li>T3 的 4 类形状解释、三闸门判定、卡片与留痕逻辑；T2 的角色准入、语句安全闸门、审计跟踪；T1 的白名单式语句形态校验。</li>
+<li>返回体结构：SPARQL JSON 的 <code>results.bindings</code> 格式一致，Python 侧解析代码无需改动。</li>
+</ul>
+
+<h3>4.2 配置即换</h3>
+<ul>
+<li>6 处端点配置与散落的默认常量（见 3.2 表）；测试脚本中的硬编码 URL。</li>
+<li>建库与重载流程：从 GraphDB Workbench/REST 改为离线装载或受控的 GSP PUT。</li>
+<li>进程编排：compose 或启动脚本从 1 个 GraphDB 变为 Fuseki + Ontop 两个服务，健康检查需覆盖两者。</li>
+</ul>
+
+<h3>4.3 需替换实现：相似度召回（唯一实质性缺口）</h3>
+
+<p>GraphDB 的 <code>sim:searchTerm</code> 与 IDF 加权向量相似度没有等价开源组件；但它服务的只是“意图文本 → 候选 IRI”的<b>宽召回</b>，不参与裁定。标签语料是本体中的 <code>rdfs:label</code>、<code>skos:altLabel</code>、<code>skos:definition</code>、<code>skos:notation</code>，规模在百级条数、每条十几个字。三条路线对比：</p>
+
+<table>
+<thead><tr><th style="width:18%">方案</th><th style="width:30%">做法</th><th style="width:26%">优点</th><th style="width:26%">代价与限制</th></tr></thead>
+<tbody>
+<tr><td><b>A. 应用层排序</b><br><span class="mini">推荐</span></td><td>一条 SPARQL 取全部标签文本，Python 内做字符 n-gram + IDF 余弦或 Jaccard 排序，返回 top-k IRI 与分数</td><td>零新增基础设施；完全可控、可单测；语料小，单次查询毫秒级；结果可与旧基线做 top-k 对比</td><td>不随语料规模扩展（千级以上需重评）；分数与旧值不可比，需重标定</td></tr>
+<tr><td>B. jena-text（Lucene）</td><td>在 Fuseki 配置 Lucene 索引，查询用 <code>text:query</code></td><td>Jena 生态内、支持较大语料与复杂查询</td><td>依赖 Lucene，中文需换 CJK/中文分词器；打分是 BM25 类，与向量相似度语义不同；多一个索引生命周期要运维</td></tr>
+<tr><td>C. 外部向量检索</td><td>接向量模型与向量库（FAISS / 向量数据库）</td><td>语义召回能力最强，可处理同义改写</td><td>引入模型/服务/密钥与数据出域问题；对当前“查标签”场景明显过度设计</td></tr>
+</tbody>
+</table>
+
+<p class="small">建议：先做 A，并在 Agent 侧保留“精确匹配兜底”（现有 <code>t1-exact.rq</code> 已具备）；若未来召回质量成为瓶颈，再演进到 C，而不是引入 B 增加一个运维面。</p>
+
+<h3>4.4 会失去或改变的东西</h3>
+<ul>
+<li><b>Workbench 图形界面</b>：图浏览、可视化探索、内建查询模板。替代是 Protégé（建本体）＋ Fuseki 查询页/命令行（验证）。对当前以本体文件为源、脚本化导入的工程方式影响有限。</li>
+<li><b>GraphDB REST 管理接口</b>：尤其是 <code>/rest/similarity</code> 的一键重建索引；替换为脚本。</li>
+<li><b>商业 SLA 与厂商排障</b>：Jena/Ontop 均为 Apache-2.0，无 copyleft 传染，商用无许可费；但无自带售后，需要团队具备 JVM 侧排障能力，或单独采购 Ontop 商业支持。</li>
+<li><b>旧相似度分数基线</b>：文档里记录的 0.573 / 0.858 不能沿用，需重测后在文档标注新基线。</li>
+<li><b>单进程形态</b>：变为双 JVM，内存占用、端口、日志、升级节奏都要分别管理。</li>
+</ul>
+
+<h2 id="s5">5　关键风险与缓解措施</h2>
+
+<table>
+<thead><tr><th style="width:4%">#</th><th style="width:22%">风险</th><th style="width:30%">触发与影响</th><th style="width:8%">等级</th><th style="width:36%">缓解</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td><b>测试自证陷阱</b></td><td>T1/T2 测试在真实端点不可达时会拉起桩服务；据此判定“全绿”会漏掉真实差异，导致上线暴露问题</td><td><span class="tag t-y">高</span></td><td>以真实 Fuseki＋Ontop 跑完 T1/T2/T3 L1–L5 与 <code>demo_all.py</code>；另做差分回归：同一查询集在新旧两端执行，比较结果集合（规范化字面量、忽略行序）</td></tr>
+<tr><td>R2</td><td><b>Ontop 版本与映射差异</b></td><td>内嵌 5.1.0 与独立版本在 OBDA 语法、IRI 模板、类型转换上可能有差异，出现某条 mapping 查不出或字面量形态变化</td><td><span class="tag t-v">中</span></td><td>锁定与内嵌同名的 5.1.0；对 8 条 mapping 逐条覆盖查询；比对 <code>xsd:decimal/date/dateTime</code> 的返回字面量；回归 T3 全部前置形状取证</td></tr>
+<tr><td>R3</td><td><b>推理语义差异</b></td><td>若查询隐式依赖 GraphDB 的 RDFS 推断（如由 domain/range 推出类型），Fuseki 默认无推理会少返回行</td><td><span class="tag t-v">中</span></td><td>当前 v4 无公理，先验证“无推理结果一致”；在 Fuseki assembler 预留 RDFS 推理配置；约定今后本体新增公理必须过差分回归</td></tr>
+<tr><td>R4</td><td><b>错误码 / 错误体差异</b></td><td>Jena 与 Ontop 对语法错、不可改写的构造、执行错返回的 HTTP 状态与文本不同，T1 判 <code>query_invalid</code>、T2/T3 判 <code>rewrite_unavailable</code> 的分支可能偏位</td><td><span class="tag t-v">中</span></td><td>为“语法错 / 只读拒绝 / Ontop 不支持构造 / 连接失败 / 超时”五类各设一个真实用例，核对最终业务错误码与审计行不变；必要时在适配层做状态码归一</td></tr>
+<tr><td>R5</td><td><b>性能与超时</b></td><td>独立 Ontop 的连接池与改写缓存默认值不同，复杂查询延迟上升；GraphDB 的 <code>query-timeout</code> 无直接对应项，客户端断开后查询可能在库内继续跑</td><td><span class="tag t-v">中</span></td><td>用真实规模数据压测与 GraphDB 基线对比（当前 49 项目、1557 三元组，压力很小）；在 MySQL 侧设 <code>max_execution_time</code> 兜底；禁止无界笛卡尔积查询（项目既有规则）</td></tr>
+<tr><td>R6</td><td><b>双进程运维复杂度</b></td><td>启动顺序、健康检查缺失、版本升级不同步、日志轮转遗漏</td><td><span class="tag t-v">中</span></td><td>统一 compose / 启动脚本与健康检查；固定镜像与版本；日志走 stderr 统一收集；把“两服务均可达”纳入 T1/T2 健康检查</td></tr>
+<tr><td>R7</td><td><b>许可与售后</b></td><td>Jena/Ontop 为 Apache-2.0，无许可费；但无厂商 SLA，故障需自担；同时需确认当前 GraphDB 的授权档位与合同约束</td><td><span class="tag t-n">低</span></td><td>确认现用 GraphDB 是 Free 还是 Standard/Enterprise（Free 可商用但有限制，具体以官方许可为准）；评估团队 JVM 排障能力，必要时为 Ontop 购买商业支持；保留回退镜像</td></tr>
+<tr><td>R8</td><td><b>相似度基线失效</b></td><td>新排序算法分数与旧值不可比，旧文档阈值/示例失效，Agent 召回 top-k 变化</td><td><span class="tag t-v">中</span></td><td>用 10–20 条真实意图构造评测集，比较新旧 top-5 命中率而非分数；只承诺“召回率不下降”，并更新文档基线</td></tr>
+<tr><td>R9</td><td><b>本体重载语义</b></td><td>TDB2 装载为追加，直接重导会出现旧三元组残留，违背“换 ttl 即换判据”</td><td><span class="tag t-v">中</span></td><td>重载脚本固定为“清空 → 装载 → 校验三元组数与 <code>owl:versionInfo</code> → 重启/热切换”；把 A10“换判据重导入”从“结构性满足”提升为实测通过</td></tr>
+<tr><td>R10</td><td><b>文档漂移</b></td><td><code>design.md</code>、<code>proposal.md</code>、架构文档与方法论多处写“GraphDB 10.8”，迁移后口径分裂</td><td><span class="tag t-n">低</span></td><td>迁移完成时统一替换为“Fuseki + Ontop”表述，并保留一节“GraphDB 兼容/回退说明”</td></tr>
+</tbody>
+</table>
+
+<h2 id="s6">6　迁移实施计划与工作量</h2>
+
+<table>
+<thead><tr><th style="width:9%">阶段</th><th style="width:20%">输入</th><th style="width:31%">关键动作</th><th style="width:24%">验收标准</th><th style="width:16%">回退</th></tr></thead>
+<tbody>
+<tr>
+<td><b>P0</b><br><span class="mini">基线冻结<br>0.5 天</span></td>
+<td>现网 GraphDB；<code>pmg-ontology-v4.ttl</code>、<code>vkg.obda</code>、<code>vkg-onto.ttl</code>、<code>vkg.properties</code>；177 项回归脚本</td>
+<td>导出本体与映射；用 T1/T2/T3 关键查询与 20 余条业务用例在 GraphDB 上固化“金标准结果集”；记录版本号、三元组数、耗时基线</td>
+<td>金标准快照入库；现有回归真实全绿；版本与配置留档</td>
+<td>—</td>
+</tr>
+<tr>
+<td><b>P1</b><br><span class="mini">定义库切换<br>0.5–1 天</span></td>
+<td>v4 ttl；Fuseki 5.x / TDB2；JRE 17</td>
+<td>离线装载 TDB2；配置只读查询服务（不暴露 update）；改 T1/T3 的 DEF 端点；跑 T1 6 项、T3 L1–L3；核对 <code>spec.py</code> 两条 UNION 查询结果与形状数完全一致</td>
+<td>定义库相关查询结果集与金标准逐行一致（规范字面量后）；T1/T3 测试全绿</td>
+<td>改回 GraphDB URL，保留 7200 仓库不动</td>
+</tr>
+<tr>
+<td><b>P2</b><br><span class="mini">虚拟库切换<br>1 天</span></td>
+<td>8 条 mapping；MySQL JDBC 驱动；Ontop 5.1.0</td>
+<td>启动独立 Ontop 端点；改 VKG 端点；验证表单 POST / GET 两种调用；跑 T2 7 项与 T3 L4/L5 端到端、<code>demo_all.py</code>；验证 <code>SERVICE</code>、<code>FILTER NOT EXISTS</code> 改写、<code>LIMIT</code> 自动补齐、类型化字面量；记录耗时</td>
+<td>T2/T3 真实链路全绿；三阶段演示跑通；查询结果集与金标准一致；延迟在可接受范围（建议 ≤ 原基线 1.5 倍）</td>
+<td>环境变量切回 GraphDB 7200</td>
+</tr>
+<tr>
+<td><b>P3</b><br><span class="mini">相似度替代<br>0.5–1 天</span></td>
+<td>标签语料导出；旧探针 10–20 条意图样本</td>
+<td>实现应用层排序（A 方案）；改 <code>agent_t1_probe.py</code> 与文档模板；建评测集比较新旧 top-5 命中率；删除 <code>sim:</code> 依赖与索引创建脚本</td>
+<td>top-5 命中率不低于旧基线；无 GraphDB 专有前缀残留；新分数基线写入文档</td>
+<td>保留旧 GraphDB 仅作对照，不进入运行链</td>
+</tr>
+<tr>
+<td><b>P4</b><br><span class="mini">打包与切换<br>1 天</span></td>
+<td>以上全部；部署编排；文档清单</td>
+<td>补齐 compose/启动脚本、健康检查、备份与重载脚本；更新 <code>design.md</code>、<code>proposal.md</code>、<code>tasks.md</code>、架构文档与方法论文档；全量回归（≥177 项）＋一次回退演练</td>
+<td>一条命令拉起全栈；全量回归零失败；A10“换 ttl 重导入”实测通过；文档无 GraphDB 旧口径残留（保留回退说明除外）</td>
+<td>镜像与数据卷保留，改配置即回切</td>
+</tr>
+</tbody>
+</table>
+
+<p class="small"><b>工作量说明：</b>P0–P4 合计约 4–5 人日（不含评审与业务方沟通窗口）。若内网无法拉取镜像、需要离线打包 JDK/Fuseki/Ontop 与依赖，另计 1–2 人日。若团队不接受相似度降级为应用层排序，需追加 jena-text 或向量检索方案的选型与运维成本。</p>
+
+<h2 id="s7">7　决策建议与待确认事项</h2>
+
+<h3>7.1 推荐结论</h3>
+<ul>
+<li><b>推荐采用 Fuseki（TDB2）+ Ontop 5.1.0 的组合</b>，按 P0→P4 分阶段推进；核心代码保持不动，改动集中在端点配置、相似度替代、导入/重载脚本与文档。</li>
+<li><b>三个硬前提</b>：① 锁定 Ontop 版本，避免映射行为漂移；② 用真实栈重跑全部回归并做差分比对，不能用桩测试替代；③ 接受失去 Workbench 图形界面与单进程形态。</li>
+<li><b>不推荐的路线</b>：只用 Jena 承载虚拟库（没有 OBDA 重写能力，等于重写 Ontop）；把 MySQL 定时物化进 TDB2（牺牲实时性，重蹈“同步问题”）；为省事继续用 GraphDB Free 却不确认许可边界（与去商业依赖的目标不一致）。</li>
+<li><b>规模判断</b>：当前定义库约 1500 余三元组、实例 49 个项目、每年约 50 个项目，TDB2 与 Ontop 的能力余量充足；若未来走向大三元组、高并发或集群化，再重新评估（TDB2 单写、无内建集群是已知边界）。</li>
+</ul>
+
+<h3>7.2 待确认事项（需业务/团队回答）</h3>
+<ol>
+<li>当前 GraphDB 使用的授权档位是 Free 还是 Standard/Enterprise？合同与合规上对“不得使用商业软件”的要求是硬约束，还是成本考量？</li>
+<li>相似度向量路目前是否仍在 Agent 规划中实际使用？若已停用，可直接删除而非替代，工作量进一步下降。</li>
+<li>部署环境是否允许新增一个 JVM/容器（Fuseki + Ontop 双进程）？是否有人负责 Java 服务的版本与运行维护？</li>
+<li>是否接受“应用层排序替代相似度索引”的召回质量问题，以及需要多高的召回评测标准？</li>
+<li>本体换版频率与停机窗口如何？决定重载脚本采用“停机替换”还是“双实例切换”。</li>
+<li>是否需要为 Ontop 购买商业支持，或由内部团队承担排障？</li>
+</ol>
+
+<div class="note ok">
+<b>一句话收束：</b>这次替换的风险不在“能不能查出来”，而在“换完之后有没有被真实地验证过”。把 P0 的金标准与 P1/P2 的差分回归做扎实，Jena＋Ontop 可以平稳承接现有 T1/T2/T3 全部能力；相似度这一项按宽召回定位用应用层排序替代，反而减少了一个黑盒依赖。
+</div>
+
+<h2 id="s8">8　附：本体定义逐项支持核对</h2>
+
+<p>针对 <code>ontology/pmg-ontology-v4.ttl</code>（775 行，约 1557 三元组）与 <code>graphdb/import/vkg-onto.ttl</code> 逐类清点：<b>共 10 类定义构件，全部可在 Fuseki（TDB2）+ Ontop 5.x 上原样承载</b>。原因是运行期对本体的使用方式是“<b>把定义当普通 RDF 数据读</b>”：没有 OWL 公理推理、没有调用 SHACL 校验引擎、没有 ODRL 策略引擎，查询全部可由 ARQ（定义库）与 Ontop（实例库）直接执行。逐项如下。</p>
+
+<h3>8.1 定义构件核对表（v4 实测计数）</h3>
+
+<table>
+<thead><tr><th style="width:15%">构件</th><th style="width:14%">实测数量</th><th style="width:22%">运行时消费方</th><th style="width:11%">新栈支持</th><th style="width:38%">依据与注意</th></tr></thead>
+<tbody>
+<tr><td><b>类声明</b><br><code>owl:Class</code></td><td>17 个类；另有 1 处作 range 引用（<code>pm:appliesTo rdfs:range owl:Class</code>）</td><td>T1/T3 按 IRI 取类元数据（<code>pm:appliesTo</code>）</td><td><span class="tag t-n">支持</span></td><td>无 <code>subClassOf</code> / <code>equivalentClass</code>；不依赖分类推理，TDB2 存查即可</td></tr>
+<tr><td><b>对象属性</b><br><code>owl:ObjectProperty</code></td><td>13 个；<code>rdfs:domain</code> 51 处、<code>rdfs:range</code> 50 处</td><td>关系遍历（<code>pm:guardedBy</code>、<code>pm:hasPolicy</code>、<code>pm:transition</code> 等）</td><td><span class="tag t-n">支持</span></td><td>仅作谓词数据使用；<code>domain/range</code> 只是标注，不参与推断（见 8.3）</td></tr>
+<tr><td><b>数据属性</b><br><code>owl:DatatypeProperty</code></td><td>37 个；另有 1 处作 range 引用（<code>pm:appliesToProperty</code>）</td><td>T1 字段发现、T3 参数族与字段规格</td><td><span class="tag t-n">支持</span></td><td>同上；值域为 <code>xsd:string/integer/decimal/date/dateTime/anyURI</code></td></tr>
+<tr><td><b>命名个体</b><br><code>owl:NamedIndividual</code></td><td>38 个；另有动作 14、迁移 8、参数族 6</td><td>T3 动作模型、ODRL 策略、迁移表</td><td><span class="tag t-n">支持</span></td><td>全部带显式 <code>rdf:type</code>，不依赖类型推断</td></tr>
+<tr><td><b>枚举值域类</b><br><code>owl:oneOf</code></td><td>11 个类 / 38 个成员</td><td>T1 精确路、T3 字段发现、相似度替代取标签</td><td><span class="tag t-n">支持</span></td><td>已验证 38/38 成员均显式声明 <code>a pm:XxxValue , owl:NamedIndividual</code>，不依赖 <code>oneOf</code> 成员推断；列表按 <code>rdf:first/rest</code> 存储，用属性路径 <code>rdf:rest*/rdf:first</code> 读取</td></tr>
+<tr><td><b>参数族与属性形状</b><br>空白节点 <code>[ sh:path … ]</code></td><td>53 个属性形状（含 8 个 <code>ParameterSet</code> 的字段与 NodeShape 内嵌形状）</td><td>T3 <code>Q_PARAMS</code>、<code>Q_SHAPE_PROP</code>（<code>sh:datatype</code> / <code>sh:minCount</code> / <code>sh:maxCount</code> / <code>sh:order</code> / <code>sh:in</code> / <code>sh:description</code>）</td><td><span class="tag t-n">支持</span></td><td>空白节点在 TDB2 中每次装载 ID 会变，但结构与遍历结果不变；代码不持久化 bnode ID，安全</td></tr>
+<tr><td><b>SHACL 形状</b><br><code>sh:NodeShape</code></td><td>22 个（业务形状 + 前置形状）</td><td>T3 <code>spec.py</code> 按 <code>sh:property</code> / <code>sh:sparql</code> 两支读取；G3 只执行动作 <code>pm:guardedBy</code> 挂接的形状</td><td><span class="tag t-n">支持</span></td><td>谓词集：<code>sh:path</code>、<code>sh:property</code>、<code>sh:datatype</code>、<code>sh:minCount</code>、<code>sh:maxCount</code>、<code>sh:hasValue</code>、<code>sh:in</code>、<code>sh:pattern</code>、<code>sh:message</code>、<code>sh:targetClass</code>；Jena 只存储，不调用 SHACL 引擎</td></tr>
+<tr><td><b>SHACL-SPARQL 约束</b><br><code>sh:sparql</code> / <code>sh:select</code></td><td>11 个形状内嵌 18 段 <code>sh:select</code></td><td>T3 G3：把 <code>$this</code> 替换为项目 IRI、把 <code>FILTER NOT EXISTS</code> 改写为 <code>OPTIONAL + !BOUND</code>，再交 Ontop 执行</td><td><span class="tag t-v">支持（沿用改写）</span></td><td>约束文本只使用 <code>pm:</code> 谓词、<code>OPTIONAL</code>、<code>BOUND</code>、数值/字面量比较；不含聚合、属性路径、<code>SERVICE</code>；<code>NOT EXISTS</code> 是 Ontop 已知限制，现有 <code>rewrite_not_exists()</code> 必须保留</td></tr>
+<tr><td><b>ODRL 策略</b></td><td>17 个 <code>odrl:Set</code>；<code>permission</code> 19 处、<code>prohibition</code> 6 处、<code>duty</code> 1 处；<code>assignee</code>/<code>action</code>/<code>target</code> 各 26 处</td><td>T2 的 A-14 角色准入、T3 的 <code>authorize()</code>（permission ∧ ¬prohibition，禁止优先）</td><td><span class="tag t-n">支持</span></td><td>纯 RDF 三元组读取，不经 ODRL 引擎、不做推理；策略个体直接作主体，无空白节点依赖</td></tr>
+<tr><td><b>SKOS 词表</b></td><td><code>skos:altLabel</code> 15、<code>skos:definition</code> 19、<code>skos:notation</code> 36、<code>skos:note</code> 25</td><td>T1 精确路（label/altLabel/definition/notation）、T3 说明文本、相似度替代的语料</td><td><span class="tag t-n">支持</span></td><td>不使用 SKOS 推理器；<code>skos:notation</code> 作为普通字面量</td></tr>
+<tr><td><b>自定义 HITL 词汇</b></td><td><code>hitl:*</code> 约 144 处（actor / decision / required / timeout / on_timeout / on_reject / point / input）</td><td>T3 卡片决策表与审批规则</td><td><span class="tag t-n">支持</span></td><td>普通谓词与字面量；其中布尔、字符串、枚举取值形态与 GraphDB 一致</td></tr>
+<tr><td><b>语言标签</b></td><td><code>@zh</code> 273 处</td><td>标签展示、<code>STR()</code> 去标签比较</td><td><span class="tag t-n">支持</span></td><td>ARQ 结果返回 <code>xml:lang</code>；<code>STR()</code> 行为与 GraphDB 相同，差分回归确认</td></tr>
+<tr><td><b>元建模 / punning</b></td><td><code>range owl:Class</code>、<code>range owl:DatatypeProperty</code>、<code>range owl:Thing</code> 各若干</td><td>仅作数据读，不参与判定</td><td><span class="tag t-v">RDF 层支持</span></td><td>RDF 层完全合法；但<b>不要对这些数据启用 OWL DL 推理</b>（类/属性 IRI 作个体使用，DL 推理器会报不一致）。<span class="mini">运行时并不需要推理，影响限于 Protégé 侧体检。</span></td></tr>
+<tr><td><b>版本头</b></td><td><code>owl:Ontology</code> + <code>owl:versionInfo "4.0.0"</code> + <code>dcterms:title/description</code></td><td>T1 <code>/health</code> 读 <code>owl:versionInfo</code></td><td><span class="tag t-n">支持</span></td><td>查询为 <code>SELECT ?v WHERE { ?s owl:versionInfo ?v } LIMIT 1</code>，两栈结果一致</td></tr>
+</tbody>
+</table>
+
+<h3>8.2 运行时 SPARQL 特性核对（两侧分开看）</h3>
+
+<p><b>关键分界：定义库（<code>pmg-def</code>）换到 Jena ARQ，需要逐项确认；实例库（<code>pmg-vkg</code>）仍由同版本 Ontop 执行，现网已验证的写法可原样延续。</b></p>
+
+<table>
+<thead><tr><th style="width:20%">SPARQL 特性</th><th style="width:27%">出现位置</th><th style="width:13%">ARQ（def）</th><th style="width:13%">Ontop（vkg）</th><th style="width:27%">备注</th></tr></thead>
+<tbody>
+<tr><td>子查询 + <code>UNION</code> + 分支常量</td><td><code>spec.py Q_DEF</code> 单条合并查询</td><td><span class="tag t-n">原生支持</span></td><td>—</td><td>标准 SPARQL 1.1</td></tr>
+<tr><td><code>GROUP BY</code> + <code>GROUP_CONCAT(DISTINCT ?x; SEPARATOR="|")</code></td><td><code>Q_DEF</code>、<code>Q_PARAMS</code>、<code>Q_SHAPE_PROP</code>、<code>actions.rq</code>、<code>action-fields.rq</code></td><td><span class="tag t-n">原生支持</span></td><td>—</td><td>ARQ 的 <code>SEPARATOR</code> 关键字大小写不敏感；返回字面量类型可能为 <code>xsd:string</code>，代码只取 <code>.value</code>，不受影响</td></tr>
+<tr><td>属性路径 <code>rdf:rest*/rdf:first</code></td><td><code>Q_DEF</code>、<code>Q_PARAMS</code>、<code>Q_SHAPE_PROP</code>、<code>action-fields.rq</code></td><td><span class="tag t-n">原生支持</span></td><td>—</td><td>ARQ 完整实现 SPARQL 1.1 属性路径</td></tr>
+<tr><td><code>OPTIONAL</code> 内嵌空白节点模式 <code>[ odrl:assignee ?p ]</code></td><td><code>Q_DEF</code> / <code>Q_A14_ROLES</code> / 模板</td><td><span class="tag t-n">原生支持</span></td><td>—</td><td>TDB2 保留空白节点结构</td></tr>
+<tr><td><code>FILTER NOT EXISTS</code></td><td>① <code>action-fields.rq</code>（对 def）；② 18 段 <code>sh:select</code>（对 vkg）</td><td><span class="tag t-n">原生支持</span></td><td><span class="tag t-v">不支持，需改写</span></td><td>② 已被 <code>gate.rewrite_not_exists()</code> 处理，迁移时保留；① 在 ARQ 直接可跑</td></tr>
+<tr><td><code>BIND</code> / <code>STR</code> / <code>REPLACE</code> / <code>CONCAT</code> / <code>IF</code></td><td><code>Q_DEF</code>、<code>Q_PARAMS</code>、<code>actions.rq</code>、<code>action-fields.rq</code></td><td><span class="tag t-n">原生支持</span></td><td>—</td><td>正则与字符串函数均为标准函数</td></tr>
+<tr><td>数值比较（<code>&lt;= 0</code>、<code>&lt; 0</code>、<code>!=</code> 等）</td><td>18 段 <code>sh:select</code>、<code>Q_PARAMS</code> 的 <code>?mc &gt;= 1</code></td><td><span class="tag t-n">支持</span></td><td><span class="tag t-n">支持</span></td><td><code>xsd:decimal</code> 与整数比较按数値提升</td></tr>
+<tr><td><code>VALUES</code></td><td><code>spec._probe_shapes()</code>（对 vkg 的批量探测）、样例查询（对 def）</td><td><span class="tag t-n">支持</span></td><td><span class="tag t-n">同版本已验证</span></td><td>该探测在現网嵌入式 Ontop 5.1.0 上已运行；独立 5.1.0 等价</td></tr>
+<tr><td><code>COUNT</code> 聚合</td><td><code>spec._probe_shapes()</code>（对 vkg）</td><td>—</td><td><span class="tag t-n">同版本已验证</span></td><td>同上</td></tr>
+<tr><td><code>SERVICE</code> 联邦查询</td><td>仅 <code>t2/test_t2_service.py</code> 负向用例（期望 502）</td><td>—</td><td><span class="tag t-v">不支持（正是用例预期）</span></td><td>替换后 T2 仍映射为 502 <code>rewrite_unavailable</code>，需实测确认</td></tr>
+<tr><td><code>ASK</code> / <code>CONSTRUCT</code> / <code>MINUS</code> / <code>HAVING</code> / 命名图 / 传递闭包属性路径</td><td>运行时零使用（<code>ontology/sparql</code> 样例含 <code>ASK</code>）</td><td>—</td><td>—</td><td>不在判据链，不影响替换</td></tr>
+</tbody>
+</table>
+
+<h3>8.3 边界与注意（四项，非阻塞）</h3>
+
+<ol>
+<li><b>有若干 SHACL 声明“存得下、但 T3 目前不执行”</b>（既有口径，与换栈无关）：<code>sh:pattern</code> 1 处（<code>pm:mimeType</code> 正则）、<code>sh:targetClass</code> 29 处，以及未被动作 <code>pm:guardedBy</code> 挂接的业务形状（如 <code>shape-amount</code>、<code>shape-voucher-*</code>、<code>shape-date-order</code> 等约 13 个）。T3 的 G3 只解释 4 类模式（<code>hasValue</code>、<code>maxCount0</code>、<code>minCount1</code> 含 <code>sh:in</code> 枚举、<code>sh:select</code>），且只跑挂接形状；属性形状上的 <code>sh:datatype</code> 只在参数族分支用于入参校验。迁移<b>不改变</b>这一执行范围；若希望业务形状也被校验，是另一项需求，需在 G3 扩展或引入 pySHACL，不属于本次替换范围。</li>
+<li><b>不要顺手启用推理。</b>本体含元建模用法（<code>range owl:Class</code>、<code>range owl:DatatypeProperty</code>、<code>range owl:Thing</code>；类 IRI 作个体使用）与 51+50 处 <code>domain/range</code>。Fuseki 若装配 RDFS 推理器，会推断出 <code>?x a owl:Thing</code>、由 <code>domain/range</code> 派生的类型三元组，与 GraphDB 默认规则集的推断集合不同，可能让“<code>?s a ?t</code>”类查询多返回行；而若启用 OWL DL 推理器，元建模会直接报不一致。结论：<b>pmg-def 以无推理方式装载</b>，与当前查询的显式类型写法匹配（已验证 <code>owl:oneOf</code> 38 成员全部显式带 Value 类型）。</li>
+<li><b>空白节点不可作为稳定标识。</b>53 个属性形状是空白节点，TDB2 重载后 ID 会变化；任何脚本、缓存、快照对比都不得依赖 bnode ID，只能依赖形状名（<code>pm:shape-*</code>）与结构路径。</li>
+<li><b>字面量与排序形态差异需在差分中确认。</b><code>@zh</code> 语言标签与 <code>xsd:decimal/integer</code> 在新栈的 JSON 结果里 <code>datatype/xml:lang</code> 字段形态可能略有差异；现有代码只取 <code>value</code>，预期无影响。另无 <code>ORDER BY</code> 的查询，两栈行序不保证一致，差分按集合比较。</li>
+</ol>
+
+<h3>8.4 P1 装载后的必做核对</h3>
+<ol>
+<li>用 <code>riot --validate</code> 与 <code>tdb2.tdbloader</code> 装载 <code>pmg-ontology-v4.ttl</code>，记录显式三元组数并与 GraphDB 基线 1557 对比；差值应能全部解释为推断三元组（如 <code>a owl:Thing</code>），否则说明装载丢失/多出。</li>
+<li>对 <code>Q_DEF</code>、<code>Q_PARAMS</code>、<code>Q_SHAPE_PROP</code>、<code>Q_SHAPE_SPARQL</code>、<code>Q_A14_ROLES</code>、<code>actions.rq</code>、<code>action-fields.rq</code> 各跑一次，结果去空白节点 ID、规范字面量后与 GraphDB 结果逐行比对。</li>
+<li>把 18 段 <code>sh:select</code> 经 <code>gate.py</code> 的 <code>$this</code> 替换与 <code>rewrite_not_exists()</code> 后，在独立 Ontop 上各跑一次，确认返回行与现网一致。</li>
+<li>关闭推理状态下重跑一遍全部用例；若未来要开启 Fuseki RDFS 推理，先做“开/关推理”两侧快照差分，确认无查询结果变化再启用。</li>
+</ol>
+
+<p class="small">本核对基于对 <code>pmg-ontology-v4.ttl</code> 的词法计数与 <code>graphdb/</code> 运行时查询文本的读码，未执行真实 Fuseki/Ontop 装载；装载与差分结果以 P1 实测为准。</p>
+
+<h2 id="s9">9　附：多跳语义探索能力核对</h2>
+
+<p><b>结论：支持，但要区分四种“跳”。</b>换栈后，<b>显式边上的多跳连接</b>（join）两侧都原生支持；<b>属性路径</b>只在定义库侧不受限，实例库侧有明确边界；<b>推理型多跳</b>（类层级闭包、sameAs、逆属性、传递属性）当前本体没有可用的公理，换栈不改变这一点，将来启用时两侧能力不同；<b>跨库联邦多跳</b>不支持写成单条查询，须保留应用层两段拼接。逐类如下。</p>
+
+<h3>9.1 四类“跳”的支持矩阵</h3>
+
+<table>
+<thead><tr><th style="width:15%">跳的类型</th><th style="width:20%">典型形态</th><th style="width:14%">Fuseki / ARQ（def）</th><th style="width:16%">Ontop 5.x（vkg）</th><th style="width:35%">现状用法与结论</th></tr></thead>
+<tbody>
+<tr><td><b>① 显式边 join 跳</b><br><span class="mini">沿映射/三元组逐边连接</span></td><td><code>?a pm:guardedBy ?s . ?s sh:property ?p . ?p sh:path ?x</code></td><td><span class="tag t-n">支持，不限跳数</span></td><td><span class="tag t-n">支持，不限跳数</span><br><span class="mini">重写为 SQL JOIN</span></td><td>两侧主战场。定义库最长 5 跳（<code>Action → guardedBy → NodeShape → sh:property → sh:in 列表 → 枚举个体</code>）；实例库运行时最多 2 跳（<code>Project → projectHasDocument → Voucher → voucherType</code>）；T2 自由 SPARQL 可写任意跳</td></tr>
+<tr><td><b>② 属性路径跳</b><br><span class="mini"><code>*</code> <code>+</code> <code>?</code> <code>/</code> <code>^</code></span></td><td><code>?l rdf:rest*/rdf:first ?e</code></td><td><span class="tag t-n">完整支持 SPARQL 1.1</span></td><td><span class="tag t-v">仅 5/8 类</span><br><span class="mini">不支持 <code>*</code> <code>+</code> <code>?</code></span></td><td>现网 4 处 <code>rdf:rest*/rdf:first</code> 全部落在 def（<code>spec.py</code> 与 <code>action-fields.rq</code>），ARQ 原样可跑；实例库 17 段 <code>sh:select</code> 实测 0 处属性路径，故无缺口。将来在 vkg 上写闭包路径会失败</td></tr>
+<tr><td><b>③ 推理型跳</b><br><span class="mini">靠公理“跳”过去</span></td><td><code>?c rdfs:subClassOf* :X</code>、<code>owl:sameAs</code>、<code>owl:inverseOf</code>、传递属性</td><td><span class="tag t-n">可配 RDFS/OWL 规则推理器</span></td><td><span class="tag t-v">仅 RDFS / OWL 2 QL</span><br><span class="mini">不支持任意 DL/SWRL</span></td><td>v4 实测 <code>subClassOf</code> / <code>equivalentClass</code> / <code>Restriction</code> / <code>disjointWith</code> / <code>inverseOf</code> / <code>FunctionalProperty</code> <b>全部为 0</b>，当前无任何推理依赖；且 def 侧按 8.3 建议<b>不开推理</b>（元建模会致 DL 不一致）。故该类跳“支持但不启用”</td></tr>
+<tr><td><b>④ 跨库联邦跳</b><br><span class="mini">def 与 vkg 一条查询连通</span></td><td><code>SERVICE &lt;…pmg-vkg&gt; { … }</code></td><td><span class="tag t-n">SERVICE 可用</span></td><td><span class="tag t-v">不支持（0/支持）</span></td><td>现有负向用例正是断言 <code>SERVICE</code> 触发 502 <code>rewrite_unavailable</code>，替换后语义不变。跨层关联一直由应用层两段式完成（T3：先读 def 规格 → 改写后打 vkg；标签在 Python 侧拼接），不依赖联邦</td></tr>
+</tbody>
+</table>
+
+<h3>9.2 现状实测：多跳实际有多深</h3>
+<ul>
+<li><b>定义库（T1/T3 读判据）</b>：<code>Q_DEF</code> 单条查询串联动作→策略→permission 空白节点→角色（3 跳）、动作→参数族→<code>sh:property</code>→<code>sh:path</code>（3 跳）、形状→<code>sh:in</code> 列表→<code>rdf:rest*/rdf:first</code>→枚举个体（列表长度不定，属“零或多跳”）；<code>t1-sign-flow-full.rq</code> 把动作、守卫、参数、迁移一次取齐。<b>全部为标准 SPARQL 1.1，ARQ 原样执行。</b></li>
+<li><b>实例库（Ontop 虚拟图）</b>：<code>vkg.obda</code> 8 条映射只暴露 <code>projectHasEvent</code>、<code>projectHasDocument</code>、<code>credentialOfEvent</code>、<code>marksMilestone</code> 四条边，可连出的最长链为 <code>Project → Voucher → Event</code> 或 <code>Project → Event</code>（≤2 跳）；17 段 <code>sh:select</code> 实测最长即 <code>$this → projectHasDocument → voucher → voucherType</code>（2 跳）。均已在现网嵌入式 Ontop 5.1.0 上跑通，独立部署同版本延续。</li>
+<li><b>T2 自由查询</b>：Agent 可提交任意长度 BGP，Ontop 将整条链重写为一条 SQL，连接下推给 MySQL；数据量小（50 项目/年），多跳无性能压力。</li>
+</ul>
+
+<h3>9.3 三条会咬人的边界</h3>
+<ol>
+<li><b>“跳空”不报错。</b>Ontop 的虚拟图只含映射覆盖的谓词。若 Agent 在多跳里接入未映射谓词（<code>hitl:*</code>、<code>odrl:*</code>、<code>pm:hasPolicy</code>、<code>skos:*</code> 均在 def、不在 vkg），返回是<b>空行而非报错</b>，容易被误读为“业务上不存在”。对策：多跳探索按“所在库”分层——语义导航走 def，实例取证走 vkg；或在 T2 模板层登记可用谓词集（现有模板注册机制已具备）。</li>
+<li><b>实例库侧做不了传递闭包。</b>Ontop 属性路径不支持 <code>*</code>/<code>+</code>/<code>?</code>，且无 <code>SERVICE</code>。将来若要在实例上做“沿某关系可达”的探索，只能用递归 SQL 视图/物化闭包表，或把该段查询挪到 Fuseki 侧（物化后的图存 TDB2，用 ARQ 路径），不要写成 vkg 上的路径查询。</li>
+<li><b><code>FILTER NOT EXISTS</code> 仍是 vkg 侧的硬限制（5.1.0 实测 500）。</b>多跳查询里“没有某凭证/没有某日期”的否定条件，在 vkg 侧必须继续走 <code>rewrite_not_exists()</code>（现网 T3 已如此）；独立部署可评估 Ontop 5.4+（合规模板已标 <code>MINUS</code>/<code>NOT EXISTS</code> 支持），但升级后须重跑否定类用例再切换。</li>
+</ol>
+
+<h3>9.4 若要把“多跳语义探索”做成 Agent 能力，建议的落位</h3>
+<ol>
+<li><b>语义导航层放 def（Fuseki）</b>：类、属性、术语标签、形状、迁移、策略都在这里，ARQ 支持完整 SPARQL 1.1（含属性路径），跳数不受限，且可做“类→属性→标签”的元层探索。</li>
+<li><b>实例遍历层放 vkg（Ontop）</b>：沿四条映射边做 1–2 跳取证与任意跳的自由 SELECT，不承担推理与闭包。</li>
+<li><b>跨层跳由适配层拼接</b>：沿用 T1/T2/T3 现有两段式（读规格 → 取证 → 应用层归并），不期待联邦。</li>
+<li><b>真要“类层级多跳”时再加推理</b>：在 Fuseki 侧对<b>纯类层次子集</b>启用 RDFS 推理或物化闭包，避开元建模三元组；vkg 侧保持惰性推理默认状态，启用前先做开/关差分（同 8.3 第 2 条）。</li>
+</ol>
+
+<h3>9.5 P1 阶段补充实测项（多跳）</h3>
+<ol>
+<li>在独立 Ontop 上实跑 2 跳形状查询与一条 3 跳以上自由 SPARQL（如 <code>Project → Voucher → Event → operatorId</code>），确认结果与现网一致、生成 SQL 无明显放大。</li>
+<li>在 vkg 上故意提交 <code>?l rdf:rest*/rdf:first ?e</code> 与 <code>rdfs:subClassOf*</code>，记录报错形态与 HTTP 码，核对 T2 将其归入 <code>rewrite_unavailable</code>（502）而非 500 泄漏。</li>
+<li>提交含未映射谓词的多跳查询，确认“空结果”与“语法/重写失败”两条路径在响应里可区分（现状前者 200 空行、后者 502）。</li>
+<li>在 Fuseki 上复跑 <code>Q_DEF</code>、<code>Q_PARAMS</code>、<code>Q_SHAPE_PROP</code>、<code>action-fields.rq</code> 四条含属性路径的查询，确认枚举展开行数与现网一致。</li>
+</ol>
+
+<p class="small">本节“支持/不支持”以 Ontop 官方合规模板（5.4.0 版）与现网 Ontop 5.1.0 实测记录为据；5.1.0 与 5.4+ 在否定、聚合细节上存在版本差异，以目标版本实测为准。</p>
+
+<h2 id="s10">10　附：融合 Jena + Fuseki + Ontop 的运行环境最低要求</h2>
+
+<p><b>一句话：最低可运行组合是 JDK 17 + Fuseki 5.6.0 + Ontop 5.x；推荐基线是 JDK 21 LTS + Fuseki 6.x（当前 6.3.0）+ Ontop 5.5.0。</b>原因是 Jena 6.x 自 2026-01 起把最低 Java 版本提高到 21，而 Jena 5.6.0（2025-10，5.x 最后版本）仍只要求 Java 17、但已停止维护。两进程可共用同一个 JDK，不必同时装两个版本；若本机只能保留 Java 17（当前环境为 17.0.12），则只能选 5.6.0。</p>
+
+<table><tbody>
+<tr><th style="width:18%">组件</th><th style="width:22%">最低要求</th><th style="width:24%">建议基线（2026-12）</th><th style="width:36%">说明</th></tr>
+<tr><td><b>JDK / JRE</b></td><td><b>17（Fuseki 5.x）<br>21（Fuseki 6.x）</b></td><td>JDK 21 LTS（Temurin / OpenJDK，64 位）</td><td>只需 JRE 即可运行；若需构建或扩展才用 JDK。Jena 6.x 要求 Java 21；Ontop 5.x 要求 Java 11 及以上。</td></tr>
+<tr><td><b>Apache Jena / Fuseki</b></td><td>Fuseki 5.6.0（Java 17）</td><td>Fuseki 6.3.0 + TDB2（Java 21）</td><td>独立包（standalone jar）即可，<b>不需要 Tomcat</b>；Jena 6 已移除 WAR。若用 5.x 的 WAR 才需 Tomcat 10+（Jakarta EE）。</td></tr>
+<tr><td><b>Ontop CLI</b></td><td>5.1.0（与现网内嵌版本一致）</td><td>5.5.0（当前稳定版）</td><td>Java 11+；用 <code>ontop endpoint</code> 起虚拟端点，默认端口 8080。5.4+ 已支持 <code>EXISTS</code>/<code>NOT EXISTS</code> 与 <code>rdfs:subClassOf*</code>，升级后需回归否定类用例。</td></tr>
+<tr><td><b>JDBC 驱动</b></td><td>与数据库匹配的驱动 jar</td><td>MariaDB Connector/J 3.x<br>或 MySQL Connector/J 8.4/9.x</td><td>Ontop CLI <b>不内置</b>数据库驱动，需放入 <code>ontop-cli-*/jdbc/</code> 或 classpath。</td></tr>
+<tr><td><b>数据库</b></td><td>MySQL 8.0 / MariaDB 10.x</td><td>保持现网 MariaDB 11.8</td><td>不随本次替换改动；Ontop 5.0 起正式支持 MariaDB，<code>vkg.obda</code> 原样复用。</td></tr>
+<tr><td><b>Python 侧（T1/T2/T3）</b></td><td>3.8+（仅标准库）</td><td>3.10+（当前环境 3.13.14）</td><td>代码只用到 <code>urllib</code>、<code>http.server</code>、<code>subprocess</code>、<code>json</code>、<code>hashlib</code> 等标准库，无第三方包；3.8 已 EOL，不建议。</td></tr>
+<tr><td><b>操作系统</b></td><td>Windows 10/11 或 Linux x86_64/arm64（64 位）</td><td>与现网一致，任意 64 位系统</td><td>需 UTF-8 文件编码与本地文件锁；Fuseki/Ontop 官方包均带 <code>.bat</code>/<code>.sh</code> 启动脚本。</td></tr>
+<tr><td><b>CPU / 内存 / 磁盘</b></td><td>2 vCPU / 2 GB RAM / 2 GB 磁盘</td><td>2 vCPU / 4 GB RAM / 5 GB 磁盘</td><td>双 JVM；每个 JVM 建议堆 512 MB–1 GB。本体仅约 1557 三元组，TDB2 数据为 MB 级，主要开销是 JDK 与进程本身。</td></tr>
+<tr><td><b>网络端口</b></td><td>Fuseki 3030；Ontop 8080</td><td>同左，仅监听本机</td><td>替换原 GraphDB 7200；Python 服务 7301/7302/7320 与 MariaDB 3306 不变。</td></tr>
+<tr><td><b>构建工具（可选）</b></td><td>—</td><td>Maven 3.9+ / JDK 21</td><td>仅从源码构建时需要；直接用官方二进制则不需要。加载数据用发行包自带的 <code>tdb2.tdbloader</code>/<code>riot</code>。</td></tr>
+</tbody></table>
+
+<h3>10.1 两条路线怎么选</h3>
+
+<table><tbody>
+<tr><th style="width:16%">路线</th><th style="width:22%">组合</th><th style="width:20%">适用情形</th><th style="width:42%">代价与注意</th></tr>
+<tr><td><b>保守线</b></td><td>JDK 17 + Fuseki 5.6.0 + Ontop 5.5.0（或 5.1.0）</td><td>本机只能保留 Java 17、要求与现网 Ontop 5.1.0 行为最接近</td><td>Jena 5.x 已冻结在 5.6.0，后续无安全修复；将来仍要升 Java 21。</td></tr>
+<tr><td><b>推荐线</b></td><td>JDK 21 + Fuseki 6.3.0 + Ontop 5.5.0</td><td>新部署、希望留在受支持版本上</td><td>需在 Java 21 上实测 Ontop 端点（官方捆绑包内嵌 JRE 11，未声明 21 为测试基线）；Fuseki 6 建议 TDB2 重载（<code>xsd:decimal</code> 编码修正），IRI 解析器更换可能改变部分报错文本。</td></tr>
+</tbody></table>
+
+<h3>10.2 需要先做兼容性验证的三处</h3>
+
+<ol>
+<li><b>Ontop 5.5.0 运行在 Java 21。</b> Ontop 官方只保证 Java 11+，CI 与捆绑包以 JRE 11 为基线。启动 <code>ontop endpoint</code> 并跑一条 <code>sh:select</code> 即可确认；若失败，把 Ontop 单独换到 Java 17 或 11 运行（两个 JDK 可共存，但会增加运维面）。</li>
+<li><b>Ontop 5.1.0 与 5.5.0 的行为差异。</b> 5.4 重写了 <code>EXISTS</code> 求值、支持了 <code>rdfs:subClassOf*</code>，<code>FILTER NOT EXISTS</code> 不再返回 500。现有 <code>rewrite_not_exists()</code> 改写逻辑可保留不删；升级后重点回归 T2/T3 中带否定条件的查询与 <code>SERVICE</code> 负向用例。</li>
+<li><b>JDBC 驱动与 MariaDB 11.8 的组合。</b> 现有 <code>vkg.properties</code> 用 <code>com.mysql.cj.jdbc.Driver</code> 指向 MariaDB；换成 Connector/J 9.x 时确认对 MariaDB 的兼容性，或改用 MariaDB Connector/J 3.x，驱动 jar 放入 Ontop 的 <code>jdbc/</code> 目录后再启动。</li>
+</ol>
+
+<div class="note">
+<b>不需要额外引入的组件：</b>Tomcat（standalone 模式）、RDF4J（Ontop 5.3 起已内置 5.1.0，但项目不直接调用）、Lucene/jena-text（相似度只影响探测脚本，按 §4 用应用层排序替代）、Node.js、Docker（可选；Ontop 有官方 <code>ontop/ontop</code> 镜像，Fuseki 需自建镜像或使用社区镜像）。Python 侧无 <code>pip</code> 依赖，无需虚拟环境。
+</div>
+
+<p class="small">依据：Apache Jena 官方下载页（2026-12-16 核对：当前 6.3.0，“Jena6 requires Java 21”）、Jena 5.6.0 发布公告（Java 17）、Ontop 5.5.0 发布日期 2026-02-14 与发布包说明（Protégé 捆绑包内嵌 JRE 11）、Ontop 5.0 发布说明（“Java 11 or newer is required”）、<code>graphdb/import/vkg.properties</code>、<code>graphdb/</code> 各服务端点默认值与本机 <code>java -version</code>（17.0.12）。Ontop 在 Java 21 上的运行未经本项目实测，属 10.2 第 1 条待验证项。</p>
+
+<div class="foot">
+本文为技术选型评估，结论基于 2026-12-16 对 <code>graphdb/</code> 运行代码、<code>ontology/pmg-ontology-v4.ttl</code>、<code>graphdb/import/vkg.obda</code> 与 <code>docs/</code> 设计记录的核对；涉及的第三方产品版本、许可条款以官方发布为准，实施前需在目标环境实测确认。
+</div>
+
+</div>
+</body></html>

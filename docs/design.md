@@ -18,7 +18,7 @@
 
 ```
 ┌──────────────────────────── 宿主 Agent（MCP 客户端）────────────────────────────┐
-│  读资源取发现模板 → 7 个工具：取语义 → 规划 → 取数 / 执行 → 渲染卡片 → 回填/取消 │
+│  读资源取发现模板 → 6 个工具：取语义 → 规划 → 取数 / 执行 → 渲染卡片 → 回填/取消 │
 └───────────────────────────────────┬──────────────────────────────────────────────┘
                              MCP · stdio · JSON-RPC 2.0
 ┌───────────────────────────────────┴──────────────────────────────────────────────┐
@@ -28,8 +28,8 @@
 └───────┬───────────────────┬────────────────────────────────┬─────────────────────┘
         │ HTTP              │ HTTP                           │ HTTP
 ┌───────┴───────┐   ┌───────┴────────┐              ┌────────┴─────────┐
-│ T1 服务 :7301 │   │ T2 服务 :7302  │              │ T3 门面 :7320    │
-│ 语义供给      │   │ 实例查询       │              │ 执行控制（现状） │
+│ T1 服务 :7301 │   │ T2 服务 :7302  │              │ T3 受控行动 :7303│
+│ 语义供给      │   │ 实例查询       │              │ 受控行动（现状） │
 │ 只读·无闸门   │   │ 登记+角色准入  │              │ 三闸门+卡片      │
 └───────┬───────┘   └───────┬────────┘              └────────┬─────────┘
         │ SPARQL            │ SPARQL(Ontop)                  │ HTTP
@@ -55,8 +55,8 @@
 |---|---|---|---|---|
 | MCP 工具层 | `graphdb/mcp_server.py`（由 `t3/mcp_server.py` 升为统一入口） | 握手、列工具、调工具；HTTP 转发；错误映射 | 不做任何判定、不做参数默认值填充、不缓存结果 | T1/T2/T3 三个服务 |
 | T1 语义服务 | `graphdb/t1/t1_service.py`（新增） | 接收单条 SPARQL → 执行 → 返回 bindings；空结果与错误分类 | 不拼 SPARQL、不做多跳循环、不做意图解析 | GraphDB `pmg-def` |
-| T2 实例服务 | `graphdb/t2/t2_service.py`（由 PoC 收编） | 令牌索引解析角色 → 事前登记 → 角色准入 → 形态检查 → 执行 → 结果留痕 | 不做模板化、不做行级范围注入、不返回登记外的元数据 | GraphDB `pmg-vkg`、MariaDB |
-| T3 门面 | `graphdb/t3/api.py`（现状沿用） | 三闸门 + 卡片 + 装配段 + 转发 + 留痕 | 不重做身份、不做推送 | 四外部服务、MariaDB、GraphDB |
+| T2 实例服务 | `graphdb/t2/t2_service.py`（由 PoC 收编） | 令牌索引解析角色 → G1 角色准入 → G2 语句安全闸门 → 执行 → 审计跟踪 | 不做模板化、不做行级范围注入、不返回登记外的元数据 | GraphDB `pmg-vkg`、MariaDB |
+| T3 受控行动 | `graphdb/t3/api.py`（现状沿用） | 三闸门 + 卡片 + 装配段 + 转发 + 留痕 | 不重做身份、不做推送 | 四外部服务、MariaDB、GraphDB |
 | 本体规格装载 | `graphdb/t3/spec.py` | 每请求实时读定义库（合并单条 UNION），生成动作 / 参数族 / 形状 / 真值表；实例库谓词就绪用单条 VALUES 批量探测 | 不缓存到磁盘；判据随本体即时生效 | GraphDB |
 | 闸门纯函数 | `graphdb/t3/gate.py` | 授权、参数、前置三类判定 | 不含 IO、不含日志 | — |
 | 外部 mock | `graphdb/t3/ext_services.py` | 四阶段十二端点、幂等、CAS | 不做治理 | MariaDB |
@@ -67,14 +67,14 @@
 
 **认知路径（读语义）**
 
-1. 宿主读资源目录（resources/list + resources/read）→ 取回两个发现模板（`pmg://queries/actions`、`pmg://queries/action-fields`）；工具目录 tools/list 为 7 个工具。
+1. 宿主读资源目录（resources/list + resources/read）→ 取回两个发现模板（`pmg://queries/actions`、`pmg://queries/action-fields`）；工具目录 tools/list 为 6 个工具。
 2. 宿主把模板原文作为单条 SPARQL 调 T1 → T1 直接转发 GraphDB `pmg-def` → 返回语义化列名的 bindings（动作清单 / 字段规格），与 T3 闸门同源。
 3. 宿主在自身侧按约定装配事实 / 事理 / 行动三层语义包；服务端不参与装配。
 4. 宿主据此规划：需要数据→T2；需要写入→T3。
 
 **治理路径（取数与执行）**
 
-5. T2：宿主调 T2 → 服务按操作者标识取角色 → 写登记事件（拿登记号）→ 准入判定 → 形态检查（只读 / 补上限）→ 执行（Ontop 重写 SQL）→ 写结果事件 → 返回结果与登记号。
+5. T2：宿主调 T2 → 服务按操作者标识取角色 → G1 角色准入判定 → G2 语句安全闸门（只读 / 补上限）→ 执行（Ontop 重写 SQL）→ 审计跟踪（写 result 事件）→ 返回结果与登记号。
 6. T3：宿主调动作 → 授权裁定（含义务）→ 参数校验（缺失/需确认则出卡）→ 卡片回填后重跑参数与前置 → 前置形状（读当前值经 Ontop 代入）→ 装配段（幂等键、路由绑定）→ 转发外部 → 校验回执 → 留痕 → 返回回执。
 
 **卡片子流程**
@@ -113,15 +113,14 @@
 
 ## 6. 关键接口设计
 
-### 6.1 MCP 工具（7 个）
+### 6.1 MCP 工具（6 个：HITL 读合并 + 写分离）
 
 | 工具 | 入参 | 转发 | 成功返回 | 失败返回 |
 |---|---|---|---|---|
 | `pmg_context`（新） | `sparql`（单条 SELECT） | `POST :7301/context` | `{bindings, rowCount, elapsedMs}` | 400 非单条只读查询 / 504 超时 |
 | `pmg_instances`（新） | `sparql`、`operatorId`、`tokenJti?` | `POST :7302/instances` | `{regNo, rows, rowCount}` | 401 / 403 / 400 / 502 |
 | `pmg_act` | `actionId`、`operatorId`、`tokenJti`、`params` | `POST /actions/{id}` | 回执 或 卡片 | 403 / 400 / 409 |
-| `pmg_cards_open` | `operatorId`、`limit?` | `GET /cards?state=open` | 卡片列表 | isError |
-| `pmg_card_view` | `cardId` | `GET /cards/{id}` | 卡片视图 | 404 |
+| `pmg_cards`（只读） | `op`、`operatorId?`/`cardId?`、`limit?` | `op=list`→`GET /cards?state=open`；`op=view`→`GET /cards/{id}` | 卡片列表 / 单卡视图 | isError / 404；条件必填缺失 → -32602 |
 | `pmg_card_submit` | `actionId`、`cardId`、`operatorId`、`tokenJti`、`fields` | `POST /actions/{id}/card` | 回执 | 400 / 409 |
 | `pmg_card_cancel` | `actionId`、`cardId`、`operatorId`、`tokenJti`、`reason?` | `POST /actions/{id}/card/cancel` | `{status:"cancelled"}` | 409 |
 
@@ -134,7 +133,7 @@
 
 能力发现原由 `pmg_actions` 独立工具承担，现收敛为「资源模板 + `pmg_context` 执行」：二者共读 `pmg-def` 定义库，与 T3 闸门同源；`GET /actions` 端点保留为 T3 内部调试用，不再对 Agent 暴露。
 
-MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/call`、`resources/list`、`resources/read`、`ping`。其中 `initialize` / `notifications/initialized` / `ping` 为协议握手与保活所必需，**不构成对宿主的功能承诺**（7 个工具 + 2 个发现资源才是）。错误映射：HTTP 4xx/5xx → `isError: true` 且正文保留 `code`；协议层异常 → JSON-RPC error（-32602 参数非法 / -32601 未知工具/未知资源）。
+MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/call`、`resources/list`、`resources/read`、`ping`。其中 `initialize` / `notifications/initialized` / `ping` 为协议握手与保活所必需，**不构成对宿主的功能承诺**（6 个工具 + 2 个发现资源才是）。错误映射：HTTP 4xx/5xx → `isError: true` 且正文保留 `code`；协议层异常 → JSON-RPC error（-32602 参数非法 / -32601 未知工具/未知资源）。
 
 ### 6.2 服务端 HTTP
 
@@ -142,7 +141,7 @@ MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/
 |---|---|---|
 | T1 :7301 | `GET /health`、`POST /context` | 无状态；只接受单条 SELECT，其它 400；`/health` 返回服务名 / 定义库版本 / 可达性，版本无 manifest 时取 `owl:versionInfo` 并标注来源 |
 | T2 :7302 | `GET /health`、`POST /instances` | 先登记后判定；判定拒绝同样留痕 |
-| T3 :7320 | 现有 9 个端点 | 目录 / 动作 / 卡片三件套 / 单卡 / 取消 / 健康 / 按卡回查日志 / 授权码 |
+| T3 :7303 | 现有 9 个端点 | 目录 / 动作 / 卡片三件套 / 单卡 / 取消 / 健康 / 按卡回查日志 / 授权码 |
 
 依赖地址一律由环境变量覆盖（`PMG_GRAPHDB_DEF`、`PMG_GRAPHDB_VKG`、`PMG_MYSQL_CONTAINER`、`PMG_T1_URL`、`PMG_T2_URL`、`PMG_T3_URL`），默认值指向本地实例；这样才能构造「不可达」「地址错误」类用例，且换环境不改代码。
 
@@ -163,7 +162,7 @@ MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/
 | `query_invalid` | 400 | 通过本地校验但定义库判语法或语义错（`upstreamStatus` 保留上游状态码） | T1、T2 |
 | `unauthorized` | 401 | 令牌缺失 / 无效 / 已停用（身份只由令牌解析） | T1 无、T2/T3 |
 | `no_permission` | 403 | 角色不在许可集：T2 取本体 A-14 permission，T3 取动作 ODRL permission | T2、T3 |
-| `audit_unavailable` | 503 | 事前登记或结果留痕写不进（fail-closed，不执行 / 不返数据） | T2 |
+| `audit_unavailable` | 503 | 审计跟踪写不进（fail-closed，不返数据） | T2 |
 | `rewrite_unavailable` | 502 | 外部不可下推或执行失败 | T2、T3 |
 | `timeout` | 504 | 依赖超时 | 各服务 |
 | `dependency_unavailable` | 503 | 依赖不可达 | 各服务 |
@@ -182,7 +181,7 @@ MCP 方法：`initialize`、`notifications/initialized`、`tools/list`、`tools/
 
 **动作执行**：`收到 → 授权 → 参数 → 前置 → 装配 → 转发 → 回执校验 → 留痕`。任一闸门失败即终止，且终态必写一条事件（拒绝也留痕）。
 
-**T2 请求**：`收到 → 登记(register) → 准入 → 形态检查 → 执行 → 结果(result)`。拒绝时只有 register，没有 result。
+**T2 请求**：`收到 → G1 角色准入 → G2 语句安全闸门 → 执行 → 审计跟踪(result)`。拒绝请求同样写 result 行（decision=deny）。
 
 **外部阶段**（四服务同构）：`expecting → received`，完成态与作废态以外部回执状态词表为准；本库只存回执副本（`state` + `ontoState`），不与外部争权威，也不自行推断终态。
 
@@ -251,14 +250,14 @@ graphdb/
 | F1 统一工具面 | §2、§3 MCP 工具层、§6.1 | A1 |
 | F2 T1 语义供给 | §3 T1 服务、§6.2 | A2、A10 |
 | F3 T2 实例查询 | §3 T2 服务、§7 T2 请求 | A8、A10 |
-| F4 T3 执行控制 | §3 T3 门面、§6.3、§7 动作执行 | A3、A6、A7 |
+| F4 T3 受控行动 | §3 T3 受控行动、§6.3、§7 动作执行 | A3、A6、A7 |
 | F5 卡片闭环 | §5 卡片视图、§7 卡片四态、§6.1 | A4、A5 |
 | F6 外部统一调用 | §2 外部四服务、§7 外部阶段 | A3 |
 | F7 一条链演示 | §11 demo_all.py | A3 |
 | F8 回归基线 | §3 回归、§11 | A9 |
 | N1 ~~不做令牌~~（已实现） | §9 身份口径：统一令牌解析，角色名对齐本体 | — |
 | N2 不做推送 | §7 卡片四态（纯拉取） | — |
-| N3 路由仍走配置 | §3 T3 门面 | A10 |
+| N3 路由仍走配置 | §3 T3 受控行动 | A10 |
 | N4 无启动一致性校验 | §10 启动 | — |
 | N5 无哈希链 | §5 动作日志 | — |
 | N6 外部 mock | §3 外部 mock | — |
@@ -266,8 +265,8 @@ graphdb/
 | N8 无界面 | §6.1 | — |
 | N9 不做性能优化 | §10 | — |
 | N10 无行级范围 | §9 判定集中 | — |
-| N11 不做 A-14～A-17 | §3 T3 门面（仅 13 动作） | — |
-| N12 无分页游标 | §6.1 `pmg_cards_open` | — |
+| N11 不做 A-14 | §3 T3 受控行动（仅 13 动作） | A-15～A-17 已从本体移除 |
+| N12 无分页游标 | §6.1 `pmg_cards`（op=list） | — |
 | N13 描述无三段语义 | §5 工具描述（label + 参数族） | — |
 | N14 不实现对账补偿 | §7 动作执行 | — |
 | N15 无会话持久化 | §7 卡片四态 | — |
