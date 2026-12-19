@@ -278,7 +278,7 @@
 
 ## S4 测试回归（M7）
 
-### T4-1a JUnit 迁移：Context_Discover 6 项　P0【待办】
+### T4-1a JUnit 迁移：Context_Discover 6 项　P0【已完成 · a528d8f】
 - 前置依赖：T3-2b、T3-8
 - 涉及文件/模块：`onto/platform/tests/`（套件按服务分包）
 - 具体工作内容：6 项 1:1 迁为 JUnit 5，连真实 Fuseki:3030；报告输出 health 指纹。
@@ -286,7 +286,7 @@
 - 验证方式：`mvn -q -f onto/platform/pom.xml test -pl tests -Dtest=ContextDiscoverTest`。
 - 是否可并行：是（六套件并行）
 
-### T4-1b JUnit 迁移：Instances_Query 服务 7 项　P0【待办】
+### T4-1b JUnit 迁移：Instances_Query 服务 7 项　P0【已完成 · a528d8f】
 - 前置依赖：T3-3c、T3-8
 - 涉及文件/模块：`onto/platform/tests/`
 - 具体工作内容：7 项迁 JUnit 5，连 Ontop:8080 与 onto。
@@ -294,7 +294,7 @@
 - 验证方式：`mvn -q ... -Dtest=InstancesQueryServiceTest`。
 - 是否可并行：是
 
-### T4-1c JUnit 迁移：Instances_Query PoC 15 项　P0【待办】
+### T4-1c JUnit 迁移：Instances_Query PoC 15 项　P0【已完成 · a528d8f】
 - 前置依赖：T3-3c、T3-8
 - 涉及文件/模块：`onto/platform/tests/`
 - 具体工作内容：15 项 PoC 用例迁 JUnit 5。
