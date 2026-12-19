@@ -29,3 +29,6 @@ docs/_plain.txt
 # Python 缓存
 __pycache__/
 *.py[cod]
+
+# docs 目录备份压缩包（内容已入库，二进制快照不重复提交）
+docs.zip
