@@ -186,7 +186,7 @@
 - 验证方式：对比脚本 diff = 0。
 - 是否可并行：否
 
-### T3-4a action-control 骨架与规格加载（G1）　P0【已完成 · 见执行记录】
+### T3-4a action-control 骨架与规格加载（G1）　P0【已完成 · b01e762】
 - 前置依赖：T3-1b、T2-1b、T2-2b、T1-3
 - 涉及文件/模块：`onto/platform/action-control/`（spec 加载）
 - 具体工作内容：13 动作规格从本体/配置加载（G1）；`/health`、`/pmg/kinetic/v1/actions` 能力目录。
@@ -194,7 +194,7 @@
 - 验证方式：`curl .../health`；`/actions` 与金标准 diff。
 - 是否可并行：否（关键路径）
 
-### T3-4b action-control G2 ODRL 判权　P0【已完成 · 见执行记录】
+### T3-4b action-control G2 ODRL 判权　P0【已完成 · b01e762】
 - 前置依赖：T3-4a
 - 涉及文件/模块：`onto/platform/action-control/`（gate 判权）
 - 具体工作内容：G2 令牌角色（本体映射）+ ODRL 授权域判定；越权返回约定错误码。
@@ -202,7 +202,7 @@
 - 验证方式： JUnit 判权用例（用 T0-1 映射表）。
 - 是否可并行：否
 
-### T3-4c action-control G3 ShaclGate　P0【已完成 · 见执行记录】
+### T3-4c action-control G3 ShaclGate　P0【已完成 · b01e762】
 - 前置依赖：T3-4b
 - 涉及文件/模块：`onto/platform/action-control/`（自研 ShaclGate）
 - 具体工作内容：原样移植 4 类形状判据；`failures[]` 拒绝理由逐字段一致（不用 jena-shacl）。
@@ -210,7 +210,7 @@
 - 验证方式：形状负向用例 + `svc-t3` 金标准相关段比对。
 - 是否可并行：否
 
-### T3-4d action-control 13 动作与 binding 转发　P0【已完成 · 见执行记录】
+### T3-4d action-control 13 动作与 binding 转发　P0【已完成 · b01e762】
 - 前置依赖：T3-4c
 - 涉及文件/模块：`onto/platform/action-control/`、`onto/conf/binding.json`
 - 具体工作内容：13 动作执行路径；按 `binding.json` 转发到 ext-services（7311–7314）；路径参数内部序号口径。
@@ -218,7 +218,7 @@
 - 验证方式：动作调外部桩后 `t_ext_fact` 有 upsert；桩访问日志核对。
 - 是否可并行：否
 
-### T3-4e action-control 卡片状态机/授权码/日志　P0【已完成 · 见执行记录】
+### T3-4e action-control 卡片状态机/授权码/日志　P0【已完成 · b01e762】
 - 前置依赖：T3-4d
 - 涉及文件/模块：`onto/platform/action-control/`（卡片/授权码/动作日志）
 - 具体工作内容：卡片状态机（open/consumed/cancelled/expired，TTL 900）；`UNIQUE(card_id,event_type)` 1062 幂等；授权码；`t_action_log` 落库；`/cards`、`/cards/{id}`、`/authcodes` 等端点。
@@ -226,7 +226,7 @@
 - 验证方式：写端点契约测试（不比 UUID/时间戳精确值，验状态/字段集/幂等）。
 - 是否可并行：否
 
-### T3-4f action-control 响应级对比与收尾　P0【已完成 · 见执行记录】
+### T3-4f action-control 响应级对比与收尾　P0【已完成 · b01e762】
 - 前置依赖：T3-4e
 - 涉及文件/模块：`onto/platform/action-control/`（对比测试）
 - 具体工作内容：读端点与 `svc-t3-health`/`svc-t3-actions`/`svc-t3-cards-open` 逐字段比对；写端点验契约与不变量。
