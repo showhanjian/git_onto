@@ -318,7 +318,7 @@
 - 验证方式：`mvn -q ... -Dtest=ActionControlTest`。
 - 是否可并行：是（重点任务，必要时再分子集）
 
-### T4-1f JUnit 迁移：MCP_Server 15 项　P0【待办】
+### T4-1f JUnit 迁移：MCP_Server 15 项　P0【已完成 · 8939825】
 - 前置依赖：T3-6、T3-8
 - 涉及文件/模块：`onto/platform/tests/`
 - 具体工作内容：15 项迁 JUnit 5，stdio 驱动，连真实业务服务。
