@@ -37,3 +37,6 @@ docs.zip
 onto/runtime/**/*.jar
 onto/runtime/**/*.tar.gz
 onto/runtime/**/*.zip
+
+# Maven 构建产物（target/ 可由 mvn package 重建，不入库）
+**/target/
