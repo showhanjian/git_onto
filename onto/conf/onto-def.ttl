@@ -1,0 +1,25 @@
+# T2-1a Fuseki 定义库数据集配置（onto-def，TDB2 持久化）
+# 由 Fuseki 5.6.0 内置模板 config-tdb2-dir 改写（原样语法，仅填服务名与路径）
+# 端点：http://127.0.0.1:3030/onto-def/sparql
+# 数据目录中文路径：UTF-8 全链路，tdb2:location 字符串加引号（design §10/R5）
+PREFIX :        <#>
+PREFIX fuseki:  <http://jena.apache.org/fuseki#>
+PREFIX rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:    <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX tdb2:    <http://jena.apache.org/2016/tdb#>
+
+<#onto-def> rdf:type fuseki:Service ;
+    rdfs:label                         "onto-def (TDB2)" ;
+    fuseki:name                        "onto-def" ;
+    fuseki:serviceQuery                "sparql" ;
+    fuseki:serviceQuery                "query" ;
+    fuseki:serviceUpdate               "update" ;
+    fuseki:serviceUpload               "upload" ;
+    fuseki:serviceReadWriteGraphStore  "data" ;
+    fuseki:serviceReadGraphStore       "get" ;
+    fuseki:dataset                     <#dataset> ;
+    .
+
+<#dataset> rdf:type      tdb2:DatasetTDB2 ;
+    tdb2:location "D:/My_play/业务本体mcp研究/onto/data/fuseki-data/onto-def" ;
+    .
