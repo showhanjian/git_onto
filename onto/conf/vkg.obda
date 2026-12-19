@@ -1,0 +1,38 @@
+[PrefixDeclaration]
+:		http://example.org/pmg#
+xsd:		http://www.w3.org/2001/XMLSchema#
+rdf:		http://www.w3.org/1999/02/22-rdf-syntax-ns#
+
+[MappingDeclaration] @collection [[
+mappingId	project-attributes
+target		:project/{id} a :Project ; :serialId {id}^^xsd:integer ; :projectName {project_name} ; :demandDept {demand_dept} ; :workload {workload}^^xsd:decimal ; :projectType :{project_type} ; :milestone :{milestone} ; :signingState :{sign_state} ; :signingAmount {sign_amount}^^xsd:decimal ; :signingDate {sign_date}^^xsd:date ; :signingTracking {sign_tracking} ; :firstPaymentState :{first_state} ; :firstPaymentAmount {first_amount}^^xsd:decimal ; :firstPaymentDate {first_date}^^xsd:date ; :acceptanceState :{accept_state} ; :acceptanceAmount {accept_amount}^^xsd:decimal ; :acceptanceDate {accept_date}^^xsd:date ; :actualMeeting {actual_meeting}^^xsd:date ; :acceptanceTracking {accept_tracking} ; :finalPaymentState :{final_state} ; :finalPaymentAmount {final_amount}^^xsd:decimal ; :finalPaymentDate {final_date}^^xsd:date .
+source		SELECT id, project_name, demand_dept, workload, project_type, milestone, sign_state, sign_amount, sign_date, sign_tracking, first_state, first_amount, first_date, accept_state, accept_amount, accept_date, actual_meeting, accept_tracking, final_state, final_amount, final_date FROM t_project
+
+mappingId	project-code
+target		:project/{id} :projectCode {project_code} .
+source		SELECT id, project_code FROM t_project WHERE project_code IS NOT NULL
+
+mappingId	event-attributes
+target		:event/{event_no} a :Event ; :eventNo {event_no} ; :eventType :{event_type} ; :actionType :{action_type} ; :occurredAt {occurred_at}^^xsd:dateTime ; :operatorId {operator_id} ; :beforeValue {before_value} ; :afterValue {after_value} .
+source		SELECT event_no, event_type, action_type, occurred_at, operator_id, before_value, after_value FROM t_event
+
+mappingId	voucher-attributes
+target		:voucher/{voucher_no} a :Voucher ; :voucherNo {voucher_no} ; :voucherType :{voucher_type} ; :fileUrl {file_url}^^xsd:anyURI ; :mimeType {mime_type} ; :fileName {file_name} ; :uploaderId {uploader_id} ; :belongsStage :{belongs_stage} .
+source		SELECT voucher_no, voucher_type, file_url, mime_type, file_name, uploader_id, belongs_stage FROM t_voucher
+
+mappingId	project-has-event
+target		:project/{project_id} :projectHasEvent :event/{event_no} .
+source		SELECT project_id, event_no FROM t_event
+
+mappingId	project-has-document
+target		:project/{project_id} :projectHasDocument :voucher/{voucher_no} .
+source		SELECT project_id, voucher_no FROM t_voucher
+
+mappingId	credential-of-event
+target		:voucher/{voucher_no} :credentialOfEvent :event/{event_no} .
+source		SELECT voucher_no, event_no FROM t_voucher
+
+mappingId	event-marks-milestone
+target		:event/{event_no} :marksMilestone :project/{project_id} .
+source		SELECT event_no, project_id FROM t_event WHERE action_type = 'act-complete'
+]]

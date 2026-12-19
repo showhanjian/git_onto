@@ -43,3 +43,6 @@ onto/runtime/**/*.zip
 
 # 迁移工程本地口令（首次随机生成，绝不入库；仅 db.env.example 模板入库）
 onto/conf/db.env
+
+# Ontop 数据源渲染配置（含从 db.env 注入的 onto_ro 真实口令，绝不入库）
+onto/conf/vkg.properties.local

@@ -11,4 +11,13 @@
   <artifactId>common</artifactId>
   <name>common</name>
   <description>Common 公共库</description>
+
+  <dependencies>
+    <!-- MariaDB Connector/J 3.5.11（T1-4 / V8 冻结）：JDBC 直连单库 onto，版本写死不用 BOM 默认 -->
+    <dependency>
+      <groupId>org.mariadb.jdbc</groupId>
+      <artifactId>mariadb-java-client</artifactId>
+      <version>3.5.11</version>
+    </dependency>
+  </dependencies>
 </project>
