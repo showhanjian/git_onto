@@ -302,7 +302,7 @@
 - 验证方式：`mvn -q ... -Dtest=InstancesQueryPoCTest`。
 - 是否可并行：是
 
-### T4-1d JUnit 迁移：Ext_Services 17 项　P0【待办】
+### T4-1d JUnit 迁移：Ext_Services 17 项　P0【已完成 · 7a7c0a8】
 - 前置依赖：T3-5b、T3-8
 - 涉及文件/模块：`onto/platform/tests/`
 - 具体工作内容：17 项迁 JUnit 5，连四桩端口真实实例。
