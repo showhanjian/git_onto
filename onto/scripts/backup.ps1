@@ -99,8 +99,13 @@ if ($Restore) {
         $rc = $LASTEXITCODE
         & docker exec pmg-mysql rm -f $tmpIn 2>&1 | Out-Null
         if ($rc -ne 0) { Write-Error "mariadb 导入失败（exit=$rc）"; exit 1 }
+        # 恢复会按 dump 重建过程（DROP/CREATE PROCEDURE），过程级授权随 DROP 丢失；重授 onto_audit_app 执行权（design §9.1）
+        & docker exec -e "MYSQL_PWD=$dbPwd" pmg-mysql mariadb "-u$DbRootUser" -e "GRANT EXECUTE ON PROCEDURE onto.sp_audit_append TO 'onto_audit_app'@'%'; FLUSH PRIVILEGES;" 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { Write-Error "恢复后重授 sp_audit_append EXECUTE 失败（exit=$LASTEXITCODE）"; exit 1 }
+        $grantText = (& docker exec -e "MYSQL_PWD=$dbPwd" pmg-mysql mariadb "-u$DbRootUser" -N -B -e "SHOW GRANTS FOR 'onto_audit_app'@'%'" 2>&1 | Out-String)
+        if ($grantText -notmatch 'EXECUTE ON PROCEDURE') { Write-Error '恢复后授权校验失败：onto_audit_app 缺少 sp_audit_append 的 EXECUTE'; exit 1 }
         $counts = & docker exec -e "MYSQL_PWD=$dbPwd" pmg-mysql mariadb "-u$DbRootUser" -N -B -e "SELECT CONCAT('t_project=',(SELECT COUNT(*) FROM onto.t_project),' t_ext_fact=',(SELECT COUNT(*) FROM onto.t_ext_fact),' t_user_token=',(SELECT COUNT(*) FROM onto.t_user_token),' t_query_log=',(SELECT COUNT(*) FROM onto.t_query_log),' t_audit_head=',(SELECT COUNT(*) FROM onto.t_audit_head))"
-        Write-Host ("[restore] 数据库已从 `"$DbDump`" 恢复；行数核对：{0}" -f (($counts | Out-String).Trim()))
+        Write-Host ("[restore] 数据库已从 `"$DbDump`" 恢复；行数核对：{0}；过程授权已复核" -f (($counts | Out-String).Trim()))
     }
     if ($Tdb2Backup) {
         $target = Join-Path $script:OntoRoot 'data\fuseki-data\onto-def'
