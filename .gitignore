@@ -56,3 +56,5 @@ onto/data/logs/
 
 # onto/app 运行期 jar 产物（由 mvn package 拷入；二进制不入库）
 onto/app/*.jar
+# WinSW 运行时二进制（v2.15.0，按需下载；定义 XML 入库，exe 不入库）（T5-1a）
+onto/app/*.exe
