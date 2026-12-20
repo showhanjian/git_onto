@@ -1,6 +1,6 @@
 # 验收业务流程 · SPARQL 查询集
 
-针对 `ontology/pmg-ontology-v4.ttl`（4.0.0）编写，共 14 条查询（q1–q13 加 q4b），均已在 rdflib 7.6 上实际执行验证通过，并已按 Protégé 内置 Sesame 引擎的能力改写（见「一之一」）。
+针对 `onto/conf/pmg-ontology-v4.ttl`（4.0.0，原 `ontology/pmg-ontology-v4.ttl`）编写，共 14 条查询（q1–q13 加 q4b），均已在 rdflib 7.6 上实际执行验证通过，并已按 Protégé 内置 Sesame 引擎的能力改写（见「一之一」）。
 每条查询存为独立 `.rq` 文件，Protégé 一次只能执行一条，直接整文件复制进 SPARQL 页即可。
 
 ## 一、Protégé 操作要点

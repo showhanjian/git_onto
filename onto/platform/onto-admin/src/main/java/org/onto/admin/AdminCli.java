@@ -137,7 +137,7 @@ public class AdminCli {
         String dataset = opts.getOrDefault("dataset", DEFAULT_DATASET);
         Path file = resolveOntology(opts.get("file"));
         if (file == null) {
-            OUT.println("未找到本体文件，请用 --file 指定（候选：graphdb/import/pmg-ontology-v4.ttl、ontology/pmg-ontology-v4.ttl）");
+            OUT.println("未找到本体文件，请用 --file 指定（候选：conf/pmg-ontology-v4.ttl、../conf/pmg-ontology-v4.ttl）");
             return 2;
         }
         String ttl = Files.readString(file, StandardCharsets.UTF_8);
@@ -166,10 +166,8 @@ public class AdminCli {
     private static Path resolveOntology(String explicit) {
         List<Path> candidates = new ArrayList<>();
         if (explicit != null && !explicit.isBlank()) candidates.add(Path.of(explicit));
-        candidates.add(Path.of("graphdb", "import", "pmg-ontology-v4.ttl"));
-        candidates.add(Path.of("ontology", "pmg-ontology-v4.ttl"));
-        candidates.add(Path.of("..", "graphdb", "import", "pmg-ontology-v4.ttl"));
-        candidates.add(Path.of("..", "ontology", "pmg-ontology-v4.ttl"));
+        candidates.add(Path.of("conf", "pmg-ontology-v4.ttl"));
+        candidates.add(Path.of("..", "conf", "pmg-ontology-v4.ttl"));
         for (Path p : candidates) {
             if (Files.isRegularFile(p)) return p;
         }

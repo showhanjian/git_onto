@@ -3,12 +3,12 @@
     Onto 本体平台本体重载脚本（T5-2）。
 .DESCRIPTION
     通过 onto/app/onto-admin.jar 的 reload 子命令对 Fuseki 定义库 onto-def 执行
-    CLEAR DEFAULT + PUT 重载（默认本体文件 graphdb/import/pmg-ontology-v4.ttl），
+    CLEAR DEFAULT + PUT 重载（默认本体文件 onto/conf/pmg-ontology-v4.ttl），
     重载后校验三元组数 > 0；若 OntoContext(:7301) 正在运行，则重启该服务以刷新标签索引语料
     （LabelIndex 仅在启动/空索引时拉取）。服务未启动时允许仅重载 Fuseki（需 3030 在监听），
     否则提示先运行 start-all.ps1。
 .PARAMETER OntologyFile
-    可选：指定重载的 TTL 文件；默认 graphdb/import/pmg-ontology-v4.ttl（缺省回退 ontology/pmg-ontology-v4.ttl）。
+    可选：指定重载的 TTL 文件；默认 onto/conf/pmg-ontology-v4.ttl。
 .PARAMETER SkipContextRestart
     可选：不重启 OntoContext（不刷新标签索引）。
 .EXAMPLE
@@ -32,15 +32,11 @@ $jar = Join-Path $script:AppDir 'onto-admin.jar'
 if (-not (Test-Path -LiteralPath $jar)) { Write-Error "缺少 onto-admin.jar：`"$jar`"（先构建并拷入 onto/app/）"; exit 1 }
 
 if (-not $OntologyFile) {
-    $repoRoot = Split-Path $script:OntoRoot -Parent
-    $cand1 = Join-Path $repoRoot 'graphdb\import\pmg-ontology-v4.ttl'
-    $cand2 = Join-Path $repoRoot 'ontology\pmg-ontology-v4.ttl'
-    if (Test-Path -LiteralPath $cand1) {
-        $OntologyFile = $cand1
-    } elseif (Test-Path -LiteralPath $cand2) {
-        $OntologyFile = $cand2
+    $cand = Join-Path $script:OntoRoot 'conf\pmg-ontology-v4.ttl'
+    if (Test-Path -LiteralPath $cand) {
+        $OntologyFile = $cand
     } else {
-        Write-Error "未找到默认本体文件（`"$cand1`" / `"$cand2`"），请用 -OntologyFile 指定"
+        Write-Error "未找到默认本体文件（`"$cand`"），请用 -OntologyFile 指定"
         exit 2
     }
 }

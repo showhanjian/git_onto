@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
-"""按《项目管理本体建模方案》生成 v4 TTL 骨架，并做语法/引用闭合自检。"""
+"""按《项目管理本体建模方案》生成 v4 TTL 骨架，并做语法/引用闭合自检。
+
+位置说明：本脚本已随建模资产归档至 onto/docs/ontology/。
+本脚本只产出 pmg-ontology-v4.generated.ttl（697 行早期基线，不含 pm:deprecated 字段标记）；
+权威定义源为 onto/conf/pmg-ontology-v4.ttl（703 行），请勿用生成结果覆盖。
+"""
 import io, re, os
 
 NS = "http://example.org/pmg#"
@@ -559,6 +564,6 @@ print("unbalanced:", bad or "none")
 print("undeclared prefixes:", undeclared or "none")
 print("missing pm refs:", missing or "none")
 
-io.open(os.path.join(os.path.dirname(__file__), "pmg-ontology-v4.ttl"), "w",
+io.open(os.path.join(os.path.dirname(__file__), "pmg-ontology-v4.generated.ttl"), "w",
         encoding="utf-8", newline="\n").write(text)
 print("written")

@@ -935,7 +935,7 @@ onto-context    (7301)      → SparqlHttpClient → Fuseki（定义库查询 + 
         <table>
           <thead><tr><th style="width:150px">层</th><th>内容与统计</th><th>消费方 / 用途</th></tr></thead>
           <tbody>
-            <tr><td><b>事实层</b></td><td>3 类对象：<code>pm:Project</code>、<code>pm:Event</code>、<code>pm:Voucher</code>；22 个数据属性映射 <code>t_project</code> 列；值域类用 <code>owl:oneOf</code> 枚举（里程碑 4、签约状态 3、首付/验收/尾款状态各 2、项目类型 2、事件类型 5、动作类型 4、凭证类型 5、阶段 5、角色 4）</td><td>查询模板 / 字段语义解释；Ontop 本体标注 <code>vkg-onto.ttl</code> 的类与属性；实例 IRI 依据（<code>:project/{id}</code> 等）</td></tr>
+            <tr><td><b>事实层</b></td><td>3 类对象：<code>pm:Project</code>、<code>pm:Event</code>、<code>pm:Voucher</code>；22 个数据属性映射 <code>t_project</code> 列；值域类用 <code>owl:oneOf</code> 枚举（里程碑 4、签约状态 3、首付/验收/尾款状态各 2、项目类型 2、事件类型 5、动作类型 4、凭证类型 5、阶段 5、角色 4）</td><td>查询模板 / 字段语义解释；Ontop 本体标注 <code>pmg-ontology-v4.ttl</code> 的类与属性；实例 IRI 依据（<code>:project/{id}</code> 等）</td></tr>
             <tr><td><b>事理层</b></td><td><strong>22 个 <code>sh:NodeShape</code></strong>（6 业务规则 + 16 动作前置）· 8 条 <code>pm:Transition</code>（T1–T8，四阶段状态迁移）· 34 个取值个体</td><td><code>Spec.load</code> 读取形状与 SPARQL 判据；<code>Gate.precondition</code> 按 <code>hasValue / maxCount0 / minCount1 / sparql</code> 四类模式取证后判定</td></tr>
             <tr><td><b>行动层</b></td><td><strong>14 个 <code>pm:Action</code></strong>（A-01..A-13 业务动作 + A-14 SPARQL 查询）· <strong>14 条 ODRL 策略</strong>（permission / prohibition / duty）· <strong>6 个参数族</strong>（sign-register / register / change / complete / void / query）· 13 条 <code>pm:idempotencyKey</code> 幂等键模板</td><td><code>Spec</code> 读取动作目录/参数规格；<code>Gate.authorize</code> 计算权限（禁止优先）；<code>QueryHandler</code> 读取 A-14 permission 作为实例查询角色准入</td></tr>
           </tbody>
@@ -944,7 +944,7 @@ onto-context    (7301)      → SparqlHttpClient → Fuseki（定义库查询 + 
       <p class="mini">端点：<code>http://127.0.0.1:3030/onto-def/sparql</code>；同机 <code>/onto-def</code> 数据集还暴露 query/update/upload/data 服务。重载本体后若 <code>OntoContext</code> 正在运行，<code>reload.ps1</code> 会重启该服务以刷新 <code>LabelIndex</code> 语料（<code>rdfs:label</code> ∪ <code>skos:altLabel</code> ∪ <code>skos:definition</code> ∪ <code>skos:notation</code>，实测 207 条）。</p>
 
       <h3>6.2 虚拟知识图（Ontop 5.1.0 · VKG）</h3>
-      <p>Ontop 以 <code>vkg.obda</code>（8 条 RDF 映射：SQL 全部无库前缀，由连接默认库决定）、<code>vkg-onto.ttl</code>（VKG 本体，697 行）与渲染后的 <code>vkg.properties.local</code> 启动 <code>:8080/sparql</code>。SPARQL 由 Ontop 重写为 SQL 下推 MySQL，不搬运数据。</p>
+      <p>Ontop 以 <code>vkg.obda</code>（8 条 RDF 映射：SQL 全部无库前缀，由连接默认库决定）、<code>pmg-ontology-v4.ttl</code>（VKG 本体，703 行，含 <code>pm:deprecated</code> 标记）与渲染后的 <code>vkg.properties.local</code> 启动 <code>:8080/sparql</code>。SPARQL 由 Ontop 重写为 SQL 下推 MySQL，不搬运数据。</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>mappingId</th><th>目标三元组形态</th><th>源 SQL（摘要）</th></tr></thead>
@@ -1408,7 +1408,7 @@ MCP：content[0].text = 后端 JSON 文本 + 提示；isError = (status==0 || >=
 ├─ platform/          Maven 多模块源码（common + 6 服务 + tests）——运行期不访问
 ├─ runtime/           Fuseki 5.6.0 / Ontop 5.1.0 原生解压（含 ontop jdbc 兜底）
 ├─ app/               6 个 fat jar（onto-*.jar）+ WinSW v2.15.0 + 6 份 &lt;Service&gt;.xml
-├─ conf/              onto-def.ttl · vkg.obda · vkg-onto.ttl · vkg.properties（模板）
+├─ conf/              onto-def.ttl · vkg.obda · pmg-ontology-v4.ttl · vkg.properties（模板）
 │                     vkg.properties.local（渲染，不入库）· binding.json · queries/*.rq
 │                     db.env / db.admin.env（不入库）· db.test.env（入库无口令）
 ├─ data/              fuseki-data/onto-def（TDB2）· logs/&lt;Service&gt;/ · logs/run/*.pid
@@ -1417,7 +1417,8 @@ MCP：content[0].text = 后端 JSON 文本 + 提示；isError = (status==0 || >=
 │                     seed/01~03 历史回灌 · 04-verify.sql（N2 自校验）
 ├─ scripts/           *.ps1（UTF-8 with BOM）+ *.py（apply_grants / render_vkg / diff_services 等）
 ├─ backup/            mysql/（含本地全库快照）· tdb2/ · manifest-*.json · latest.txt · rollback/
-└─ docs/              部署手册 · 运行手册 · MCP宿主配置说明 · 技术设计（本文件）· migration/ 变更包</code></pre>
+└─ docs/              部署手册 · 运行手册 · MCP宿主配置说明 · 技术设计（本文件）· migration/ 变更包
+                      design/ 方案与设计依据（含 操作本体技术方案.html 等）· ontology/ 建模资产与 SPARQL 模板</code></pre>
 
       <h3>10.2 关键脚本</h3>
       <div class="table-wrap">
@@ -1431,7 +1432,7 @@ MCP：content[0].text = 后端 JSON 文本 + 提示；isError = (status==0 || >=
             <tr><td><code>healthcheck.ps1</code></td><td>7 单元聚合健康（MySQL / Fuseki / Ontop / 4 服务）；全部 UP 返回 0</td><td>输出 <code>Unit / Status / Detail</code>；MySQL 用 TCP + <code>db-ping</code>；Fuseki 附 triples、Ontop 附 projects</td></tr>
             <tr><td><code>install-services.ps1</code></td><td>管理员安装/卸载 WinSW 服务（<code>-Uninstall</code>）；生成 exe 副本、校验前置（含 <code>onto-admin.jar</code>）与 junction</td><td>N2 不再管理 <code>pmg-mysql</code> 或数据库重启策略；按依赖顺序 install、反序 uninstall</td></tr>
             <tr><td><code>backup.ps1</code></td><td>备份/恢复：MySQL dump（一次性 <code>mariadb:11.8</code> 客户端）+ TDB2 目录 + manifest；<code>-Restore</code> / <code>-RestoreFrom</code> / <code>-Tdb2Backup</code> 等</td><td>恢复后重授 <code>sp_audit_append EXECUTE</code> 并校验行数/TDB2 摘要；修复外部命令 stderr 在 Stop 策略下被当异常的问题</td></tr>
-            <tr><td><code>reload.ps1</code></td><td>重载定义本体（默认 <code>graphdb/import/pmg-ontology-v4.ttl</code> 或 <code>ontology/…</code>）到 <code>onto-def</code>；可选重启 OntoContext 刷新标签索引</td><td>调 <code>onto-admin.jar reload</code>（CLEAR DEFAULT + PUT），校验三元组数 &gt; 0</td></tr>
+            <tr><td><code>reload.ps1</code></td><td>重载定义本体（默认 <code>onto/conf/pmg-ontology-v4.ttl</code>）到 <code>onto-def</code>；可选重启 OntoContext 刷新标签索引</td><td>调 <code>onto-admin.jar reload</code>（CLEAR DEFAULT + PUT），校验三元组数 &gt; 0</td></tr>
             <tr><td><code>diff_services.py</code> / <code>capture_golden_services.py</code> / <code>smoke.py</code></td><td>服务层金标准抓取、差分与技能冒烟</td><td>12 项差分含 MCP 握手；冒烟 7 项覆盖资源/工具/错误码</td></tr>
           </tbody>
         </table>
@@ -1545,7 +1546,7 @@ mvn -f onto\platform\pom.xml test
       </div>
 
       <h3>12.3 文档来源与口径说明</h3>
-      <p class="mini">本文依据当前工作区源码与配置整理，主要核对对象：<code>onto/platform/pom.xml</code> 与 8 个模块源码（<code>onto-common</code>、<code>onto-context</code>、<code>onto-instances</code>、<code>onto-actions</code>、<code>onto-connectors</code>、<code>onto-mcp</code>、<code>onto-admin</code>、<code>onto-tests</code>）；<code>onto/db/schema/00~04*.sql</code>、<code>onto/db/seed/04-verify.sql</code>；<code>onto/conf/{db.env.example, db.test.env, vkg.properties, vkg.obda, vkg-onto.ttl, binding.json, queries/*.rq, onto-def.ttl}</code>；<code>onto/app/*.xml</code>；<code>onto/scripts/*</code>（<code>onto-services.ps1</code>、<code>start-all.ps1</code>、<code>stop-all.ps1</code>、<code>healthcheck.ps1</code>、<code>backup.ps1</code>、<code>apply_grants.py</code>、<code>render_vkg_properties.py</code> 等）；<code>ontology/pmg-ontology-v4.ttl</code>；<code>onto/docs/*.md</code> 与 <code>onto/docs/migration/变更-N1/N2</code>；2026-12-20 运行实测（healthcheck 7/7、diff 12/12、mvn test 116/116）。运行期数据（如 <code>t_query_log</code>、<code>t_action_log</code> 行数）会随审计追加增长，文中基线为迁移时点值。</p>
+      <p class="mini">本文依据当前工作区源码与配置整理，主要核对对象：<code>onto/platform/pom.xml</code> 与 8 个模块源码（<code>onto-common</code>、<code>onto-context</code>、<code>onto-instances</code>、<code>onto-actions</code>、<code>onto-connectors</code>、<code>onto-mcp</code>、<code>onto-admin</code>、<code>onto-tests</code>）；<code>onto/db/schema/00~04*.sql</code>、<code>onto/db/seed/04-verify.sql</code>；<code>onto/conf/{db.env.example, db.test.env, vkg.properties, vkg.obda, pmg-ontology-v4.ttl, binding.json, queries/*.rq, onto-def.ttl}</code>；<code>onto/app/*.xml</code>；<code>onto/scripts/*</code>（<code>onto-services.ps1</code>、<code>start-all.ps1</code>、<code>stop-all.ps1</code>、<code>healthcheck.ps1</code>、<code>backup.ps1</code>、<code>apply_grants.py</code>、<code>render_vkg_properties.py</code> 等）；<code>onto/conf/pmg-ontology-v4.ttl</code>；<code>onto/docs/*.md</code>、<code>onto/docs/design/*</code> 与 <code>onto/docs/migration/变更-N1/N2</code>；2026-12-20 运行实测（healthcheck 7/7、diff 12/12、mvn test 116/116）。运行期数据（如 <code>t_query_log</code>、<code>t_action_log</code> 行数）会随审计追加增长，文中基线为迁移时点值。</p>
     </section>
 
     <div class="footer">

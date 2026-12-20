@@ -1,7 +1,7 @@
 # 操作本体运行栈迁移（Fuseki + Ontop + JDK 17 + 全 Java）需求说明（proposal）
 
 > 本文回答「做什么、为什么、范围与验收标准」，不写技术实现。技术选型、接口契约与配置冻结见 `design.md`。
-> 依据：`docs/迁移实施方案_Jena_Fuseki_Ontop_Java17_Windows.html`（编制 2026-12-19）；原型规范 `docs/proposal.md` / `design.md` / `tasks.md` 保持不动。
+> 依据：`docs/design/迁移实施方案_Jena_Fuseki_Ontop_Java17_Windows.html`（编制 2026-12-19）；原型规范 `docs/design/phase1/proposal.md` / `design.md` / `tasks.md` 保持不动。
 > 变更包位置：`D:\My_play\业务本体mcp研究\onto\docs\migration\`（SDD 变更包，与原型文档并存）。
 
 ## 1. 项目背景

@@ -4,7 +4,7 @@
   <name>Onto Ontop (VKG endpoint)</name>
   <description>Onto 虚拟知识图：Ontop 5.1.0 端点 /sparql，只绑 127.0.0.1:8080，源库 onto（onto_ro）。</description>
   <executable>C:\Program Files\Java\jdk-17\bin\java.exe</executable>
-  <arguments>-Xmx768m -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -Dserver.address=127.0.0.1 -cp "lib\*;jdbc\*" it.unibz.inf.ontop.cli.Ontop endpoint --properties "file:///C:/ontowk/conf/vkg.properties.local" --mapping "file:///C:/ontowk/conf/vkg.obda" --ontology "file:///C:/ontowk/conf/vkg-onto.ttl" --port 8080 --disable-portal-page</arguments>
+  <arguments>-Xmx768m -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -Dserver.address=127.0.0.1 -cp "lib\*;jdbc\*" it.unibz.inf.ontop.cli.Ontop endpoint --properties "file:///C:/ontowk/conf/vkg.properties.local" --mapping "file:///C:/ontowk/conf/vkg.obda" --ontology "file:///C:/ontowk/conf/pmg-ontology-v4.ttl" --port 8080 --disable-portal-page</arguments>
   <workingdirectory>C:/ontowk/runtime/ontop-5.1.0</workingdirectory>
   <startmode>Automatic</startmode>
   <depend>Fuseki</depend>

@@ -120,7 +120,7 @@ def main():
         ok += capture(name, ep, q, desc)
     for name, fn in SPARQL_Q:
         total += 1
-        ok += capture(name, DEF, os.path.join(SRC, "ontology/sparql", fn), "SPARQL 语料 " + fn)
+        ok += capture(name, DEF, os.path.join(SRC, "onto/docs/ontology/sparql", fn), "SPARQL 语料 " + fn)
     for name, q, desc in VKG_QUERIES:
         total += 1
         ok += capture(name, VKG, q, desc)

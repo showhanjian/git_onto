@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class AdminCliTest {
 
     private static final Path SEED_FILE = Path.of("..", "..", "db", "seed", "01-business.sql");
-    private static final Path ONTOLOGY = Path.of("..", "..", "..", "graphdb", "import", "pmg-ontology-v4.ttl");
+    private static final Path ONTOLOGY = Path.of("..", "..", "conf", "pmg-ontology-v4.ttl");
 
     @Test
     void helpAndUnknownCommands() {
