@@ -231,3 +231,17 @@
 | `onto/docs/MCP宿主配置说明.md` | 本文件 |
 
 MCP 版本：`onto-tools 2.0.0`；支持的协议版本：`2024-11-05`（默认回退）、`2025-03-26`。
+
+---
+
+## 11. 最新打包与宿主注册记录（2026-12-20 22:24–22:30）
+
+| 项 | 内容 |
+|---|---|
+| 构建 | `mvn -B -f onto/platform/pom.xml -pl onto-mcp -am clean package` → BUILD SUCCESS（14.6 s）；单测 14/14：`IdentityResolverTest` 4、`SparqlHttpClientTest` 6、`McpServerTest` 4（与金标准 `svc-mcp-handshake.json` 逐字段一致） |
+| 产物 | `onto/platform/onto-mcp/target/onto-mcp-1.0.0.jar`（shade，Main-Class `org.onto.mcp.McpServerApplication`）→ 拷入 `onto/app/onto-mcp.jar`；7,707,000 B；SHA-256 `c1fa676170928ffbd5ca88fedf8b9758f2be4f8c7776f54fc595529457c131a2`（同目录 `onto-mcp.jar.sha256`） |
+| 宿主注册 | `~/.workbuddy/mcp.json` → `mcpServers.onto-tools`：`type=stdio`、`command=C:\Program Files\Java\jdk-17\bin\java.exe`、8 个 JVM 参数（UTF-8×4 + timezone + `-jar` + jar 路径）、`env` = `T1_BASE/T2_BASE/T3_BASE` + `MCP_QUERIES_DIR`；`x-workbuddy.displayName/description` 同步为本版能力与触发词；修改前备份 `~/.workbuddy/mcp.json.bak-20261220-2228` |
+| 手工信任（必须） | 自定义连接器不会自动启用：WorkBuddy → 右上角「连接器管理」→「自定义连接器」→ 找到 `onto-tools` → 点击「信任」；条目变绿并显示 6 个工具后，在**新对话**中验证（工具清单在会话启动时加载） |
+| 实测（手工探针） | `initialize(2025-03-26)` → 协议回显、serverInfo `onto-tools 2.0.0`、capabilities `tools/resources listChanged=false`、`instructions` 252 字符；`tools/list` 6 个；`resources/list` 2 个；`resources/read` 两模板 1717 / 1581 字符；`ping` 返回 `{}`；`onto_context`（定义库 1 行 11 ms）、`onto_instances`（3 行 337 ms，regNo `BC283FCFD3AD4EAAB994FF525F`）、`onto_card_view(op=list)` 均 `isError=false`；stdout 仅 JSON-RPC 帧，日志仅 stderr `[mcp]` |
+| 实测（技能冒烟） | `python .workbuddy/skills/pmg-ontology-guide/scripts/smoke.py` → 7/7 PASS（S1–S7） |
+| 后端前提 | 宿主调用工具时 7301/7302/7303 必须在线（当前 Console 回退模式进程随会话回收，掉线时工具返回 `service_unreachable` 并带 `hint`；请管理员执行 `install-services.ps1` 安装 WinSW 服务后常驻） |
