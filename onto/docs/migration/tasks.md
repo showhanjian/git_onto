@@ -402,6 +402,14 @@
 - 验证方式：演练计时 + 数据行数/哈希比对 + 记录文件归档。
 - 是否可并行：否（最终门禁）
 
+### T5-5 通用能力层命名统一（变更 N1）　P1【已完成（2026-12-20；模块/服务/工具/路径统一 onto；116/116 全绿；diff 12/12；7/7 UP）】
+- 前置依赖：T5-4
+- 涉及文件/模块：`onto/platform/`（8 模块改名）、`onto/scripts/`、`onto/app/*.xml`、`onto/conf/queries/`、`onto/docs/migration/baseline/svc-*.json`、三份手册、`design.md`、`版本与命名清单.md`、技能与宿主配置
+- 具体工作内容：程序侧统一 `onto` 命名空间与 4 个能力词根（context/instances/actions/cards）；工具 `onto_context/onto_instances/onto_actions/onto_card_view/onto_card_submit/onto_card_cancel`；资源 `onto://queries/*`；路径 `/onto/*`（去 `v1`）；模块/jar/WinSW 服务与日志目录改名；连接器只保留业务域词；数据库表名不变
+- 完成标准：全量程序与现行文档无旧名残留（历史记录除外）；构建/启动/差分/测试全部通过；宿主与技能同步新契约
+- 验证方式：`mvn clean package`、`healthcheck.ps1` 7/7、`diff_services.py` 12/12、`mvn test` 116/116、MCP 初始化工具清单、`smoke.py` 7/7；记录见 `变更-N1-通用能力命名统一.md`
+- 是否可并行：否
+
 ---
 
 ## 需求覆盖映射（任务并集 ⊇ 需求）
@@ -416,6 +424,7 @@
 | M6 全 Java 服务 | T3-1a~T3-8 | A1、A6 |
 | M7 172 项 JUnit + 差分 | T4-1a~T4-4 | A7、A8 |
 | M8 服务化与切换 | T5-1a~T5-4 | A10、A11 |
+| N1 通用能力命名统一 | T5-5 | 工具/服务/路径/基线/测试一致 |
 
 ## 关键路径
 
