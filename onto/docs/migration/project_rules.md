@@ -26,7 +26,7 @@
 
 ## 4. 语言、框架与包管理
 
-- 语言/框架：Java 17（Temurin）、Spring Boot 3.3.x、JUnit 5、Maven 3.9.x；图栈 Fuseki 5.6.0 + Ontop 5.1.0；数据库沿用 Docker 容器 `pmg-mysql`（MariaDB 11.8）单库 `onto`；JDBC 用 MariaDB Connector/J 3.x（Ontop 不识别时退 9.x）。
+- 语言/框架：Java 17（本机 Oracle JDK 17.0.12）、Spring Boot BOM 3.3.13（仅依赖版本管理，运行容器为 JDK `HttpServer`）、JUnit 5、Maven 3.9.x；图栈 Fuseki 5.6.0 + Ontop 5.1.0；数据库为阿里云 MySQL 5.7.44（`47.92.224.221:33067`，生产库 `onto` + 测试库 `onto_test`，N2 起本地 `pmg-mysql` 容器已停用）；JDBC 用 MariaDB Connector/J 3.5.11（Ontop 侧兜底 9.1.0）。
 - 包管理：Maven 多模块（父 POM `onto-platform`）；新增依赖须先说明必要性并经确认；版本冻结见 `版本与命名清单.md`，不引入区间版本。
 - 版本锁定：Ontop 锁 5.1.0、Jena 6.x 不评估、Java 21 不评估（除非走 SDD 变更流程）。
 
@@ -38,7 +38,7 @@
 
 ## 6. 命名与代码风格
 
-- 命名约定：jar 小写连字符（context-discover 等），WinSW 服务名大驼峰；数据集 `onto-def`；单库 `onto`；账号 `onto_app/onto_ro/onto_gov_app/onto_audit_app`；配置键按 `design.md` §5.3 映射。
+- 命名约定：jar 小写连字符且统一 `onto-` 前缀（`onto-context`/`onto-instances`/`onto-actions`/`onto-connectors`/`onto-mcp`/`onto-admin`），WinSW 服务名大驼峰（`OntoContext` 等，另 `Fuseki`/`Ontop`）；数据集 `onto-def`；库 `onto` / `onto_test`；账号 `onto_app/onto_ro/onto_gov_app/onto_audit_app`；配置键按 `design.md` §5.3 映射（`CD_`/`IQ_`/`AC_`/`T1_BASE`/`T2_BASE`/`T3_BASE`）。
 - 编码统一：JVM `-Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai`；MCP stdio 显式 UTF-8 字节流、日志走 stderr；PowerShell 脚本 UTF-8 with BOM、路径参数一律双引号。
 - 代码风格：Java 标准惯例；错误码/JSON 信封字段与现网一致（不新增字段）；接口路径、JSON 字段、错误码语义、本体词表与文件名保持不变。
 

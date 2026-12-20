@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>业务本体平台 · 详细技术设计（图文版）</title>
+<style>
+  :root{
+    --ink:#15283b; --muted:#5c7185; --line:#d7e3ee; --soft:#f4f8fb;
+    --navy:#0b2a42; --navy2:#123d5c; --blue:#1d6fa5; --blue-bg:#eaf4fb;
+    --teal:#0f766e; --teal-bg:#e6f7f5; --amber:#b45309; --amber-bg:#fff4e5;
+    --purple:#6d28d9; --purple-bg:#f3effd; --red:#b91c1c; --red-bg:#fdeeee;
+    --slate:#64748b; --slate-bg:#f1f5f9;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:#eef3f8; color:var(--ink);
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    font-size:15px; line-height:1.82; -webkit-font-smoothing:antialiased;
+  }
+  .shell{max-width:1460px; margin:0 auto; display:grid; grid-template-columns:252px minmax(0,1fr); min-height:100vh}
+  /* ---------------- sidebar ---------------- */
+  .side{
+    position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+    background:linear-gradient(180deg,#0a2338 0%,#0d3049 100%);
+    color:#dbe9f5; padding:26px 16px 30px 18px;
+    border-right:1px solid #0a1e30;
+  }
+  .side .brand{font-size:12px; letter-spacing:2px; color:#6fb3d9; font-weight:700; margin-bottom:4px}
+  .side h1{font-size:17px; line-height:1.45; margin:0 0 10px; color:#fff; font-weight:700}
+  .side .meta{font-size:11.5px; color:#95b3c9; line-height:1.65; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,.12)}
+  .side nav a{
+    display:block; color:#b6cde0; text-decoration:none; font-size:13px; line-height:1.5;
+    padding:5px 9px 5px 11px; border-left:2px solid transparent; border-radius:0 7px 7px 0; margin:1px 0;
+  }
+  .side nav a:hover{color:#fff; background:rgba(255,255,255,.06)}
+  .side nav a.active{color:#fff; background:rgba(56,189,248,.14); border-left-color:#38bdf8; font-weight:600}
+  .side nav a.sub{padding-left:22px; font-size:12.3px; color:#93afc5}
+  .side nav a.sub.active{color:#e0f2fe}
+  .side .foot{margin-top:16px; padding-top:12px; border-top:1px solid rgba(255,255,255,.12); font-size:11px; color:#7f9cb2; line-height:1.7}
+  /* ---------------- main ---------------- */
+  .main{min-width:0; padding:28px 42px 90px}
+  .hero{
+    position:relative; overflow:hidden; border-radius:22px; padding:38px 42px 34px; color:#fff;
+    background:linear-gradient(128deg,#0a3350 0%,#0d5773 52%,#0f766e 100%);
+    box-shadow:0 18px 44px rgba(9,42,66,.22);
+  }
+  .hero::before,.hero::after{content:""; position:absolute; border-radius:50%; pointer-events:none}
+  .hero::before{width:420px; height:420px; right:-130px; top:-170px; background:radial-gradient(circle,rgba(255,255,255,.16),transparent 66%)}
+  .hero::after{width:300px; height:300px; left:-120px; bottom:-190px; background:radial-gradient(circle,rgba(125,211,252,.18),transparent 68%)}
+  .hero .eyebrow{font-size:12px; letter-spacing:3px; color:#a5e3f5; font-weight:700; margin-bottom:8px}
+  .hero h1{margin:0 0 8px; font-size:31px; line-height:1.35; letter-spacing:.5px}
+  .hero .sub{font-size:14px; color:#c6e3f1; max-width:920px}
+  .hero .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; position:relative; z-index:1}
+  .hero .chip{font-size:12px; padding:4px 12px; border-radius:999px; background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.24); color:#f0f9ff}
+  .hero .chip.ok{background:rgba(16,185,129,.22); border-color:rgba(110,231,183,.45)}
+  section{margin-top:38px; scroll-margin-top:16px}
+  .sec-head{display:flex; align-items:center; gap:12px; margin:0 0 14px; padding-bottom:10px; border-bottom:2px solid #d5e3ee}
+  .sec-head .no{
+    flex:none; display:inline-flex; align-items:center; justify-content:center;
+    min-width:34px; height:34px; padding:0 8px; border-radius:10px; background:var(--navy2); color:#fff;
+    font-size:14px; font-weight:700; box-shadow:0 3px 8px rgba(11,42,66,.2);
+  }
+  .sec-head h2{margin:0; font-size:23px; color:#0b3350; letter-spacing:.3px}
+  h3{font-size:17.5px; color:#0d5572; margin:24px 0 8px; padding-left:11px; border-left:4px solid var(--teal); line-height:1.45}
+  h4{font-size:15px; color:#16415c; margin:16px 0 6px}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 10px 22px; padding:0}
+  li{margin:4px 0}
+  a{color:var(--blue)}
+  strong{color:#0c2f47}
+  /* ---------------- cards & layout helpers ---------------- */
+  .card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px 22px; margin:14px 0; box-shadow:0 2px 10px rgba(15,45,75,.04)}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  .grid2 > .card,.grid3 > .card{margin:0}
+  .stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:14px 0}
+  .stat{background:#fff; border:1px solid var(--line); border-top:3px solid var(--teal); border-radius:12px; padding:13px 15px; box-shadow:0 2px 8px rgba(15,45,75,.04)}
+  .stat b{display:block; font-size:22px; line-height:1.3; color:#0b3a57; letter-spacing:.2px}
+  .stat span{display:block; font-size:12.3px; color:var(--muted); line-height:1.5; margin-top:2px}
+  .note{border-left:4px solid var(--teal); background:var(--teal-bg); padding:11px 15px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14px}
+  .note.warn{border-left-color:var(--amber); background:var(--amber-bg)}
+  .note.blue{border-left-color:var(--blue); background:var(--blue-bg)}
+  .note.red{border-left-color:var(--red); background:var(--red-bg)}
+  .note b{color:inherit}
+  .badge{display:inline-block; font-size:11.5px; line-height:1.5; padding:1px 8px; border-radius:6px; background:#e8f1f8; color:#0b4a6f; border:1px solid #cfe0ec; vertical-align:1px; white-space:nowrap}
+  .badge.g{background:var(--teal-bg); color:var(--teal); border-color:#bfe6e0}
+  .badge.a{background:var(--amber-bg); color:var(--amber); border-color:#f1d8b5}
+  .badge.p{background:var(--purple-bg); color:var(--purple); border-color:#ddd0fa}
+  .badge.r{background:var(--red-bg); color:var(--red); border-color:#f2c6c6}
+  code{font-family:"Cascadia Code","JetBrains Mono","Consolas","SFMono-Regular",monospace; font-size:12.6px; background:#edf4f9; color:#0a4a6e; padding:1px 6px; border-radius:5px; word-break:break-word}
+  pre{background:#0c2133; color:#d8e8f4; border-radius:12px; padding:15px 18px; overflow-x:auto; margin:10px 0; font-size:12.6px; line-height:1.68; box-shadow:inset 0 0 0 1px #17364d}
+  pre code{background:transparent; color:inherit; padding:0; font-size:inherit; word-break:normal}
+  .table-wrap{overflow-x:auto; margin:12px 0; border:1px solid var(--line); border-radius:12px; background:#fff; box-shadow:0 2px 8px rgba(15,45,75,.04)}
+  table{width:100%; border-collapse:collapse; font-size:13.4px}
+  th{background:#edf5fa; color:#0b3a57; text-align:left; font-weight:700; padding:9px 11px; border-bottom:2px solid #cbdfed; white-space:nowrap}
+  td{padding:8px 11px; border-bottom:1px solid #e6eef5; vertical-align:top; line-height:1.68}
+  tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even) td{background:#fafcfe}
+  td code{font-size:12px}
+  /* ---------------- figures ---------------- */
+  figure.fig{margin:18px 0; background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 18px 14px; box-shadow:0 4px 16px rgba(15,45,75,.06)}
+  figure.fig svg{display:block; width:100%; height:auto}
+  svg text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  figcaption{margin-top:10px; padding-top:9px; border-top:1px dashed #dbe6ef; font-size:12.8px; color:#53697d; line-height:1.75}
+  figcaption b{color:#0b3a57}
+  .fig-no{display:inline-block; background:#0b3a57; color:#fff; font-size:11px; padding:1px 8px; border-radius:5px; margin-right:6px; vertical-align:1px}
+  /* ---------------- bars ---------------- */
+  .bars{display:grid; gap:7px; margin:10px 0}
+  .bar-row{display:grid; grid-template-columns:190px 1fr 42px; align-items:center; gap:10px; font-size:12.6px}
+  .bar-row .lbl{color:#33506a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .bar{height:11px; background:#e7eff6; border-radius:999px; overflow:hidden}
+  .bar i{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#1d6fa5,#0e92a8)}
+  .bar-row b{text-align:right; color:#0b3a57; font-size:12.6px}
+  .bars.green .bar i{background:linear-gradient(90deg,#0f766e,#2fa090)}
+  .legend-dot{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:0}
+  .kv{display:grid; grid-template-columns:140px 1fr; gap:6px 12px; font-size:13.5px}
+  .kv dt{color:var(--muted)}
+  .kv dd{margin:0; color:var(--ink)}
+  .mini{font-size:12.4px; color:var(--muted)}
+  .divider{height:1px; background:var(--line); margin:16px 0}
+  .footer{margin-top:44px; padding-top:18px; border-top:1px solid var(--line); font-size:12.3px; color:var(--muted); line-height:1.8}
+  .filetag{font-family:"Cascadia Code","Consolas",monospace; font-size:12px; color:#0a4a6e; background:#edf4f9; padding:1px 6px; border-radius:5px}
+  @media (max-width:1120px){
+    .shell{grid-template-columns:1fr}
+    .side{position:relative; height:auto; padding:18px 20px}
+    .side nav{display:flex; flex-wrap:wrap; gap:4px}
+    .side nav a{border-left:none; border:1px solid rgba(255,255,255,.16); border-radius:8px; padding:3px 9px; font-size:12px}
+    .side nav a.sub{display:none}
+    .main{padding:20px 18px 70px}
+    .stats,.grid2,.grid3{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:720px){
+    .hero{padding:26px 22px}
+    .hero h1{font-size:23px}
+    .stats,.grid2,.grid3{grid-template-columns:1fr}
+    .bar-row{grid-template-columns:130px 1fr 36px}
+    .kv{grid-template-columns:1fr}
+  }
+  @media print{
+    body{background:#fff; font-size:11.5pt}
+    .shell{display:block; max-width:none}
+    .side{display:none}
+    .main{padding:0}
+    .hero{box-shadow:none; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+    section{page-break-inside:auto}
+    figure.fig,.card,.table-wrap,pre{page-break-inside:avoid}
+    a{color:inherit; text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">ONTO PLATFORM</div>
+    <h1>业务本体平台<br>详细技术设计</h1>
+    <div class="meta">基于当前工程与代码<br>状态时点：2026-12-20<br>文档版本：v1.0（现状对齐）</div>
+    <nav id="toc">
+      <a href="#s1">1　概述与现状</a>
+      <a href="#s2">2　总体架构</a>
+      <a href="#s3">3　运行与部署拓扑</a>
+      <a href="#s4">4　代码与模块设计</a>
+      <a href="#s5">5　数据层设计</a>
+      <a href="#s6">6　语义层设计</a>
+      <a href="#s7">7　接口与协议</a>
+      <a href="#s8">8　关键流程</a>
+      <a href="#s9">9　测试与验证</a>
+      <a href="#s10">10　运维与脚本</a>
+      <a href="#s11">11　设计决策与风险</a>
+      <a href="#s12">12　附录</a>
+    </nav>
+    <div class="foot">
+      配套文档：<br>
+      · 部署手册.md<br>
+      · 运行手册.md<br>
+      · MCP宿主配置说明.md<br>
+      · migration/变更-N2-数据库迁至阿里云.md
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <div class="eyebrow">TECHNICAL DESIGN · AS-IS</div>
+      <h1>业务本体平台 · 详细技术设计（图文版）</h1>
+      <div class="sub">以「本体即判据」为核心的项目管理业务执行控制平台：一份本体（Fuseki/TDB2）+ 一个虚拟知识图（Ontop）+ 一组 Java 17 服务 + 一个 MCP 工具面，把签约、首付、验收、尾款四阶段动作收敛为可判定、可追责、可回放的统一执行框架。本文按 <b>2026-12-20 当前源码与运行状态</b> 梳理，反映 N1 命名统一与 N2 数据库迁至阿里云 MySQL 5.7 之后的实际工程。</div>
+      <div class="chips">
+        <span class="chip">Java 17 · Oracle JDK 17.0.12</span>
+        <span class="chip">Fuseki 5.6.0（TDB2）</span>
+        <span class="chip">Ontop 5.1.0（VKG）</span>
+        <span class="chip">阿里云 MySQL 5.7.44</span>
+        <span class="chip ok">健康检查 7/7 UP</span>
+        <span class="chip ok">测试 116/116 通过</span>
+        <span class="chip ok">服务差分 12/12 OK</span>
+      </div>
+    </header>
+
+    <!-- ====================================================================== 1 -->
+    <section id="s1">
+      <div class="sec-head"><span class="no">1</span><h2>概述与现状</h2></div>
+
+      <h3>1.1 项目定位</h3>
+      <p>本项目是「<strong>本体驱动的项目管理业务执行控制平台</strong>」。业务对象（项目、事件、凭证）存放在关系库中，业务规则（动作、角色权限、前置条件、参数形状、状态迁移）只声明在一份 OWL/SHACL/ODRL 本体里；实例数据通过 Ontop 以 <strong>虚拟知识图（VKG）</strong> 形式零搬运地投影为 RDF，供 SPARQL 读取与校验；所有外层能力（MCP 工具、HTTP 服务）都只做协议适配与编排，<strong>不复制规则、不自报角色</strong>。</p>
+      <p>平台对外只有一条标准能力链：<strong>发现语义 → 查询实例 → 发起受控行动 → 处理 HITL 卡片</strong>。其中受控行动按「身份解析 → G1 权限 → G2 参数 → HITL 卡片 → G3 前置 → 外部转发 → 回执校验 → 留痕」执行；实例查询按「身份解析 → A-14 角色准入 → 只读守卫 → SQL 改写 → 下推执行 → 审计留痕」执行。</p>
+
+      <div class="grid3">
+        <div class="card">
+          <h4>事实层</h4>
+          <p class="mini">项目（t_project）· 事件（t_event）· 凭证（t_voucher）· 外部服务事实（t_ext_fact）· 动作事件日志（t_action_log）· 源宽表（bkn_project_test）。业务事实落在 MySQL，Ontop 投影为 <code>:project/{id}</code>、<code>:event/{event_no}</code>、<code>:voucher/{voucher_no}</code>。</p>
+        </div>
+        <div class="card">
+          <h4>事理层</h4>
+          <p class="mini">22 个 SHACL 形状（6 业务规则 + 16 动作前置）· 8 条状态迁移（T1–T8）· 34 个取值个体 · 6 个参数族。判据每请求实时从定义库加载，进程内不缓存规则副本。</p>
+        </div>
+        <div class="card">
+          <h4>行动层</h4>
+          <p class="mini">14 个动作声明（A-01..A-13 业务动作 + A-14 查询策略）· 14 条 ODRL 策略 · 6 工具 + 2 模板资源经 stdio MCP 暴露；按 <code>binding.json</code> 路由到四域外部桩（合同/首付/验收/尾款）。</p>
+        </div>
+      </div>
+
+      <h3>1.2 现状快照（代码 / 运行 / 数据基线）</h3>
+      <div class="stats">
+        <div class="stat"><b>8 + 1</b><span>Maven 模块 8 个 + 测试模块 1 个（共 9 个子模块）</span></div>
+        <div class="stat"><b>6 + 1</b><span>6 个 WinSW 常驻服务 + 1 个按需 stdio MCP；另有运维 CLI 1 个</span></div>
+        <div class="stat"><b>13 + 1 + 2 + 13</b><span>表 / 视图 / 过程 / 触发器（11 CHECK 补偿 + 2 审计只追加）</span></div>
+        <div class="stat"><b>1,356</b><span>Fuseki 定义库三元组数（<code>onto-def</code>，TDB2 持久化）</span></div>
+        <div class="stat"><b>116 / 116</b><span>JUnit 5 用例通过（模块单测 35 + 集成/E2E 81）</span></div>
+        <div class="stat"><b>7 / 7</b><span><code>healthcheck.ps1</code> 检查单元 UP（MySQL + 6 服务）</span></div>
+        <div class="stat"><b>12 / 12</b><span><code>diff_services.py</code> 服务层金标准差分一致</span></div>
+        <div class="stat"><b>51 / 151</b><span>迁移基线：t_project 51 行 · t_ext_fact 151 行（详见 §5.6）</span></div>
+      </div>
+
+      <p class="mini">运行环境：Windows 本机（含中文根路径 <code>D:\My_play\业务本体mcp研究\onto\</code>，UTF-8 全链路），6 个服务均只监听 <code>127.0.0.1</code>；数据库为阿里云外部 MySQL 5.7.44（<code>47.92.224.221:33067</code>，TLS、会话 UTC）；本地 <code>pmg-mysql</code> 容器已于 2026-12-20 21:26 停止，不再作为运行依赖。</p>
+
+      <h3>1.3 设计不变量</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:70px">编号</th><th style="width:240px">不变量</th><th>代码落点（源码级证据）</th></tr></thead>
+          <tbody>
+            <tr><td><b>I1</b></td><td><b>单一判据源</b>：规则只存在于本体，服务不复制判定表</td><td><code>Spec.load(def, vkg)</code> 每请求发 4 条定义库查询 + 1 次实例存在性探测；<code>QueryHandler</code> 每请求查询 A-14 的 <code>odrl:permission</code>；<code>Gate</code> 为无 IO 纯函数，判据来自 <code>Spec</code>。</td></tr>
+            <tr><td><b>I2</b></td><td><b>判定不下沉</b>：MCP 层与 HTTP 路由层是薄适配</td><td><code>McpProtocol</code>/<code>Backend</code> 只转发并序列化；<code>ActionHandler</code> 将授权、参数、形状判定全部委托 <code>Gate</code>；<code>SparqlHttpClient</code> 将上游错误统一映射具名错误码。</td></tr>
+            <tr><td><b>I3</b></td><td><b>本体不落业务权威</b>：库内只留事件、回执副本与留痕</td><td><code>t_ext_fact</code> 保存四域外部服务回执副本（双词表 + CAS 版本）；<code>t_action_log</code> 只记动作事件；<code>t_query_log</code> 只记查询审计与哈希链，不落结果集。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>1.4 技术栈与冻结版本</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>层</th><th>组件</th><th>版本 / 规格</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>语言与构建</td><td>JDK / Maven</td><td>Oracle JDK 17.0.12 LTS · Maven 3.9.11</td><td>父 POM <code>org.onto:onto-platform:1.0.0</code>，Java 17，UTF-8；<code>-Duser.timezone=Asia/Shanghai</code></td></tr>
+            <tr><td>依赖管理</td><td>Spring Boot BOM / 运行容器</td><td>3.3.13（仅 <code>dependencyManagement</code>）</td><td>不引入 Spring 容器；HTTP 服务使用 JDK 内置 <code>com.sun.net.httpserver.HttpServer</code>；依赖仅为 Jackson、HikariCP、JUnit 5、MariaDB 驱动</td></tr>
+            <tr><td>语义定义库</td><td>Apache Jena Fuseki（TDB2）</td><td>5.6.0</td><td>数据集 <code>onto-def</code>，<code>/onto-def/sparql</code>；1,356 三元组，持久化于 <code>onto/data/fuseki-data/onto-def</code></td></tr>
+            <tr><td>虚拟知识图</td><td>Ontop endpoint</td><td>5.1.0</td><td><code>/sparql</code> 端点，OBDA 8 条映射将 SPARQL 重写为 SQL 直查 MySQL；ASCII junction <code>C:\ontowk</code> 规避中文路径</td></tr>
+            <tr><td>业务数据库</td><td>阿里云 MySQL</td><td>5.7.44（<code>47.92.224.221:33067</code>）</td><td>库 <code>onto</code> / 测试库 <code>onto_test</code>；显式 utf8mb4；TLS（<code>sslMode=trust</code>）；所有连接固定会话 <code>time_zone='+00:00'</code></td></tr>
+            <tr><td>数据访问</td><td>MariaDB Connector/J · HikariCP</td><td>3.5.11 · BOM 管理版本</td><td>Java 侧 JDBC；<code>DbConfig</code> 统一拼装 URL 与连接池</td></tr>
+            <tr><td>协议</td><td>MCP（JSON-RPC 2.0 over stdio）</td><td>协议 <code>2024-11-05</code> / <code>2025-03-26</code></td><td>serverInfo <code>onto-tools / 2.0.0</code>；6 工具 + 2 资源；stdout 仅协议帧，日志走 stderr</td></tr>
+            <tr><td>服务托管</td><td>WinSW</td><td>v2.15.0</td><td>6 份 UTF-8 with BOM + CRLF 的 <code>&lt;Service&gt;.xml</code> + 同名 exe 副本；SCM <code>&lt;depend&gt;</code> 依赖链</td></tr>
+            <tr><td>测试</td><td>JUnit 5 · Maven Surefire</td><td>JUnit 5 · Surefire 3.2.5</td><td>surefire 注入 <code>ONTO_DB_ENV=${project.basedir}/../../conf/db.test.env</code> 强制测试走 <code>onto_test</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================================== 2 -->
+    <section id="s2">
+      <div class="sec-head"><span class="no">2</span><h2>总体架构</h2></div>
+      <p>平台由五层构成：<strong>宿主 Agent</strong>（MCP Client）→ <strong>MCP 工具面</strong>（<code>onto-mcp.jar</code>，stdio，零判定）→ <strong>三个能力引擎</strong>（OntoContext / OntoInstances / OntoActions，HTTP 127.0.0.1）→ <strong>语义与数据供给层</strong>（Fuseki 定义库 + Ontop 虚拟图 + OntoConnectors 四域桩）→ <strong>存储层</strong>（TDB2 与阿里云 MySQL）。所有服务之间只在 <code>127.0.0.1</code> 内以 HTTP/SPARQL/JDBC 交互，进程边界清晰、模块间不直接引用 Java 对象。</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 1040 640" role="img" aria-label="总体架构分层图" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#3b6e8f"/>
+            </marker>
+            <marker id="ar1d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#8ba6ba"/>
+            </marker>
+          </defs>
+          <!-- Host -->
+          <rect x="290" y="14" width="460" height="56" rx="12" fill="#132e45"/>
+          <text x="520" y="37" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">宿主 Agent（MCP Client）</text>
+          <text x="520" y="56" text-anchor="middle" fill="#bcd3e4" font-size="11.5">读资源模板 → 发现动作/字段 → 规划 → 取数 / 执行 → 渲染 HITL 卡片</text>
+          <line x1="520" y1="70" x2="520" y2="102" stroke="#3b6e8f" stroke-width="2" marker-end="url(#ar1)"/>
+          <text x="532" y="91" fill="#3b6e8f" font-size="11.5">stdio · JSON-RPC 2.0（换行分隔，UTF-8 字节流）</text>
+
+          <!-- MCP -->
+          <rect x="250" y="106" width="540" height="70" rx="14" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.6"/>
+          <text x="520" y="132" text-anchor="middle" fill="#0b3d5c" font-size="15" font-weight="700">onto-mcp.jar · onto-tools 2.0.0（零判定薄适配）</text>
+          <text x="520" y="153" text-anchor="middle" fill="#31556d" font-size="11.5">6 工具（2 查询/发现 + 4 行动/卡片） · 2 资源模板（actions.rq / action-fields.rq） · HTTP 转发</text>
+          <line x1="365" y1="176" x2="220" y2="248" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar1)"/>
+          <line x1="520" y1="176" x2="520" y2="248" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar1)"/>
+          <line x1="675" y1="176" x2="830" y2="248" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar1)"/>
+          <text x="536" y="214" fill="#3b6e8f" font-size="11">HTTP（127.0.0.1）</text>
+
+          <!-- Services -->
+          <rect x="40" y="250" width="300" height="80" rx="12" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.5"/>
+          <text x="190" y="276" text-anchor="middle" fill="#0b4f4a" font-size="13.5" font-weight="700">OntoContext · :7301（T1 语义供给）</text>
+          <text x="190" y="297" text-anchor="middle" fill="#26565a" font-size="11.5">POST /onto/context（单条 SELECT → Fuseki）</text>
+          <text x="190" y="315" text-anchor="middle" fill="#26565a" font-size="11.5">POST /labels（标签相似度 top-N）</text>
+
+          <rect x="370" y="250" width="300" height="80" rx="12" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.5"/>
+          <text x="520" y="276" text-anchor="middle" fill="#0b3d5c" font-size="13.5" font-weight="700">OntoInstances · :7302（T2 实例查询）</text>
+          <text x="520" y="297" text-anchor="middle" fill="#31556d" font-size="11.5">POST /onto/instances</text>
+          <text x="520" y="315" text-anchor="middle" fill="#31556d" font-size="11.5">令牌 → A-14 → 守卫 → Ontop → 审计</text>
+
+          <rect x="700" y="250" width="300" height="80" rx="12" fill="#f3effd" stroke="#6d28d9" stroke-width="1.5"/>
+          <text x="850" y="276" text-anchor="middle" fill="#4c1d95" font-size="13.5" font-weight="700">OntoActions · :7303（T3 受控行动）</text>
+          <text x="850" y="297" text-anchor="middle" fill="#4b3a72" font-size="11.5">POST /onto/actions/{id}[/card[/cancel]]</text>
+          <text x="850" y="315" text-anchor="middle" fill="#4b3a72" font-size="11.5">G1 → G2 → HITL → G3 → 转发 → 回执 → 日志</text>
+
+          <!-- Dependency layer -->
+          <line x1="190" y1="330" x2="190" y2="376" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar1)"/>
+          <text x="200" y="358" fill="#3b6e8f" font-size="11">SPARQL</text>
+          <line x1="520" y1="330" x2="520" y2="376" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar1)"/>
+          <text x="530" y="358" fill="#3b6e8f" font-size="11">SPARQL</text>
+          <line x1="390" y1="330" x2="318" y2="376" stroke="#8ba6ba" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ar1d)"/>
+          <line x1="720" y1="330" x2="658" y2="376" stroke="#8ba6ba" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ar1d)"/>
+          <line x1="850" y1="330" x2="850" y2="376" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar1)"/>
+          <text x="860" y="358" fill="#3b6e8f" font-size="11">HTTP 转发</text>
+
+          <rect x="40" y="380" width="300" height="78" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
+          <text x="190" y="405" text-anchor="middle" fill="#1e293b" font-size="13.2" font-weight="700">Fuseki 5.6.0 · :3030（onto-def）</text>
+          <text x="190" y="425" text-anchor="middle" fill="#425466" font-size="11.3">TDB2 定义库 · /onto-def/sparql</text>
+          <text x="190" y="442" text-anchor="middle" fill="#425466" font-size="11.3">14 动作 / 22 形状 / 14 策略 · 1,356 triples</text>
+
+          <rect x="370" y="380" width="300" height="78" rx="12" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"/>
+          <text x="520" y="405" text-anchor="middle" fill="#0b3d5c" font-size="13.2" font-weight="700">Ontop 5.1.0 · :8080（虚拟图 VKG）</text>
+          <text x="520" y="425" text-anchor="middle" fill="#31556d" font-size="11.3">SPARQL → SQL 重写（OBDA 8 条映射）</text>
+          <text x="520" y="442" text-anchor="middle" fill="#31556d" font-size="11.3">虚拟实例图，数据零搬运</text>
+
+          <rect x="700" y="380" width="300" height="78" rx="12" fill="#fff4e5" stroke="#b45309" stroke-width="1.4"/>
+          <text x="850" y="405" text-anchor="middle" fill="#7c3a06" font-size="13.2" font-weight="700">OntoConnectors · :7311–7314（四域外部桩）</text>
+          <text x="850" y="425" text-anchor="middle" fill="#6b4a22" font-size="11.3">contract / first / acceptance / final</text>
+          <text x="850" y="442" text-anchor="middle" fill="#6b4a22" font-size="11.3">幂等键 + If-Match CAS + 回执双词表</text>
+
+          <!-- bottom stores -->
+          <line x1="190" y1="458" x2="190" y2="503" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar1)"/>
+          <text x="200" y="485" fill="#3b6e8f" font-size="11">RDF 持久化</text>
+          <line x1="520" y1="458" x2="560" y2="503" stroke="#0f766e" stroke-width="1.8" marker-end="url(#ar1)"/>
+          <text x="568" y="482" fill="#0f766e" font-size="11">JDBC 重写 SQL（onto_ro）</text>
+          <line x1="850" y1="458" x2="800" y2="503" stroke="#0f766e" stroke-width="1.8" marker-end="url(#ar1)"/>
+          <text x="806" y="482" fill="#0f766e" font-size="11">JDBC（onto_app）</text>
+
+          <rect x="40" y="506" width="300" height="82" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+          <text x="190" y="531" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">TDB2 · data/fuseki-data/onto-def</text>
+          <text x="190" y="551" text-anchor="middle" fill="#425466" font-size="11.2">持久化定义本体（pmg-ontology-v4）</text>
+          <text x="190" y="568" text-anchor="middle" fill="#425466" font-size="11.2">重载：reload.ps1 → onto-admin reload</text>
+
+          <rect x="410" y="506" width="480" height="82" rx="10" fill="#eef8fb" stroke="#0f766e" stroke-width="1.4"/>
+          <text x="650" y="530" text-anchor="middle" fill="#0b4f4a" font-size="13" font-weight="700">阿里云 MySQL 5.7.44 · 47.92.224.221:33067（TLS）</text>
+          <text x="650" y="551" text-anchor="middle" fill="#26565a" font-size="11.3">库 onto（生产） / onto_test（测试） · 四账号表级授权 · 会话 UTC</text>
+          <text x="650" y="568" text-anchor="middle" fill="#26565a" font-size="11.3">连接池：DbConfig Hikari（应用） + Ontop 直连（onto_ro）</text>
+
+          <text x="20" y="624" fill="#6b8094" font-size="11.3">图例：实线 = 主调用 / 数据访问；虚线 = 只读判据与治理访问（OntoInstances 读 A-14 角色准入；OntoActions 读本体判据与 Ontop 形状取证）。</text>
+        </svg>
+        <figcaption><span class="fig-no">图 1</span><b>总体分层架构。</b>宿主只经 MCP 协议接入；判定与数据访问全部收敛在三个能力引擎与 OntoConnectors；木桶的「判据源」为 Fuseki 定义库 `onto-def`，「数据源」为远端 MySQL 的虚拟投影（Ontop）与直连访问。</figcaption>
+      </figure>
+
+      <h3>2.1 四条核心设计原则</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:150px">原则</th><th>含义</th><th>实现约束</th></tr></thead>
+          <tbody>
+            <tr><td><b>判定不下沉</b></td><td>规则只写本体，不在服务/MCP 代码里写死</td><td><code>Spec</code> 每请求从 Fuseki 读定义；<code>Gate</code> 无 IO；MCP 层无任何判定逻辑</td></tr>
+            <tr><td><b>角色不由请求自报</b></td><td>操作者身份与角色只由 <code>tokenJti</code> 解析</td><td><code>IdentityResolver</code> 仅查 <code>t_user_token</code>；<code>operatorId</code> 与令牌属主不一致 → 401</td></tr>
+            <tr><td><b>数据零搬运</b></td><td>实例不物化为 RDF 三元组，不在图库复制业务表</td><td>Ontop OBDA 8 条映射把 SPARQL 重写为 SQL 下推 MySQL；定义本体独立存 TDB2</td></tr>
+            <tr><td><b>失败收敛（fail-closed）</b></td><td>判据读不到、审计写不进时不放行、不返回数据</td><td>定义库不可读 → 503；审计失败 → 503 不返回结果；A-14 许可为空 → 全拒</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================================== 3 -->
+    <section id="s3">
+      <div class="sec-head"><span class="no">3</span><h2>运行与部署拓扑</h2></div>
+      <p>本机运行 6 个 WinSW 服务（4 个自研业务服务 + Fuseki + Ontop），加上外部托管的远端 MySQL，共 7 个常驻运行单元；<code>onto-mcp</code> 由宿主按需以 stdio 启动，不计入常驻。启动链路是严格的线性依赖：<strong>远端 MySQL 就绪 → Fuseki → Ontop → OntoConnectors → OntoActions → OntoInstances → OntoContext</strong>；<code>start-all.ps1</code> 逐环健康轮询，任一环失败即逆序回滚已启动项。</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 1040 490" role="img" aria-label="运行拓扑与依赖链" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#3b6e8f"/>
+            </marker>
+            <marker id="ar2t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+            </marker>
+          </defs>
+          <!-- left panel -->
+          <rect x="16" y="18" width="648" height="444" rx="16" fill="#f8fbfd" stroke="#b9cddd" stroke-width="1.4"/>
+          <text x="36" y="46" fill="#0b3a57" font-size="14" font-weight="700">Windows 本机 · 仅监听 127.0.0.1（6 个 WinSW 服务）</text>
+          <text x="36" y="64" fill="#657b8f" font-size="11">WinSW v2.15.0 · 开机自启 · 失败重启 10s→30s→60s · 日志按 10MB×8 滚动</text>
+
+          <!-- row 1 -->
+          <rect x="36" y="78" width="188" height="62" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
+          <circle cx="51" cy="93" r="10" fill="#0b3a57"/><text x="51" y="97" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
+          <text x="70" y="99" fill="#1e293b" font-size="12.5" font-weight="700">Fuseki</text>
+          <text x="70" y="116" fill="#425466" font-size="10.8">:3030 · onto-def（TDB2）</text>
+          <text x="70" y="131" fill="#425466" font-size="10.8">/$/ping</text>
+
+          <rect x="244" y="78" width="188" height="62" rx="10" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"/>
+          <circle cx="259" cy="93" r="10" fill="#0b3a57"/><text x="259" y="97" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">2</text>
+          <text x="278" y="99" fill="#0b3d5c" font-size="12.5" font-weight="700">Ontop</text>
+          <text x="278" y="116" fill="#31556d" font-size="10.8">:8080 · 虚拟图 VKG</text>
+          <text x="278" y="131" fill="#31556d" font-size="10.8">/sparql</text>
+
+          <rect x="452" y="78" width="188" height="62" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="1.4"/>
+          <circle cx="467" cy="93" r="10" fill="#0b3a57"/><text x="467" y="97" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">3</text>
+          <text x="486" y="99" fill="#7c3a06" font-size="12.5" font-weight="700">OntoConnectors</text>
+          <text x="486" y="116" fill="#6b4a22" font-size="10.8">:7311–7314 · 四域桩</text>
+          <text x="486" y="131" fill="#6b4a22" font-size="10.8">/health · /facts/{id}</text>
+
+          <line x1="226" y1="109" x2="241" y2="109" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar2)"/>
+          <line x1="434" y1="109" x2="449" y2="109" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar2)"/>
+          <text x="233" y="75" text-anchor="middle" fill="#6b8094" font-size="9.5">依赖</text>
+          <text x="441" y="75" text-anchor="middle" fill="#6b8094" font-size="9.5">依赖</text>
+
+          <!-- down arrow -->
+          <line x1="546" y1="140" x2="546" y2="187" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar2)"/>
+          <text x="555" y="168" fill="#6b8094" font-size="10">依赖</text>
+
+          <!-- row 2 (reverse) -->
+          <rect x="452" y="190" width="188" height="62" rx="10" fill="#f3effd" stroke="#6d28d9" stroke-width="1.4"/>
+          <circle cx="467" cy="205" r="10" fill="#0b3a57"/><text x="467" y="209" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">4</text>
+          <text x="486" y="211" fill="#4c1d95" font-size="12.5" font-weight="700">OntoActions</text>
+          <text x="486" y="228" fill="#4b3a72" font-size="10.8">:7303 · 受控行动</text>
+          <text x="486" y="243" fill="#4b3a72" font-size="10.8">/onto/actions/*</text>
+
+          <rect x="244" y="190" width="188" height="62" rx="10" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"/>
+          <circle cx="259" cy="205" r="10" fill="#0b3a57"/><text x="259" y="209" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">5</text>
+          <text x="278" y="211" fill="#0b3d5c" font-size="12.5" font-weight="700">OntoInstances</text>
+          <text x="278" y="228" fill="#31556d" font-size="10.8">:7302 · 实例查询</text>
+          <text x="278" y="243" fill="#31556d" font-size="10.8">/onto/instances</text>
+
+          <rect x="36" y="190" width="188" height="62" rx="10" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.4"/>
+          <circle cx="51" cy="205" r="10" fill="#0b3a57"/><text x="51" y="209" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">6</text>
+          <text x="70" y="211" fill="#0b4f4a" font-size="12.5" font-weight="700">OntoContext</text>
+          <text x="70" y="228" fill="#26565a" font-size="10.8">:7301 · 语义 / 标签</text>
+          <text x="70" y="243" fill="#26565a" font-size="10.8">/onto/context · /labels</text>
+
+          <line x1="452" y1="221" x2="435" y2="221" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar2)"/>
+          <line x1="244" y1="221" x2="227" y2="221" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar2)"/>
+
+          <!-- on-demand tools -->
+          <rect x="36" y="292" width="294" height="92" rx="12" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"/>
+          <text x="52" y="316" fill="#0b3d5c" font-size="12.8" font-weight="700">onto-mcp.jar（按需 · stdio）</text>
+          <text x="52" y="336" fill="#31556d" font-size="11">宿主启动，无网络端口；转发 7301/7302/7303</text>
+          <text x="52" y="354" fill="#31556d" font-size="11">6 工具 + 2 资源；日志仅 stderr（[mcp]）</text>
+          <text x="52" y="371" fill="#657b8f" font-size="10.5">协议：2024-11-05 / 2025-03-26</text>
+
+          <rect x="348" y="292" width="292" height="92" rx="12" fill="#fff4e5" stroke="#b45309" stroke-width="1.4"/>
+          <text x="364" y="316" fill="#7c3a06" font-size="12.8" font-weight="700">onto-admin.jar（运维 CLI）</text>
+          <text x="364" y="336" fill="#6b4a22" font-size="11">db-ping / db-run / db-provision-test</text>
+          <text x="364" y="354" fill="#6b4a22" font-size="11">health / load / reload / seed</text>
+          <text x="364" y="371" fill="#657b8f" font-size="10.5">经 JDBC 直连远端库（不注册为服务）</text>
+
+          <text x="36" y="420" fill="#657b8f" font-size="11">日志：onto/data/logs/&lt;Service&gt;/（.out.log / .err.log）　·　Console 回退 PID：data/logs/run/&lt;Service&gt;.pid</text>
+          <text x="36" y="442" fill="#657b8f" font-size="11">运行期读取 conf/ 与 data/；构建源码 platform/ 不参与运行，jar 由 mvn package 拷入 app/。</text>
+
+          <!-- right cloud -->
+          <rect x="700" y="18" width="324" height="444" rx="16" fill="#eef8fb" stroke="#0f766e" stroke-width="1.5"/>
+          <text x="720" y="46" fill="#0b4f4a" font-size="14" font-weight="700">阿里云 ECS · 47.92.224.221</text>
+          <text x="720" y="64" fill="#4a7474" font-size="11">外部托管数据库 · 源端安全组开放 33067</text>
+
+          <!-- cylinder -->
+          <path d="M742 92 v72 a110 18 0 0 0 220 0 v-72" fill="#e0f3f6" stroke="#0f766e" stroke-width="1.5"/>
+          <ellipse cx="852" cy="92" rx="110" ry="18" fill="#cfedf2" stroke="#0f766e" stroke-width="1.5"/>
+          <text x="852" y="118" text-anchor="middle" fill="#0b4f4a" font-size="13" font-weight="700">MySQL 5.7.44 · :33067</text>
+          <text x="852" y="136" text-anchor="middle" fill="#2d5f5f" font-size="11">库 onto（生产） · onto_test（测试）</text>
+          <text x="852" y="154" text-anchor="middle" fill="#2d5f5f" font-size="11">TLS sslMode=trust · 会话 UTC</text>
+          <text x="852" y="180" text-anchor="middle" fill="#4a7474" font-size="10.5">max_allowed_packet=4MB · sql_mode 含 ONLY_FULL_GROUP_BY</text>
+
+          <!-- accounts -->
+          <rect x="716" y="204" width="292" height="146" rx="12" fill="#ffffff" stroke="#bfe3e6" stroke-width="1.3"/>
+          <text x="732" y="227" fill="#0b4f4a" font-size="12.2" font-weight="700">四账号（表级授权，无 ON onto.* / DDL）</text>
+          <text x="732" y="249" fill="#31556d" font-size="11">onto_app　　　业务 6 表 SELECT/INSERT/UPDATE/DELETE</text>
+          <text x="732" y="269" fill="#31556d" font-size="11">onto_ro　　　 业务 6 表 SELECT（Ontop 投影专用）</text>
+          <text x="732" y="289" fill="#31556d" font-size="11">onto_gov_app　治理 4 表 SELECT（含 t_user_token）</text>
+          <text x="732" y="309" fill="#31556d" font-size="11">onto_audit_app 审计 3 表 SELECT</text>
+          <text x="732" y="329" fill="#31556d" font-size="11">　　　　　　+ EXECUTE sp_audit_append</text>
+
+          <text x="716" y="376" fill="#3c6068" font-size="11">口令：onto/conf/db.env（业务） · db.admin.env（root 运维）</text>
+          <text x="716" y="394" fill="#3c6068" font-size="11">两者均 .gitignore，不入库；业务服务不读 db.admin.env</text>
+          <text x="716" y="416" fill="#3c6068" font-size="11">备份/恢复：backup.ps1 + 一次性 mariadb:11.8 客户端容器</text>
+          <text x="716" y="438" fill="#3c6068" font-size="11">停止链不操作远端库；start-all 等待 TCP + db-ping 成功</text>
+
+          <!-- arrow across -->
+          <line x1="664" y1="240" x2="697" y2="240" stroke="#0f766e" stroke-width="2" marker-end="url(#ar2t)"/>
+          <text x="681" y="228" text-anchor="middle" fill="#0f766e" font-size="9.6">JDBC</text>
+          <text x="681" y="256" text-anchor="middle" fill="#0f766e" font-size="9.6">TLS</text>
+
+          <text x="20" y="482" fill="#6b8094" font-size="11.3">启动顺序：远端 MySQL 就绪 → ① Fuseki → ② Ontop → ③ OntoConnectors → ④ OntoActions → ⑤ OntoInstances → ⑥ OntoContext；停止按 ⑥→① 逆序，MCP 随宿主退出。</text>
+        </svg>
+        <figcaption><span class="fig-no">图 2</span><b>运行拓扑与依赖链。</b>6 个 WinSW 服务全部只绑回环地址；唯一出站依赖是 <code>47.92.224.221:33067</code>（TLS）。数据库是外部托管、无 SCM 依赖，由脚本首环等待 <code>onto-admin db-ping</code> 通过后继续。测试栈可在 Console 回退模式下用 <code>-EnvFile onto/conf/db.test.env</code> 注入 <code>ONTO_DB_ENV</code>，服务改连 <code>onto_test</code>。</figcaption>
+      </figure>
+
+      <h3>3.1 服务与端口清单</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>单元</th><th>进程 / 定义</th><th>端口</th><th>SCM 依赖</th><th>主要接口 / 健康判据</th></tr></thead>
+          <tbody>
+            <tr><td><b>远端 MySQL 5.7.44</b></td><td>阿里云 ECS 外部托管（不注册）</td><td><code>33067</code>（TLS）</td><td>无（脚本首环）</td><td><code>onto-admin db-ping</code>：TCP + TLS + 认证 + <code>SELECT 1</code></td></tr>
+            <tr><td><b>Fuseki</b></td><td><code>app/Fuseki.xml</code> → <code>Fuseki.exe</code></td><td><code>3030</code></td><td>无</td><td><code>/onto-def/sparql</code>、<code>/$/ping</code>（200）；健康脚本附三元组数</td></tr>
+            <tr><td><b>Ontop</b></td><td><code>app/Ontop.xml</code> → <code>Ontop.exe</code></td><td><code>8080</code></td><td><code>Fuseki</code></td><td><code>/sparql</code>（Project 计数 200）</td></tr>
+            <tr><td><b>OntoConnectors</b></td><td><code>app/OntoConnectors.xml</code> → <code>onto-connectors.jar</code></td><td><code>7311</code> 合同 · <code>7312</code> 首付 · <code>7313</code> 验收 · <code>7314</code> 尾款</td><td><code>Ontop</code></td><td><code>GET /health</code>×4；<code>GET /facts/{id}</code>；<code>POST /{contracts|receipts|acceptances}/{id}/{verb}</code></td></tr>
+            <tr><td><b>OntoActions</b></td><td><code>app/OntoActions.xml</code> → <code>onto-actions.jar</code></td><td><code>7303</code></td><td><code>OntoConnectors</code></td><td><code>GET /health</code>（<code>ok=true, actions=13, openCards, logRows</code>）；<code>/onto/actions/*</code>、<code>/onto/cards*</code></td></tr>
+            <tr><td><b>OntoInstances</b></td><td><code>app/OntoInstances.xml</code> → <code>onto-instances.jar</code></td><td><code>7302</code></td><td><code>OntoActions</code></td><td><code>GET /health</code>（含 <code>queryRoles</code>、<code>ontologyVersion</code>）；<code>POST /onto/instances</code></td></tr>
+            <tr><td><b>OntoContext</b></td><td><code>app/OntoContext.xml</code> → <code>onto-context.jar</code></td><td><code>7301</code></td><td><code>OntoInstances</code></td><td><code>GET /health</code>；<code>POST /onto/context</code>；<code>POST /labels</code></td></tr>
+            <tr><td><b>onto-mcp</b>（按需）</td><td><code>app/onto-mcp.jar</code>（宿主启动）</td><td>无（stdio）</td><td>宿主保证 7301/7302/7303</td><td>MCP <code>initialize</code> / <code>ping</code> / <code>tools/list</code> / <code>resources/list</code></td></tr>
+            <tr><td><b>onto-admin.jar</b>（CLI）</td><td>不入服务、不常驻</td><td>—</td><td>—</td><td><code>health</code> / <code>load</code> / <code>reload</code> / <code>seed</code> / <code>db-ping</code> / <code>db-run</code> / <code>db-provision-test</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.2 部署形态与回退模式</h3>
+      <ul>
+        <li><strong>WinSW 服务模式</strong>：6 个 <code>.exe status</code> 均返回 <code>Started/Stopped</code>；启停走 <code>start/stopwait</code>，具备 SCM 依赖与失败重启策略。</li>
+        <li><strong>Console 回退模式</strong>：6 个服务均 <code>NonExistent</code> 时，按 XML 的 <code>executable/arguments/workingdirectory/env</code> 以隐藏窗口进程启动，PID 记 <code>data/logs/run/&lt;Service&gt;.pid</code>，日志写 <code>data/logs/&lt;Service&gt;/console.{out,err}.log</code>。当前运行实例即该模式（<code>healthcheck.ps1</code> 7/7 UP）。</li>
+        <li><strong>部分安装</strong>视为配置异常：<code>onto-services.ps1</code> 直接报错，不做混合启动。</li>
+        <li><strong>中文路径处理</strong>：JVM 全链路 UTF-8；WinSW <code>%BASE%</code> 展开含中文根；Ontop 通过 ASCII junction <code>C:\ontowk</code> 与 <code>file:///C:/ontowk/…</code> 访问配置；Fuseki 的 TDB2 location 以 UTF-8 字面量写入 <code>conf/onto-def.ttl</code>。</li>
+      </ul>
+    </section>
+
+    <!-- ====================================================================== 4 -->
+    <section id="s4">
+      <div class="sec-head"><span class="no">4</span><h2>代码与模块设计</h2></div>
+      <p>工程为 Maven 多模块（父工程 <code>onto-platform</code>，8 个模块 + <code>onto-tests</code>）。<code>onto-common</code> 先行提供公共能力；业务服务只依赖 <code>onto-common</code> 与外部端点，不直接调用彼此 Java 对象；MCP 通过 HTTP 调业务服务，保持进程边界。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>模块</th><th>主类 / 关键类</th><th>职责</th><th>对外接口或产物</th></tr></thead>
+          <tbody>
+            <tr><td><code>onto-common</code></td><td><code>DbConfig</code> · <code>SparqlGuard</code> · <code>SparqlHttpClient</code> · <code>IdentityResolver</code> · <code>ApiException</code>/<code>ErrorCode</code> · <code>JsonEnvelope</code></td><td>配置加载（env &gt; ONTO_DB_ENV &gt; db.env）、连接池缓存、SPARQL 形态守卫与 HTTP 客户端、令牌→主体解析、统一错误码与错误信封</td><td>公共库（无独立进程）</td></tr>
+            <tr><td><code>onto-context</code></td><td><code>ContextHandler</code> · <code>LabelHandler</code> · <code>LabelIndex</code> · <code>HealthHandler</code></td><td>T1 语义供给：<code>/onto/context</code> 单条只读 SPARQL 原样转 Fuseki；<code>/labels</code> 基于定义库 207 条标签/别名/释义的 top-N 相似度（bi-gram Jaccard 0.55 + 编辑距离 0.25 + 子串 0.20）</td><td><code>onto-context.jar</code> · <code>:7301</code></td></tr>
+            <tr><td><code>onto-instances</code></td><td><code>QueryHandler</code> · <code>QueryRewriter</code> · <code>GateConfig</code> · <code>AuditWriter</code> · <code>HealthHandler</code></td><td>T2 实例查询：令牌解析 → A-14 角色准入 → 只读守卫 + 自动 LIMIT → scope_mode 检查 → <code>FILTER NOT EXISTS</code> 改写 → Ontop → 审计 → 响应；拒绝也留痕</td><td><code>onto-instances.jar</code> · <code>:7302</code></td></tr>
+            <tr><td><code>onto-actions</code></td><td><code>ActionHandler</code> · <code>Gate</code> · <code>Spec</code> · <code>CardStore</code> · <code>Binding</code> · <code>OntoActionsApplication</code></td><td>T3 受控行动：每请求加载 <code>Spec</code>（本体判据快照）、G1/G2/G3 闸门、HITL 卡片状态机与一次性授权码、<code>binding.json</code> 外部转发与回执校验、动作事件日志</td><td><code>onto-actions.jar</code> · <code>:7303</code></td></tr>
+            <tr><td><code>onto-connectors</code></td><td><code>OntoConnectorsApplication</code> · <code>ExtHandler</code> · <code>ExtStore</code></td><td>单进程四端口外部桩：合同/首付/验收/尾款的状态机、<code>Idempotency-Key</code> 幂等、<code>If-Match</code> CAS 版本、<code>t_ext_fact</code> 回执副本、<code>/facts/{id}</code> 权威查询</td><td><code>onto-connectors.jar</code> · <code>:7311–7314</code></td></tr>
+            <tr><td><code>onto-mcp</code></td><td><code>McpServerApplication</code> · <code>McpProtocol</code> · <code>ToolCatalog</code> · <code>Backend</code></td><td>MCP stdio 服务：换行分隔 JSON-RPC 2.0；6 工具 + 2 资源；转发后端 HTTP，业务拒绝保留 <code>code</code> 并置 <code>isError</code>；日志仅 stderr</td><td><code>onto-mcp.jar</code>（stdio）</td></tr>
+            <tr><td><code>onto-admin</code></td><td><code>AdminCli</code> · <code>DbAdmin</code></td><td>运维 CLI：健康、本体 load/reload、种子导入、<code>db-ping</code>/<code>db-run</code>（DELIMITER 块切句）/<code>db-provision-test</code>（生产 schema+数据复制到 <code>*_test</code> 并校验/对齐自增）</td><td><code>onto-admin.jar</code></td></tr>
+            <tr><td><code>onto-tests</code></td><td><code>T</code> · <code>E2eTest</code> · <code>FaultInjectionTest</code> · <code>McpServerTest</code> · <code>Onto*Test</code></td><td>系统级集成/E2E/故障注入/MCP 测试（81 项）；与各模块单测（35 项）合计 116 项；强制连 <code>*_test</code> 库</td><td>测试模块</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4.1 公共库关键设计</h3>
+      <div class="grid2">
+        <div class="card">
+          <h4>DbConfig：三层配置 + 连接池缓存</h4>
+          <ul>
+            <li><b>优先级（高→低）</b>：进程环境变量 <code>DB_HOST/DB_PORT/DB_NAME/DB_SSL_MODE/*_PASSWORD…</code> → <code>ONTO_DB_ENV</code> 指向的覆盖文件（测试用 <code>conf/db.test.env</code>，仅 <code>DB_NAME=onto_test</code>；文件缺失抛异常防误连生产）→ <code>conf/db.env</code>（自工作目录向上逐级查找，兼容 Maven 模块目录启动）。</li>
+            <li><b>URL 统一拼装</b>：<code>jdbc:mariadb://host:port/db?useUnicode=true&amp;characterEncoding=utf8&amp;serverTimezone=Asia/Shanghai&amp;connectTimeout=3000&amp;socketTimeout=4000&amp;sessionVariables=time_zone='+00:00'&amp;sslMode=trust</code>（超时可由 <code>DB_CONNECT_TIMEOUT/DB_SOCKET_TIMEOUT</code> 覆盖）。</li>
+            <li><b>连接池</b>：<code>dataSource(user,pwdKey,maxPoolSize)</code> 以 <code>url|user</code> 为 key 进程内缓存 Hikari 池（<code>maxPoolSize</code> 1–6、<code>connectionTimeout</code> 5000、<code>idleTimeout</code> 60000、<code>maxLifetime</code> 600000、<code>initializationFailTimeout=-1</code>，启动不因库抖动崩溃，请求期失败映射 503）。</li>
+            <li><code>serverJdbcUrl()</code> 不选库，用于运维 <code>db-ping</code>/<code>db-provision-test</code>。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>公共守卫、SPARQL 客户端与身份</h4>
+          <ul>
+            <li><b>SparqlGuard</b>：先清注释并抹掉字符串/IRI 内容（保留分隔符），再按顶层分号分句；判定空查询（<code>query_empty</code>）、多条（<code>query_not_single</code>）、首关键字非 SELECT（<code>query_not_select</code>，跳过前导 PREFIX/BASE）；未写 LIMIT 自动补 <code>LIMIT 200</code>。</li>
+            <li><b>SparqlHttpClient</b>：POST <code>application/x-www-form-urlencoded</code>；本地端点显式 <code>Proxy.NO_PROXY</code>；Fuseki 400/406/500 → 400 <code>query_invalid</code>；Ontop 400/406/500 → 502 <code>rewrite_unavailable</code>；超时 504；连不上 503。</li>
+            <li><b>IdentityResolver</b>：仅查 <code>t_user_token(user_id, display_name, role, org_code, status='active') WHERE token_jti=?</code>；令牌缺失/无效/停用 → 401；<code>operatorId</code> 非空且与令牌属主不一致 → 401；治理库不可用 → 503。内部维护独立 Hikari 池（4 连接，<code>onto_gov_app</code>）。只回答「是谁」，不回答「能不能」。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>4.2 三引擎装配关系</h3>
+      <pre><code>onto-instances (7302)
+  ├─ IdentityResolver  → onto_gov_app / t_user_token
+  ├─ GateConfig        → onto_gov_app / t_gate_config（默认 scope_mode=off, max_rows=200）
+  ├─ AuditWriter       → onto_audit_app / CALL sp_audit_append(...)
+  ├─ SparqlHttpClient  → Fuseki（A-14 角色查询 + 健康版本）
+  └─ SparqlHttpClient  → Ontop（重写后的实例查询）
+
+onto-actions (7303)
+  ├─ Spec.load         → Fuseki（4 查：动作/参数族/形状属性/形状 SPARQL）+ Ontop（存在性）
+  ├─ Gate（纯函数）     → authorize / validate / precondition
+  ├─ CardStore         → onto_app / t_action_log（卡片与事件日志；A-01 代办建档）
+  ├─ Binding           → conf/binding.json → OntoConnectors :7311-7314
+  └─ IdentityResolver  → onto_gov_app / t_user_token
+
+onto-connectors (7311-7314) → ExtStore → onto_app / t_ext_fact
+onto-context    (7301)      → SparqlHttpClient → Fuseki（定义库查询 + LabelIndex 语料）</code></pre>
+    </section>
+
+    <!-- ====================================================================== 5 -->
+    <section id="s5">
+      <div class="sec-head"><span class="no">5</span><h2>数据层设计</h2></div>
+
+      <h3>5.1 业务事实层数据模型</h3>
+      <figure class="fig">
+        <svg viewBox="0 0 1040 530" role="img" aria-label="业务事实层 ER 图" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#3b6e8f"/>
+            </marker>
+            <marker id="ar3d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#8ba6ba"/>
+            </marker>
+          </defs>
+          <rect x="16" y="16" width="1008" height="498" rx="16" fill="#fbfdff" stroke="#d3e0ec" stroke-width="1.4"/>
+          <text x="36" y="44" fill="#0b3a57" font-size="14" font-weight="700">业务事实层（6 张表 · onto_app 读写 / onto_ro 只读 · 均为 utf8mb4_general_ci、InnoDB）</text>
+
+          <!-- t_project -->
+          <rect x="36" y="64" width="286" height="158" rx="10" fill="#ffffff" stroke="#cfe0ec" stroke-width="1.3"/>
+          <rect x="36" y="64" width="286" height="30" rx="8" fill="#1d6fa5"/>
+          <text x="50" y="84" fill="#ffffff" font-size="13" font-weight="700">t_project · 项目</text>
+          <text x="50" y="112" fill="#23445c" font-size="11.3">PK  id（内部序号，实例 :project/{id}）</text>
+          <text x="50" y="131" fill="#23445c" font-size="11.3">UK  project_code（业务编号，可空）</text>
+          <text x="50" y="150" fill="#23445c" font-size="11.3">22 属性：project_name / demand_dept</text>
+          <text x="50" y="168" fill="#23445c" font-size="11.3">　　/ workload / project_type / milestone</text>
+          <text x="50" y="186" fill="#23445c" font-size="11.3">　　sign_* / first_* / accept_* / final_*</text>
+          <text x="50" y="206" fill="#b45309" font-size="11.3" font-weight="600">CHECK ×6 → 04 触发器补偿（1644）</text>
+
+          <!-- t_event -->
+          <rect x="416" y="64" width="264" height="122" rx="10" fill="#ffffff" stroke="#f0d5b0" stroke-width="1.3"/>
+          <rect x="416" y="64" width="264" height="30" rx="8" fill="#b45309"/>
+          <text x="430" y="84" fill="#ffffff" font-size="13" font-weight="700">t_event · 事件（只增）</text>
+          <text x="430" y="112" fill="#5a3a18" font-size="11.3">PK  event_no（{project_code}-E{n:03d}）</text>
+          <text x="430" y="131" fill="#5a3a18" font-size="11.3">FK  project_id → t_project.id</text>
+          <text x="430" y="150" fill="#5a3a18" font-size="11.3">event_type / action_type / occurred_at</text>
+          <text x="430" y="169" fill="#5a3a18" font-size="11.3">operator_id / before_value / after_value</text>
+
+          <!-- t_voucher -->
+          <rect x="416" y="238" width="264" height="122" rx="10" fill="#ffffff" stroke="#f0d5b0" stroke-width="1.3"/>
+          <rect x="416" y="238" width="264" height="30" rx="8" fill="#b45309"/>
+          <text x="430" y="258" fill="#ffffff" font-size="13" font-weight="700">t_voucher · 凭证</text>
+          <text x="430" y="286" fill="#5a3a18" font-size="11.3">PK  voucher_no（{event_no}-{n:02d}）</text>
+          <text x="430" y="305" fill="#5a3a18" font-size="11.3">FK  (event_no, project_id) → t_event</text>
+          <text x="430" y="324" fill="#5a3a18" font-size="11.3">voucher_type / file_url / mime_type</text>
+          <text x="430" y="343" fill="#5a3a18" font-size="11.3">file_name / uploader_id / belongs_stage</text>
+
+          <!-- t_ext_fact -->
+          <rect x="36" y="266" width="286" height="132" rx="10" fill="#ffffff" stroke="#ddd0fa" stroke-width="1.3"/>
+          <rect x="36" y="266" width="286" height="30" rx="8" fill="#6d28d9"/>
+          <text x="50" y="286" fill="#ffffff" font-size="13" font-weight="700">t_ext_fact · 外部服务事实（4 域）</text>
+          <text x="50" y="314" fill="#44337a" font-size="11.3">PK  (domain, project_id)</text>
+          <text x="50" y="333" fill="#44337a" font-size="11.3">domain ∈ contract / first / acceptance / final</text>
+          <text x="50" y="352" fill="#44337a" font-size="11.3">state / onto_state（双词表）· amount / biz_date</text>
+          <text x="50" y="371" fill="#44337a" font-size="11.3">doc_no / bank_ref / conclusion</text>
+          <text x="50" y="390" fill="#44337a" font-size="11.3">ver（CAS，每次成功 +1）· idem_key · receipt_no</text>
+
+          <!-- t_action_log -->
+          <rect x="720" y="64" width="284" height="176" rx="10" fill="#ffffff" stroke="#bfe6e0" stroke-width="1.3"/>
+          <rect x="720" y="64" width="284" height="30" rx="8" fill="#0f766e"/>
+          <text x="734" y="84" fill="#ffffff" font-size="13" font-weight="700">t_action_log · 动作事件日志</text>
+          <text x="734" y="112" fill="#1f4f4d" font-size="11.2">PK  log_id（BIGINT AUTO_INCREMENT）</text>
+          <text x="734" y="130" fill="#1f4f4d" font-size="11.2">trace_id · card_id（四类卡片事件必有）</text>
+          <text x="734" y="148" fill="#1f4f4d" font-size="11.2">actor · action_id（A-01..A-13）· project_id</text>
+          <text x="734" y="166" fill="#1f4f4d" font-size="11.2">event_type × 9 类 · outcome（pass/reject/error/pending）</text>
+          <text x="734" y="184" fill="#1f4f4d" font-size="11.2">payload（JSON，json_valid）+ payload_sha</text>
+          <text x="734" y="202" fill="#0f766e" font-size="11.2" font-weight="600">UK (card_id, event_type)：每卡每类仅一次</text>
+          <text x="734" y="222" fill="#4b6a68" font-size="10.8">无外键：trace_id / project_id 逻辑关联</text>
+
+          <!-- bkn_project_test -->
+          <rect x="720" y="272" width="284" height="126" rx="10" fill="#ffffff" stroke="#d8e1ea" stroke-width="1.3"/>
+          <rect x="720" y="272" width="284" height="30" rx="8" fill="#64748b"/>
+          <text x="734" y="292" fill="#ffffff" font-size="13" font-weight="700">bkn_project_test · 源系统宽表</text>
+          <text x="734" y="320" fill="#3f5063" font-size="11.2">PK id · 27 列（项目 / 签约 / 首付 / 验收 / 尾款）</text>
+          <text x="734" y="339" fill="#3f5063" font-size="11.2">存量对照数据 15 行；vkg.obda 不映射</text>
+          <text x="734" y="358" fill="#3f5063" font-size="11.2">不参与本体投影与动作链路</text>
+          <text x="734" y="380" fill="#6b7c8e" font-size="10.8">（迁移基线保留，供历史数据比对）</text>
+
+          <!-- relationships -->
+          <line x1="322" y1="132" x2="413" y2="132" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar3)"/>
+          <text x="368" y="123" text-anchor="middle" fill="#3b6e8f" font-size="10.5">1 : N（project_id）</text>
+          <line x1="548" y1="186" x2="548" y2="235" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar3)"/>
+          <text x="558" y="214" fill="#3b6e8f" font-size="10.5">1 : N（event_no, project_id）</text>
+          <line x1="179" y1="222" x2="179" y2="263" stroke="#8ba6ba" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar3d)"/>
+          <text x="188" y="247" fill="#6b8094" font-size="10.2">逻辑关联（project_id）</text>
+
+          <!-- notes -->
+          <rect x="36" y="424" width="968" height="72" rx="10" fill="#f1f5f9" stroke="#d3e0ec" stroke-width="1.1"/>
+          <text x="52" y="446" fill="#33506a" font-size="11.4"><tspan font-weight="700">视图 v_query_state</tspan>：register + result 配对推导查询状态（registered / expired / denied / completed）；现状 Java QueryHandler 每请求写单条 result（含 26 位 regNo）。</text>
+          <text x="52" y="466" fill="#33506a" font-size="11.4"><tspan font-weight="700">其它对象</tspan>：2 过程（sp_audit_append / sp_audit_anchor）· 13 触发器（11 CHECK 补偿 + 2 审计只追加）；治理与审计模型见下节。</text>
+          <text x="52" y="485" fill="#6b8094" font-size="10.8">业务表字符集统一 utf8mb4 / utf8mb4_general_ci，payload、slots_json、scope_json 列为 utf8mb4_bin（字节保真，哈希不漂移）。</text>
+        </svg>
+        <figcaption><span class="fig-no">图 3</span><b>业务事实层 ER 模型。</b>项目（<code>t_project</code>）是事实主体，事件与凭证以组合外键关联；外部服务回执副本以 <code>(domain, project_id)</code> 为主键；动作日志以 <code>UNIQUE(card_id, event_type)</code> 实现卡片生命周期幂等。Ontop 的 8 条 OBDA 映射覆盖 <code>t_project</code>、<code>t_event</code>、<code>t_voucher</code> 三类事实对象。</figcaption>
+      </figure>
+
+      <h3>5.2 治理与审计：只追加哈希链</h3>
+      <figure class="fig">
+        <svg viewBox="0 0 1040 540" role="img" aria-label="治理表与审计哈希链" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#3b6e8f"/>
+            </marker>
+            <marker id="ar4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+            </marker>
+          </defs>
+          <!-- governance -->
+          <rect x="16" y="16" width="440" height="204" rx="14" fill="#f8fbfd" stroke="#d3e0ec" stroke-width="1.3"/>
+          <text x="32" y="42" fill="#0b3a57" font-size="13" font-weight="700">治理 4 表（onto_gov_app 只读）</text>
+          <rect x="32" y="56" width="196" height="68" rx="9" fill="#eaf4fb" stroke="#bfd9ee" stroke-width="1.2"/>
+          <text x="44" y="76" fill="#0b3d5c" font-size="12.2" font-weight="700">t_user_token</text>
+          <text x="44" y="94" fill="#31556d" font-size="10.8">PK user_id · UK token_jti</text>
+          <text x="44" y="111" fill="#31556d" font-size="10.8">role / org_code / status='active'</text>
+
+          <rect x="244" y="56" width="196" height="68" rx="9" fill="#f1f5f9" stroke="#d8e1ea" stroke-width="1.2"/>
+          <text x="256" y="76" fill="#1e293b" font-size="12.2" font-weight="700">t_query_role</text>
+          <text x="256" y="94" fill="#425466" font-size="10.8">已降级：历史对照表</text>
+          <text x="256" y="111" fill="#425466" font-size="10.8">查询许可权威 = 本体 A-14</text>
+
+          <rect x="32" y="136" width="196" height="68" rx="9" fill="#eaf4fb" stroke="#bfd9ee" stroke-width="1.2"/>
+          <text x="44" y="156" fill="#0b3d5c" font-size="12.2" font-weight="700">t_gate_config</text>
+          <text x="44" y="174" fill="#31556d" font-size="10.8">scope_mode / max_rows</text>
+          <text x="44" y="191" fill="#31556d" font-size="10.8">reg_ttl_sec（默认 off/200/300）</text>
+
+          <rect x="244" y="136" width="196" height="68" rx="9" fill="#eaf4fb" stroke="#bfd9ee" stroke-width="1.2"/>
+          <text x="256" y="156" fill="#0b3d5c" font-size="12.2" font-weight="700">t_authz_scope</text>
+          <text x="256" y="174" fill="#31556d" font-size="10.8">PK (principal_type, principal_id,</text>
+          <text x="256" y="191" fill="#31556d" font-size="10.8">project_code) · 行级授权域预留</text>
+
+          <!-- audit -->
+          <rect x="472" y="16" width="552" height="204" rx="14" fill="#f8fbfd" stroke="#d3e0ec" stroke-width="1.3"/>
+          <text x="488" y="42" fill="#0b3a57" font-size="13" font-weight="700">审计 3 表（onto_audit_app 只读 + EXECUTE sp_audit_append）</text>
+          <rect x="488" y="56" width="282" height="150" rx="9" fill="#e6f7f5" stroke="#bfe6e0" stroke-width="1.3"/>
+          <text x="502" y="76" fill="#0b4f4a" font-size="12.2" font-weight="700">t_query_log（只追加）</text>
+          <text x="502" y="94" fill="#245c58" font-size="10.8">PK seq（BIGINT AUTO_INCREMENT）</text>
+          <text x="502" y="111" fill="#245c58" font-size="10.8">request_id（26 位 regNo） · event_type</text>
+          <text x="502" y="128" fill="#245c58" font-size="10.8">user_id / role / decision / sparql_final</text>
+          <text x="502" y="145" fill="#245c58" font-size="10.8">deny_reason / http_status / row_count</text>
+          <text x="502" y="162" fill="#245c58" font-size="10.8">elapsed_ms / created_at(3)</text>
+          <text x="502" y="179" fill="#245c58" font-size="10.8">prev_hash / row_hash（哈希链）</text>
+          <text x="502" y="196" fill="#b45309" font-size="10.8" font-weight="600">触发器：禁 UPDATE / DELETE（1644）</text>
+
+          <rect x="798" y="56" width="210" height="64" rx="9" fill="#fff4e5" stroke="#f0d5b0" stroke-width="1.3"/>
+          <text x="812" y="76" fill="#7c3a06" font-size="12.2" font-weight="700">t_audit_head</text>
+          <text x="812" y="94" fill="#6b4a22" font-size="10.8">id = 1（唯一可变行）</text>
+          <text x="812" y="111" fill="#6b4a22" font-size="10.8">last_seq / last_hash</text>
+
+          <rect x="798" y="142" width="210" height="64" rx="9" fill="#fff4e5" stroke="#f0d5b0" stroke-width="1.3"/>
+          <text x="812" y="162" fill="#7c3a06" font-size="12.2" font-weight="700">t_audit_anchor</text>
+          <text x="812" y="180" fill="#6b4a22" font-size="10.8">PK anchor_day</text>
+          <text x="812" y="197" fill="#6b4a22" font-size="10.8">last_seq / last_hash / anchored_at</text>
+
+          <line x1="771" y1="88" x2="795" y2="88" stroke="#b45309" stroke-width="1.6" marker-end="url(#ar4a)"/>
+          <text x="783" y="82" text-anchor="middle" fill="#b45309" font-size="8.8">FOR UPDATE</text>
+          <line x1="903" y1="121" x2="903" y2="139" stroke="#b45309" stroke-width="1.6" marker-end="url(#ar4a)"/>
+          <text x="912" y="134" fill="#b45309" font-size="9.2">每日锚定</text>
+
+          <!-- chain panel -->
+          <rect x="16" y="238" width="1008" height="290" rx="14" fill="#ffffff" stroke="#d3e0ec" stroke-width="1.3"/>
+          <text x="36" y="268" fill="#0b3a57" font-size="13" font-weight="700">t_query_log 哈希链（sp_audit_append 同一事务：锁链头 → SHA2 → 插入 → 更新链头）</text>
+
+          <!-- blocks -->
+          <rect x="32" y="286" width="228" height="88" rx="10" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.3"/>
+          <text x="46" y="309" fill="#0b3d5c" font-size="12" font-weight="700">seq = 1 · register</text>
+          <text x="46" y="328" fill="#31556d" font-size="10.8">request_id = 2EF8D53C5F9A4909A242171F70</text>
+          <text x="46" y="346" fill="#31556d" font-size="10.8">prev_hash = 00…00（创世）</text>
+          <text x="46" y="364" fill="#0b3d5c" font-size="10.8">row_hash = H₁</text>
+
+          <rect x="284" y="286" width="228" height="88" rx="10" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.3"/>
+          <text x="298" y="309" fill="#0b4f4a" font-size="12" font-weight="700">seq = 2 · result</text>
+          <text x="298" y="328" fill="#245c58" font-size="10.8">同 request_id</text>
+          <text x="298" y="346" fill="#245c58" font-size="10.8">prev_hash = H₁</text>
+          <text x="298" y="364" fill="#0b4f4a" font-size="10.8">row_hash = H₂</text>
+
+          <rect x="536" y="286" width="228" height="88" rx="10" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.3"/>
+          <text x="550" y="309" fill="#0b3d5c" font-size="12" font-weight="700">seq = 3 · register</text>
+          <text x="550" y="328" fill="#31556d" font-size="10.8">next request_id</text>
+          <text x="550" y="346" fill="#31556d" font-size="10.8">prev_hash = H₂</text>
+          <text x="550" y="364" fill="#0b3d5c" font-size="10.8">row_hash = H₃</text>
+
+          <rect x="788" y="286" width="220" height="88" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+          <text x="802" y="309" fill="#1e293b" font-size="12" font-weight="700">seq = 4 · result</text>
+          <text x="802" y="328" fill="#425466" font-size="10.8">next result（allow / deny）</text>
+          <text x="802" y="346" fill="#425466" font-size="10.8">prev_hash = H₃</text>
+          <text x="802" y="364" fill="#1e293b" font-size="10.8">row_hash = H₄</text>
+
+          <line x1="262" y1="330" x2="281" y2="330" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar4)"/>
+          <line x1="514" y1="330" x2="533" y2="330" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar4)"/>
+          <line x1="766" y1="330" x2="785" y2="330" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar4)"/>
+          <text x="271" y="379" text-anchor="middle" fill="#6b8094" font-size="9.2">prev</text>
+          <text x="523" y="379" text-anchor="middle" fill="#6b8094" font-size="9.2">prev</text>
+          <text x="775" y="379" text-anchor="middle" fill="#6b8094" font-size="9.2">prev</text>
+
+          <!-- formula -->
+          <rect x="32" y="404" width="976" height="62" rx="9" fill="#0f2334"/>
+          <text x="46" y="426" fill="#8fd3e8" font-size="10.6" font-family="Consolas, monospace">row_hash = SHA2( CONCAT_WS('|', prev_hash, event_type, request_id, user_id, role, template_id,</text>
+          <text x="62" y="447" fill="#d7e6f2" font-size="10.6" font-family="Consolas, monospace">slots_json, sparql_final, decision, row_count, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s.%f')), 256 )</text>
+
+          <text x="36" y="492" fill="#33506a" font-size="11.2">口径：拒绝/失败也写 result 行（decision=deny，deny_reason=code:detail）→ 可追责；审计写不进即不返回结果（fail-closed）。</text>
+          <text x="36" y="511" fill="#6b8094" font-size="10.8">当前 Java 实现每请求写单条 result（allow/deny）；04-verify.sql 校验 bad_rowhash=0、chain_broken=0、head_match=1。</text>
+        </svg>
+        <figcaption><span class="fig-no">图 4</span><b>治理表与审计哈希链。</b>审计链头 <code>t_audit_head(id=1)</code> 是唯一可变对象，仅在 <code>sp_audit_append</code> 事务内更新；<code>t_query_log</code> 上的触发器拒绝对历史行的 UPDATE/DELETE。每日锚点由 <code>sp_audit_anchor</code>（仅 root 可执行，应用账号无 EXECUTE）写入 <code>t_audit_anchor</code>。</figcaption>
+      </figure>
+
+      <h3>5.3 MySQL 5.7 兼容补偿（N2）</h3>
+      <p>远端引擎为 MySQL 5.7.44：它<strong>解析但不执行 CHECK 约束</strong>、不支持窗口函数、实例默认字符集为 latin1、全局时区为 SYSTEM（CST +8）。N2 采用最小侵入补偿，业务语义与 MariaDB 11.8 时期保持一致：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>差异</th><th>影响</th><th>补偿措施（代码 / 脚本落点）</th></tr></thead>
+          <tbody>
+            <tr><td><b>CHECK 不执行</b></td><td>非法枚举、缺 card_id、payload 非 JSON 等可静默写入</td><td><code>onto/db/schema/04-check-triggers.sql</code>：6 张表共 11 个 <code>BEFORE INSERT/UPDATE</code> 触发器；违规时 <code>SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='CHECK_FAILED: &lt;约束名&gt;'</code>（errno 1644）。<code>t_action_log</code> 的 3 个 CHECK 与 <code>payload</code> 的 <code>JSON_VALID</code> 均覆盖。</td></tr>
+            <tr><td><b>无窗口函数</b></td><td><code>LAG() OVER</code> 用于审计链衔接校验会报语法错</td><td><code>OntoInstancesPoCTest.badChainRows</code> 与 <code>db/seed/04-verify.sql</code> 改用按 <code>seq</code> 的相关子查询取前一行 <code>row_hash</code>；<code>GROUP_CONCAT</code> 等 5.7 支持函数保留。</td></tr>
+            <tr><td><b>时区 SYSTEM（+8）</b></td><td>历史数据与审计哈希按 UTC 写入；<code>NOW()</code> 若按 CST 生成会偏 8 小时，链校验与时间显示错位</td><td>所有 JDBC 连接串（<code>DbConfig</code>、<code>vkg.properties</code> 渲染、<code>onto-admin</code>）统一追加 <code>sessionVariables=time_zone='+00:00'</code>；不修改远端全局 <code>time_zone</code>。</td></tr>
+            <tr><td><b>默认字符集 latin1</b></td><td>建库/表若继承实例默认会乱码</td><td><code>00-grants.sql</code> 显式 <code>CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci</code>；所有 DDL 表级显式字符集；3 个 JSON 大文本列为 <code>utf8mb4_bin</code>。</td></tr>
+            <tr><td><b>validate_password MEDIUM</b></td><td>四账号口令须含大小写、数字、特殊字符且 ≥8 位</td><td><code>apply_grants.py</code> 生成/校验随机口令（不满足则拒建）；<code>onto_gov_app</code> 已轮换为合规口令（只存本地 <code>db.env</code>，不入库）。</td></tr>
+            <tr><td><b>CHECK 错误码变化</b></td><td>原断言 errno 4025 失效</td><td><code>OntoActionsTest</code> 断言改为 <code>1644</code> 且文案检查 <code>CHECK_FAILED</code>；<code>ErrorCode.fromSqlError(1644)</code> → <code>audit_rejected(409)</code>（触发器错误统一映射）。</td></tr>
+            <tr><td><b>测试去本地化</b></td><td>测试若连生产库会污染基线</td><td><code>onto_test</code> 由 <code>db-provision-test</code> 从 <code>onto</code> 复制 schema + 数据 + 自增生成（拒绝覆盖非 <code>*_test</code> 目标）；Surefire 注入 <code>ONTO_DB_ENV=conf/db.test.env</code>；<code>T.dbName()</code> 守卫非 <code>*_test</code> 直接抛错；<code>spawnJar</code> 向子进程注入同一组环境变量。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="fig">
+        <svg viewBox="0 0 1040 400" role="img" aria-label="N2 数据库迁移与兼容补偿" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#3b6e8f"/>
+            </marker>
+          </defs>
+          <!-- left -->
+          <rect x="16" y="34" width="236" height="106" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
+          <text x="30" y="58" fill="#1e293b" font-size="12.5" font-weight="700">本地 pmg-mysql（MariaDB 11.8.8）</text>
+          <text x="30" y="78" fill="#425466" font-size="10.8">库：onto / pmg / pmg_gov / pmg_audit</text>
+          <text x="30" y="96" fill="#b91c1c" font-size="10.8" font-weight="600">当前状态：exited（已停止）</text>
+          <text x="30" y="115" fill="#425466" font-size="10.6">全库快照：pmg-mysql-full-…sql（4.5MB）</text>
+          <text x="30" y="131" fill="#425466" font-size="10.6">+ sha256 校验文件</text>
+          <!-- center -->
+          <rect x="300" y="34" width="420" height="106" rx="12" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"/>
+          <text x="510" y="57" text-anchor="middle" fill="#0b3d5c" font-size="12.5" font-weight="700">停链窗口迁移（2026-12-20 20:50 → 21:22）</text>
+          <text x="316" y="77" fill="#31556d" font-size="10.8">1) stop-all 停 6 服务 → 2) dump 快照与数据文件 → 3) 远端建库/四账号/DDL/授权</text>
+          <text x="316" y="95" fill="#31556d" font-size="10.8">4) 导入 13 表数据 → 5) 逐表 COUNT + SUM(CRC32(CONCAT_WS(...))) 摘要一致</text>
+          <text x="316" y="113" fill="#31556d" font-size="10.8">6) AUTO_INCREMENT 对齐（t_project 64）→ 7) 重渲染 vkg → start-all → 7/7 UP</text>
+          <text x="316" y="131" fill="#0f766e" font-size="10.6">8) 备份/恢复演练：backup.ps1 -Restore 成功；mvn test 116/116</text>
+          <!-- right -->
+          <rect x="784" y="34" width="240" height="106" rx="12" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.4"/>
+          <text x="798" y="58" fill="#0b4f4a" font-size="12.5" font-weight="700">阿里云 MySQL 5.7.44 :33067</text>
+          <text x="798" y="78" fill="#245c58" font-size="10.8">库：onto（生产） / onto_test（测试）</text>
+          <text x="798" y="96" fill="#245c58" font-size="10.8">13 表 + 1 视图 + 2 过程 + 13 触发器</text>
+          <text x="798" y="114" fill="#245c58" font-size="10.8">TLS sslMode=trust · 会话 UTC</text>
+          <text x="798" y="132" fill="#245c58" font-size="10.8">四账号表级授权 · validate_password</text>
+          <line x1="252" y1="88" x2="297" y2="88" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar8)"/>
+          <line x1="720" y1="88" x2="781" y2="88" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar8)"/>
+          <text x="275" y="80" text-anchor="middle" fill="#6b8094" font-size="9.4">dump</text>
+          <text x="750" y="80" text-anchor="middle" fill="#6b8094" font-size="9.4">import</text>
+
+          <!-- compensation -->
+          <rect x="16" y="164" width="1008" height="150" rx="12" fill="#fff8e8" stroke="#e7c27a" stroke-width="1.3"/>
+          <text x="34" y="190" fill="#854f0b" font-size="12.8" font-weight="700">MySQL 5.7 兼容补偿（N2 三件套）</text>
+          <text x="34" y="215" fill="#6b4a22" font-size="11.2" font-weight="700">① CHECK 约束补偿</text>
+          <text x="34" y="234" fill="#5e4a2a" font-size="10.6">5.7 解析但静默忽略 CHECK；04-check-triggers.sql 建 11 个 BEFORE 触发器；</text>
+          <text x="34" y="251" fill="#5e4a2a" font-size="10.6">SIGNAL SQLSTATE '45000' → errno 1644；MESSAGE_TEXT='CHECK_FAILED: &lt;约束名&gt;'</text>
+          <text x="34" y="268" fill="#5e4a2a" font-size="10.6">覆盖 project / event / voucher / ext_fact / action_log / query_log。</text>
+          <text x="376" y="215" fill="#6b4a22" font-size="11.2" font-weight="700">② 时区与历史数据对齐</text>
+          <text x="376" y="234" fill="#5e4a2a" font-size="10.6">远端 time_zone=SYSTEM（CST +8），历史数据按 UTC 写入；</text>
+          <text x="376" y="251" fill="#5e4a2a" font-size="10.6">所有 JDBC URL 固定 sessionVariables=time_zone='+00:00'</text>
+          <text x="376" y="268" fill="#5e4a2a" font-size="10.6">（Java 服务 / Ontop / onto-admin 三侧口径一致，不改远端全局）。</text>
+          <text x="712" y="215" fill="#6b4a22" font-size="11.2" font-weight="700">③ 测试去本地化与 SQL 兼容</text>
+          <text x="712" y="234" fill="#5e4a2a" font-size="10.6">窗口函数（LAG OVER）→ 相关子查询；04-verify.sql 5.7 兼容；</text>
+          <text x="712" y="251" fill="#5e4a2a" font-size="10.6">db-provision-test → onto_test（拒绝覆盖非 *_test）；</text>
+          <text x="712" y="268" fill="#5e4a2a" font-size="10.6">surefire 注入 ONTO_DB_ENV；T.dbName() 守卫；断言 4025→1644。</text>
+
+          <rect x="16" y="328" width="1008" height="50" rx="10" fill="#eef8fb" stroke="#bfe3e6" stroke-width="1.2"/>
+          <text x="34" y="348" fill="#245c58" font-size="11.2" font-weight="600">验收摘要：healthcheck 7/7 UP · diff_services 12/12 OK · mvn test 116/116 · 备份/恢复演练通过 · 生产库未被测试污染。</text>
+          <text x="34" y="367" fill="#3c6068" font-size="10.8">回退素材：本地全库快照 pmg-mysql-full-20261220-212624.sql（sha256 d824de7c…46320）与 onto 单库快照 onto-local-pre-n2-20261220-205103.sql；本地容器已停止。</text>
+        </svg>
+        <figcaption><span class="fig-no">图 5</span><b>N2 数据库迁移与兼容补偿。</b>迁移在停链窗口内以「快照 → 建库授权 DDL → 导入 → 逐表行数/CRC32 摘要 + 自增对齐 → 切换验证」流程完成；本地容器停止后保留全库快照作为回退素材。</figcaption>
+      </figure>
+
+      <h3>5.4 四账号授权矩阵</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>账号</th><th>密码键（本地 <code>db.env</code>）</th><th>权限（库 <code>onto</code> / <code>onto_test</code> 相同）</th><th>使用方</th></tr></thead>
+          <tbody>
+            <tr><td><code>onto_app</code></td><td><code>ONTO_APP_PASSWORD</code></td><td>6 张业务表 <code>SELECT, INSERT, UPDATE, DELETE</code></td><td>OntoActions（CardStore / 建档）、OntoConnectors（ExtStore）、Apply 种子</td></tr>
+            <tr><td><code>onto_ro</code></td><td><code>ONTO_RO_PASSWORD</code></td><td>6 张业务表 <code>SELECT</code></td><td>Ontop 虚拟图（经 <code>vkg.properties.local</code>）</td></tr>
+            <tr><td><code>onto_gov_app</code></td><td><code>ONTO_GOV_APP_PASSWORD</code></td><td>4 张治理表 <code>SELECT</code>（含 <code>t_user_token</code> 的 <code>token_jti</code> 敏感列）</td><td>IdentityResolver、GateConfig</td></tr>
+            <tr><td><code>onto_audit_app</code></td><td><code>ONTO_AUDIT_APP_PASSWORD</code></td><td>3 张审计表 <code>SELECT</code> + <code>EXECUTE ON PROCEDURE onto.sp_audit_append</code></td><td>AuditWriter</td></tr>
+            <tr><td><code>root</code>（运维）</td><td><code>db.admin.env</code> / 环境变量</td><td><code>ALL PRIVILEGES ON *.* WITH GRANT OPTION</code>；不供业务服务读取</td><td>apply_grants.py / backup.ps1 / T 测试 rootConn / db-provision-test</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note blue"><b>权限红线：</b>禁止库级 <code>ON onto.*</code>、<code>ALL</code> 与 DDL 授予应用账号；<code>sp_audit_anchor</code> 不授任何应用账号（防伪造锚点）；<code>onto_ro</code> 查 <code>t_user_token</code> 返回 1142（权限验证负向用例）。授权脚本模板 <code>00-grants.sql</code>/<code>00-grants-tables.sql</code> 用 <code>{{ONTO_SCHEMA}}</code>、<code>{{*_PASSWORD}}</code> 占位符，由 <code>apply_grants.py</code> 渲染后经 <code>onto-admin db-run</code> 执行，可对 <code>onto_test</code> 复用（<code>--schema onto_test</code>）。</div>
+
+      <h3>5.5 连接、时区与连接池</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>配置项</th><th>来源 / 取值</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>DB_HOST</code> / <code>DB_PORT</code> / <code>DB_NAME</code></td><td><code>db.env</code>：<code>47.92.224.221</code> / <code>33067</code> / <code>onto</code>（测试覆盖 <code>onto_test</code>）</td><td>JDBC 目标；SQL 中不再写 <code>onto.</code> 库前缀，由连接默认库决定目标</td></tr>
+            <tr><td><code>DB_SSL_MODE</code></td><td><code>trust</code>（可选 <code>verify-ca</code> / <code>verify-full</code> / <code>disable</code>）</td><td>非空且非 <code>disable</code> 时 URL 追加 <code>sslMode=…</code>；当前 TLS 套件 <code>ECDHE-RSA-AES256-GCM-SHA384</code></td></tr>
+            <tr><td><code>connectTimeout</code> / <code>socketTimeout</code></td><td>默认 <code>3000</code> / <code>4000</code> ms（<code>DB_CONNECT_TIMEOUT</code>/<code>DB_SOCKET_TIMEOUT</code> 可覆盖）</td><td>有界失败；超时映射 503/504 而非无限阻塞</td></tr>
+            <tr><td><code>sessionVariables</code></td><td><code>time_zone='+00:00'</code></td><td>会话级 UTC；保证 <code>NOW(3)</code> 与历史数据/审计哈希口径一致</td></tr>
+            <tr><td>Hikari 连接池</td><td><code>IdentityResolver</code> 独立池（4，<code>onto_gov_app</code>）；<code>CardStore</code>（<code>onto_app</code>, 6）、<code>ExtStore</code>（<code>onto_app</code>, 4）、<code>GateConfig</code>（<code>onto_gov_app</code>, 2）、<code>AuditWriter</code>（<code>onto_audit_app</code>, 2）经 <code>DbConfig.dataSource</code> 缓存</td><td>有界复用、进程内按 <code>url|user</code> 复用；<code>initializationFailTimeout=-1</code> 使启动不强依赖 DB</td></tr>
+            <tr><td>Ontop 数据源</td><td><code>vkg.properties</code> 占位符模板 → <code>render_vkg_properties.py</code> 渲染为 <code>vkg.properties.local</code></td><td><code>onto_ro</code> 直连；含 <code>sslMode</code>、<code>sessionVariables</code>、<code>serverTimezone=Asia/Shanghai</code>；<code>conf/db.env</code> 或 <code>--env-file</code> 注入</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>5.6 迁移基线、备份与恢复</h3>
+      <div class="grid2">
+        <div class="card">
+          <h4>数据基线（2026-12-20 迁移校验值）</h4>
+          <div class="table-wrap" style="margin:6px 0 0">
+            <table>
+              <thead><tr><th>表</th><th>行数</th><th>AUTO_INCREMENT</th></tr></thead>
+              <tbody>
+                <tr><td>t_project</td><td>51</td><td>64（导入后显式对齐）</td></tr>
+                <tr><td>t_action_log</td><td>438</td><td>840</td></tr>
+                <tr><td>t_query_log</td><td>815（运行期追加）</td><td>816</td></tr>
+                <tr><td>t_ext_fact</td><td>151</td><td>—</td></tr>
+                <tr><td>t_user_token</td><td>18</td><td>—</td></tr>
+                <tr><td>bkn_project_test</td><td>15</td><td>16</td></tr>
+                <tr><td>t_gate_config / t_query_role</td><td>3 / 4</td><td>—</td></tr>
+                <tr><td>t_audit_head / t_audit_anchor</td><td>1 / 1</td><td>—</td></tr>
+                <tr><td>t_event / t_voucher / t_authz_scope</td><td>0 / 0 / 0</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h4>备份 / 恢复（<code>backup.ps1</code>）</h4>
+          <ul>
+            <li><b>数据库备份</b>：一次性 <code>mariadb:11.8</code> 客户端容器（<code>docker create → start -a → cp → rm -f</code>）经 TLS 连接远端执行 <code>mariadb-dump --single-transaction --routines --triggers --events --databases onto</code>；SQL 核对与权限重授经 <code>onto-admin db-run</code>（<code>Invoke-AdminSql</code>）。</li>
+            <li><b>TDB2 备份</b>：复制 <code>data/fuseki-data/onto-def</code> 目录（41 个文件，约 192 MB 量级）并写 manifest（含目录树摘要）。</li>
+            <li><b>恢复</b>：<code>backup.ps1 -Restore -RestoreFrom &lt;manifest.json|文件名&gt;</code>；恢复后重授 <code>GRANT EXECUTE ON PROCEDURE onto.sp_audit_append TO 'onto_audit_app'@'%'; FLUSH PRIVILEGES;</code>，按 manifest 核对表行数与 TDB2 目录树。</li>
+            <li><b>N2 冒烟</b>：生成 manifest-20261220-212006（dump 712,692 B）；<code>stop-all</code> → 恢复 → 重启 → 7/7 UP → <code>04-verify.sql</code>：<code>bad_rowhash=0</code>、<code>chain_broken=0</code>、<code>head_match=1</code>、<code>head_seq_match=1</code>。</li>
+            <li><b>本地旧容器全库快照</b>：<code>onto/backup/mysql/pmg-mysql-full-20261220-212624.sql</code>（4,548,679 B，涵盖 onto/pmg/pmg_gov/pmg_audit/mysql 五库；sha256 <code>d824de7c80acb5dd046c6f99c885591e78d2fca5dafb40a07bca141d99246320</code>），已通过一次性容器完整导入验证（四业务库表数与关键行数一致）。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================== 6 -->
+    <section id="s6">
+      <div class="sec-head"><span class="no">6</span><h2>语义层设计</h2></div>
+
+      <h3>6.1 定义库（Fuseki · onto-def · TDB2）</h3>
+      <p>定义本体 <code>pmg-ontology-v4.ttl</code>（OWL versionInfo <code>4.0.0</code>）由 <code>reload.ps1</code> 经 <code>onto-admin.jar reload</code> 以 <code>CLEAR DEFAULT + PUT</code> 方式装载进 Fuseki 的 TDB2 数据集 <code>onto-def</code>，健康检查显示 <strong>1,356 triples</strong>。本体分三层：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:150px">层</th><th>内容与统计</th><th>消费方 / 用途</th></tr></thead>
+          <tbody>
+            <tr><td><b>事实层</b></td><td>3 类对象：<code>pm:Project</code>、<code>pm:Event</code>、<code>pm:Voucher</code>；22 个数据属性映射 <code>t_project</code> 列；值域类用 <code>owl:oneOf</code> 枚举（里程碑 4、签约状态 3、首付/验收/尾款状态各 2、项目类型 2、事件类型 5、动作类型 4、凭证类型 5、阶段 5、角色 4）</td><td>查询模板 / 字段语义解释；Ontop 本体标注 <code>vkg-onto.ttl</code> 的类与属性；实例 IRI 依据（<code>:project/{id}</code> 等）</td></tr>
+            <tr><td><b>事理层</b></td><td><strong>22 个 <code>sh:NodeShape</code></strong>（6 业务规则 + 16 动作前置）· 8 条 <code>pm:Transition</code>（T1–T8，四阶段状态迁移）· 34 个取值个体</td><td><code>Spec.load</code> 读取形状与 SPARQL 判据；<code>Gate.precondition</code> 按 <code>hasValue / maxCount0 / minCount1 / sparql</code> 四类模式取证后判定</td></tr>
+            <tr><td><b>行动层</b></td><td><strong>14 个 <code>pm:Action</code></strong>（A-01..A-13 业务动作 + A-14 SPARQL 查询）· <strong>14 条 ODRL 策略</strong>（permission / prohibition / duty）· <strong>6 个参数族</strong>（sign-register / register / change / complete / void / query）· 13 条 <code>pm:idempotencyKey</code> 幂等键模板</td><td><code>Spec</code> 读取动作目录/参数规格；<code>Gate.authorize</code> 计算权限（禁止优先）；<code>QueryHandler</code> 读取 A-14 permission 作为实例查询角色准入</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mini">端点：<code>http://127.0.0.1:3030/onto-def/sparql</code>；同机 <code>/onto-def</code> 数据集还暴露 query/update/upload/data 服务。重载本体后若 <code>OntoContext</code> 正在运行，<code>reload.ps1</code> 会重启该服务以刷新 <code>LabelIndex</code> 语料（<code>rdfs:label</code> ∪ <code>skos:altLabel</code> ∪ <code>skos:definition</code> ∪ <code>skos:notation</code>，实测 207 条）。</p>
+
+      <h3>6.2 虚拟知识图（Ontop 5.1.0 · VKG）</h3>
+      <p>Ontop 以 <code>vkg.obda</code>（8 条 RDF 映射：SQL 全部无库前缀，由连接默认库决定）、<code>vkg-onto.ttl</code>（VKG 本体，697 行）与渲染后的 <code>vkg.properties.local</code> 启动 <code>:8080/sparql</code>。SPARQL 由 Ontop 重写为 SQL 下推 MySQL，不搬运数据。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>mappingId</th><th>目标三元组形态</th><th>源 SQL（摘要）</th></tr></thead>
+          <tbody>
+            <tr><td><code>project-attributes</code></td><td><code>:project/{id} a :Project ; :serialId ; :projectName ; … 21 属性</code></td><td><code>SELECT id, project_name, …, final_payment_date FROM t_project</code></td></tr>
+            <tr><td><code>project-code</code></td><td><code>:project/{id} :projectCode {project_code}</code></td><td><code>SELECT id, project_code FROM t_project WHERE project_code IS NOT NULL</code></td></tr>
+            <tr><td><code>event-attributes</code></td><td><code>:event/{event_no} a :Event ; :eventType ; :actionType ; :occurredAt ; …</code></td><td><code>SELECT event_no, event_type, action_type, occurred_at, … FROM t_event</code></td></tr>
+            <tr><td><code>voucher-attributes</code></td><td><code>:voucher/{voucher_no} a :Voucher ; :voucherType ; :fileUrl ; :belongsStage ; …</code></td><td><code>SELECT voucher_no, voucher_type, … FROM t_voucher</code></td></tr>
+            <tr><td><code>project-has-event</code></td><td><code>:project/{project_id} :projectHasEvent :event/{event_no}</code></td><td><code>SELECT project_id, event_no FROM t_event</code></td></tr>
+            <tr><td><code>project-has-document</code></td><td><code>:project/{project_id} :projectHasDocument :voucher/{voucher_no}</code></td><td><code>SELECT project_id, voucher_no FROM t_voucher</code></td></tr>
+            <tr><td><code>credential-of-event</code></td><td><code>:voucher/{voucher_no} :credentialOfEvent :event/{event_no}</code></td><td><code>SELECT voucher_no, event_no FROM t_voucher</code></td></tr>
+            <tr><td><code>event-marks-milestone</code></td><td><code>:event/{event_no} :marksMilestone :project/{project_id}</code></td><td><code>SELECT event_no, project_id FROM t_event WHERE action_type = 'act-complete'</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note warn"><b>Ontop 5.1.0 限制与改写：</b>不支持 <code>FILTER NOT EXISTS</code>（会返回 HTTP 500 / <code>rewrite_unavailable</code>）。<code>QueryRewriter</code> 在 Ontop 执行前将 <code>FILTER NOT EXISTS { &lt;body&gt; }</code> 改写为等价的 <code>OPTIONAL { &lt;body&gt; } FILTER(!BOUND(?v))</code>（取 body 中最后一个 <code>?var</code> 作为判据），并把改写后的实际执行串写入审计 <code>sparql_final</code> 字段，保证可复核。</div>
+
+      <h3>6.3 动作、策略与参数矩阵</h3>
+      <p>本体声明 14 个动作，其中 A-01..A-13 由 <code>onto-actions</code> 执行（<code>/health</code> 返回 <code>actions=13</code>），A-14 仅作为实例查询的角色准入策略（不暴露为写动作）。权限判定为 <code>permission ∧ ¬prohibition</code>，<strong>禁止优先</strong>（同一角色被明确禁止则直接 403 prohibition）；A-03 另带 <code>odrl:duty</code>：须由 role-B 先签发一次性授权码。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>动作</th><th>名称</th><th>允许（permission）</th><th>禁止（prohibition）</th><th>参数族</th><th>前置形状（guardedBy）</th><th>HITL</th><th>外部绑定（binding.json）</th></tr></thead>
+          <tbody>
+            <tr><td><code>A-01</code></td><td>签约登记</td><td>role-A</td><td>—</td><td>sign-register</td><td>shape-code-unique</td><td>true</td><td>contract · <code>POST /contracts/{id}/draft</code> → state-sign-unsigned</td></tr>
+            <tr><td><code>A-02</code></td><td>签约变更</td><td>role-A</td><td>role-B</td><td>change</td><td>shape-sign-exists</td><td>conditional</td><td>contract · <code>POST /contracts/{id}/amend</code></td></tr>
+            <tr><td><code>A-03</code></td><td>签约作废</td><td>role-A</td><td>role-B</td><td>void</td><td>shape-sign-unsigned</td><td>true</td><td>contract · <code>POST /contracts/{id}/void</code> → state-sign-void（需一次性授权码）</td></tr>
+            <tr><td><code>A-04</code></td><td>签约完成</td><td>role-A</td><td>role-B</td><td>complete</td><td>shape-sign-unsigned</td><td>true</td><td>contract · <code>POST /contracts/{id}/confirm</code> → state-sign-signed</td></tr>
+            <tr><td><code>A-05</code></td><td>首付登记</td><td>role-C</td><td>—</td><td>register</td><td>shape-milestone-in-first-accept-final</td><td>conditional</td><td>first · <code>POST /receipts/{id}/expect</code> → state-first-unpaid</td></tr>
+            <tr><td><code>A-06</code></td><td>首付变更</td><td>role-C</td><td>—</td><td>change</td><td>shape-first-unpaid</td><td>true</td><td>first · <code>POST /receipts/{id}/amend</code></td></tr>
+            <tr><td><code>A-07</code></td><td>首付完成</td><td>role-C</td><td>role-A</td><td>complete</td><td>shape-first-unpaid</td><td>true</td><td>first · <code>POST /receipts/{id}/confirm</code> → state-first-paid</td></tr>
+            <tr><td><code>A-08</code></td><td>验收登记</td><td>role-A</td><td>—</td><td>register</td><td>shape-milestone-first</td><td>true</td><td>acceptance · <code>POST /acceptances/{id}/create</code> → state-accept-pending</td></tr>
+            <tr><td><code>A-09</code></td><td>验收变更</td><td>role-A</td><td>—</td><td>change</td><td>shape-accept-pending</td><td>true</td><td>acceptance · <code>POST /acceptances/{id}/amend</code></td></tr>
+            <tr><td><code>A-10</code></td><td>验收完成</td><td>role-A</td><td>role-B</td><td>complete</td><td>shape-accept-pending</td><td>true</td><td>acceptance · <code>POST /acceptances/{id}/confirm</code> → state-accept-passed</td></tr>
+            <tr><td><code>A-11</code></td><td>尾款登记</td><td>role-C</td><td>—</td><td>register</td><td>shape-milestone-final</td><td>conditional</td><td>final · <code>POST /receipts/{id}/expect</code> → state-final-unpaid</td></tr>
+            <tr><td><code>A-12</code></td><td>尾款变更</td><td>role-C</td><td>—</td><td>change</td><td>shape-final-unpaid</td><td>true</td><td>final · <code>POST /receipts/{id}/amend</code></td></tr>
+            <tr><td><code>A-13</code></td><td>尾款完成</td><td>role-C</td><td>role-A</td><td>complete</td><td>shape-final-unpaid</td><td>true</td><td>final · <code>POST /receipts/{id}/confirm</code> → state-final-paid</td></tr>
+            <tr><td><code>A-14</code></td><td>SPARQL 查询</td><td>role-A / role-B / role-C</td><td>—</td><td>query</td><td>—（QueryHandler 准入）</td><td>false</td><td>不绑定外部；作为实例查询 A-14 许可策略</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mini">参数族字段规格（<code>action-fields.rq</code> 模板，实时读本体）：sign-register 7 字段（projectName 必填、stage 必填枚举、projectCode/amount/date/trackingInfo/voucherId）；register 6 字段（projectId、stage 必填）；change 5 字段（requestId、projectId、stage、changes 必填）；complete 8 字段（projectId、stage、amount、date、voucherId 必填）；void 2 字段（projectId、authCode 必填）；query 1 字段（sparql 必填）。废弃字段（如 <code>approver</code>）由 <code>pm:deprecated true</code> 过滤，不出现在有效规格中。</p>
+    </section>
+
+    <!-- ====================================================================== 7 -->
+    <section id="s7">
+      <div class="sec-head"><span class="no">7</span><h2>接口与协议</h2></div>
+
+      <h3>7.1 HTTP 接口清单</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>服务</th><th>方法与路径</th><th>请求要点</th><th>响应要点</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="3"><b>OntoContext</b><br><code>:7301</code></td><td><code>POST /onto/context</code></td><td><code>{sparql}</code>（<code>SparqlGuard.requireSelect</code>：单条只读 SELECT；不自动补 LIMIT）</td><td><code>{bindings:[{var:{type,value,datatype?,xml:lang?}}], rowCount, elapsedMs}</code></td></tr>
+            <tr><td><code>POST /labels</code></td><td><code>{intent, topN?}</code>（topN 1–20，默认 5）</td><td><code>{count, hits:[{documentID, score}]}</code>（bi-gram Jaccard 0.55 + 编辑距离 0.25 + 子串 0.20）</td></tr>
+            <tr><td><code>GET /health</code></td><td>—</td><td><code>{ok, service, …}</code>（定义库可达性）</td></tr>
+            <tr><td rowspan="2"><b>OntoInstances</b><br><code>:7302</code></td><td><code>POST /onto/instances</code></td><td><code>{sparql, operatorId, tokenJti}</code>（角色只从令牌解析）</td><td>成功 <code>{regNo, rows:[{var:value}], rowCount, elapsedMs}</code>；拒绝 <code>{status:"rejected", code, detail, regNo}</code></td></tr>
+            <tr><td><code>GET /health</code></td><td>—</td><td><code>{ok, service:"onto-instances", repository, defRepository, reachable, queryRoles, ontologyVersion}</code></td></tr>
+            <tr><td rowspan="9"><b>OntoActions</b><br><code>:7303</code></td><td><code>GET /onto/actions</code></td><td>—</td><td><code>{actions:[…13 项，字段规格来自本体…]}</code></td></tr>
+            <tr><td><code>POST /onto/actions/{id}</code></td><td><code>{operator:{id, tokenJti}, params:{…}}</code>；A-03 可带 <code>authCode</code></td><td><code>status=applied</code>（含 receipt / skipped）或 <code>status=need_input</code>（卡片视图：cardId/title/fields/actions/ttlRemaining…）或 <code>status=rejected</code>（stage / code / …）</td></tr>
+            <tr><td><code>POST /onto/actions/{id}/card</code></td><td><code>{operator, cardId, fields, authCode?}</code>；确认卡需 <code>fields._confirm=true</code></td><td>合并字段后重跑 G1→G2→G3→转发；返回 <code>applied</code> 或拒绝；卡已消费/取消 409</td></tr>
+            <tr><td><code>POST /onto/actions/{id}/card/cancel</code></td><td><code>{operator, cardId}</code></td><td>仅归属人本人；写 <code>card_cancelled</code>；幂等；已消费 409</td></tr>
+            <tr><td><code>POST /onto/actions/authcodes</code></td><td><code>{operator, projectCode, code}</code></td><td>仅 duty 角色（role-B）签发一次性授权码；<code>{status:"issued", code}</code> 或拒绝</td></tr>
+            <tr><td><code>GET /onto/cards?operator=&amp;state=open|consumed|cancelled|expired|all&amp;limit=</code></td><td>limit 1–100，默认 20</td><td><code>{count, state, cards:[…]}</code>；支持恢复未完成交互</td></tr>
+            <tr><td><code>GET /onto/cards/{cardId}</code></td><td>—</td><td>单卡完整视图（state / title / fields / missing / ttlRemaining / actions）</td></tr>
+            <tr><td><code>GET /log/{cardId}</code></td><td>—</td><td><code>{cardId, events:[…t_action_log 行]}</code></td></tr>
+            <tr><td><code>GET /health</code></td><td>—</td><td><code>{ok, actions, logRows, openCards, base}</code></td></tr>
+            <tr><td rowspan="4"><b>OntoConnectors</b><br><code>:7311–7314</code></td><td><code>GET /health</code>（四域）</td><td>—</td><td><code>{ok:true, service/domain…}</code></td></tr>
+            <tr><td><code>GET /facts/{id}</code>（四域）</td><td>path id = 项目内部序号（数字）</td><td>200 权威回执（含 state / ontoState / ver / receiptNo…）或 404</td></tr>
+            <tr><td><code>POST /contracts/{id}/{draft|amend|confirm|void}</code>（7311）</td><td rowspan="2">必须 <code>Idempotency-Key</code> 头；CAS 用 <code>If-Match</code>（版本）；body 按域字段映射</td><td rowspan="2">200 回执（<code>expect_onto</code> 双词表状态）；400/409/422 业务拒绝；同幂等键重放返回原回执</td></tr>
+            <tr><td><code>POST /receipts/{id}/{expect|amend|confirm}</code>（7312 first / 7314 final）<br><code>POST /acceptances/{id}/{create|amend|confirm}</code>（7313）</td></tr>
+            <tr><td><b>Fuseki</b><br><code>:3030</code></td><td><code>POST /onto-def/sparql</code> · <code>GET /$/ping</code></td><td>SPARQL query（返回 SPARQL JSON）</td><td>200 JSON / 400 语法错；ping 返回时间戳</td></tr>
+            <tr><td><b>Ontop</b><br><code>:8080</code></td><td><code>POST /sparql</code>（也支持 <code>GET ?query=</code>）</td><td>SPARQL SELECT（不含 FILTER NOT EXISTS，已由前置改写）</td><td>200 SPARQL JSON / 500 重写失败 → 502</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mini">注：<code>OntoActions</code> 请求体大小上限 256 KB（<code>MAX_BODY=262144</code>），超限 413 <code>too_large</code>；非法 JSON → 400 <code>bad_json</code>；未知路由 404 <code>unknown_route</code>；方法不允许 405 <code>method_not_allowed</code>。</p>
+
+      <h3>7.2 统一信封与错误码</h3>
+      <div class="grid2">
+        <div class="card">
+          <h4>响应信封</h4>
+          <pre><code>成功：{"status":"ok", ...业务字段}          // JsonEnvelope.ok
+健康：{"ok":true, "service":"...", ...}      // /health 保持现网字段
+拒绝：{"status":"rejected","code":"&lt;具名错误码&gt;","detail":"...","traceId":"...","regNo":"..."}
+MCP：content[0].text = 后端 JSON 文本 + 提示；isError = (status==0 || >=400)</code></pre>
+          <p class="mini">错误字段集固定，不新增；禁止裸 500——所有异常必须映射下表具名错误码。</p>
+        </div>
+        <div class="card">
+          <h4>SQL 错误映射（<code>ErrorCode.fromSqlError</code>）</h4>
+          <div class="table-wrap" style="margin:6px 0 0">
+            <table>
+              <thead><tr><th>errno</th><th>映射错误码</th><th>HTTP</th><th>典型场景</th></tr></thead>
+              <tbody>
+                <tr><td>1062</td><td><code>idempotent_conflict</code></td><td>409</td><td>卡片并发抢占（<code>UK(card_id,event_type)</code>）、唯一键冲突</td></tr>
+                <tr><td>1142 / 1143</td><td><code>dependency_unavailable</code></td><td>503</td><td>表级权限不足（如 <code>onto_ro</code> 查 <code>t_user_token</code>）</td></tr>
+                <tr><td>1644（45000）</td><td><code>audit_rejected</code></td><td>409</td><td>审计触发器拒改、CHECK 补偿触发器 <code>CHECK_FAILED</code></td></tr>
+                <tr><td>其他</td><td><code>internal</code></td><td>500</td><td>兜底（仅在非预期错误时出现）</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>错误码</th><th>HTTP</th><th>触发条件</th></tr></thead>
+          <tbody>
+            <tr><td><code>query_empty</code> / <code>query_not_single</code> / <code>query_not_select</code></td><td>400</td><td>SparqlGuard：空查询 / 多条语句 / 首关键字非 SELECT</td></tr>
+            <tr><td><code>query_invalid</code></td><td>400</td><td>Fuseki 语法/语义错误；请求体非法 JSON</td></tr>
+            <tr><td><code>unauthorized</code></td><td>401</td><td>tokenJti 缺失/无效/停用；与 operatorId 不一致</td></tr>
+            <tr><td><code>no_permission</code></td><td>403</td><td>角色不在 A-14 许可；scope_mode=on；A-14 读取失败（「拒绝全部查询」）</td></tr>
+            <tr><td><code>not_found</code></td><td>404</td><td>路由/动作/卡片不存在</td></tr>
+            <tr><td><code>idempotent_conflict</code></td><td>409</td><td>卡片 1062 并发；<code>card_consumed</code> / <code>card_cancelled</code> 状态冲突</td></tr>
+            <tr><td><code>rewrite_unavailable</code></td><td>502</td><td>Ontop 不支持构造或重写失败（400/406/500）</td></tr>
+            <tr><td><code>dependency_unavailable</code></td><td>503</td><td>Fuseki/Ontop/MySQL 不可达、鉴权库故障、判据加载失败、审计写不进、配置缺失</td></tr>
+            <tr><td><code>timeout</code></td><td>504</td><td>上游 SPARQL 超时（<code>IQ_TIMEOUT_MS/AC_TIMEOUT_MS/CD_TIMEOUT_MS</code>）</td></tr>
+            <tr><td><code>audit_rejected</code></td><td>409</td><td>审计表 UPDATE/DELETE 或 CHECK 补偿触发器拒绝</td></tr>
+            <tr><td><code>internal</code></td><td>500</td><td>未预期异常兜底</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>7.3 MCP 工具面（6 工具 + 2 资源）</h3>
+      <p>传输：stdio，换行分隔 JSON-RPC 2.0，UTF-8 字节流；stdout 只发协议帧，日志一律 stderr（<code>[mcp]</code> 前缀）。<code>initialize</code> 回应协议版本（<code>2024-11-05</code> / <code>2025-03-26</code> 原样，否则回退 <code>2024-11-05</code>），serverInfo <code>onto-tools / 2.0.0</code>，能力声明 <code>tools.listChanged=false</code>、<code>resources.listChanged=false</code>。支持 <code>ping</code>、<code>tools/list</code>、<code>tools/call</code>、<code>resources/list</code>、<code>resources/read</code>；未知工具 -32601、缺参/未知资源 -32602、解析错 -32700、内部 -32603。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>类型</th><th>名称</th><th>必填参数</th><th>转发目标</th><th>语义</th></tr></thead>
+          <tbody>
+            <tr><td>工具</td><td><code>onto_context</code></td><td><code>sparql</code></td><td><code>POST :7301/onto/context</code></td><td>查定义库（动作定义、角色与禁止、闸门规则、参数形状）；单条只读 SELECT</td></tr>
+            <tr><td>工具</td><td><code>onto_instances</code></td><td><code>sparql</code>, <code>operatorId</code>, <code>tokenJti</code></td><td><code>POST :7302/onto/instances</code></td><td>查实例虚拟图；先登记再准入→改写→执行→审计；被拒也留痕并返回 <code>regNo</code></td></tr>
+            <tr><td>工具</td><td><code>onto_actions</code></td><td><code>actionId</code>, <code>operatorId</code>, <code>tokenJti</code>, <code>params</code></td><td><code>POST :7303/onto/actions/{id}</code></td><td>发起业务动作；参数齐全且无需确认直接执行并返回回执；缺字段或需确认返回 <code>status=need_input</code> 卡片（cardId/title/fields/actions）</td></tr>
+            <tr><td>工具</td><td><code>onto_card_view</code></td><td><code>op</code>（<code>list</code>/<code>view</code>）；list 需 <code>operatorId</code>，view 需 <code>cardId</code>；<code>limit?</code></td><td><code>GET :7303/onto/cards?state=open&amp;operator=…&amp;limit=</code> 或 <code>GET /onto/cards/{cardId}</code></td><td>只读卡片：恢复未完成交互 / 查看字段当前值、缺失项、过期剩余秒与可用操作；不写任何数据</td></tr>
+            <tr><td>工具</td><td><code>onto_card_submit</code></td><td><code>actionId</code>, <code>cardId</code>, <code>operatorId</code>, <code>tokenJti</code>, <code>fields</code></td><td><code>POST :7303/onto/actions/{id}/card</code></td><td>提交补入/确认字段（确认卡需 <code>{"_confirm": true}</code>）；重跑参数与前置闸门，通过才执行外部调用</td></tr>
+            <tr><td>工具</td><td><code>onto_card_cancel</code></td><td><code>actionId</code>, <code>cardId</code>, <code>operatorId</code>, <code>tokenJti</code>；<code>reason?</code></td><td><code>POST :7303/onto/actions/{id}/card/cancel</code></td><td>取消卡片；只撤卡不写业务数据、不调外部；归属人本人可撤、幂等</td></tr>
+            <tr><td>资源</td><td><code>onto://queries/actions</code></td><td>—（<code>resources/read</code> 取原文）</td><td>本地文件 <code>onto/conf/queries/actions.rq</code></td><td>动作清单查询模板（actionId / title / rolesAllowed / rolesDenied / paramFamily / guards / hitlRequired）</td></tr>
+            <tr><td>资源</td><td><code>onto://queries/action-fields</code></td><td>—（把模板中 FILTER 的 A-05 换成目标动作号后作为 <code>onto_context</code> 入参）</td><td>本地文件 <code>onto/conf/queries/action-fields.rq</code></td><td>字段规格模板（field / label / type / required / enum / order）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><b>发现路径：</b><code>resources/list</code> → <code>resources/read onto://queries/actions</code> → 原文交给 <code>onto_context</code> 执行 → 取字段模板 <code>action-fields</code> 并替换动作号 → <code>onto_instances</code> 查数据 → <code>onto_actions</code> 执行 → 若返回 <code>need_input</code> 渲染卡片给用户 → <code>onto_card_submit</code>/<code>onto_card_cancel</code>。该链路与 T1/T3 判据同源：模板查询与闸门 <code>Spec</code> 都读同一份 <code>onto-def</code>。</div>
+    </section>
+
+    <!-- ====================================================================== 8 -->
+    <section id="s8">
+      <div class="sec-head"><span class="no">8</span><h2>关键流程</h2></div>
+
+      <h3>8.1 实例查询（T2）处理流水线</h3>
+      <figure class="fig">
+        <svg viewBox="0 0 1040 380" role="img" aria-label="T2 实例查询流水线" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#3b6e8f"/>
+            </marker>
+          </defs>
+          <!-- row 1 -->
+          <g font-size="11">
+            <rect x="20" y="44" width="230" height="106" rx="11" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"/>
+            <text x="34" y="68" fill="#0b3d5c" font-size="13" font-weight="700">① 身份解析</text>
+            <text x="34" y="88" fill="#31556d">IdentityResolver：tokenJti + operatorId</text>
+            <text x="34" y="106" fill="#31556d">查 t_user_token（onto_gov_app）</text>
+            <text x="34" y="124" fill="#b91c1c" font-size="10.5">401：缺失/无效/停用/与操作者不一致</text>
+            <text x="34" y="140" fill="#657b8f" font-size="10.2">503：治理库不可用</text>
+
+            <rect x="270" y="44" width="230" height="106" rx="11" fill="#f3effd" stroke="#6d28d9" stroke-width="1.4"/>
+            <text x="284" y="68" fill="#4c1d95" font-size="13" font-weight="700">② A-14 角色准入</text>
+            <text x="284" y="88" fill="#4b3a72">读 Fuseki：pm:A-14 的 odrl:permission</text>
+            <text x="284" y="106" fill="#4b3a72">allowed 集合取 assignee 本地名</text>
+            <text x="284" y="124" fill="#b91c1c" font-size="10.5">不在许可 → 403 no_permission</text>
+            <text x="284" y="140" fill="#657b8f" font-size="10.2">许可读取失败 → 503（拒全部查询）</text>
+
+            <rect x="520" y="44" width="230" height="106" rx="11" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"/>
+            <text x="534" y="68" fill="#0b3d5c" font-size="13" font-weight="700">③ 只读守卫 + 上限</text>
+            <text x="534" y="88" fill="#31556d">SparqlGuard：空 / 多条 / 仅 SELECT</text>
+            <text x="534" y="106" fill="#31556d">未写 LIMIT → 自动补 LIMIT 200</text>
+            <text x="534" y="124" fill="#b91c1c" font-size="10.5">400 query_empty / query_not_single</text>
+            <text x="534" y="140" fill="#b91c1c" font-size="10.5">400 query_not_select</text>
+
+            <rect x="770" y="44" width="230" height="106" rx="11" fill="#fff4e5" stroke="#b45309" stroke-width="1.4"/>
+            <text x="784" y="68" fill="#7c3a06" font-size="13" font-weight="700">④ 行级范围开关</text>
+            <text x="784" y="88" fill="#6b4a22">t_gate_config.scope_mode（默认 off）</text>
+            <text x="784" y="106" fill="#6b4a22">on：自由 SPARQL 无授权域可注入</text>
+            <text x="784" y="124" fill="#b91c1c" font-size="10.5">403 no_permission：</text>
+            <text x="784" y="140" fill="#b91c1c" font-size="10.5">scope_unsupported:free_sparql</text>
+          </g>
+          <!-- top arrows -->
+          <line x1="250" y1="97" x2="267" y2="97" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar5)"/>
+          <line x1="500" y1="97" x2="517" y2="97" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar5)"/>
+          <line x1="750" y1="97" x2="767" y2="97" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar5)"/>
+
+          <!-- row 2 -->
+          <g font-size="11">
+            <rect x="20" y="228" width="230" height="106" rx="11" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"/>
+            <text x="34" y="252" fill="#0b3d5c" font-size="13" font-weight="700">⑤ 查询改写</text>
+            <text x="34" y="272" fill="#31556d">FILTER NOT EXISTS { … } →</text>
+            <text x="34" y="290" fill="#31556d">OPTIONAL { … } FILTER(!BOUND(?v))</text>
+            <text x="34" y="308" fill="#31556d">取 body 最后一个 ?var 作为判据</text>
+            <text x="34" y="324" fill="#657b8f" font-size="10.2">规避 Ontop 5.1.0 不支持构造</text>
+
+            <rect x="270" y="228" width="230" height="106" rx="11" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.4"/>
+            <text x="284" y="252" fill="#0b4f4a" font-size="13" font-weight="700">⑥ Ontop 执行</text>
+            <text x="284" y="272" fill="#245c58">SparqlHttpClient → :8080/sparql</text>
+            <text x="284" y="290" fill="#245c58">SPARQL → SQL 下推 MySQL</text>
+            <text x="284" y="308" fill="#b91c1c" font-size="10.5">502 rewrite_unavailable</text>
+            <text x="284" y="324" fill="#657b8f" font-size="10.2">503 不可达 · 504 超时</text>
+
+            <rect x="520" y="228" width="230" height="106" rx="11" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.4"/>
+            <text x="534" y="252" fill="#0b4f4a" font-size="13" font-weight="700">⑦ 审计写入</text>
+            <text x="534" y="272" fill="#245c58">CALL sp_audit_append(result, …)</text>
+            <text x="534" y="290" fill="#245c58">decision=allow / deny · sparql_final</text>
+            <text x="534" y="308" fill="#245c58">prev_hash / row_hash 同一事务</text>
+            <text x="534" y="324" fill="#b91c1c" font-size="10.5">写不进 → 503，结果不返回</text>
+
+            <rect x="770" y="228" width="230" height="106" rx="11" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
+            <text x="784" y="252" fill="#1e293b" font-size="13" font-weight="700">⑧ 响应返回</text>
+            <text x="784" y="272" fill="#425466">{regNo, rows, rowCount, elapsedMs}</text>
+            <text x="784" y="290" fill="#425466">拒绝：status=rejected, code,</text>
+            <text x="784" y="308" fill="#425466">detail, regNo（同样留痕）</text>
+            <text x="784" y="324" fill="#657b8f" font-size="10.2">rows 为扁平 {var: value} 列表</text>
+          </g>
+          <!-- elbow -->
+          <path d="M885 150 V188 H135 V225" fill="none" stroke="#3b6e8f" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#ar5)"/>
+          <!-- bottom arrows -->
+          <line x1="250" y1="281" x2="267" y2="281" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar5)"/>
+          <line x1="500" y1="281" x2="517" y2="281" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar5)"/>
+          <line x1="750" y1="281" x2="767" y2="281" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar5)"/>
+
+          <text x="20" y="363" fill="#6b8094" font-size="11.2">说明：A-14 角色准入与 gate_config 均逐请求实时读取（无进程内规则缓存）；拒绝也写单条 result 审计行；审计失败不改变拒绝响应，成功路径审计失败则整体 503。</text>
+        </svg>
+        <figcaption><span class="fig-no">图 6</span><b>T2 实例查询流水线（POST /onto/instances）。</b>响应中的 <code>regNo</code> 是 26 位大写 UUID（<code>UUID.randomUUID()</code> 去连字符取前 26 位），无论 allow 还是 deny 都会写入 <code>t_query_log</code>，便于按 <code>request_id</code> 回查实际执行串与判定依据。</figcaption>
+      </figure>
+
+      <h3>8.2 受控行动（T3）三闸门与 HITL</h3>
+      <figure class="fig">
+        <svg viewBox="0 0 1040 650" role="img" aria-label="T3 三闸门与 HITL 流程" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#3b6e8f"/>
+            </marker>
+            <marker id="ar6r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/>
+            </marker>
+            <marker id="ar6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+            </marker>
+          </defs>
+          <!-- left notes -->
+          <rect x="20" y="150" width="248" height="352" rx="12" fill="#f8fbfd" stroke="#cbd9e6" stroke-width="1.3"/>
+          <text x="34" y="176" fill="#0b3a57" font-size="12.6" font-weight="700">状态与错误约定</text>
+          <text x="34" y="204" fill="#425466" font-size="10.8">· 判据加载失败 → 503（fail-closed）</text>
+          <text x="34" y="228" fill="#425466" font-size="10.8">· 身份失败 → 401</text>
+          <text x="34" y="252" fill="#425466" font-size="10.8">· 权限拒绝 → 403（prohibition /</text>
+          <text x="44" y="269" fill="#425466" font-size="10.8">no_permission / duty_unmet）</text>
+          <text x="34" y="293" fill="#425466" font-size="10.8">· 未知动作 → 404 unknown_action</text>
+          <text x="34" y="317" fill="#425466" font-size="10.8">· 卡片未找到 → 404；归属/动作不符 → 409</text>
+          <text x="34" y="341" fill="#425466" font-size="10.8">· 已消费 / 已取消 / 已过期 → 409</text>
+          <text x="34" y="365" fill="#425466" font-size="10.8">· 确认卡缺 _confirm → 400</text>
+          <text x="34" y="389" fill="#425466" font-size="10.8">· 参数非法 → 400 param_invalid</text>
+          <text x="34" y="413" fill="#425466" font-size="10.8">· 外部 4xx → 409；5xx → 502</text>
+          <text x="34" y="437" fill="#425466" font-size="10.8">· 卡片响应 status=need_input</text>
+          <text x="34" y="461" fill="#425466" font-size="10.8">· 执行成功 status=applied</text>
+          <text x="34" y="485" fill="#657b8f" font-size="10.2">所有请求带 traceId（32 位 hex）；</text>
+          <text x="34" y="500" fill="#657b8f" font-size="10.2">A-01 首参缺 projectId 时先出 fill 卡，</text>
+          <text x="34" y="515" fill="#657b8f" font-size="10.2">提交卡时再建项目并回填序号。</text>
+
+          <!-- start -->
+          <rect x="300" y="14" width="380" height="44" rx="10" fill="#132e45"/>
+          <text x="490" y="41" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">POST /onto/actions/{A-01..A-13}（首发）或 /card（回填）</text>
+          <line x1="490" y1="58" x2="490" y2="74" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar6)"/>
+
+          <!-- identity -->
+          <rect x="320" y="78" width="340" height="54" rx="10" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"/>
+          <text x="490" y="100" text-anchor="middle" fill="#0b3d5c" font-size="12.5" font-weight="700">① 身份解析 IdentityResolver</text>
+          <text x="490" y="119" text-anchor="middle" fill="#31556d" font-size="10.8">tokenJti → 角色；无效 401 / 治理库不可用 503</text>
+          <line x1="490" y1="132" x2="490" y2="146" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar6)"/>
+
+          <!-- G1 -->
+          <rect x="300" y="150" width="380" height="76" rx="10" fill="#f3effd" stroke="#6d28d9" stroke-width="1.4"/>
+          <text x="314" y="172" fill="#4c1d95" font-size="12.6" font-weight="700">② G1 权限闸门 · ODRL（每请求读本体）</text>
+          <text x="314" y="191" fill="#4b3a72" font-size="10.8">permission ∧ ¬prohibition（禁止优先）</text>
+          <text x="314" y="209" fill="#4b3a72" font-size="10.8">A-03 另需 role-B 签发的一次性授权码（duty）</text>
+          <line x1="680" y1="186" x2="715" y2="186" stroke="#b91c1c" stroke-width="1.4" marker-end="url(#ar6r)"/>
+          <rect x="720" y="150" width="300" height="58" rx="10" fill="#fdeeee" stroke="#b91c1c" stroke-width="1.3"/>
+          <text x="734" y="172" fill="#7f1d1d" font-size="11.6" font-weight="700">拒绝 403</text>
+          <text x="734" y="191" fill="#7f1d1d" font-size="10.6">prohibition / no_permission / duty_unmet</text>
+
+          <line x1="490" y1="226" x2="490" y2="240" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar6)"/>
+
+          <!-- G2 -->
+          <rect x="300" y="244" width="380" height="78" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="1.4"/>
+          <text x="314" y="266" fill="#7c3a06" font-size="12.6" font-weight="700">③ G2 参数闸门（SHACL 参数族，实时加载）</text>
+          <text x="314" y="285" fill="#6b4a22" font-size="10.8">必填 / 类型 / 枚举 / 废弃字段过滤；忽略未知字段</text>
+          <text x="314" y="303" fill="#6b4a22" font-size="10.8">缺字段 → 出 fill 卡；值非法 → 400 param_invalid</text>
+          <line x1="680" y1="278" x2="715" y2="278" stroke="#b45309" stroke-width="1.4" marker-end="url(#ar6a)"/>
+          <rect x="720" y="244" width="300" height="66" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="1.3"/>
+          <text x="734" y="264" fill="#7c3a06" font-size="11.4" font-weight="700">出卡 fill：card_issue → need_input</text>
+          <text x="734" y="282" fill="#6b4a22" font-size="10.5">用户补入 → POST /card 提交</text>
+          <text x="734" y="299" fill="#6b4a22" font-size="10.5">合并字段后重跑 G1 → G2 → G3</text>
+
+          <line x1="490" y1="322" x2="490" y2="336" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar6)"/>
+
+          <!-- HITL -->
+          <rect x="300" y="340" width="380" height="60" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="1.4"/>
+          <text x="314" y="362" fill="#7c3a06" font-size="12.6" font-weight="700">④ HITL 判定：hitl:required = true / conditional</text>
+          <text x="314" y="381" fill="#6b4a22" font-size="10.8">需人工确认 → 出 confirm 卡（提交须 _confirm=true）</text>
+          <line x1="680" y1="370" x2="715" y2="370" stroke="#b45309" stroke-width="1.4" marker-end="url(#ar6a)"/>
+          <rect x="720" y="340" width="300" height="60" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="1.3"/>
+          <text x="734" y="360" fill="#7c3a06" font-size="11.4" font-weight="700">卡片两态：fill（补字段）/ confirm（确认）</text>
+          <text x="734" y="378" fill="#6b4a22" font-size="10.5">TTL 900 秒；归属人本人可提交 / 取消</text>
+
+          <line x1="490" y1="400" x2="490" y2="414" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar6)"/>
+
+          <!-- G3 -->
+          <rect x="300" y="418" width="380" height="80" rx="10" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.4"/>
+          <text x="314" y="440" fill="#0b4f4a" font-size="12.6" font-weight="700">⑤ G3 前置形状闸门（sh:NodeShape）</text>
+          <text x="314" y="459" fill="#245c58" font-size="10.8">四类判据：hasValue / maxCount0 / minCount1 / sparql</text>
+          <text x="314" y="477" fill="#245c58" font-size="10.8">Ontop SPARQL 取证；guard_unmet 拒；shape_unsupported 记 skipped</text>
+          <line x1="680" y1="458" x2="715" y2="458" stroke="#b91c1c" stroke-width="1.4" marker-end="url(#ar6r)"/>
+          <rect x="720" y="418" width="300" height="62" rx="10" fill="#fdeeee" stroke="#b91c1c" stroke-width="1.3"/>
+          <text x="734" y="440" fill="#7f1d1d" font-size="11.4" font-weight="700">拒绝：stage=precond</text>
+          <text x="734" y="458" fill="#7f1d1d" font-size="10.5">guard_unmet → 拒绝；skipped 不硬拒</text>
+          <text x="734" y="474" fill="#7f1d1d" font-size="10.5">并回传 failures / skipped</text>
+
+          <line x1="490" y1="498" x2="490" y2="512" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar6)"/>
+
+          <!-- forward -->
+          <rect x="290" y="516" width="400" height="86" rx="10" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"/>
+          <text x="304" y="538" fill="#0b3d5c" font-size="12.6" font-weight="700">⑥ 装配转发 + 回执校验</text>
+          <text x="304" y="557" fill="#31556d" font-size="10.8">binding.json → OntoConnectors（路径 / 幂等键模板 / 必需额外字段）</text>
+          <text x="304" y="575" fill="#31556d" font-size="10.8">Idempotency-Key 幂等；回执 ontoState == expect_onto → applied</text>
+          <text x="304" y="593" fill="#b91c1c" font-size="10.5">不一致或上游 4xx/5xx → forward_fail（409 / 502）</text>
+          <line x1="690" y1="558" x2="715" y2="558" stroke="#0f766e" stroke-width="1.4" marker-end="url(#ar6)"/>
+          <rect x="720" y="516" width="300" height="86" rx="10" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.3"/>
+          <text x="734" y="538" fill="#0b4f4a" font-size="11.6" font-weight="700">全程留痕 t_action_log</text>
+          <text x="734" y="557" fill="#245c58" font-size="10.5">gate_reject / card_issue / card_consumed</text>
+          <text x="734" y="574" fill="#245c58" font-size="10.5">card_cancelled / card_expired / forward_ok</text>
+          <text x="734" y="590" fill="#245c58" font-size="10.5">forward_fail / auth_code_issue / auth_code_used</text>
+
+          <text x="20" y="632" fill="#6b8094" font-size="11">引擎为 JDK HttpServer 固定线程池（8）；Spec.load 每请求执行（Fuseki 4 查 + Ontop 1 次存在性探测），加载失败 fail-closed 503；绑定路由唯一来源 onto/conf/binding.json。</text>
+        </svg>
+        <figcaption><span class="fig-no">图 7</span><b>T3 受控行动三闸门 + HITL 流程。</b>首发路径先 G1 判权、G2 校参；缺字段或 HITL 要求为 true/conditional 时生成卡片（<code>fill</code>/<code>confirm</code>）并把控制权交还宿主/用户；提交卡片时合并字段后<strong>重跑闸门</strong>并通过 <code>UNIQUE(card_id,event_type)</code> 抢占 <code>card_consumed</code>；G3 前置形状通过后才按 binding 转发外部桩；回执必须满足 <code>ontoState == expect_onto</code> 才返回 <code>applied</code>。</figcaption>
+      </figure>
+
+      <h3>8.3 卡片状态机</h3>
+      <figure class="fig">
+        <svg viewBox="0 0 1040 350" role="img" aria-label="HITL 卡片状态机" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#3b6e8f"/>
+            </marker>
+          </defs>
+          <rect x="20" y="24" width="310" height="288" rx="12" fill="#f8fbfd" stroke="#cbd9e6" stroke-width="1.3"/>
+          <text x="36" y="52" fill="#0b3a57" font-size="13" font-weight="700">状态由事件推导，不落状态列</text>
+          <text x="36" y="82" fill="#425466" font-size="11">· card_issue 且无 card_consumed / card_cancelled</text>
+          <text x="46" y="101" fill="#425466" font-size="11">且未过期 → open</text>
+          <text x="36" y="128" fill="#425466" font-size="11">· 事件唯一键 (card_id, event_type)：并发提交</text>
+          <text x="46" y="147" fill="#425466" font-size="11">仅一次成功（1062 被挡回 409 card_consumed）</text>
+          <text x="36" y="174" fill="#425466" font-size="11">· TTL = 900 秒（CardStore.TTL_SEC）</text>
+          <text x="36" y="201" fill="#425466" font-size="11">· 过期惰性判定（读时比较 expires_at）</text>
+          <text x="36" y="228" fill="#425466" font-size="11">· 重启/换端：GET /onto/cards?operator=…</text>
+          <text x="46" y="247" fill="#425466" font-size="11">或 GET /onto/cards/{cardId} 恢复</text>
+          <text x="36" y="274" fill="#425466" font-size="11">· open 视图 status=need_input；终态 status=closed</text>
+          <text x="36" y="296" fill="#657b8f" font-size="10.5">· 卡归属人 actor 才能提交/取消</text>
+
+          <!-- open -->
+          <rect x="430" y="128" width="180" height="64" rx="32" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.6"/>
+          <text x="520" y="154" text-anchor="middle" fill="#0b3d5c" font-size="17" font-weight="700">open</text>
+          <text x="520" y="175" text-anchor="middle" fill="#31556d" font-size="11">可提交 / 可取消</text>
+
+          <!-- consumed -->
+          <rect x="760" y="42" width="200" height="60" rx="12" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.6"/>
+          <text x="860" y="67" text-anchor="middle" fill="#0b4f4a" font-size="15" font-weight="700">consumed</text>
+          <text x="860" y="87" text-anchor="middle" fill="#245c58" font-size="10.8">card_consumed 已写入</text>
+
+          <!-- cancelled -->
+          <rect x="760" y="204" width="200" height="60" rx="12" fill="#fff4e5" stroke="#b45309" stroke-width="1.6"/>
+          <text x="860" y="229" text-anchor="middle" fill="#7c3a06" font-size="15" font-weight="700">cancelled</text>
+          <text x="860" y="249" text-anchor="middle" fill="#6b4a22" font-size="10.8">card_cancelled 已写入</text>
+
+          <!-- expired -->
+          <rect x="410" y="252" width="220" height="58" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+          <text x="520" y="276" text-anchor="middle" fill="#1e293b" font-size="15" font-weight="700">expired</text>
+          <text x="520" y="296" text-anchor="middle" fill="#425466" font-size="10.8">超过 expires_at（900s）</text>
+
+          <!-- transitions -->
+          <path d="M608 146 C 668 112, 706 84, 757 72" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#ar7)"/>
+          <text x="620" y="104" fill="#0f766e" font-size="10.8" font-weight="600">提交成功：校验→重跑闸门→转发通过</text>
+          <path d="M608 176 C 668 200, 706 226, 757 234" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#ar7)"/>
+          <text x="614" y="224" fill="#b45309" font-size="10.8" font-weight="600">取消：归属人本人（幂等）</text>
+          <line x1="520" y1="194" x2="520" y2="249" stroke="#64748b" stroke-width="2" marker-end="url(#ar7)"/>
+          <text x="530" y="220" fill="#64748b" font-size="10.8" font-weight="600">TTL 到期（惰性判定）</text>
+          <text x="428" y="84" fill="#6b8094" font-size="10.8">提交被拒 / 校验失败：卡保持 open（可重试或取消）</text>
+        </svg>
+        <figcaption><span class="fig-no">图 8</span><b>HITL 卡片状态机。</b>卡片不存状态列，<code>CardStore.cardView</code> 从 <code>t_action_log</code> 的 <code>card_issue / card_consumed / card_cancelled</code> 事件与过期时间推导状态；状态查询（<code>onto_card_view</code>）不写任何数据。</figcaption>
+      </figure>
+
+      <h3>8.4 一次完整业务闭环示例</h3>
+      <ol>
+        <li><b>发现</b>：宿主启动 <code>onto-mcp.jar</code> → <code>initialize</code> → <code>resources/read onto://queries/actions</code> → 以原文调 <code>onto_context</code> → 取得 A-01 签约登记及其权限/参数族/前置形状；再读 <code>action-fields</code> 替换 A-05/A-01 取字段规格。</li>
+        <li><b>取数</b>：<code>onto_instances</code> 带令牌查项目状态（<code>POST /onto/instances</code>）；被拒也可拿到 <code>regNo</code> 供追溯。</li>
+        <li><b>发起</b>：<code>onto_actions(actionId=A-01, params={projectName, stage, …})</code> → OntoActions 建卡（<code>status=need_input</code>）或直接校验；参数缺失时返回 <code>fill</code> 卡。</li>
+        <li><b>交互</b>：宿主渲染卡片 → 用户补录/确认 → <code>onto_card_submit</code>（或 <code>onto_card_cancel</code>）；提交时后端重跑 G1→G2→G3，写入 <code>card_consumed</code>，转发 OntoConnectors，校验回执 <code>ontoState</code> 与 <code>expect_onto</code> 一致后返回 <code>applied</code> 与 <code>receipt</code>。</li>
+        <li><b>留痕</b>：全过程 <code>traceId</code> 串联 <code>t_action_log</code> 多行（gate_reject / card_* / forward_ok / forward_fail）；查询侧在 <code>t_query_log</code> 形成 <code>regNo</code> 对应的审计行并进入哈希链。</li>
+      </ol>
+    </section>
+
+    <!-- ====================================================================== 9 -->
+    <section id="s9">
+      <div class="sec-head"><span class="no">9</span><h2>测试与验证</h2></div>
+      <p>全量测试为 JUnit 5，共 <strong>116/116 通过</strong>（N2 迁移后于 <code>onto_test</code> 隔离环境复跑）。测试进程强制经 <code>DbConfig</code> 读配置并叠加 <code>ONTO_DB_ENV=onto/conf/db.test.env</code>（<code>DB_NAME=onto_test</code>）；<code>T.dbName()</code> 对非 <code>*_test</code> 库名直接抛 <code>IllegalStateException</code>，<code>T.spawnJar()</code> 向子进程注入同一组环境变量，<code>rootConn()</code> 的 root 口令取环境变量或 <code>onto/conf/db.admin.env</code>。</p>
+
+      <div class="grid2">
+        <div class="card">
+          <h4>各模块单测（35）</h4>
+          <div class="bars">
+            <div class="bar-row"><span class="lbl">onto-common · IdentityResolverTest</span><div class="bar"><i style="width:59%"></i></div><b>4</b></div>
+            <div class="bar-row"><span class="lbl">onto-common · SparqlHttpClientTest</span><div class="bar"><i style="width:59%"></i></div><b>6</b></div>
+            <div class="bar-row"><span class="lbl">onto-actions · OntoActionsTest</span><div class="bar"><i style="width:35%"></i></div><b>6</b></div>
+            <div class="bar-row"><span class="lbl">onto-admin · AdminCliTest</span><div class="bar"><i style="width:24%"></i></div><b>4</b></div>
+            <div class="bar-row"><span class="lbl">onto-instances · OntoInstancesTest</span><div class="bar"><i style="width:24%"></i></div><b>4</b></div>
+            <div class="bar-row"><span class="lbl">onto-context · OntoContextTest</span><div class="bar"><i style="width:24%"></i></div><b>4</b></div>
+            <div class="bar-row"><span class="lbl">onto-mcp · McpServerTest</span><div class="bar"><i style="width:24%"></i></div><b>4</b></div>
+            <div class="bar-row"><span class="lbl">onto-connectors · OntoConnectorsTest</span><div class="bar"><i style="width:18%"></i></div><b>3</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <h4>系统级测试（onto-tests，81）</h4>
+          <div class="bars green">
+            <div class="bar-row"><span class="lbl">OntoConnectorsTest（四域桩完整）</span><div class="bar"><i style="width:100%"></i></div><b>17</b></div>
+            <div class="bar-row"><span class="lbl">McpServerTest（6 工具 2 资源）</span><div class="bar"><i style="width:88%"></i></div><b>15</b></div>
+            <div class="bar-row"><span class="lbl">OntoInstancesPoCTest（T2 准入/审计）</span><div class="bar"><i style="width:88%"></i></div><b>15</b></div>
+            <div class="bar-row"><span class="lbl">E2eTest（端到端闭环）</span><div class="bar"><i style="width:47%"></i></div><b>8</b></div>
+            <div class="bar-row"><span class="lbl">FaultInjectionTest（故障注入）</span><div class="bar"><i style="width:41%"></i></div><b>7</b></div>
+            <div class="bar-row"><span class="lbl">OntoInstancesServiceTest</span><div class="bar"><i style="width:41%"></i></div><b>7</b></div>
+            <div class="bar-row"><span class="lbl">OntoActionsTest / OntoContextTest</span><div class="bar"><i style="width:35%"></i></div><b>6 / 6</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>验证动作</th><th>口径 / 入口</th><th>最近结果</th></tr></thead>
+          <tbody>
+            <tr><td>全量 JUnit 5</td><td><code>mvn -f onto/platform/pom.xml test</code>（Surefire 注入 <code>ONTO_DB_ENV</code>）</td><td><b>116/116 通过</b>（0 failures / 0 errors；测试栈连 <code>onto_test</code>）</td></tr>
+            <tr><td>聚合健康检查</td><td><code>healthcheck.ps1</code>：远端 MySQL + 6 服务</td><td><b>7/7 UP</b>（MySQL <code>host=47.92.224.221:33067 tcp=open ping=ok</code>、Fuseki <code>triples=1356</code>、Ontop <code>projects=51</code>）</td></tr>
+            <tr><td>服务层金标准差分</td><td><code>python onto/scripts/diff_services.py</code>（旧 GraphDB 原型 vs Java 栈，12 项）</td><td><b>12/12 一致</b>（含 MCP 握手 6 工具 / 2 资源）</td></tr>
+            <tr><td>技能 smoke</td><td><code>pmg-ontology-guide/scripts/smoke.py</code>（MCP 链路 7 项）</td><td><b>7/7 PASS</b></td></tr>
+            <tr><td>审计链与数据自校验</td><td><code>onto-admin db-run --file onto/db/seed/04-verify.sql --database onto --user root</code></td><td><code>bad_rowhash=0</code>、<code>chain_broken=0</code>、<code>head_match=1</code>、<code>head_seq_match=1</code></td></tr>
+            <tr><td>CHECK 补偿负向实测</td><td>非法 <code>t_event.event_type</code> / 缺 <code>card_id</code> 的 <code>t_action_log</code> 插入</td><td>被触发器拒绝：<code>errno=1644 CHECK_FAILED: ck_event_type / ck_card_only / ck_outcome</code></td></tr>
+            <tr><td>迁移一致性</td><td>本地 <code>onto</code> vs 远端 <code>onto</code> 逐表 <code>COUNT</code> + <code>SUM(CRC32(CONCAT_WS('#',…)))</code> + AUTO_INCREMENT</td><td>13/13 表行数与摘要一致；<code>t_project AUTO_INCREMENT=64</code> 对齐后 <code>ALL_MATCH=True</code></td></tr>
+            <tr><td>备份/恢复演练</td><td><code>backup.ps1</code> → <code>stop-all</code> → <code>backup.ps1 -Restore -RestoreFrom manifest-20261220-212006.json</code> → <code>start-all</code></td><td>恢复成功、7/7 UP、审计链自校验通过；TDB2 目录摘要一致</td></tr>
+            <tr><td>本地全库快照导入验证</td><td>一次性 <code>mariadb:11.8</code> 容器导入 <code>pmg-mysql-full-20261220-212624.sql</code></td><td><code>IMPORT_RC=0</code>；四业务库表数 14/6/5/4 与基线行数一致</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================================== 10 -->
+    <section id="s10">
+      <div class="sec-head"><span class="no">10</span><h2>运维与脚本</h2></div>
+      <h3>10.1 目录结构与职责（<code>onto/</code>）</h3>
+      <pre><code>onto/
+├─ platform/          Maven 多模块源码（common + 6 服务 + tests）——运行期不访问
+├─ runtime/           Fuseki 5.6.0 / Ontop 5.1.0 原生解压（含 ontop jdbc 兜底）
+├─ app/               6 个 fat jar（onto-*.jar）+ WinSW v2.15.0 + 6 份 &lt;Service&gt;.xml
+├─ conf/              onto-def.ttl · vkg.obda · vkg-onto.ttl · vkg.properties（模板）
+│                     vkg.properties.local（渲染，不入库）· binding.json · queries/*.rq
+│                     db.env / db.admin.env（不入库）· db.test.env（入库无口令）
+├─ data/              fuseki-data/onto-def（TDB2）· logs/&lt;Service&gt;/ · logs/run/*.pid
+├─ db/                schema/00-grants.sql · 00-grants-tables.sql · 01-business.sql
+│                     02-governance.sql · 03-audit.sql · 04-check-triggers.sql
+│                     seed/01~03 历史回灌 · 04-verify.sql（N2 自校验）
+├─ scripts/           *.ps1（UTF-8 with BOM）+ *.py（apply_grants / render_vkg / diff_services 等）
+├─ backup/            mysql/（含本地全库快照）· tdb2/ · manifest-*.json · latest.txt · rollback/
+└─ docs/              部署手册 · 运行手册 · MCP宿主配置说明 · 技术设计（本文件）· migration/ 变更包</code></pre>
+
+      <h3>10.2 关键脚本</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>脚本</th><th>职责</th><th>要点</th></tr></thead>
+          <tbody>
+            <tr><td><code>apply_grants.py</code></td><td>远端建库/四账号、表级授权、授权矩阵校验（<code>accounts</code> / <code>tables</code> / <code>verify</code>；<code>--schema onto|onto_test</code>）</td><td>经 <code>onto-admin db-run</code> 执行；口令取 <code>conf/db.env</code>，root 取 <code>db.admin.env</code> 或 <code>DB_ROOT_PASSWORD</code>；模板占位符渲染；verify 检查无 <code>ON onto.*</code>、<code>onto_ro</code> 查 <code>t_user_token</code> 期望 1142</td></tr>
+            <tr><td><code>render_vkg_properties.py</code></td><td>按 <code>db.env</code>（或 <code>--env-file</code>）渲染 <code>vkg.properties → vkg.properties.local</code></td><td>支持 <code>--env-file</code>（测试 <code>db.test.env</code> 指向 <code>onto_test</code>）与 <code>--out</code>；不打印口令</td></tr>
+            <tr><td><code>onto-services.ps1</code></td><td>公共库：服务链/端口、配置解析、<code>Start-ConsoleService</code>、<code>Get-JavaExe</code>、<code>Test-TcpPort -Server</code>、<code>Test-DbAuth</code>、<code>Wait-DbReady</code>、<code>Set-OntoEnvFile</code></td><td>N2 删除容器管理函数；<code>Test-DbAuth</code> 隔离 Java stderr 告警避免误判与触发 <code>max_connect_errors</code> 封禁</td></tr>
+            <tr><td><code>start-all.ps1</code> / <code>stop-all.ps1</code></td><td>按依赖链启动/逆序停止；启动等待远端库（<code>-DbTimeoutSec</code>，兼容旧别名）、支持 <code>-EnvFile</code>；停止不操作远端库</td><td>自动识别 WinSW / Console 回退模式；部分安装报错；健康轮询失败逆序回滚并 <code>exit 1</code></td></tr>
+            <tr><td><code>healthcheck.ps1</code></td><td>7 单元聚合健康（MySQL / Fuseki / Ontop / 4 服务）；全部 UP 返回 0</td><td>输出 <code>Unit / Status / Detail</code>；MySQL 用 TCP + <code>db-ping</code>；Fuseki 附 triples、Ontop 附 projects</td></tr>
+            <tr><td><code>install-services.ps1</code></td><td>管理员安装/卸载 WinSW 服务（<code>-Uninstall</code>）；生成 exe 副本、校验前置（含 <code>onto-admin.jar</code>）与 junction</td><td>N2 不再管理 <code>pmg-mysql</code> 或数据库重启策略；按依赖顺序 install、反序 uninstall</td></tr>
+            <tr><td><code>backup.ps1</code></td><td>备份/恢复：MySQL dump（一次性 <code>mariadb:11.8</code> 客户端）+ TDB2 目录 + manifest；<code>-Restore</code> / <code>-RestoreFrom</code> / <code>-Tdb2Backup</code> 等</td><td>恢复后重授 <code>sp_audit_append EXECUTE</code> 并校验行数/TDB2 摘要；修复外部命令 stderr 在 Stop 策略下被当异常的问题</td></tr>
+            <tr><td><code>reload.ps1</code></td><td>重载定义本体（默认 <code>graphdb/import/pmg-ontology-v4.ttl</code> 或 <code>ontology/…</code>）到 <code>onto-def</code>；可选重启 OntoContext 刷新标签索引</td><td>调 <code>onto-admin.jar reload</code>（CLEAR DEFAULT + PUT），校验三元组数 &gt; 0</td></tr>
+            <tr><td><code>diff_services.py</code> / <code>capture_golden_services.py</code> / <code>smoke.py</code></td><td>服务层金标准抓取、差分与技能冒烟</td><td>12 项差分含 MCP 握手；冒烟 7 项覆盖资源/工具/错误码</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>10.3 运维要点与常见故障</h3>
+      <div class="grid2">
+        <div class="card">
+          <h4>日常操作</h4>
+          <pre><code># 启动 / 停止全链
+powershell -ExecutionPolicy Bypass -File "onto\scripts\start-all.ps1"
+powershell -ExecutionPolicy Bypass -File "onto\scripts\stop-all.ps1"
+# 健康检查（7 单元）
+powershell -ExecutionPolicy Bypass -File "onto\scripts\healthcheck.ps1"
+# 诊断远端库（默认 onto_gov_app；root 需口令环境/文件）
+java -jar onto\app\onto-admin.jar db-ping
+java -jar onto\app\onto-admin.jar db-run --user root --sql "SELECT VERSION(), @@time_zone"
+# 重建测试库（用于 mvn test）
+java -jar onto\app\onto-admin.jar db-provision-test --source onto --target onto_test --schema-dir onto\db\schema
+python onto\scripts\apply_grants.py tables --schema onto_test
+python onto\scripts\render_vkg_properties.py --env-file onto\conf\db.test.env
+powershell -File onto\scripts\start-all.ps1 -EnvFile onto\conf\db.test.env
+mvn -f onto\platform\pom.xml test
+# 测完恢复生产：不带 --env-file 重渲染 → stop-all → start-all → healthcheck</code></pre>
+        </div>
+        <div class="card">
+          <h4>已处置的典型问题（经验固化）</h4>
+          <ul>
+            <li><b>口令策略 1819</b>：远端 <code>validate_password MEDIUM</code>，四账号口令须同时含大小写、数字、特殊字符；<code>apply_grants.py</code> 会校验。</li>
+            <li><b>root 缺 GRANT OPTION（1142）</b>：远端 <code>root@'%'</code> 原缺 <code>Grant_priv</code>，已补 <code>Grant_priv='Y'</code> 并 <code>FLUSH PRIVILEGES</code>；现为 <code>ALL PRIVILEGES ON *.* WITH GRANT OPTION</code>。</li>
+            <li><b>主机封禁 <code>Host … is blocked</code></b>：<code>Test-DbAuth</code> 曾把 Java SLF4J stderr 警告当终止错误循环探测触发 <code>max_connect_errors=100</code>；已改为 <code>Continue</code> + 丢弃 stderr + 固定工作目录 + <code>(?m)^OK</code> 匹配；如遇封禁在 ECS 执行 <code>mysqladmin -h127.0.0.1 -P33067 -uroot -p flush-hosts</code>。</li>
+            <li><b>JDBC 时区偏移</b>：远端会话默认 CST，导致 <code>NOW()</code> 比历史 UTC 数据快 8 小时；统一在 URL 指定会话 UTC 后恢复一致。</li>
+            <li><b>审计/CHECK 拒写</b>：插入报 <code>errno 1644 CHECK_FAILED: &lt;约束名&gt;</code> 为 04 触发器补偿生效；<code>AUDIT_APPEND_ONLY</code> 为修改/删除 <code>t_query_log</code> 被拒（设计内行为，不可删触发器）。</li>
+            <li><b>Datetime 与 JSON 校验</b>：t_action_log.payload 等 3 列用 <code>json_valid</code>（04 触发器）保证合法 JSON；<code>json</code> 列在 5.7 无原生类型，仍为 LONGTEXT + utf8mb4_bin。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================== 11 -->
+    <section id="s11">
+      <div class="sec-head"><span class="no">11</span><h2>设计决策、风险与后续建议</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>决策 / 事项</th><th>现状</th><th>影响与约束</th><th>后续建议</th></tr></thead>
+          <tbody>
+            <tr><td><b>数据库引擎：MySQL 5.7.44</b></td><td>接受远端现有引擎（用户确认）</td><td>CHECK 不执行 → 11 触发器补偿；无窗口函数；时区/字符集需显式设置</td><td>如未来升级到 8.0，可择机迁回原生 CHECK 并移除 04 补偿触发器（需走变更流程与回归）</td></tr>
+            <tr><td><b>测试完全去本地化</b></td><td>远端 <code>onto_test</code> + <code>db-provision-test</code> 从生产复制</td><td>测试与生产物理分离、结构一致；需要 root 运维凭据</td><td>持续保证测试库不写生产；可将 <code>db-provision-test</code> 纳入测试前固定前置步骤（或提供 <code>run-tests.ps1</code> 编排）</td></tr>
+            <tr><td><b>安全边界（远端库公网可达）</b></td><td>公网 <code>47.92.224.221:33067</code>，TLS <code>sslMode=trust</code>（加密不校验证书）；四账号表级最小权限；root 仅本地文件</td><td>存在扫描/爆破面；root 口令强度依赖使用者；<code>trust</code> 不防中间人伪造证书</td><td>收窄 ECS 安全组白名单（仅办公出口 IP）；轮换 root 口令；部署 CA 后升级 <code>verify-ca</code>；开启连接审计</td></tr>
+            <tr><td><b>规则每请求实时加载</b></td><td><code>Spec.load</code> 每请求 5 次查询（Fuseki 4 + Ontop 1）</td><td>判据随本体即时生效、无缓存一致性风险；代价是请求延迟与图库负载</td><td>当前规模可接受；若吞吐上升可增加短 TTL 缓存 + 本体版本号失效（需评估变更）</td></tr>
+            <tr><td><b>Ontop 能力限制</b></td><td>不支持 <code>FILTER NOT EXISTS</code>，由 <code>QueryRewriter</code> 改写</td><td>改写仅覆盖简单形状（正则非贪婪匹配单层 body）；复杂嵌套可能需要人工重写查询</td><td>保持查询模板简单；新增判据时先验证 Ontop 重写计划</td></tr>
+            <tr><td><b>服务运行形态</b></td><td>当前以 Console 回退模式运行（WinSW 未安装或无管理员权限）</td><td>进程由隐藏窗口托管，宿主机重启不自动拉起、无 SCM 失败重启策略</td><td>需要常驻时以管理员执行 <code>install-services.ps1</code> 安装为 WinSW 服务，再验证 6 服务状态与 7/7 健康</td></tr>
+            <tr><td><b>Windows 中文根路径</b></td><td>UTF-8 全链路 + ASCII junction <code>C:\ontowk</code>（Ontop）；脚本 UTF-8 BOM + 路径双引号</td><td>跨机器迁移需保留 junction 与编码设置；PowerShell 版本敏感</td><td>部署手册已固化前置检查；迁移到无中文路径机器时降低风险</td></tr>
+            <tr><td><b>MCP 仅 stdio</b></td><td>无网络端口、按需进程</td><td>与宿主同机；无远程共享与推送</td><td>如需远程接入，另评估 MCP Streamable HTTP/SSE 与鉴权（当前需求无此要求）</td></tr>
+            <tr><td><b>数据与回退素材</b></td><td>本地容器已停；全库快照 + 单库快照保留在 <code>backup/mysql/</code>；旧 GraphDB 容器 <code>graphdb-t1</code> 已停</td><td>二进制/快照不入库；恢复远端或回退需按备份手册操作</td><td>定期演练恢复；确认回退窗口过期后可归档/清理旧快照</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================================== 12 -->
+    <section id="s12">
+      <div class="sec-head"><span class="no">12</span><h2>附录</h2></div>
+
+      <h3>12.1 关键术语</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:170px">术语</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td><b>T1 / OntoContext</b></td><td>语义供给层（上下文查询）：只读单条 SPARQL 访问定义库，提供动作/字段发现与标签相似度</td></tr>
+            <tr><td><b>T2 / OntoInstances</b></td><td>实例查询层：令牌身份解析 + A-14 角色准入 + 只读守卫 + Ontop 下推 + 审计留痕（两道闸门）</td></tr>
+            <tr><td><b>T3 / OntoActions</b></td><td>受控行动层：G1 权限、G2 参数、G3 前置三闸门 + HITL 卡片 + 外部转发 + 回执校验 + 动作日志</td></tr>
+            <tr><td><b>VKG</b></td><td>Virtual Knowledge Graph：Ontop 按 OBDA 映射把关系库数据虚拟投影为 RDF，SPARQL 实时重写为 SQL</td></tr>
+            <tr><td><b>HITL 卡片</b></td><td>人机协同交互单：<code>fill</code> 补字段卡 / <code>confirm</code> 确认卡；TTL 15 分钟；状态由事件推导</td></tr>
+            <tr><td><b>A-14</b></td><td>本体中的 SPARQL 查询策略动作（<code>pm:A-14</code>），其 <code>odrl:permission</code> 定义可查实例的角色集合</td></tr>
+            <tr><td><b>ODRL / SHACL</b></td><td>W3C 权限策略语言 / 形状约束语言：分别承载动作授权与参数/前置校验</td></tr>
+            <tr><td><b>regNo / traceId / cardId</b></td><td>查询登记号（26 位，对调用方可见）/ 动作链路追踪号（32 位 hex）/ 卡片标识（26 位）</td></tr>
+            <tr><td><b>N1 / N2</b></td><td>N1：通用能力层统一命名为 <code>onto</code> 命名空间；N2：业务库迁至阿里云 MySQL 5.7.44 并去本地容器化</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>12.2 端口与账号速查</h3>
+      <div class="grid2">
+        <div class="card">
+          <h4>端口</h4>
+          <div class="kv">
+            <dt>3030</dt><dd>Fuseki（<code>onto-def</code> / <code>onto-def/sparql</code>）</dd>
+            <dt>8080</dt><dd>Ontop VKG（<code>/sparql</code>）</dd>
+            <dt>7301 / 7302 / 7303</dt><dd>OntoContext / OntoInstances / OntoActions</dd>
+            <dt>7311–7314</dt><dd>OntoConnectors（contract / first / acceptance / final）</dd>
+            <dt>33067</dt><dd>阿里云 MySQL 5.7.44（TLS，<code>onto</code> / <code>onto_test</code>）</dd>
+            <dt>7200</dt><dd>旧 GraphDB（容器已停，仅回退素材）</dd>
+            <dt>stdio</dt><dd>onto-mcp（宿主按需启动，不监听端口）</dd>
+          </div>
+        </div>
+        <div class="card">
+          <h4>关键文件</h4>
+          <ul class="mini" style="font-size:12.8px; line-height:1.9">
+            <li><span class="filetag">onto/conf/db.env</span> 业务主配置（连接 + 四账号口令，不入库）</li>
+            <li><span class="filetag">onto/conf/db.admin.env</span> root 运维口令（不入库）</li>
+            <li><span class="filetag">onto/conf/db.test.env</span> 测试覆盖（仅 DB_NAME=onto_test）</li>
+            <li><span class="filetag">onto/conf/vkg.properties</span> 占位符模板 → <code>vkg.properties.local</code>（渲染）</li>
+            <li><span class="filetag">onto/conf/binding.json</span> 13 动作 → 外部桩路由/动词/期望状态</li>
+            <li><span class="filetag">onto/conf/queries/actions.rq|action-fields.rq</span> MCP 资源模板</li>
+            <li><span class="filetag">onto/db/schema/00~04*.sql</span> 授权/业务/治理/审计/CHECK 触发器</li>
+            <li><span class="filetag">onto/docs/migration/变更-N2-数据库迁至阿里云.md</span> N2 方案与执行记录</li>
+            <li><span class="filetag">onto/docs/migration/服务清单.md</span> 运行单元与 WinSW 定义现状</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>12.3 文档来源与口径说明</h3>
+      <p class="mini">本文依据当前工作区源码与配置整理，主要核对对象：<code>onto/platform/pom.xml</code> 与 8 个模块源码（<code>onto-common</code>、<code>onto-context</code>、<code>onto-instances</code>、<code>onto-actions</code>、<code>onto-connectors</code>、<code>onto-mcp</code>、<code>onto-admin</code>、<code>onto-tests</code>）；<code>onto/db/schema/00~04*.sql</code>、<code>onto/db/seed/04-verify.sql</code>；<code>onto/conf/{db.env.example, db.test.env, vkg.properties, vkg.obda, vkg-onto.ttl, binding.json, queries/*.rq, onto-def.ttl}</code>；<code>onto/app/*.xml</code>；<code>onto/scripts/*</code>（<code>onto-services.ps1</code>、<code>start-all.ps1</code>、<code>stop-all.ps1</code>、<code>healthcheck.ps1</code>、<code>backup.ps1</code>、<code>apply_grants.py</code>、<code>render_vkg_properties.py</code> 等）；<code>ontology/pmg-ontology-v4.ttl</code>；<code>onto/docs/*.md</code> 与 <code>onto/docs/migration/变更-N1/N2</code>；2026-12-20 运行实测（healthcheck 7/7、diff 12/12、mvn test 116/116）。运行期数据（如 <code>t_query_log</code>、<code>t_action_log</code> 行数）会随审计追加增长，文中基线为迁移时点值。</p>
+    </section>
+
+    <div class="footer">
+      <b>业务本体平台 · 详细技术设计（图文版 v1.0）</b>　·　状态时点 2026-12-20　·　基于当前工程与代码实际情况整理<br>
+      配套：<code>onto/docs/部署手册.md</code> · <code>onto/docs/运行手册.md</code> · <code>onto/docs/MCP宿主配置说明.md</code> · <code>onto/docs/migration/变更-N2-数据库迁至阿里云.md</code> · <code>onto/docs/migration/服务清单.md</code>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function update(){
+    var pos = window.scrollY + 140;
+    var idx = 0;
+    for (var i=0;i<secs.length;i++){
+      if (secs[i] && secs[i].offsetTop <= pos) idx = i;
+    }
+    links.forEach(function(a,i){ a.classList.toggle('active', i===idx); });
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  update();
+})();
+</script>
+</body>
+</html>

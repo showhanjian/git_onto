@@ -77,6 +77,12 @@
   <p class="lead">本系统是一个<strong>本体驱动的项目管理业务执行控制原型</strong>：以 GraphDB 中的一份 OWL / SHACL / ODRL 本体作为<strong>唯一判据源</strong>，通过一个 stdio MCP Server 向宿主 Agent 暴露“发现语义 → 查实例 → 发起动作 → 处理 HITL 卡片”的能力链，把签约、首付、验收、尾款四阶段的业务动作收敛为可判定、可追责、可回放的统一执行框架。核心命题是<strong>判定不下沉</strong>——规则只写在本体，服务进程不复制规则，MCP 层不做判定。</p>
 </header>
 
+<div class="toc" style="border-color:#e7c27a;background:#fff8e8">
+  <b style="color:#854F0B">文档状态说明（2026-12-20）</b><br>
+  本文档是 <strong>Phase-1 原型（Python + GraphDB）</strong>的架构分析，保留作历史依据。当前工程已迁移为 <strong>Java 17 运行栈</strong>（<code>onto/</code>：Fuseki + Ontop + 远端 MySQL 5.7 + 4 个业务服务 + stdio MCP），现状源码级详细设计见
+  <a href="../onto/docs/技术设计-业务本体平台详细设计.html" style="color:#854F0B;text-decoration:underline">onto/docs/技术设计-业务本体平台详细设计.html</a>。
+</div>
+
 <nav class="toc">
   <b>目录</b>
   <a href="#s1">1 总体判断与不变量</a>

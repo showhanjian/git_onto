@@ -4,7 +4,7 @@
 > 依据：`docs/迁移实施方案_Jena_Fuseki_Ontop_Java17_Windows.html`（下称「方案」）、`proposal.md`、`S0-基线记录.md`
 > 约束：本设计逐条追溯到 proposal 的 M1–M8；不引入 proposal 未支持的功能；用户指定技术栈严格遵守。
 > 根路径：`D:\My_play\业务本体mcp研究\onto\`（唯一根目录，路径含中文，见 R5/§10）。
-> **变更 N2 修订（2026-12-20）**：业务数据库由本地容器 `pmg-mysql`（MariaDB 11.8）迁至阿里云 MySQL 5.7.44（`47.92.224.221:33067`，库 `onto`；测试库 `onto_test`），本机不再依赖或管理该容器。原设计 S-5/S-6/§5.3 中 `pmg-mysql`、3306、`127.0.0.1` 的数据库口径以 N2 为准；MySQL 5.7 不执行 CHECK 约束，由 `db/schema/04-check-triggers.sql` 的 BEFORE 触发器 `SIGNAL 1644` 补偿；会话时区固定 UTC（`sessionVariables=time_zone='+00:00'`）；连接启用 TLS（`sslMode=trust`）。详见 `变更-N2-数据库迁至阿里云.md`。
+> **变更 N2 修订（2026-12-20）**：业务数据库由本地容器 `pmg-mysql`（MariaDB 11.8）迁至阿里云 MySQL 5.7.44（`47.92.224.221:33067`，库 `onto`；测试库 `onto_test`），本机不再依赖或管理该容器（已停止，完整快照见 `onto/backup/mysql/pmg-mysql-full-20261220-212624.sql`）。原设计 S-5/S-6/§5.3 中 `pmg-mysql`、3306、`127.0.0.1` 的数据库口径以 N2 为准；MySQL 5.7 不执行 CHECK 约束，由 `db/schema/04-check-triggers.sql` 的 BEFORE 触发器 `SIGNAL 1644` 补偿；会话时区固定 UTC（`sessionVariables=time_zone='+00:00'`）；连接启用 TLS（`sslMode=trust`）。N1/N2 后的**源码级现状设计**另见 `onto/docs/技术设计-业务本体平台详细设计.html`。详见 `变更-N2-数据库迁至阿里云.md`。
 
 ---
 
@@ -44,7 +44,7 @@
 │                  │                       │              │                        │
 │                  │ TDB2                  │ SQL          │ JDBC                   │
 │                  v                       v              v                        │
-│           [data/fuseki-data]      [pmg-mysql 容器:3306 / 单库 onto]              │
+│           [data/fuseki-data]      [阿里云 MySQL 5.7 :33067 / onto + onto_test]    │
 │                                          ^                                       │
 │                                          │ JDBC (表级授权)                        │
 │                        [onto-context / onto-instances / onto-actions]      │
@@ -55,7 +55,7 @@
 
 **关键端口变更**：现网 GraphDB 单一 7200 拆为 **Fuseki 3030 + Ontop 8080**；业务服务 7301/7302/7303 与外部桩 7311–7314 端口不变。设计以新端口为准（金标准抓取时旧栈仍用 7200，差分脚本需按端点分别配置）。
 
-**启动顺序**（WinSW 依赖链）：`pmg-mysql 容器就绪 → Fuseki → Ontop → onto-connectors → onto-actions → onto-instances → onto-context`；MCP 由宿主按需启动。
+**启动顺序**（WinSW 依赖链，N2 现状）：`远端 MySQL 就绪（TCP 47.92.224.221:33067 + onto-admin db-ping） → Fuseki → Ontop → OntoConnectors → OntoActions → OntoInstances → OntoContext`；MCP 由宿主按需启动。
 
 ---
 
@@ -72,7 +72,7 @@
 | `onto-connectors` | 四连接器（合同/首付/验收/尾款），单进程多端口，`t_ext_fact` upsert/幂等/回执 | GET `/facts/{id}` + 各域专用路径 × 4 | onto（业务表） | M6 |
 | `onto-mcp` | stdio JSON-RPC 2.0，6 工具 2 资源，UTF-8 流 | stdio（见 §6） | onto-common、onto-context、onto-actions（HTTP） | M6 |
 | `onto-admin` | 本体装载、健康检查、重载、造数 | CLI 子命令 | onto-common、Fuseki、onto | M6（可选） |
-| `onto-tests` | 172 项 JUnit 5 用例、差分/故障注入/E2E | JUnit 5 | 全部模块 + 真实端点 | M7 |
+| `onto-tests` | 116 项 JUnit 5 用例（模块单测 35 + 集成/E2E/故障注入/MCP 81）、差分/故障注入/E2E | JUnit 5 | 全部模块 + 真实端点（测试库 `onto_test`） | M7 |
 
 **模块间依赖原则**：`onto-common` 先行；业务模块只依赖 `onto-common` 与对外端点，不互相直接调用 Java 对象；MCP 经 HTTP 调业务服务，保持与现网一致的进程边界。
 
@@ -100,7 +100,7 @@
 
 ## 5. 核心数据结构
 
-### 5.1 数据库（单库 onto，13 表 + 1 视图 + 2 过程 + 2 触发器）
+### 5.1 数据库（生产 `onto` + 测试 `onto_test`；13 表 + 1 视图 + 2 过程 + 13 触发器，N2 现状）
 
 | 分类 | 对象 | 说明 |
 |---|---|---|
@@ -109,14 +109,14 @@
 | 审计 3 表 | `t_query_log` / `t_audit_head` / `t_audit_anchor` | `slots_json`/`scope_json` 为 LONGTEXT 原文；哈希链 C7/C8 |
 | 视图 | `v_query_state` | 跨库引用 `pmg_gov.t_gate_config` → 同库 `t_gate_config` |
 | 过程 | `sp_audit_append`（FOR UPDATE 锁链头 + SHA2）、`sp_audit_anchor` | SECURITY DEFINER，root 定义 |
-| 触发器 | `trg_query_log_no_update` / `trg_query_log_no_delete` | SIGNAL SQLSTATE '45000' 拒改 |
+| 触发器 | `trg_query_log_no_update` / `trg_query_log_no_delete`（审计只追加）+ `04-check-triggers.sql` 11 个 BEFORE INSERT/UPDATE CHECK 补偿触发器 | 均 `SIGNAL SQLSTATE '45000'`（errno 1644）：审计触发器文案 `AUDIT_APPEND_ONLY`，CHECK 触发器文案 `CHECK_FAILED: <约束名>` |
 
-**DDL 合并策略**：三份 DDL 按「业务 6 表 → 治理 4 表 → 审计 3 表 + 触发器 + 过程 + 视图」合并为单库脚本（可拆 `01/02/03.sql`，统一 `USE onto`）；跨库引用去库名；过程/触发器含 `DELIMITER` 块，经 `docker exec -i pmg-mysql mariadb` 导入，不经 JDBC 拆句。
+**DDL 导入策略（N2 现状）**：`01-business.sql`（业务 6 表）→ `02-governance.sql`（治理 4 表）→ `03-audit.sql`（审计 3 表 + 视图 + 2 过程 + 2 审计触发器）→ `04-check-triggers.sql`（11 个 CHECK 补偿触发器），均经 `onto-admin db-run --file <sql> --database <onto|onto_test>` 执行（支持 `DELIMITER` 块与引号/注释感知切句）；库名/口令由 `00-grants.sql`、`00-grants-tables.sql` 占位符经 `apply_grants.py` 渲染。
 
 ### 5.2 图数据集
 
-- `onto-def`（Fuseki TDB2）：装载 `pmg-ontology-v4.ttl`，端点 `/onto-def/sparql`；三元组数基线 **1516**（S0 实测，方案原载 1557 作废）。
-- Ontop 虚拟图：`vkg.obda` 8 条源 SQL 无库前缀（仅复核不改）；`vkg.properties` 库名改 `onto`，连接串 `jdbc:mariadb://127.0.0.1:3306/onto`。
+- `onto-def`（Fuseki TDB2）：装载 `pmg-ontology-v4.ttl`，端点 `/onto-def/sparql`；三元组数基线 **1356**（2026-12-20 健康检查实测 `triples=1356`）。
+- Ontop 虚拟图：`vkg.obda` 8 条源 SQL 无库前缀；`vkg.properties` 为占位符模板，由 `render_vkg_properties.py` 按 `conf/db.env` 渲染为 `vkg.properties.local`（远端 `47.92.224.221:33067/onto`，`onto_ro`，`sslMode=trust`，`sessionVariables=time_zone='+00:00'`）。
 
 ### 5.3 关键配置键映射
 
@@ -124,7 +124,7 @@
 |---|---|---|---|
 | `PMG_GRAPHDB_DEF`/`T3_DEF` | `CD_DEF`/`AC_DEF` | `…:7200/repositories/pmg-def` | `http://127.0.0.1:3030/onto-def/sparql` |
 | `PMG_GRAPHDB_VKG`/`T3_VKG` | `CD_VKG`/`AC_VKG` | `…:7200/repositories/pmg-vkg` | `http://127.0.0.1:8080/sparql` |
-| `PMG_MYSQL_CONTAINER` | `DB_URL`/`DB_USER`/`DB_PASSWORD` | docker exec，三库 | `jdbc:mariadb://127.0.0.1:3306/onto?useUnicode=true&characterEncoding=utf8` |
+| `PMG_MYSQL_CONTAINER` | `DB_URL`/`DB_USER`/`DB_PASSWORD`（Java 侧经 `DbConfig` 读 `conf/db.env`） | docker exec，三库 | `jdbc:mariadb://47.92.224.221:33067/onto?useUnicode=true&characterEncoding=utf8&sslMode=trust&sessionVariables=time_zone='+00:00'`（四账号口令取自 `conf/db.env`；Ontop 用 `onto_ro` + 同一主机端口） |
 | `T1_BASE`/`T2_BASE`/`T3_BASE` | `CD_BASE`/`IQ_BASE`/`AC_BASE` | 7301/7302/7303 | 不变 |
 | `binding.json base` | 同 | 7311–7314 | 不变，外置 `onto/conf/binding.json` |
 | MCP 宿主 command | 同 | `python graphdb/mcp_server.py` | `java -Dfile.encoding=UTF-8 -jar "…\onto\app\onto-mcp.jar"` |
