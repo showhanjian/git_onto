@@ -1,7 +1,7 @@
 {
   "group": "svc-t1-context",
   "description": "T1 上下文查询（动作清单）",
-  "endpoint": "http://127.0.0.1:7301/context",
+  "endpoint": "http://127.0.0.1:7301/onto/context",
   "capturedAt": "2026-12-19T21:42:11+0800",
   "elapsedMs": 27,
   "status": 200,

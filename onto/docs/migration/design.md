@@ -31,47 +31,49 @@
 ```
 ┌──────────────────────────── Windows 宿主（127.0.0.1）─────────────────────────────┐
 │                                                                                  │
-│  Agent 宿主 ──stdio──> [mcp-server.jar:6 工具/2 资源]                             │
+│  Agent 宿主 ──stdio──> [onto-mcp.jar:6 工具/2 资源]                             │
 │       │                       │ HTTP                                              │
 │       └──────────┬────────────┴──────────┬──────────────┐                        │
 │                  v                       v              v                        │
-│         [context-discover:7301]  [instances-query:7302] [action-control:7303]     │
+│         [onto-context:7301]  [onto-instances:7302] [onto-actions:7303]     │
 │                  │                       │              │                        │
 │                  │ SPARQL                │ SPARQL       │ HTTP(binding)          │
 │                  v                       v              v                        │
-│         [Fuseki:3030 /onto-def]  [Ontop:8080 /sparql] [ext-services:7311-14]     │
+│         [Fuseki:3030 /onto-def]  [Ontop:8080 /sparql] [onto-connectors:7311-14]     │
 │                  │                       │              │                        │
 │                  │ TDB2                  │ SQL          │ JDBC                   │
 │                  v                       v              v                        │
 │           [data/fuseki-data]      [pmg-mysql 容器:3306 / 单库 onto]              │
 │                                          ^                                       │
 │                                          │ JDBC (表级授权)                        │
-│                        [context-discover / instances-query / action-control]      │
+│                        [onto-context / onto-instances / onto-actions]      │
 └──────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**运行单元（8 个）**：7 个常驻（MariaDB 容器、Fuseki、Ontop、三个业务服务、Ext_Services），1 个按需（MCP stdio）。全部只绑 `127.0.0.1`。
+**运行单元（8 个）**：7 个常驻（MariaDB 容器、Fuseki、Ontop、三个业务服务、onto-connectors），1 个按需（MCP stdio）。全部只绑 `127.0.0.1`。
 
 **关键端口变更**：现网 GraphDB 单一 7200 拆为 **Fuseki 3030 + Ontop 8080**；业务服务 7301/7302/7303 与外部桩 7311–7314 端口不变。设计以新端口为准（金标准抓取时旧栈仍用 7200，差分脚本需按端点分别配置）。
 
-**启动顺序**（WinSW 依赖链）：`pmg-mysql 容器就绪 → Fuseki → Ontop → Ext_Services → Action_Control → Instances_Query → Context_Discover`；MCP 由宿主按需启动。
+**启动顺序**（WinSW 依赖链）：`pmg-mysql 容器就绪 → Fuseki → Ontop → onto-connectors → onto-actions → onto-instances → onto-context`；MCP 由宿主按需启动。
 
 ---
 
 ## 3. 模块划分与职责
 
+> 变更 N1（2026-12-20）：模块、服务、MCP 工具/资源与 HTTP 路径已统一为 `onto` 命名空间，本表及 §6、§11 已同步；完整映射与验证见 `变更-N1-通用能力命名统一.md`。
+
 | 模块（artifact） | 职责边界 | 对外接口 | 依赖 | 对应 proposal |
 |---|---|---|---|---|
-| `common` | SPARQL 守卫、SparqlHttpClient、错误码映射、JDBC/身份、JSON 信封；不含业务语义 | Java API（公共库） | HikariCP、Jackson | M6/M7 基础 |
-| `context-discover` | 上下文查询（T1）：`/context` 单条 SPARQL；标签相似度 LabelIndex；`/health` | POST `/context`、GET `/health` | common、Fuseki | M6 |
-| `instances-query` | 实例查询（T2）：`/instances` 令牌解析、A-14 角色准入、限额、`rewrite_not_exists`、审计 register/result | POST `/instances`、GET `/health` | common、Ontop、onto（治理/审计表） | M6 |
-| `action-control` | 行动控制（T3）：G1/G2/G3 判定、13 动作、卡片状态机、授权码、binding 转发、动作日志 | 见 §6 | common、Fuseki、Ontop、onto、ext-services | M6 |
-| `ext-services` | 四连接器（合同/首付/验收/尾款），单进程多端口，`t_ext_fact` upsert/幂等/回执 | GET `/facts/{id}` + 各域专用路径 × 4 | onto（业务表） | M6 |
-| `mcp-server` | stdio JSON-RPC 2.0，6 工具 2 资源，UTF-8 流 | stdio（见 §6） | common、context-discover、action-control（HTTP） | M6 |
-| `admin-cli` | 本体装载、健康检查、重载、造数 | CLI 子命令 | common、Fuseki、onto | M6（可选） |
-| `tests` | 172 项 JUnit 5 用例、差分/故障注入/E2E | JUnit 5 | 全部模块 + 真实端点 | M7 |
+| `onto-common` | SPARQL 守卫、SparqlHttpClient、错误码映射、JDBC/身份、JSON 信封；不含业务语义 | Java API（公共库） | HikariCP、Jackson | M6/M7 基础 |
+| `onto-context` | 上下文查询（T1）：`/onto/context` 单条 SPARQL；标签相似度 LabelIndex；`/health` | POST `/onto/context`、GET `/health` | onto-common、Fuseki | M6 |
+| `onto-instances` | 实例查询（T2）：`/onto/instances` 令牌解析、A-14 角色准入、限额、`rewrite_not_exists`、审计 register/result | POST `/onto/instances`、GET `/health` | onto-common、Ontop、onto（治理/审计表） | M6 |
+| `onto-actions` | 行动控制（T3）：G1/G2/G3 判定、13 动作、卡片状态机、授权码、binding 转发、动作日志 | 见 §6 | onto-common、Fuseki、Ontop、onto、onto-connectors | M6 |
+| `onto-connectors` | 四连接器（合同/首付/验收/尾款），单进程多端口，`t_ext_fact` upsert/幂等/回执 | GET `/facts/{id}` + 各域专用路径 × 4 | onto（业务表） | M6 |
+| `onto-mcp` | stdio JSON-RPC 2.0，6 工具 2 资源，UTF-8 流 | stdio（见 §6） | onto-common、onto-context、onto-actions（HTTP） | M6 |
+| `onto-admin` | 本体装载、健康检查、重载、造数 | CLI 子命令 | onto-common、Fuseki、onto | M6（可选） |
+| `onto-tests` | 172 项 JUnit 5 用例、差分/故障注入/E2E | JUnit 5 | 全部模块 + 真实端点 | M7 |
 
-**模块间依赖原则**：`common` 先行；业务模块只依赖 `common` 与对外端点，不互相直接调用 Java 对象；MCP 经 HTTP 调业务服务，保持与现网一致的进程边界。
+**模块间依赖原则**：`onto-common` 先行；业务模块只依赖 `onto-common` 与对外端点，不互相直接调用 Java 对象；MCP 经 HTTP 调业务服务，保持与现网一致的进程边界。
 
 ---
 
@@ -79,16 +81,16 @@
 
 以「A-01 签约登记，触发 HITL 卡片」为例（覆盖 M6 全链）：
 
-1. **发现**：宿主启动 `mcp-server.jar`（stdio），`initialize` → `tools/list`/`resources/list`（6 工具 2 资源）。
-2. **规划**：宿主调 `pmg_context`（参 `resources/read` 回读的 `pmg://queries/actions` 模板）→ `mcp-server` 转 POST `/context` → `context-discover` → Fuseki `/onto-def/sparql` → 返回动作清单。
-3. **取字段规格**：宿主调 `resources/read pmg://queries/action-fields`（替换 A-01 占位）→ `pmg_context` → 回读字段规格。
-4. **执行动作**：宿主调 `pmg_act(A-01, params)` → `mcp-server` 转 POST `/pmg/kinetic/v1/actions/A-01` → `action-control`：
+1. **发现**：宿主启动 `onto-mcp.jar`（stdio），`initialize` → `tools/list`/`resources/list`（6 工具 2 资源）。
+2. **规划**：宿主调 `onto_context`（参 `resources/read` 回读的 `onto://queries/actions` 模板）→ `onto-mcp` 转 POST `/onto/context` → `onto-context` → Fuseki `/onto-def/sparql` → 返回动作清单。
+3. **取字段规格**：宿主调 `resources/read onto://queries/action-fields`（替换 A-01 占位）→ `onto_context` → 回读字段规格。
+4. **执行动作**：宿主调 `onto_actions(A-01, params)` → `onto-mcp` 转 POST `/onto/actions/A-01` → `onto-actions`：
    - G1 规格加载 → G2 ODRL 判权（角色来自令牌/本体映射）→ G3 ShaclGate（形状判据）；
    - 前置形状不满足或需补录 → 出卡（HITL），返回 `status=need_input, cardId`。
-5. **HITL 回路**：宿主调 `pmg_cards(op=list/view)` 查卡 → 人工补录 → `pmg_card_submit`/`pmg_card_cancel` 提交/取消；
+5. **HITL 回路**：宿主调 `onto_card_view(op=list/view)` 查卡 → 人工补录 → `onto_card_submit`/`onto_card_cancel` 提交/取消；
    - 卡片一次性消费依赖 `UNIQUE(card_id,event_type)` 的 1062；
    - 审计经 `CALL sp_audit_append` 写链（FOR UPDATE + SHA2 + 锚点）。
-6. **外部协同**：动作转发经 `binding.json` 到 `ext-services` 对应端口 → 写 `t_ext_fact`（幂等键 1062）→ 回执。
+6. **外部协同**：动作转发经 `binding.json` 到 `onto-connectors` 对应端口 → 写 `t_ext_fact`（幂等键 1062）→ 回执。
 7. **结果返回**：全链状态码/错误码按 §8 映射，逐层回传宿主。
 
 **关键约束**：步骤 3 的 `resources/read` 原文须与金标准字节一致（S0 `svc-mcp-handshake.json`）；步骤 4/5 的写端点不做逐字段差分，改验契约与不变量（Phase 2 决策 3）。
@@ -124,7 +126,7 @@
 | `PMG_MYSQL_CONTAINER` | `DB_URL`/`DB_USER`/`DB_PASSWORD` | docker exec，三库 | `jdbc:mariadb://127.0.0.1:3306/onto?useUnicode=true&characterEncoding=utf8` |
 | `T1_BASE`/`T2_BASE`/`T3_BASE` | `CD_BASE`/`IQ_BASE`/`AC_BASE` | 7301/7302/7303 | 不变 |
 | `binding.json base` | 同 | 7311–7314 | 不变，外置 `onto/conf/binding.json` |
-| MCP 宿主 command | 同 | `python graphdb/mcp_server.py` | `java -Dfile.encoding=UTF-8 -jar "…\onto\app\mcp-server.jar"` |
+| MCP 宿主 command | 同 | `python graphdb/mcp_server.py` | `java -Dfile.encoding=UTF-8 -jar "…\onto\app\onto-mcp.jar"` |
 
 ---
 
@@ -134,19 +136,19 @@
 
 | 服务 | 方法 路径 | 请求 | 响应/错误码 | 对应金标准 |
 |---|---|---|---|---|
-| context-discover | GET `/health` | — | `{ok,service,repository,reachable,version,elapsedMs}` | `svc-t1-health` |
-| context-discover | POST `/context` | `{sparql}` | `{rowCount,bindings,elapsedMs}`；400 `query_invalid` / 503 / 504 | `svc-t1-context` |
-| instances-query | GET `/health` | — | `{ok,service,queryRoles,ontologyVersion}` | `svc-t2-health` |
-| instances-query | POST `/instances` | `{sparql,operatorId,tokenJti}` | `{bindings,...}`；403 越权 / 502 `rewrite_unavailable` / 503 / 504 | `svc-t2-instances` |
-| action-control | GET `/health` | — | `{ok,actions,logRows,openCards,base}` | `svc-t3-health` |
-| action-control | GET `/pmg/kinetic/v1/actions` | — | `{actions:[...]}`（13 动作） | `svc-t3-actions` |
-| action-control | GET `/pmg/kinetic/v1/cards` | `?operator&state&limit` | `{count,state,cards}` | `svc-t3-cards-open` |
-| action-control | GET `/pmg/kinetic/v1/cards/{cardId}` | — | 卡片详情 / 404 | 写端点* |
-| action-control | POST `/pmg/kinetic/v1/actions/{A-nn}` | `{operator,params}` | `{status,cardId?,...}` | 写端点* |
-| action-control | POST `/pmg/kinetic/v1/actions/{A-nn}/card` | `{operator,fields}` | 提交结果 / 1062 冲突 | 写端点* |
-| action-control | POST `/pmg/kinetic/v1/actions/{A-nn}/card/cancel` | `{operator}` | 取消结果 | 写端点* |
-| action-control | POST `/pmg/kinetic/v1/authcodes` | `{...}` | 授权码 | 写端点* |
-| ext-services | GET `/facts/{project_id}` | 路径参数 | `{status,authoritative:{...},...}` × 4 域 | `svc-ext-7311..14` |
+| onto-context | GET `/health` | — | `{ok,service,repository,reachable,version,elapsedMs}` | `svc-t1-health` |
+| onto-context | POST `/onto/context` | `{sparql}` | `{rowCount,bindings,elapsedMs}`；400 `query_invalid` / 503 / 504 | `svc-t1-context` |
+| onto-instances | GET `/health` | — | `{ok,service,queryRoles,ontologyVersion}` | `svc-t2-health` |
+| onto-instances | POST `/onto/instances` | `{sparql,operatorId,tokenJti}` | `{bindings,...}`；403 越权 / 502 `rewrite_unavailable` / 503 / 504 | `svc-t2-instances` |
+| onto-actions | GET `/health` | — | `{ok,actions,logRows,openCards,base}` | `svc-t3-health` |
+| onto-actions | GET `/onto/actions` | — | `{actions:[...]}`（13 动作） | `svc-t3-actions` |
+| onto-actions | GET `/onto/cards` | `?operator&state&limit` | `{count,state,cards}` | `svc-t3-cards-open` |
+| onto-actions | GET `/onto/cards/{cardId}` | — | 卡片详情 / 404 | 写端点* |
+| onto-actions | POST `/onto/actions/{A-nn}` | `{operator,params}` | `{status,cardId?,...}` | 写端点* |
+| onto-actions | POST `/onto/actions/{A-nn}/card` | `{operator,fields}` | 提交结果 / 1062 冲突 | 写端点* |
+| onto-actions | POST `/onto/actions/{A-nn}/card/cancel` | `{operator}` | 取消结果 | 写端点* |
+| onto-actions | POST `/onto/actions/authcodes` | `{...}` | 授权码 | 写端点* |
+| onto-connectors | GET `/facts/{project_id}` | 路径参数 | `{status,authoritative:{...},...}` × 4 域 | `svc-ext-7311..14` |
 
 \* 写端点不做逐字段差分，改验契约与不变量（§8 / Phase 2 决策 3）。
 
@@ -154,20 +156,20 @@
 
 | 类型 | 名称 | 说明 |
 |---|---|---|
-| tool | `pmg_context` | 单条 SPARQL 上下文查询 |
-| tool | `pmg_instances` | 实例查询（含角色准入） |
-| tool | `pmg_act` | 执行动作 |
-| tool | `pmg_cards` | `op=list\|view` 读合并卡片 |
-| tool | `pmg_card_submit` | 提交卡片（写） |
-| tool | `pmg_card_cancel` | 取消卡片（写） |
-| resource | `pmg://queries/actions` | 动作清单查询模板（`application/sparql-query`） |
-| resource | `pmg://queries/action-fields` | 字段规格查询模板（`application/sparql-query`） |
+| tool | `onto_context` | 单条 SPARQL 上下文查询 |
+| tool | `onto_instances` | 实例查询（含角色准入） |
+| tool | `onto_actions` | 执行动作 |
+| tool | `onto_card_view` | `op=list\|view` 读合并卡片 |
+| tool | `onto_card_submit` | 提交卡片（写） |
+| tool | `onto_card_cancel` | 取消卡片（写） |
+| resource | `onto://queries/actions` | 动作清单查询模板（`application/sparql-query`） |
+| resource | `onto://queries/action-fields` | 字段规格查询模板（`application/sparql-query`） |
 
 **stdio 契约**：换行分隔 JSON-RPC 2.0；`System.in/out` 字节流 + 显式 UTF-8；日志走 stderr；协议错误 `-32601`（方法未找到）/`-32602`（参数无效）；业务拒绝 `result.isError=true` 携带 `code`。
 
 ### 6.3 统一错误信封与错误码
 
-- 公共错误信封由 `common` 定义，字段与现网 JSON 一致（不新增字段）。
+- 公共错误信封由 `onto-common` 定义，字段与现网 JSON 一致（不新增字段）。
 - 上游异常映射（方案改造点 4 / R4）：Fuseki 语法/语义错 → 400 `query_invalid`；Ontop 不支持构造/重写失败 → 502 `rewrite_unavailable`；连不上 → 503 `dependency_unavailable`；超时 → 504 `timeout`；**禁止裸 500**。
 - SQL 异常映射：1062 → 幂等冲突（卡片一次性消费、ext upsert）；1142 → 权限拒；1644（SIGNAL 45000）→ 审计拒改。
 
@@ -229,8 +231,8 @@
 
 | 账号 | 授权范围（限 `onto` 库内） | 用途 | 不授予 |
 |---|---|---|---|
-| `onto_app` | 业务 6 表 SELECT/INSERT/UPDATE/DELETE | Action_Control / Ext_Services 写路径（替代 root 直连） | 治理/审计表、DDL/TRIGGER/GRANT |
-| `onto_ro` | 业务 6 表 SELECT | Instances_Query、Ontop 虚拟图、报表 | 治理表（尤其 `t_user_token.token_jti`）、审计表 |
+| `onto_app` | 业务 6 表 SELECT/INSERT/UPDATE/DELETE | onto-actions / onto-connectors 写路径（替代 root 直连） | 治理/审计表、DDL/TRIGGER/GRANT |
+| `onto_ro` | 业务 6 表 SELECT | onto-instances、Ontop 虚拟图、报表 | 治理表（尤其 `t_user_token.token_jti`）、审计表 |
 | `onto_gov_app` | 治理 4 表 SELECT | 身份解析、角色准入、闸门配置 | 业务表、审计表 |
 | `onto_audit_app` | 审计 3 表 SELECT + `EXECUTE ON PROCEDURE onto.sp_audit_append` | 事前登记/结果写入（经过程） | 审计表 INSERT/UPDATE/DELETE；`sp_audit_anchor` |
 
@@ -249,7 +251,7 @@
 
 | 项 | 预估/策略 | 降级 |
 |---|---|---|
-| 服务内存 | Spring Boot 每服务 200–350 MB；目标机 4 核 8 GB | 若内存紧张，单端点服务（context-discover）可换 Jetty/JDK HttpServer 压至 80–120 MB（不改变任务划分） |
+| 服务内存 | Spring Boot 每服务 200–350 MB；目标机 4 核 8 GB | 若内存紧张，单端点服务（onto-context）可换 Jetty/JDK HttpServer 压至 80–120 MB（不改变任务划分） |
 | 连接池 | HikariCP maxPoolSize 8–10；100 并发不耗尽/死锁 | 排队超时 → 503 |
 | 推理 | 默认无推理；本体无 `subClassOf`，查询开销低 | 差异出现才物化闭包/RDFS |
 | 标签索引 | 启动/定时拉标签语料进内存，token 重叠 + 编辑距离 top-N | top-5 命中不降（旧分数基线 0.573/0.858 不沿用） |
@@ -266,9 +268,9 @@
 onto/
 ├─ platform\          源码工程（Maven 3.9 多模块，父 POM artifactId=onto-platform）
 │  ├─ pom.xml         父 POM：Spring Boot 3.3.x BOM、Jackson、HikariCP、JUnit 5
-│  ├─ common\         公共库
-│  ├─ context-discover\ / instances-query\ / action-control\ / ext-services\
-│  ├─ mcp-server\ / admin-cli\ / tests\
+│  ├─ onto-common\         公共库
+│  ├─ onto-context\ / onto-instances\ / onto-actions\ / onto-connectors\
+│  ├─ onto-mcp\ / onto-admin\ / onto-tests\
 ├─ runtime\           第三方运行时（原样解压不修改）
 │  ├─ fuseki-5.6.0\ / ontop-5.1.0\（含 jdbc\ Connector/J）
 ├─ app\               自研 fat jar × 6（由 platform\<module>\target\ 拷入）
@@ -292,7 +294,7 @@ onto/
 | proposal 需求 | design 章节 | 覆盖说明 |
 |---|---|---|
 | M1 冻结现网基线 | §5.2/§6.2/§11 | 金标准 35 组已抓（S0）；三元组基线 1516；MCP 6 工具 2 资源清单；命名/版本清单继承方案 §2.1 |
-| M2 Maven 骨架 | §1 S-2、§11 | 父 POM + 8 模块（common + 6 服务 + tests），`mvn -q package` 可编译 |
+| M2 Maven 骨架 | §1 S-2、§11 | 父 POM + 8 模块（onto-common + 6 服务 + onto-tests），`mvn -q package` 可编译 |
 | M3 单库 onto + 四账号 | §5.1/§9.1 | 三库合并 DDL、跨库去前缀、13 表 + 视图 + 过程/触发器、表级授权矩阵（Phase 2 决策 2：单库 onto） |
 | M4 历史审计链延续 | §7.2 | 旧 `t_audit_head` 链头种子、LONGTEXT 原文回灌、C7/C8 自校验 |
 | M5 图运行层落地 | §1 S-3/S-4/S-8、§5.2、§8 | Fuseki onto-def + Ontop；三元组 1516 差分；推理降级；NOT EXISTS/SERVICE 行为 |

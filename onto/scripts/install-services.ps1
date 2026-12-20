@@ -1,14 +1,14 @@
 ﻿<#
 .SYNOPSIS
-    PMG 本体平台 WinSW 服务安装/卸载脚本（T5-1a）
+    Onto 本体平台 WinSW 服务安装/卸载脚本（T5-1a）
 .DESCRIPTION
     基于 onto/app/<Service>.xml 定义安装 6 个常驻 WinSW 服务：
-      Fuseki -> Ontop -> ExtServices -> ActionControl -> InstancesQuery -> ContextDiscover
+      Fuseki -> Ontop -> OntoConnectors -> OntoActions -> OntoInstances -> OntoContext
     MariaDB 容器 pmg-mysql 由 Docker 重启策略（unless-stopped）托管，不注册为 WinSW 服务；
-    MCP（mcp-server.jar）为宿主按需 stdio 启动，不注册为服务。
+    MCP（onto-mcp.jar）为宿主按需 stdio 启动，不注册为服务。
     需要以管理员身份运行（WinSW install / uninstall 需要服务管理器权限）。
 .PARAMETER Uninstall
-    反序卸载 6 个服务（ContextDiscover -> ... -> Fuseki），卸载前先停止。
+    反序卸载 6 个服务（OntoContext -> ... -> Fuseki），卸载前先停止。
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File "D:\My_play\业务本体mcp研究\onto\scripts\install-services.ps1"
     powershell -ExecutionPolicy Bypass -File "D:\My_play\业务本体mcp研究\onto\scripts\install-services.ps1" -Uninstall
@@ -26,7 +26,7 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 $OntoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $AppDir = Join-Path $OntoRoot 'app'
 $WinSw = Join-Path $AppDir 'WinSW-x64.exe'
-$Services = @('Fuseki', 'Ontop', 'ExtServices', 'ActionControl', 'InstancesQuery', 'ContextDiscover')
+$Services = @('Fuseki', 'Ontop', 'OntoConnectors', 'OntoActions', 'OntoInstances', 'OntoContext')
 
 function Test-Administrator {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -83,7 +83,7 @@ foreach ($name in $Services) {
     $xml = Join-Path $AppDir "$name.xml"
     if (-not (Test-Path -LiteralPath $xml)) { Write-Error "缺少服务定义：`"$xml`""; exit 1 }
 }
-foreach ($jar in @('context-discover.jar', 'instances-query.jar', 'action-control.jar', 'ext-services.jar')) {
+foreach ($jar in @('onto-context.jar', 'onto-instances.jar', 'onto-actions.jar', 'onto-connectors.jar')) {
     $p = Join-Path $AppDir $jar
     if (-not (Test-Path -LiteralPath $p)) { Write-Error "缺少运行 jar：`"$p`"（先执行 mvn package 并拷入 onto/app/）"; exit 1 }
 }

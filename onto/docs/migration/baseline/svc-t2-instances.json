@@ -1,7 +1,7 @@
 {
   "group": "svc-t2-instances",
   "description": "T2 实例查询（role-A 准入）",
-  "endpoint": "http://127.0.0.1:7302/instances",
+  "endpoint": "http://127.0.0.1:7302/onto/instances",
   "capturedAt": "2026-12-19T21:42:11+0800",
   "elapsedMs": 338,
   "status": 200,

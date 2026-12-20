@@ -4,10 +4,10 @@
 用法（仓库根目录）：
     python .workbuddy/skills/pmg-ontology-guide/scripts/smoke.py
 
-前置：T1 :7301、T2 :7302、T3 :7303 已启动，onto/app/mcp-server.jar 存在。
-身份默认 fzr01 / jti-fzr01-test，可用环境变量 PMG_OPERATOR / PMG_TOKEN_JTI 覆盖；
-Java 可用 PMG_JAVA_EXE 或 JAVA_HOME 指定，默认 C:\\Program Files\\Java\\jdk-17\\bin\\java.exe。
-本脚本不调用 pmg_act，不写业务数据（pmg_instances 会产生一条审计记录）。
+前置：T1 :7301、T2 :7302、T3 :7303 已启动，onto/app/onto-mcp.jar 存在。
+身份默认 fzr01 / jti-fzr01-test，可用环境变量 ONTO_OPERATOR / ONTO_TOKEN_JTI 覆盖；
+Java 可用 ONTO_JAVA_EXE 或 JAVA_HOME 指定，默认 C:\\Program Files\\Java\\jdk-17\\bin\\java.exe。
+本脚本不调用 onto_actions，不写业务数据（onto_instances 会产生一条审计记录）。
 """
 
 import json
@@ -16,34 +16,34 @@ import subprocess
 from pathlib import Path
 
 def find_root():
-    """定位部署根目录：PMG_ONTO_ROOT > 项目级 .workbuddy 布局 > 默认安装路径。"""
-    env_root = os.environ.get("PMG_ONTO_ROOT")
+    """定位部署根目录：ONTO_ROOT > 项目级 .workbuddy 布局 > 默认安装路径。"""
+    env_root = os.environ.get("ONTO_ROOT")
     if env_root:
         return Path(env_root)
     try:
         cand = Path(__file__).resolve().parents[4]
-        if (cand / "onto" / "app" / "mcp-server.jar").exists() or (cand / "onto" / "conf" / "queries").exists():
+        if (cand / "onto" / "app" / "onto-mcp.jar").exists() or (cand / "onto" / "conf" / "queries").exists():
             return cand
     except IndexError:
         pass
     fallback = Path(r"D:\My_play\业务本体mcp研究")
-    if (fallback / "onto" / "app" / "mcp-server.jar").exists():
+    if (fallback / "onto" / "app" / "onto-mcp.jar").exists():
         return fallback
     return Path(__file__).resolve().parents[4]
 
 
 ROOT = find_root()
-JAR = ROOT / "onto" / "app" / "mcp-server.jar"
+JAR = ROOT / "onto" / "app" / "onto-mcp.jar"
 QUERIES = ROOT / "onto" / "conf" / "queries"
-OPERATOR = os.environ.get("PMG_OPERATOR", "fzr01")
-TOKEN = os.environ.get("PMG_TOKEN_JTI", "jti-fzr01-test")
+OPERATOR = os.environ.get("ONTO_OPERATOR", "fzr01")
+TOKEN = os.environ.get("ONTO_TOKEN_JTI", "jti-fzr01-test")
 
 PREFIX = "PREFIX pm: <http://example.org/pmg#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n"
 
 
 def java_exe():
-    if os.environ.get("PMG_JAVA_EXE"):
-        return os.environ["PMG_JAVA_EXE"]
+    if os.environ.get("ONTO_JAVA_EXE"):
+        return os.environ["ONTO_JAVA_EXE"]
     if os.environ.get("JAVA_HOME"):
         cand = Path(os.environ["JAVA_HOME"]) / "bin" / "java.exe"
         if cand.exists():
@@ -101,7 +101,7 @@ def check(label, cond, detail=""):
 
 def main():
     if not JAR.exists():
-        print("FAIL 缺少 %s（先构建并拷入 onto/app/mcp-server.jar）" % JAR)
+        print("FAIL 缺少 %s（先构建并拷入 onto/app/onto-mcp.jar）" % JAR)
         return 1
     c = Client()
     ok = True
@@ -109,36 +109,36 @@ def main():
         r = c.rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
                                  "clientInfo": {"name": "pmg-skill-smoke", "version": "1"}})
         ok &= check("S1 initialize 返回 serverInfo",
-                    r.get("result", {}).get("serverInfo", {}).get("name") == "pmg-ontology-tools")
+                    r.get("result", {}).get("serverInfo", {}).get("name") == "onto-tools")
 
         tools = c.rpc("tools/list", {})["result"]["tools"]
         names = [t["name"] for t in tools]
-        expect = {"pmg_context", "pmg_instances", "pmg_act", "pmg_cards",
-                  "pmg_card_submit", "pmg_card_cancel"}
+        expect = {"onto_context", "onto_instances", "onto_actions", "onto_card_view",
+                  "onto_card_submit", "onto_card_cancel"}
         ok &= check("S2 发现 6 个工具", len(names) == 6 and set(names) == expect, names)
 
         res_list = c.rpc("resources/list", {})["result"]["resources"]
         uris = [x["uri"] for x in res_list]
         ok &= check("S3 发现 2 个资源", len(uris) == 2
-                    and "pmg://queries/actions" in uris and "pmg://queries/action-fields" in uris, uris)
+                    and "onto://queries/actions" in uris and "onto://queries/action-fields" in uris, uris)
 
-        actions_tpl = c.rpc("resources/read", {"uri": "pmg://queries/actions"})["result"]["contents"][0]["text"]
+        actions_tpl = c.rpc("resources/read", {"uri": "onto://queries/actions"})["result"]["contents"][0]["text"]
         ok &= check("S4 resources/read 返回动作清单模板", "pm:Action" in actions_tpl)
 
-        res, body = c.call("pmg_context", {"sparql": actions_tpl})
-        ok &= check("S5 pmg_context 执行动作清单模板", not res.get("isError") and body.get("rowCount", 0) > 0,
+        res, body = c.call("onto_context", {"sparql": actions_tpl})
+        ok &= check("S5 onto_context 执行动作清单模板", not res.get("isError") and body.get("rowCount", 0) > 0,
                     body)
 
         q1 = PREFIX + "SELECT ?a ?label WHERE { ?a a pm:Action ; rdfs:label ?label } ORDER BY ?a"
-        res, body = c.call("pmg_context", {"sparql": q1})
-        ok &= check("S6 pmg_context 查定义库（bindings）",
+        res, body = c.call("onto_context", {"sparql": q1})
+        ok &= check("S6 onto_context 查定义库（bindings）",
                     not res.get("isError") and body.get("rowCount", 0) > 0 and "bindings" in body, body)
 
         q4 = ("PREFIX pm: <http://example.org/pmg#> "
               "SELECT ?id ?code WHERE { ?p a pm:Project ; pm:serialId ?id . "
               "OPTIONAL { ?p pm:projectCode ?code } } ORDER BY ?id LIMIT 3")
-        res, body = c.call("pmg_instances", {"sparql": q4, "operatorId": OPERATOR, "tokenJti": TOKEN})
-        ok &= check("S7 pmg_instances 查实例（rows + regNo）",
+        res, body = c.call("onto_instances", {"sparql": q4, "operatorId": OPERATOR, "tokenJti": TOKEN})
+        ok &= check("S7 onto_instances 查实例（rows + regNo）",
                     not res.get("isError") and body.get("rowCount", 0) > 0 and bool(body.get("regNo")),
                     body)
     except Exception as e:

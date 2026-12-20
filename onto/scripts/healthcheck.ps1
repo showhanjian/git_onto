@@ -1,15 +1,15 @@
 ﻿<#
 .SYNOPSIS
-    PMG 本体平台健康检查聚合脚本（T5-2）。
+    Onto 本体平台健康检查聚合脚本（T5-2）。
 .DESCRIPTION
     聚合检查 7 个常驻运行单元：
       pmg-mysql 容器（running + TCP 3306）
       Fuseki（/$/ping 200 + onto-def 三元组计数）
       Ontop（/sparql 查询 200 + Project 计数）
-      ExtServices（7311–7314 /health 200 且 ok=true）
-      ActionControl（7303 /health 200 且 ok=true）
-      InstancesQuery（7302 /health 200 且 ok=true）
-      ContextDiscover（7301 /health 200 且 ok=true）
+      OntoConnectors（7311–7314 /health 200 且 ok=true）
+      OntoActions（7303 /health 200 且 ok=true）
+      OntoInstances（7302 /health 200 且 ok=true）
+      OntoContext（7301 /health 200 且 ok=true）
     全部 UP 返回 0；任一 DOWN 返回 1。MCP（stdio）为按需单元不在此检查。
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File "D:\My_play\业务本体mcp研究\onto\scripts\healthcheck.ps1"
@@ -22,7 +22,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = [System.Text.Encoding]::UTF8
 $ProgressPreference = 'SilentlyContinue'
-. (Join-Path $PSScriptRoot 'pmg-services.ps1')
+. (Join-Path $PSScriptRoot 'onto-services.ps1')
 
 function Get-SparqlCount {
     param([string]$Url, [string]$Query)
@@ -68,12 +68,12 @@ foreach ($svc in $script:ServiceChain) {
                 $c = Get-SparqlCount -Url 'http://127.0.0.1:8080/sparql' -Query 'PREFIX pm: <http://example.org/pmg#> SELECT (COUNT(*) AS ?c) WHERE { ?s a pm:Project }'
                 $detail = "sparql=200 projects=$c"
             }
-            'ExtServices' {
+            'OntoConnectors' {
                 $detail = 'health[7311-7314]=200 ok=true'
             }
-            'ActionControl' { $detail = 'health[7303]=200 ok=true' }
-            'InstancesQuery' { $detail = 'health[7302]=200 ok=true' }
-            'ContextDiscover' { $detail = 'health[7301]=200 ok=true' }
+            'OntoActions' { $detail = 'health[7303]=200 ok=true' }
+            'OntoInstances' { $detail = 'health[7302]=200 ok=true' }
+            'OntoContext' { $detail = 'health[7301]=200 ok=true' }
         }
         $rows += [pscustomobject]@{ Unit = $svc; Status = 'UP'; Detail = $detail }
     } else {
@@ -84,7 +84,7 @@ foreach ($svc in $script:ServiceChain) {
 }
 
 $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
-Write-Host "PMG 健康检查聚合 @ $stamp"
+Write-Host "Onto 健康检查聚合 @ $stamp"
 $rows | Format-Table -AutoSize | Out-String | Write-Host
 if ($failed.Count -eq 0) {
     Write-Host "HEALTHCHECK OK ($($rows.Count)/$($rows.Count) UP)  [MCP 为按需 stdio，不在常驻检查范围]"

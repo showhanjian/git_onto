@@ -5,7 +5,7 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 # T1 动作发现 · 清单（本方案约定的具名查询模板，非入参）
 # 用途：规划阶段一次取回全部可执行动作及其调用要点，一行一动作。
-# 执行方式：Agent 读本模板原文，作为 pmg_context 的单条 sparql 入参执行。
+# 执行方式：Agent 读本模板原文，作为 onto_context 的单条 sparql 入参执行。
 # 列名已语义化，Agent 直接可读：
 #   actionId      动作编号（A-01..A-14，已去 IRI 前缀）
 #   title         动作中文名（rdfs:label）
@@ -14,7 +14,7 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 #   paramFamily   参数族名（已去 params- 前缀），对应 action-fields.rq 的入参
 #   guards        前置形状名（已去 IRI 前缀）
 #   hitlRequired  HITL 要求原值（true / conditional / false；conditional 时执行中可能出卡）
-# 同源声明：本模板判据与 T3 闸门共用同一份 pmg-def 定义库，无需改 T1 代码。
+# 同源声明：本模板判据与 T3 闸门共用同一份 onto-def 定义库，无需改 T1 代码。
 SELECT ?actionId ?title
        (GROUP_CONCAT(DISTINCT ?allow; separator=",") AS ?rolesAllowed)
        (GROUP_CONCAT(DISTINCT ?deny;  separator=",") AS ?rolesDenied)

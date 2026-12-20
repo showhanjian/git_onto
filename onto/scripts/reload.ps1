@@ -1,16 +1,16 @@
 ﻿<#
 .SYNOPSIS
-    PMG 本体平台本体重载脚本（T5-2）。
+    Onto 本体平台本体重载脚本（T5-2）。
 .DESCRIPTION
-    通过 onto/app/admin-cli.jar 的 reload 子命令对 Fuseki 定义库 onto-def 执行
+    通过 onto/app/onto-admin.jar 的 reload 子命令对 Fuseki 定义库 onto-def 执行
     CLEAR DEFAULT + PUT 重载（默认本体文件 graphdb/import/pmg-ontology-v4.ttl），
-    重载后校验三元组数 > 0；若 ContextDiscover(:7301) 正在运行，则重启该服务以刷新标签索引语料
+    重载后校验三元组数 > 0；若 OntoContext(:7301) 正在运行，则重启该服务以刷新标签索引语料
     （LabelIndex 仅在启动/空索引时拉取）。服务未启动时允许仅重载 Fuseki（需 3030 在监听），
     否则提示先运行 start-all.ps1。
 .PARAMETER OntologyFile
     可选：指定重载的 TTL 文件；默认 graphdb/import/pmg-ontology-v4.ttl（缺省回退 ontology/pmg-ontology-v4.ttl）。
 .PARAMETER SkipContextRestart
-    可选：不重启 ContextDiscover（不刷新标签索引）。
+    可选：不重启 OntoContext（不刷新标签索引）。
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File "D:\My_play\业务本体mcp研究\onto\scripts\reload.ps1"
 .NOTES
@@ -25,11 +25,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = [System.Text.Encoding]::UTF8
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-. (Join-Path $PSScriptRoot 'pmg-services.ps1')
+. (Join-Path $PSScriptRoot 'onto-services.ps1')
 
 $java = 'C:\Program Files\Java\jdk-17\bin\java.exe'
-$jar = Join-Path $script:AppDir 'admin-cli.jar'
-if (-not (Test-Path -LiteralPath $jar)) { Write-Error "缺少 admin-cli.jar：`"$jar`"（先构建并拷入 onto/app/）"; exit 1 }
+$jar = Join-Path $script:AppDir 'onto-admin.jar'
+if (-not (Test-Path -LiteralPath $jar)) { Write-Error "缺少 onto-admin.jar：`"$jar`"（先构建并拷入 onto/app/）"; exit 1 }
 
 if (-not $OntologyFile) {
     $repoRoot = Split-Path $script:OntoRoot -Parent
@@ -60,12 +60,12 @@ $code = $LASTEXITCODE
 $ErrorActionPreference = $oldEap
 foreach ($l in @($lines)) { Write-Host ([string]$l) }
 if ($code -ne 0) {
-    Write-Host "[reload] admin-cli reload 失败（exit=$code）"
+    Write-Host "[reload] onto-admin reload 失败（exit=$code）"
     exit 1
 }
 $outText = (@($lines) | Out-String)
 if ($outText -notmatch 'triples=(\d+)') {
-    Write-Host '[reload] 告警：未在 admin-cli 输出中解析到 triples=<n>，请人工核实'
+    Write-Host '[reload] 告警：未在 onto-admin 输出中解析到 triples=<n>，请人工核实'
 } else {
     $triples = [int]$Matches[1]
     if ($triples -le 0) { Write-Host "[reload] 失败：重载后三元组数=$triples"; exit 1 }
@@ -75,19 +75,19 @@ if ($outText -notmatch 'triples=(\d+)') {
 if (-not $SkipContextRestart) {
     $mode = Get-ServiceRunMode
     $cdRunning = (Test-TcpPort -Port 7301 -TimeoutMs 800)
-    if (-not $cdRunning -and $mode -eq 'Console') { $cdRunning = ($null -ne (Get-ConsolePid -Name 'ContextDiscover')) }
-    if (-not $cdRunning -and $mode -eq 'WinSW') { $cdRunning = ((Get-ServiceControlStatus -Name 'ContextDiscover') -eq 'Started') }
+    if (-not $cdRunning -and $mode -eq 'Console') { $cdRunning = ($null -ne (Get-ConsolePid -Name 'OntoContext')) }
+    if (-not $cdRunning -and $mode -eq 'WinSW') { $cdRunning = ((Get-ServiceControlStatus -Name 'OntoContext') -eq 'Started') }
     if ($cdRunning) {
-        Write-Host '[reload] 重启 ContextDiscover 以刷新标签索引语料...'
-        Stop-OneService -Name 'ContextDiscover' -Mode $mode
-        Start-OneService -Name 'ContextDiscover' -Mode $mode
-        if (-not (Wait-Health -Name 'ContextDiscover' -TimeoutSec 60)) {
-            Write-Host '[reload] ContextDiscover 重启后健康检查未通过'
+        Write-Host '[reload] 重启 OntoContext 以刷新标签索引语料...'
+        Stop-OneService -Name 'OntoContext' -Mode $mode
+        Start-OneService -Name 'OntoContext' -Mode $mode
+        if (-not (Wait-Health -Name 'OntoContext' -TimeoutSec 60)) {
+            Write-Host '[reload] OntoContext 重启后健康检查未通过'
             exit 1
         }
-        Write-Host '[reload] ContextDiscover 已重启且健康'
+        Write-Host '[reload] OntoContext 已重启且健康'
     } else {
-        Write-Host '[reload] ContextDiscover 未运行，跳过标签索引刷新'
+        Write-Host '[reload] OntoContext 未运行，跳过标签索引刷新'
     }
 }
 

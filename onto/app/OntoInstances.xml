@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<service>
+  <id>OntoInstances</id>
+  <name>Onto Instances</name>
+  <description>Onto 实例查询（onto-instances）：POST /onto/instances、令牌解析、A-14 准入、审计写入，端口 7302。</description>
+  <executable>C:\Program Files\Java\jdk-17\bin\java.exe</executable>
+  <arguments>-Xmx512m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar "%BASE%\onto-instances.jar"</arguments>
+  <workingdirectory>%BASE%\..</workingdirectory>
+  <startmode>Automatic</startmode>
+  <depend>OntoActions</depend>
+  <env name="IQ_VKG" value="http://127.0.0.1:8080/sparql"/>
+  <env name="IQ_DEF" value="http://127.0.0.1:3030/onto-def/sparql"/>
+  <env name="IQ_PORT" value="7302"/>
+  <env name="IQ_TIMEOUT_MS" value="15000"/>
+  <env name="IQ_MAX_ROWS" value="200"/>
+  <logpath>%BASE%\..\data\logs\OntoInstances</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>8</keepFiles>
+  </log>
+  <stoptimeout>15sec</stoptimeout>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+</service>

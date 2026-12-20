@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    PMG 本体平台备份与恢复脚本（T5-2）。
+    Onto 本体平台备份与恢复脚本（T5-2）。
 .DESCRIPTION
     备份（默认动作）：
       1) mariadb-dump onto（容器内执行，--single-transaction --routines --triggers --events --databases onto）
@@ -32,7 +32,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = [System.Text.Encoding]::UTF8
-. (Join-Path $PSScriptRoot 'pmg-services.ps1')
+. (Join-Path $PSScriptRoot 'onto-services.ps1')
 
 if (-not $OutRoot) { $OutRoot = Join-Path $script:OntoRoot 'backup' }
 $Tdb2Source = Join-Path $script:OntoRoot 'data\fuseki-data\onto-def'

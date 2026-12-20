@@ -4,10 +4,10 @@ PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 # T1 动作发现 · 字段规格（本方案约定的具名查询模板，非入参）
-# 用途：调用阶段取回某动作参数族的有效字段，一行一字段，直接对应 pmg_act 的 params 键名。
-# 执行方式：把下方 FILTER 中的 A-05 替换为目标动作编号，再作为 pmg_context 的单条 sparql 入参。
+# 用途：调用阶段取回某动作参数族的有效字段，一行一字段，直接对应 onto_actions 的 params 键名。
+# 执行方式：把下方 FILTER 中的 A-05 替换为目标动作编号，再作为 onto_context 的单条 sparql 入参。
 # 列名已语义化，Agent 直接可读：
-#   field     参数名（已去 pm:param- 前缀），即 pmg_act.params 的键名
+#   field     参数名（已去 pm:param- 前缀），即 onto_actions.params 的键名
 #   label     字段中文说明（sh:description；本体的字段无 rdfs:label）
 #   type      数据类型（xsd:string / xsd:decimal / ...；枚举字段留空）
 #   required  true 表示 sh:minCount >= 1，必填

@@ -1,7 +1,7 @@
 {
   "group": "svc-mcp-handshake",
   "description": "MCP 能力声明（协议握手/工具清单/资源模板）",
-  "endpoint": "stdio:mcp_server.py",
+  "endpoint": "stdio:onto-mcp.jar",
   "capturedAt": "2026-12-19T21:42:13+0800",
   "result": {
     "initialize": {
@@ -15,14 +15,14 @@
         }
       },
       "serverInfo": {
-        "name": "pmg-ontology-tools",
-        "version": "1.3.0"
+        "name": "onto-tools",
+        "version": "2.0.0"
       },
-      "instructions": "先读 resources/list 取发现模板：resources/read 读 pmg://queries/actions 取动作清单模板（读 action-fields 取字段模板），把模板原文作为 pmg_context 的单条 sparql 入参执行，得到动作与字段清单；实例数据用 pmg_instances 查；再 pmg_act 发起；返回 need_input 时把卡片交给用户，补入后用 pmg_card_submit 提交，放弃用 pmg_card_cancel。"
+      "instructions": "先读 resources/list 取发现模板：resources/read 读 onto://queries/actions 取动作清单模板（读 action-fields 取字段模板），把模板原文作为 onto_context 的单条 sparql 入参执行，得到动作与字段清单；实例数据用 onto_instances 查；再 onto_actions 发起；返回 need_input 时把卡片交给用户，补入后用 onto_card_submit 提交，放弃用 onto_card_cancel。"
     },
     "tools": [
       {
-        "name": "pmg_context",
+        "name": "onto_context",
         "description": "查定义库（本体自身）：动作定义、角色与禁止关系、闸门规则、参数形状。只读单条 SELECT；用于回答「有哪些动作 / 某角色能做什么 / 某动作的前置条件」这类问题。",
         "inputSchema": {
           "type": "object",
@@ -39,7 +39,7 @@
         }
       },
       {
-        "name": "pmg_instances",
+        "name": "onto_instances",
         "description": "查实例库（业务数据经 Ontop 投影出的虚拟图）：项目、合同、付款等对象。运行时先登记查询事件、再按令牌解析角色做本体准入、最后下推执行；被拒也会留痕并返回登记号。",
         "inputSchema": {
           "type": "object",
@@ -66,8 +66,8 @@
         }
       },
       {
-        "name": "pmg_act",
-        "description": "发起一个业务动作（Action_Control）。参数齐全且无需确认时直接执行并返回回执；缺字段或需人工确认时返回 status=need_input 的卡片（cardId/title/fields/actions），应把卡片交给用户补入或确认，再调 pmg_card_submit。",
+        "name": "onto_actions",
+        "description": "发起一个业务动作（onto-actions）。参数齐全且无需确认时直接执行并返回回执；缺字段或需人工确认时返回 status=need_input 的卡片（cardId/title/fields/actions），应把卡片交给用户补入或确认，再调 onto_card_submit。",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -85,7 +85,7 @@
             },
             "params": {
               "type": "object",
-              "description": "业务参数，键名见 resources pmg://queries/action-fields 的 field 列"
+              "description": "业务参数，键名见 resources onto://queries/action-fields 的 field 列"
             }
           },
           "required": [
@@ -98,7 +98,7 @@
         }
       },
       {
-        "name": "pmg_cards",
+        "name": "onto_card_view",
         "description": "只读 HITL 卡片，按 op 二选一：op=list 列出某人当前仍开放的卡片（有签发、无消费/取消、未过期），宿主重启或换端后用 op=view 恢复未完成的交互；op=view 按 cardId 取单卡完整视图（state/title/fields 当前值/缺失项/过期剩余秒/可用操作）。本工具不写任何数据。",
         "inputSchema": {
           "type": "object",
@@ -133,7 +133,7 @@
         }
       },
       {
-        "name": "pmg_card_submit",
+        "name": "onto_card_submit",
         "description": "提交卡片：把用户补入或确认的字段回填。确认卡需 fields 带 _confirm=true。提交后受控行动会重跑参数与前置闸门，通过才执行外部调用。",
         "inputSchema": {
           "type": "object",
@@ -167,7 +167,7 @@
         }
       },
       {
-        "name": "pmg_card_cancel",
+        "name": "onto_card_cancel",
         "description": "取消一张卡片（用户关闭/放弃）。只撤卡，不写业务数据、不调外部；归属人本人可撤，幂等。",
         "inputSchema": {
           "type": "object",
@@ -201,15 +201,15 @@
     ],
     "resources": [
       {
-        "uri": "pmg://queries/actions",
+        "uri": "onto://queries/actions",
         "name": "动作清单查询模板",
-        "description": "规划阶段用：全部可执行动作编号 / 中文名 / 允许与禁止角色 / 参数族 / 前置形状 / HITL 要求。取回原文作为 pmg_context 的单条 sparql 入参执行。",
+        "description": "规划阶段用：全部可执行动作编号 / 中文名 / 允许与禁止角色 / 参数族 / 前置形状 / HITL 要求。取回原文作为 onto_context 的单条 sparql 入参执行。",
         "mimeType": "application/sparql-query"
       },
       {
-        "uri": "pmg://queries/action-fields",
+        "uri": "onto://queries/action-fields",
         "name": "字段规格查询模板",
-        "description": "调用阶段用：某参数族的字段名 / 中文说明 / 类型 / 必填 / 枚举 / 顺序。执行前把模板中 FILTER 里的 A-05 替换为目标动作编号，再用 pmg_context 执行。",
+        "description": "调用阶段用：某参数族的字段名 / 中文说明 / 类型 / 必填 / 枚举 / 顺序。执行前把模板中 FILTER 里的 A-05 替换为目标动作编号，再用 onto_context 执行。",
         "mimeType": "application/sparql-query"
       }
     ]

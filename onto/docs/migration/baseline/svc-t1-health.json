@@ -8,8 +8,8 @@
   "request": null,
   "response": {
     "ok": true,
-    "service": "pmg-t1-context",
-    "repository": "http://127.0.0.1:7200/repositories/pmg-def",
+    "service": "onto-context",
+    "repository": "http://127.0.0.1:3030/onto-def/sparql",
     "reachable": true,
     "version": "4.0.0",
     "versionSource": "owl:versionInfo(fallback)",

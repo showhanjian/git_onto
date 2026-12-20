@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 <service>
   <id>Fuseki</id>
-  <name>PMG Fuseki (onto-def)</name>
-  <description>PMG 定义库：Fuseki 5.6.0 TDB2 数据集 onto-def，只绑 127.0.0.1:3030。</description>
+  <name>Onto Fuseki (onto-def)</name>
+  <description>Onto 定义库：Fuseki 5.6.0 TDB2 数据集 onto-def，只绑 127.0.0.1:3030。</description>
   <executable>C:\Program Files\Java\jdk-17\bin\java.exe</executable>
   <arguments>-Xmx512m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -Dlog4j.configurationFile="%BASE%\..\runtime\fuseki-5.6.0\apache-jena-fuseki-5.6.0\log4j2.properties" -cp "%BASE%\..\runtime\fuseki-5.6.0\apache-jena-fuseki-5.6.0\fuseki-server.jar" org.apache.jena.fuseki.main.cmds.FusekiServerCmd --config="%BASE%\..\conf\onto-def.ttl" --port=3030 --localhost</arguments>
   <workingdirectory>%BASE%\..</workingdirectory>

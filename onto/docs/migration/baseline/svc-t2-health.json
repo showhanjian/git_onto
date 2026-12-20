@@ -8,9 +8,9 @@
   "request": null,
   "response": {
     "ok": true,
-    "service": "pmg-t2-instances",
-    "repository": "http://127.0.0.1:7200/repositories/pmg-vkg",
-    "defRepository": "http://127.0.0.1:7200/repositories/pmg-def",
+    "service": "onto-instances",
+    "repository": "http://127.0.0.1:8080/sparql",
+    "defRepository": "http://127.0.0.1:3030/onto-def/sparql",
     "reachable": true,
     "queryRoles": [
       "role-A",

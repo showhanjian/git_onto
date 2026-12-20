@@ -1,7 +1,7 @@
 {
   "group": "svc-t3-actions",
   "description": "T3 能力目录（宿主发现入口）",
-  "endpoint": "http://127.0.0.1:7303/pmg/kinetic/v1/actions",
+  "endpoint": "http://127.0.0.1:7303/onto/actions",
   "capturedAt": "2026-12-19T21:42:11+0800",
   "elapsedMs": 136,
   "status": 200,

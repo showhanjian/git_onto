@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # T3-8 启动参数固化：所有 Java 服务统一以 UTF-8 + Asia/Shanghai 启动，jar 取自 onto/app/。
-# 用法：bash onto/scripts/start-java-service.sh <context-discover|instances-query|action-control|ext-services|mcp-server|admin-cli> [参数...]
+# 用法：bash onto/scripts/start-java-service.sh <onto-context|onto-instances|onto-actions|onto-connectors|onto-mcp|onto-admin> [参数...]
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -8,7 +8,7 @@ APP_DIR="${ONTO_APP_DIR:-$SCRIPT_DIR/../app}"
 
 if [ $# -lt 1 ]; then
   echo "usage: $0 <service> [args...]" >&2
-  echo "services: context-discover instances-query action-control ext-services mcp-server admin-cli" >&2
+  echo "services: onto-context onto-instances onto-actions onto-connectors onto-mcp onto-admin" >&2
   exit 2
 fi
 

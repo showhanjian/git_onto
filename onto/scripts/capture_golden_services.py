@@ -169,19 +169,19 @@ def main():
     total += 1; ok += capture("svc-t1-health", "T1 健康检查/版本声明", T1 + "/health")
     q_t1 = ("PREFIX pm: <http://example.org/pmg#>\n"
             "SELECT ?a ?n WHERE { ?a a pm:Action . OPTIONAL { ?a pm:actionName ?n } } ORDER BY ?a LIMIT 20")
-    total += 1; ok += capture("svc-t1-context", "T1 上下文查询（动作清单）", T1 + "/context", {"sparql": q_t1})
+    total += 1; ok += capture("svc-t1-context", "T1 上下文查询（动作清单）", T1 + "/onto/context", {"sparql": q_t1})
 
     # T2 只读（含角色准入）
     total += 1; ok += capture("svc-t2-health", "T2 健康检查/角色声明", T2 + "/health")
     q_t2 = "SELECT (COUNT(*) AS ?c) WHERE { ?s a <http://example.org/pmg#Project> }"
-    total += 1; ok += capture("svc-t2-instances", "T2 实例查询（role-A 准入）", T2 + "/instances",
+    total += 1; ok += capture("svc-t2-instances", "T2 实例查询（role-A 准入）", T2 + "/onto/instances",
                               {"sparql": q_t2, "operatorId": OP, "tokenJti": TOKEN_A})
 
     # T3 只读
     total += 1; ok += capture("svc-t3-health", "T3 健康检查/动作计数", T3 + "/health")
-    total += 1; ok += capture("svc-t3-actions", "T3 能力目录（宿主发现入口）", T3 + "/pmg/kinetic/v1/actions")
+    total += 1; ok += capture("svc-t3-actions", "T3 能力目录（宿主发现入口）", T3 + "/onto/actions")
     total += 1; ok += capture("svc-t3-cards-open", "T3 开放卡列表（只读）",
-                              T3 + "/pmg/kinetic/v1/cards?operator=%s&state=open" % OP)
+                              T3 + "/onto/cards?operator=%s&state=open" % OP)
 
     # 外部桩 GET /facts/{id}（只读，id 为内部序号）
     for port, domain in EXT.items():

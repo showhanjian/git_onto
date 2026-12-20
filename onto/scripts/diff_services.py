@@ -5,9 +5,9 @@
 覆盖：
   - T1 :7301 /health、/context
   - T2 :7302 /health、/instances
-  - T3 :7303 /health、/pmg/kinetic/v1/actions、/pmg/kinetic/v1/cards?operator&state
+  - T3 :7303 /health、/onto/actions、/onto/cards?operator&state
   - 外部桩 :7311-7314 /facts/8
-  - MCP 握手（stdio：java -jar onto/app/mcp-server.jar，initialize/tools/list/resources/list）
+  - MCP 握手（stdio：java -jar onto/app/onto-mcp.jar，initialize/tools/list/resources/list）
 
 动态字段处置（书面口径，见 差分报告.md）：
   - 计时字段 elapsedMs/capturedAt/ts/timestamp/requestId 统一剔除。
@@ -19,7 +19,7 @@
   - T3 /health 的 logRows/openCards、T3 开放卡列表为运行时动态值：
     静态字段逐字段一致，动态字段按不变量校验（类型/范围/count==len(cards)/卡片 state=="open"）。
   - 写端点不在本脚本逐字段差分范围（Phase 2 决策 3），契约与不变量由 JUnit
-    契约测试（ActionControlTest L4/L5、ExtServicesTest、McpServerTest）保证。
+    契约测试（OntoActionsTest L4/L5、OntoConnectorsTest、McpServerTest）保证。
 
 用法：python onto/scripts/diff_services.py
 退出码：0=12/12 一致；2=存在 FAIL。
@@ -36,7 +36,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(ROOT)
 OUT = os.path.join(ROOT, "docs", "migration", "baseline")
-JAR = os.path.join(ROOT, "app", "mcp-server.jar")
+JAR = os.path.join(ROOT, "app", "onto-mcp.jar")
 
 NAMES = [
     "svc-t1-health", "svc-t1-context", "svc-t2-health", "svc-t2-instances",
@@ -182,7 +182,7 @@ def check_http(name, gold):
 
 
 def mcp_handshake(gold):
-    """驱动新栈 mcp-server.jar 做 stdio 握手，与金标准 result 整体比对。"""
+    """驱动新栈 onto-mcp.jar 做 stdio 握手，与金标准 result 整体比对。"""
     if not os.path.isfile(JAR):
         return False, "缺少 %s" % JAR
     p = subprocess.Popen(
