@@ -156,7 +156,7 @@
   <aside class="side">
     <div class="brand">ONTO PLATFORM</div>
     <h1>业务本体平台<br>详细技术设计</h1>
-    <div class="meta">基于当前工程与代码<br>状态时点：2026-12-20<br>文档版本：v1.0（现状对齐）</div>
+    <div class="meta">基于当前工程与代码<br>状态时点：2026-12-20<br>文档版本：v1.1（现状 + 资产归并对齐）</div>
     <nav id="toc">
       <a href="#s1">1　概述与现状</a>
       <a href="#s2">2　总体架构</a>
@@ -232,6 +232,7 @@
       </div>
 
       <p class="mini">运行环境：Windows 本机（含中文根路径 <code>D:\My_play\业务本体mcp研究\onto\</code>，UTF-8 全链路），6 个服务均只监听 <code>127.0.0.1</code>；数据库为阿里云外部 MySQL 5.7.44（<code>47.92.224.221:33067</code>，TLS、会话 UTC）；本地 <code>pmg-mysql</code> 容器已于 2026-12-20 21:26 停止，不再作为运行依赖。</p>
+      <p class="mini"><b>资产归并（2026-12-20）：</b>仓库内有效资产已全部归入 <code>onto/</code>：权威本体定义源为 <code>onto/conf/pmg-ontology-v4.ttl</code>（703 行，含 <code>pm:deprecated</code>，原在 <code>graphdb/import/</code>）；方案与设计依据归入 <code>onto/docs/design/</code>（Phase-1 规范在 <code>phase1/</code>、历史备份在 <code>archive/</code>）；建模资产与 14 条场景 SPARQL 模板归入 <code>onto/docs/ontology/</code>。仓库根 <code>docs/</code> 已移除；残留的 <code>graphdb/</code>（Phase-1 Python 原型及重复映射副本）与 <code>ontology/</code>（旧 697 行 TTL、layered/pizza 等）为旧栈素材，不参与构建、运行、重载与测试。</p>
 
       <h3>1.3 设计不变量</h3>
       <div class="table-wrap">
@@ -930,7 +931,7 @@ onto-context    (7301)      → SparqlHttpClient → Fuseki（定义库查询 + 
       <div class="sec-head"><span class="no">6</span><h2>语义层设计</h2></div>
 
       <h3>6.1 定义库（Fuseki · onto-def · TDB2）</h3>
-      <p>定义本体 <code>pmg-ontology-v4.ttl</code>（OWL versionInfo <code>4.0.0</code>）由 <code>reload.ps1</code> 经 <code>onto-admin.jar reload</code> 以 <code>CLEAR DEFAULT + PUT</code> 方式装载进 Fuseki 的 TDB2 数据集 <code>onto-def</code>，健康检查显示 <strong>1,356 triples</strong>。本体分三层：</p>
+      <p>定义本体 <code>onto/conf/pmg-ontology-v4.ttl</code>（703 行，OWL versionInfo <code>4.0.0</code>，含 <code>pm:deprecated</code> 字段标记；与 Ontop VKG 共用同一文件）由 <code>reload.ps1</code> 经 <code>onto-admin.jar reload</code> 以 <code>CLEAR DEFAULT + PUT</code> 方式装载进 Fuseki 的 TDB2 数据集 <code>onto-def</code>，健康检查显示 <strong>1,356 triples</strong>。本体分三层：</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th style="width:150px">层</th><th>内容与统计</th><th>消费方 / 用途</th></tr></thead>
@@ -944,7 +945,7 @@ onto-context    (7301)      → SparqlHttpClient → Fuseki（定义库查询 + 
       <p class="mini">端点：<code>http://127.0.0.1:3030/onto-def/sparql</code>；同机 <code>/onto-def</code> 数据集还暴露 query/update/upload/data 服务。重载本体后若 <code>OntoContext</code> 正在运行，<code>reload.ps1</code> 会重启该服务以刷新 <code>LabelIndex</code> 语料（<code>rdfs:label</code> ∪ <code>skos:altLabel</code> ∪ <code>skos:definition</code> ∪ <code>skos:notation</code>，实测 207 条）。</p>
 
       <h3>6.2 虚拟知识图（Ontop 5.1.0 · VKG）</h3>
-      <p>Ontop 以 <code>vkg.obda</code>（8 条 RDF 映射：SQL 全部无库前缀，由连接默认库决定）、<code>pmg-ontology-v4.ttl</code>（VKG 本体，703 行，含 <code>pm:deprecated</code> 标记）与渲染后的 <code>vkg.properties.local</code> 启动 <code>:8080/sparql</code>。SPARQL 由 Ontop 重写为 SQL 下推 MySQL，不搬运数据。</p>
+      <p>Ontop 以 <code>vkg.obda</code>（8 条 RDF 映射：SQL 全部无库前缀，由连接默认库决定）、<code>onto/conf/pmg-ontology-v4.ttl</code>（VKG 本体，703 行，含 <code>pm:deprecated</code> 标记）与渲染后的 <code>vkg.properties.local</code> 启动 <code>:8080/sparql</code>。SPARQL 由 Ontop 重写为 SQL 下推 MySQL，不搬运数据。</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>mappingId</th><th>目标三元组形态</th><th>源 SQL（摘要）</th></tr></thead>
@@ -1084,6 +1085,7 @@ MCP：content[0].text = 后端 JSON 文本 + 提示；isError = (status==0 || >=
         </table>
       </div>
       <div class="note"><b>发现路径：</b><code>resources/list</code> → <code>resources/read onto://queries/actions</code> → 原文交给 <code>onto_context</code> 执行 → 取字段模板 <code>action-fields</code> 并替换动作号 → <code>onto_instances</code> 查数据 → <code>onto_actions</code> 执行 → 若返回 <code>need_input</code> 渲染卡片给用户 → <code>onto_card_submit</code>/<code>onto_card_cancel</code>。该链路与 T1/T3 判据同源：模板查询与闸门 <code>Spec</code> 都读同一份 <code>onto-def</code>。</div>
+      <div class="note"><b>宿主侧引导（薄技能）：</b>用户级技能 <code>~/.workbuddy/skills/onto-mcp-guide/</code>（<code>SKILL.md</code> + <code>references/query-templates.md</code> + <code>scripts/smoke.py</code>）由 <code>description</code> 触发词被宿主自动发现，只承载调用顺序、身份纪律、拒因速查与只读自检；不复制动作清单、角色权限或闸门规则——真值仍由上述 MCP 资源模板与 <code>onto-def</code> 实时提供。<code>smoke.py</code> 以真实 stdio 启动 <code>onto/app/onto-mcp.jar</code>，7 项只读检查 <b>7/7 PASS</b>（需 7301/7302/7303 在线）。</div>
     </section>
 
     <!-- ====================================================================== 8 -->
@@ -1416,9 +1418,11 @@ MCP：content[0].text = 后端 JSON 文本 + 提示；isError = (status==0 || >=
 │                     02-governance.sql · 03-audit.sql · 04-check-triggers.sql
 │                     seed/01~03 历史回灌 · 04-verify.sql（N2 自校验）
 ├─ scripts/           *.ps1（UTF-8 with BOM）+ *.py（apply_grants / render_vkg / diff_services 等）
-├─ backup/            mysql/（含本地全库快照）· tdb2/ · manifest-*.json · latest.txt · rollback/
+├─ backup/            mysql/（含本地全库快照）· tdb2/ · skills/（已删旧技能备份）· manifest-*.json · latest.txt · rollback/
 └─ docs/              部署手册 · 运行手册 · MCP宿主配置说明 · 技术设计（本文件）· migration/ 变更包
-                      design/ 方案与设计依据（含 操作本体技术方案.html 等）· ontology/ 建模资产与 SPARQL 模板</code></pre>
+                      design/ 方案与设计依据（含 操作本体技术方案.html 等）
+                      ontology/ 建模资产 · generate_v4.py · sparql/ 14 条场景模板</code></pre>
+      <p class="mini">边界说明：<code>onto/</code> 之外的 <code>graphdb/</code>（Phase-1 Python 原型与重复映射副本）、<code>ontology/</code>（旧 697 行 TTL、layered/pizza 等建模过程文件）均不再被任何脚本或代码引用；当前构建、运行、重载与测试只依赖上表路径。</p>
 
       <h3>10.2 关键脚本</h3>
       <div class="table-wrap">
@@ -1487,6 +1491,7 @@ mvn -f onto\platform\pom.xml test
             <tr><td><b>服务运行形态</b></td><td>当前以 Console 回退模式运行（WinSW 未安装或无管理员权限）</td><td>进程由隐藏窗口托管，宿主机重启不自动拉起、无 SCM 失败重启策略</td><td>需要常驻时以管理员执行 <code>install-services.ps1</code> 安装为 WinSW 服务，再验证 6 服务状态与 7/7 健康</td></tr>
             <tr><td><b>Windows 中文根路径</b></td><td>UTF-8 全链路 + ASCII junction <code>C:\ontowk</code>（Ontop）；脚本 UTF-8 BOM + 路径双引号</td><td>跨机器迁移需保留 junction 与编码设置；PowerShell 版本敏感</td><td>部署手册已固化前置检查；迁移到无中文路径机器时降低风险</td></tr>
             <tr><td><b>MCP 仅 stdio</b></td><td>无网络端口、按需进程</td><td>与宿主同机；无远程共享与推送</td><td>如需远程接入，另评估 MCP Streamable HTTP/SSE 与鉴权（当前需求无此要求）</td></tr>
+            <tr><td><b>仓库目录资产归并</b></td><td>2026-12-20 已把仓库根 <code>docs/</code>、<code>ontology/sparql</code>、权威 TTL（原 <code>graphdb/import/</code>）归入 <code>onto/</code>；<code>Ontop.xml</code>、<code>reload.ps1</code>、<code>AdminCli</code>、<code>capture_golden.py</code> 同步改指新路径</td><td>运行链只引用 <code>onto/</code> 内路径；历史执行记录中的旧路径保留原貌；<code>graphdb/</code> 与 <code>ontology/</code> 残留为旧栈</td><td>本体变更固定走 <code>onto/conf/pmg-ontology-v4.ttl</code> + <code>reload.ps1</code>；确认旧栈无回退需求后归档或删除 <code>graphdb/</code>、<code>ontology/</code> 残留</td></tr>
             <tr><td><b>数据与回退素材</b></td><td>本地容器已停；全库快照 + 单库快照保留在 <code>backup/mysql/</code>；旧 GraphDB 容器 <code>graphdb-t1</code> 已停</td><td>二进制/快照不入库；恢复远端或回退需按备份手册操作</td><td>定期演练恢复；确认回退窗口过期后可归档/清理旧快照</td></tr>
           </tbody>
         </table>
@@ -1537,7 +1542,10 @@ mvn -f onto\platform\pom.xml test
             <li><span class="filetag">onto/conf/db.test.env</span> 测试覆盖（仅 DB_NAME=onto_test）</li>
             <li><span class="filetag">onto/conf/vkg.properties</span> 占位符模板 → <code>vkg.properties.local</code>（渲染）</li>
             <li><span class="filetag">onto/conf/binding.json</span> 13 动作 → 外部桩路由/动词/期望状态</li>
+            <li><span class="filetag">onto/conf/pmg-ontology-v4.ttl</span> 权威本体定义源（703 行，含 <code>pm:deprecated</code>）</li>
             <li><span class="filetag">onto/conf/queries/actions.rq|action-fields.rq</span> MCP 资源模板</li>
+            <li><span class="filetag">onto/docs/ontology/sparql/</span> 14 条场景 SPARQL 模板（q1–q13 + q4b，含 README）</li>
+            <li><span class="filetag">~/.workbuddy/skills/onto-mcp-guide/</span> 宿主引导薄技能（<code>SKILL.md</code> + 查询模板 + 只读冒烟）</li>
             <li><span class="filetag">onto/db/schema/00~04*.sql</span> 授权/业务/治理/审计/CHECK 触发器</li>
             <li><span class="filetag">onto/docs/migration/变更-N2-数据库迁至阿里云.md</span> N2 方案与执行记录</li>
             <li><span class="filetag">onto/docs/migration/服务清单.md</span> 运行单元与 WinSW 定义现状</li>
@@ -1546,12 +1554,12 @@ mvn -f onto\platform\pom.xml test
       </div>
 
       <h3>12.3 文档来源与口径说明</h3>
-      <p class="mini">本文依据当前工作区源码与配置整理，主要核对对象：<code>onto/platform/pom.xml</code> 与 8 个模块源码（<code>onto-common</code>、<code>onto-context</code>、<code>onto-instances</code>、<code>onto-actions</code>、<code>onto-connectors</code>、<code>onto-mcp</code>、<code>onto-admin</code>、<code>onto-tests</code>）；<code>onto/db/schema/00~04*.sql</code>、<code>onto/db/seed/04-verify.sql</code>；<code>onto/conf/{db.env.example, db.test.env, vkg.properties, vkg.obda, pmg-ontology-v4.ttl, binding.json, queries/*.rq, onto-def.ttl}</code>；<code>onto/app/*.xml</code>；<code>onto/scripts/*</code>（<code>onto-services.ps1</code>、<code>start-all.ps1</code>、<code>stop-all.ps1</code>、<code>healthcheck.ps1</code>、<code>backup.ps1</code>、<code>apply_grants.py</code>、<code>render_vkg_properties.py</code> 等）；<code>onto/conf/pmg-ontology-v4.ttl</code>；<code>onto/docs/*.md</code>、<code>onto/docs/design/*</code> 与 <code>onto/docs/migration/变更-N1/N2</code>；2026-12-20 运行实测（healthcheck 7/7、diff 12/12、mvn test 116/116）。运行期数据（如 <code>t_query_log</code>、<code>t_action_log</code> 行数）会随审计追加增长，文中基线为迁移时点值。</p>
+      <p class="mini">本文依据当前工作区源码与配置整理，主要核对对象：<code>onto/platform/pom.xml</code> 与 8 个模块源码（<code>onto-common</code>、<code>onto-context</code>、<code>onto-instances</code>、<code>onto-actions</code>、<code>onto-connectors</code>、<code>onto-mcp</code>、<code>onto-admin</code>、<code>onto-tests</code>）；<code>onto/db/schema/00~04*.sql</code>、<code>onto/db/seed/04-verify.sql</code>；<code>onto/conf/{db.env.example, db.test.env, vkg.properties, vkg.obda, pmg-ontology-v4.ttl, binding.json, queries/*.rq, onto-def.ttl}</code>；<code>onto/app/*.xml</code>；<code>onto/scripts/*</code>（<code>onto-services.ps1</code>、<code>start-all.ps1</code>、<code>stop-all.ps1</code>、<code>healthcheck.ps1</code>、<code>backup.ps1</code>、<code>apply_grants.py</code>、<code>render_vkg_properties.py</code> 等）；<code>onto/docs/*.md</code>、<code>onto/docs/design/*</code>、<code>onto/docs/ontology/sparql/*.rq</code> 与 <code>onto/docs/migration/变更-N1/N2</code>；<code>~/.workbuddy/skills/onto-mcp-guide/*</code>（引导与只读冒烟）；2026-12-20 运行实测（healthcheck 7/7、diff 12/12、mvn test 116/116）。运行期数据（如 <code>t_query_log</code>、<code>t_action_log</code> 行数）会随审计追加增长，文中基线为迁移时点值。</p>
     </section>
 
     <div class="footer">
-      <b>业务本体平台 · 详细技术设计（图文版 v1.0）</b>　·　状态时点 2026-12-20　·　基于当前工程与代码实际情况整理<br>
-      配套：<code>onto/docs/部署手册.md</code> · <code>onto/docs/运行手册.md</code> · <code>onto/docs/MCP宿主配置说明.md</code> · <code>onto/docs/migration/变更-N2-数据库迁至阿里云.md</code> · <code>onto/docs/migration/服务清单.md</code>
+      <b>业务本体平台 · 详细技术设计（图文版 v1.1）</b>　·　状态时点 2026-12-20　·　基于当前工程与代码实际情况整理<br>
+      配套：<code>onto/docs/部署手册.md</code> · <code>onto/docs/运行手册.md</code> · <code>onto/docs/MCP宿主配置说明.md</code> · <code>onto/docs/migration/变更-N2-数据库迁至阿里云.md</code> · <code>onto/docs/migration/服务清单.md</code><br>修订：v1.0（2026-12-20）初版 12 节 8 图；v1.1（同日）同步资产归并后的目录边界与权威本体源路径，补充宿主引导薄技能（<code>onto-mcp-guide</code>）说明
     </div>
   </main>
 </div>
