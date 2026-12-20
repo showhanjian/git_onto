@@ -15,7 +15,24 @@ import os
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+def find_root():
+    """定位部署根目录：PMG_ONTO_ROOT > 项目级 .workbuddy 布局 > 默认安装路径。"""
+    env_root = os.environ.get("PMG_ONTO_ROOT")
+    if env_root:
+        return Path(env_root)
+    try:
+        cand = Path(__file__).resolve().parents[4]
+        if (cand / "onto" / "app" / "mcp-server.jar").exists() or (cand / "onto" / "conf" / "queries").exists():
+            return cand
+    except IndexError:
+        pass
+    fallback = Path(r"D:\My_play\业务本体mcp研究")
+    if (fallback / "onto" / "app" / "mcp-server.jar").exists():
+        return fallback
+    return Path(__file__).resolve().parents[4]
+
+
+ROOT = find_root()
 JAR = ROOT / "onto" / "app" / "mcp-server.jar"
 QUERIES = ROOT / "onto" / "conf" / "queries"
 OPERATOR = os.environ.get("PMG_OPERATOR", "fzr01")
