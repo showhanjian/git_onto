@@ -1,33 +1,53 @@
 # -*- coding: utf-8 -*-
-"""只读冒烟：按 skill 规定的顺序走一遍真实 MCP stdio 链路。
+"""只读冒烟：按 skill 规定的顺序走一遍真实 MCP stdio 链路（Java 版 MCP）。
 
 用法（仓库根目录）：
     python .workbuddy/skills/pmg-ontology-guide/scripts/smoke.py
 
-前置：T1 :7301、T2 :7302、T3 :7303 已启动。
-身份默认 fzr01 / jti-fzr01-test，可用环境变量 PMG_OPERATOR / PMG_TOKEN_JTI 覆盖。
-本脚本不调用 pmg_act，不写业务数据。
+前置：T1 :7301、T2 :7302、T3 :7303 已启动，onto/app/mcp-server.jar 存在。
+身份默认 fzr01 / jti-fzr01-test，可用环境变量 PMG_OPERATOR / PMG_TOKEN_JTI 覆盖；
+Java 可用 PMG_JAVA_EXE 或 JAVA_HOME 指定，默认 C:\\Program Files\\Java\\jdk-17\\bin\\java.exe。
+本脚本不调用 pmg_act，不写业务数据（pmg_instances 会产生一条审计记录）。
 """
 
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
+JAR = ROOT / "onto" / "app" / "mcp-server.jar"
+QUERIES = ROOT / "onto" / "conf" / "queries"
 OPERATOR = os.environ.get("PMG_OPERATOR", "fzr01")
 TOKEN = os.environ.get("PMG_TOKEN_JTI", "jti-fzr01-test")
 
 PREFIX = "PREFIX pm: <http://example.org/pmg#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n"
 
 
+def java_exe():
+    if os.environ.get("PMG_JAVA_EXE"):
+        return os.environ["PMG_JAVA_EXE"]
+    if os.environ.get("JAVA_HOME"):
+        cand = Path(os.environ["JAVA_HOME"]) / "bin" / "java.exe"
+        if cand.exists():
+            return str(cand)
+    default = r"C:\Program Files\Java\jdk-17\bin\java.exe"
+    return default if Path(default).exists() else "java"
+
+
 class Client(object):
     def __init__(self):
+        env = dict(os.environ)
+        env.setdefault("T1_BASE", "http://127.0.0.1:7301")
+        env.setdefault("T2_BASE", "http://127.0.0.1:7302")
+        env.setdefault("T3_BASE", "http://127.0.0.1:7303")
+        env["MCP_QUERIES_DIR"] = str(QUERIES)
         self.p = subprocess.Popen(
-            [sys.executable, str(ROOT / "graphdb" / "mcp_server.py")],
+            [java_exe(), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
+             "-Dstderr.encoding=UTF-8", "-Duser.timezone=Asia/Shanghai",
+             "-jar", str(JAR)],
             cwd=str(ROOT), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL)
+            stderr=subprocess.DEVNULL, env=env)
         self.i = 0
 
     def rpc(self, method, params=None):
@@ -46,7 +66,7 @@ class Client(object):
         r = self.rpc("tools/call", {"name": name, "arguments": args})
         res = r["result"]
         text = res["content"][0]["text"]
-        # 工具成功时可能先附一行中文摘要（note），再接 JSON
+        # 工具结果可能先附一行中文摘要（note），再接 JSON
         payload = json.loads(text[text.find("{"):])
         return res, payload
 
@@ -63,31 +83,45 @@ def check(label, cond, detail=""):
 
 
 def main():
+    if not JAR.exists():
+        print("FAIL 缺少 %s（先构建并拷入 onto/app/mcp-server.jar）" % JAR)
+        return 1
     c = Client()
     ok = True
     try:
         r = c.rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
                                  "clientInfo": {"name": "pmg-skill-smoke", "version": "1"}})
-        ok &= check("S1 initialize 返回 serverInfo", r.get("result", {}).get("serverInfo", {}).get("name") == "pmg-ontology-tools")
+        ok &= check("S1 initialize 返回 serverInfo",
+                    r.get("result", {}).get("serverInfo", {}).get("name") == "pmg-ontology-tools")
 
         tools = c.rpc("tools/list", {})["result"]["tools"]
         names = [t["name"] for t in tools]
-        ok &= check("S2 发现 8 个工具", len(names) == 8 and "pmg_actions" in names, names)
+        expect = {"pmg_context", "pmg_instances", "pmg_act", "pmg_cards",
+                  "pmg_card_submit", "pmg_card_cancel"}
+        ok &= check("S2 发现 6 个工具", len(names) == 6 and set(names) == expect, names)
 
-        res, body = c.call("pmg_actions", {})
-        ok &= check("S3 pmg_actions 返回动作目录", not res.get("isError") and len(body.get("actions", [])) > 0,
+        res_list = c.rpc("resources/list", {})["result"]["resources"]
+        uris = [x["uri"] for x in res_list]
+        ok &= check("S3 发现 2 个资源", len(uris) == 2
+                    and "pmg://queries/actions" in uris and "pmg://queries/action-fields" in uris, uris)
+
+        actions_tpl = c.rpc("resources/read", {"uri": "pmg://queries/actions"})["result"]["contents"][0]["text"]
+        ok &= check("S4 resources/read 返回动作清单模板", "pm:Action" in actions_tpl)
+
+        res, body = c.call("pmg_context", {"sparql": actions_tpl})
+        ok &= check("S5 pmg_context 执行动作清单模板", not res.get("isError") and body.get("rowCount", 0) > 0,
                     body)
 
         q1 = PREFIX + "SELECT ?a ?label WHERE { ?a a pm:Action ; rdfs:label ?label } ORDER BY ?a"
         res, body = c.call("pmg_context", {"sparql": q1})
-        ok &= check("S4 pmg_context 查定义库（bindings）", not res.get("isError") and body.get("rowCount", 0) > 0,
-                    body)
+        ok &= check("S6 pmg_context 查定义库（bindings）",
+                    not res.get("isError") and body.get("rowCount", 0) > 0 and "bindings" in body, body)
 
         q4 = ("PREFIX pm: <http://example.org/pmg#> "
               "SELECT ?id ?code WHERE { ?p a pm:Project ; pm:serialId ?id . "
               "OPTIONAL { ?p pm:projectCode ?code } } ORDER BY ?id LIMIT 3")
         res, body = c.call("pmg_instances", {"sparql": q4, "operatorId": OPERATOR, "tokenJti": TOKEN})
-        ok &= check("S5 pmg_instances 查实例（rows + regNo）",
+        ok &= check("S7 pmg_instances 查实例（rows + regNo）",
                     not res.get("isError") and body.get("rowCount", 0) > 0 and bool(body.get("regNo")),
                     body)
     except Exception as e:
@@ -100,4 +134,5 @@ def main():
 
 
 if __name__ == "__main__":
+    import sys
     sys.exit(main())
