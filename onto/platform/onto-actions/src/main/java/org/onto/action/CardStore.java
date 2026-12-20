@@ -2,11 +2,11 @@ package org.onto.action;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zaxxer.hikari.HikariDataSource;
 import org.onto.common.DbConfig;
 
 import java.security.MessageDigest;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -28,15 +28,12 @@ public class CardStore {
     public static final int TTL_SEC = 15 * 60;
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private final DbConfig cfg;
+    private final HikariDataSource ds;
     private final ObjectMapper M = new ObjectMapper();
 
     public CardStore(DbConfig cfg) {
         this.cfg = cfg;
-        try {
-            Class.forName("org.mariadb.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException("MariaDB driver missing", e);
-        }
+        this.ds = cfg.dataSource("onto_app", "ONTO_APP_PASSWORD", 6);
     }
 
     /** 携带 SQL errno 的异常（1062 幂等冲突等）。 */
@@ -50,7 +47,7 @@ public class CardStore {
     }
 
     private Connection conn() throws SQLException {
-        return DriverManager.getConnection(cfg.govJdbcUrl(), "onto_app", cfg.require("ONTO_APP_PASSWORD"));
+        return ds.getConnection();
     }
 
     private static String lit(String v) {
@@ -78,7 +75,7 @@ public class CardStore {
                     String event, String outcome, Map<String, Object> payload) {
         String pj = toJson(payload == null ? new LinkedHashMap<>() : payload);
         String pid = isDigits(project) ? project : "NULL";
-        String stmt = "INSERT INTO onto.t_action_log (trace_id,card_id,actor,action_id,project_id,"
+        String stmt = "INSERT INTO t_action_log (trace_id,card_id,actor,action_id,project_id,"
                 + "event_type,outcome,payload,payload_sha) VALUES ("
                 + lit(trace) + "," + lit(cardId) + "," + lit(actor) + "," + lit(actionId) + ","
                 + pid + "," + lit(event) + "," + lit(outcome) + "," + lit(pj) + "," + lit(sha256(pj)) + ");";
@@ -138,7 +135,7 @@ public class CardStore {
     public CardInfo cardInfo(String cardId) {
         if (cardId == null) return null;
         String sql = "SELECT payload, DATE_FORMAT(ts,'%Y-%m-%d %H:%i:%s'), action_id, project_id, actor "
-                + "FROM onto.t_action_log WHERE card_id=" + lit(cardId)
+                + "FROM t_action_log WHERE card_id=" + lit(cardId)
                 + " AND event_type='card_issue' LIMIT 1";
         try (Connection c = conn(); Statement st = c.createStatement(); ResultSet rs = st.executeQuery(sql)) {
             if (!rs.next()) return null;
@@ -158,7 +155,7 @@ public class CardStore {
     /** 卡片生命周期状态（事件侧）：consumed / cancelled / open / missing。 */
     public String cardEventState(String cardId) {
         if (cardId == null) return "missing";
-        String sql = "SELECT event_type FROM onto.t_action_log WHERE card_id=" + lit(cardId)
+        String sql = "SELECT event_type FROM t_action_log WHERE card_id=" + lit(cardId)
                 + " AND event_type IN ('card_consumed','card_cancelled','card_issue')";
         Set<String> types = new HashSet<>();
         try (Connection c = conn(); Statement st = c.createStatement(); ResultSet rs = st.executeQuery(sql)) {
@@ -248,7 +245,7 @@ public class CardStore {
     public Map<String, Object> cardView(String cardId, Spec spec) {
         CardInfo info = cardInfo(cardId);
         if (info == null) return null;
-        String sql = "SELECT GROUP_CONCAT(DISTINCT event_type) FROM onto.t_action_log WHERE card_id="
+        String sql = "SELECT GROUP_CONCAT(DISTINCT event_type) FROM t_action_log WHERE card_id="
                 + lit(cardId) + " AND event_type IN ('card_consumed','card_cancelled')";
         Set<String> marks = new HashSet<>();
         try (Connection c = conn(); Statement st = c.createStatement(); ResultSet rs = st.executeQuery(sql)) {
@@ -264,9 +261,9 @@ public class CardStore {
         String where = "i.event_type='card_issue' AND i.card_id IS NOT NULL";
         if (actor != null && !actor.isEmpty()) where += " AND i.actor=" + lit(actor);
         String sql = "SELECT i.card_id, i.actor, i.action_id, i.project_id, i.payload, "
-                + "(SELECT GROUP_CONCAT(DISTINCT c.event_type) FROM onto.t_action_log c "
+                + "(SELECT GROUP_CONCAT(DISTINCT c.event_type) FROM t_action_log c "
                 + " WHERE c.card_id=i.card_id AND c.event_type IN ('card_consumed','card_cancelled')) "
-                + "FROM onto.t_action_log i WHERE " + where + " ORDER BY i.log_id DESC LIMIT 100";
+                + "FROM t_action_log i WHERE " + where + " ORDER BY i.log_id DESC LIMIT 100";
         List<Map<String, Object>> out = new ArrayList<>();
         try (Connection c = conn(); Statement st = c.createStatement(); ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
@@ -292,7 +289,7 @@ public class CardStore {
     /** /log/{cardId}：按 log_id 还原事件轨迹。 */
     public List<Map<String, Object>> logEvents(String cardId) {
         String sql = "SELECT DATE_FORMAT(ts,'%Y-%m-%d %H:%i:%s'), event_type, outcome, actor, payload "
-                + "FROM onto.t_action_log WHERE card_id=" + lit(cardId) + " ORDER BY log_id";
+                + "FROM t_action_log WHERE card_id=" + lit(cardId) + " ORDER BY log_id";
         List<Map<String, Object>> out = new ArrayList<>();
         try (Connection c = conn(); Statement st = c.createStatement(); ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
@@ -312,7 +309,7 @@ public class CardStore {
 
     public long countLogRows() {
         try (Connection c = conn(); Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM onto.t_action_log")) {
+             ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM t_action_log")) {
             return rs.next() ? rs.getLong(1) : 0L;
         } catch (SQLException e) {
             throw new SqlErr(e.getErrorCode(), e.getMessage());
@@ -349,7 +346,7 @@ public class CardStore {
 
     public boolean authCodeValid(String code, String project) {
         if (code == null || code.isEmpty() || project == null || project.isEmpty()) return false;
-        String issueSql = "SELECT payload FROM onto.t_action_log WHERE event_type='auth_code_issue' "
+        String issueSql = "SELECT payload FROM t_action_log WHERE event_type='auth_code_issue' "
                 + "AND project_id=" + lit(project);
         boolean hit = false;
         try (Connection c = conn(); Statement st = c.createStatement(); ResultSet rs = st.executeQuery(issueSql)) {
@@ -364,7 +361,7 @@ public class CardStore {
             throw new SqlErr(e.getErrorCode(), e.getMessage());
         }
         if (!hit) return false;
-        String usedSql = "SELECT COUNT(*) FROM onto.t_action_log WHERE event_type='auth_code_used' "
+        String usedSql = "SELECT COUNT(*) FROM t_action_log WHERE event_type='auth_code_used' "
                 + "AND project_id=" + lit(project) + " AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.code'))="
                 + lit(code);
         try (Connection c = conn(); Statement st = c.createStatement(); ResultSet rs = st.executeQuery(usedSql)) {
@@ -401,8 +398,8 @@ public class CardStore {
             return r;
         }
         String sql = cd == null
-                ? "INSERT INTO onto.t_project (project_name) VALUES (" + lit(nm) + ")"
-                : "INSERT INTO onto.t_project (project_name, project_code) VALUES ("
+                ? "INSERT INTO t_project (project_name) VALUES (" + lit(nm) + ")"
+                : "INSERT INTO t_project (project_name, project_code) VALUES ("
                         + lit(nm) + "," + lit(cd) + ")";
         try (Connection c = conn()) {
             try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {

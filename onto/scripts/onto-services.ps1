@@ -7,13 +7,15 @@
     - 若均未安装（非管理员开发/演练会话）：按定义 XML 的 executable/arguments/workingdirectory/env 以控制台子进程方式启动，
       PID 记录在 onto/data/logs/run/<Service>.pid，日志重定向到 onto/data/logs/<Service>/console.*.log；
     - 部分安装：视为异常，要求先运行 install-services.ps1（或 -Uninstall）。
-    MariaDB 容器 pmg-mysql 由 Docker 托管，本模块提供就绪等待（running + TCP 3306）。
+    数据库（N2）：远端 MySQL（conf/db.env 的 DB_HOST:DB_PORT）；本模块提供配置读取、
+    TCP+认证就绪等待（onto-admin db-ping），不再管理/依赖本地 pmg-mysql 容器。
 #>
 
 $script:OntoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $script:AppDir = Join-Path $script:OntoRoot 'app'
 $script:LogsDir = Join-Path $script:OntoRoot 'data\logs'
 $script:RunDir = Join-Path $script:LogsDir 'run'
+$script:DbEnvOverlay = ''
 $script:ServiceChain = @('Fuseki', 'Ontop', 'OntoConnectors', 'OntoActions', 'OntoInstances', 'OntoContext')
 $script:ServicePorts = @{
     'Fuseki'          = @(3030)
@@ -63,10 +65,10 @@ function Expand-BasePath {
 }
 
 function Test-TcpPort {
-    param([int]$Port, [int]$TimeoutMs = 1000)
+    param([int]$Port, [int]$TimeoutMs = 1000, [string]$Server = '127.0.0.1')
     $client = New-Object System.Net.Sockets.TcpClient
     try {
-        $iar = $client.BeginConnect('127.0.0.1', $Port, $null, $null)
+        $iar = $client.BeginConnect($Server, $Port, $null, $null)
         if (-not $iar.AsyncWaitHandle.WaitOne($TimeoutMs)) { return $false }
         $client.EndConnect($iar)
         return $true
@@ -87,25 +89,106 @@ function Wait-PortClosed {
     return $false
 }
 
-function Get-ContainerStatus {
+function Get-EnvFileValues {
+    param([string]$Path)
+    $map = @{}
+    if (-not $Path -or -not (Test-Path -LiteralPath $Path)) { return $map }
+    foreach ($line in (Get-Content -LiteralPath $Path -Encoding UTF8)) {
+        $t = $line.Trim()
+        if (-not $t -or $t.StartsWith('#') -or -not $t.Contains('=')) { continue }
+        $i = $t.IndexOf('=')
+        $map[$t.Substring(0, $i).Trim()] = $t.Substring($i + 1).Trim()
+    }
+    return $map
+}
+
+function Set-OntoEnvFile {
+    param([string]$Path)
+    if (-not $Path) { $script:DbEnvOverlay = ''; return }
+    if (-not (Test-Path -LiteralPath $Path)) { throw "数据库覆盖配置文件不存在：`"$Path`"" }
+    $script:DbEnvOverlay = (Resolve-Path -LiteralPath $Path).Path
+}
+
+function Get-OntoDbConfig {
+    # 优先级：进程环境变量 > 覆盖文件（如 conf/db.test.env）> conf/db.env
+    $map = @{}
+    $base = Join-Path $script:OntoRoot 'conf\db.env'
+    foreach ($k in (Get-EnvFileValues $base).Keys) { $map[$k] = (Get-EnvFileValues $base)[$k] }
+    if ($script:DbEnvOverlay) {
+        $ov = Get-EnvFileValues $script:DbEnvOverlay
+        foreach ($k in $ov.Keys) { $map[$k] = $ov[$k] }
+    }
+    foreach ($k in @('DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_SSL_MODE', 'DB_CONNECT_TIMEOUT', 'DB_SOCKET_TIMEOUT',
+                     'ONTO_APP_PASSWORD', 'ONTO_RO_PASSWORD', 'ONTO_GOV_APP_PASSWORD', 'ONTO_AUDIT_APP_PASSWORD')) {
+        $v = [Environment]::GetEnvironmentVariable($k, 'Process')
+        if ($v) { $map[$k] = $v }
+    }
+    if (-not $map.ContainsKey('DB_HOST')) { $map['DB_HOST'] = '127.0.0.1' }
+    if (-not $map.ContainsKey('DB_PORT')) { $map['DB_PORT'] = '3306' }
+    if (-not $map.ContainsKey('DB_NAME')) { $map['DB_NAME'] = 'onto' }
+    return $map
+}
+
+function Get-JavaExe {
+    $javaHome = [Environment]::GetEnvironmentVariable('JAVA_HOME', 'Process')
+    if ($javaHome) {
+        $cand = Join-Path $javaHome 'bin\java.exe'
+        if (Test-Path -LiteralPath $cand) { return $cand }
+    }
+    $cmd = Get-Command java.exe -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $default = 'C://Program Files\Java\jdk-17\bin\java.exe'
+    if (Test-Path -LiteralPath $default) { return $default }
+    throw '找不到 java.exe（请设置 JAVA_HOME 或 PATH）'
+}
+
+function Get-RootDbCredentials {
+    $user = [Environment]::GetEnvironmentVariable('DB_ROOT_USER', 'Process')
+    $pwd = [Environment]::GetEnvironmentVariable('DB_ROOT_PASSWORD', 'Process')
+    $adminFile = Join-Path $script:OntoRoot 'conf\db.admin.env'
+    if ((-not $user -or -not $pwd) -and (Test-Path -LiteralPath $adminFile)) {
+        $kv = Get-EnvFileValues $adminFile
+        if (-not $user -and $kv.ContainsKey('DB_ROOT_USER')) { $user = $kv['DB_ROOT_USER'] }
+        if (-not $pwd -and $kv.ContainsKey('DB_ROOT_PASSWORD')) { $pwd = $kv['DB_ROOT_PASSWORD'] }
+    }
+    return @{ User = $(if ($user) { $user } else { 'root' }); Password = $pwd }
+}
+
+function Test-DbAuth {
+    # 经 onto-admin db-ping 做 TLS+认证+SELECT 1 探测（默认 onto_gov_app 账号；不打印口令）
+    # 注意：java 的 SLF4J 警告走 stderr，在 ErrorActionPreference=Stop 下会被当成终止性错误；
+    # 因此临时改为 Continue 并丢弃 stderr，工作目录固定为 onto 根以便读取 conf/db.env。
+    $jar = Join-Path $script:AppDir 'onto-admin.jar'
+    if (-not (Test-Path -LiteralPath $jar)) { return $false }
+    $java = Get-JavaExe
+    $prevOverlay = [Environment]::GetEnvironmentVariable('ONTO_DB_ENV', 'Process')
+    $prevEap = $ErrorActionPreference
+    $prevLoc = Get-Location
     try {
-        return (docker inspect -f '{{.State.Status}}' pmg-mysql 2>$null | Out-String).Trim()
+        $ErrorActionPreference = 'Continue'
+        if ($script:DbEnvOverlay) { [Environment]::SetEnvironmentVariable('ONTO_DB_ENV', $script:DbEnvOverlay, 'Process') }
+        Set-Location -LiteralPath $script:OntoRoot
+        $out = (& $java '-Dfile.encoding=UTF-8' -jar $jar 'db-ping' 2>$null | Out-String)
+        $code = $LASTEXITCODE
+        return ($code -eq 0 -and $out -match '(?m)^OK ')
     } catch {
-        return 'unknown'
+        return $false
+    } finally {
+        Set-Location -LiteralPath $prevLoc
+        $ErrorActionPreference = $prevEap
+        [Environment]::SetEnvironmentVariable('ONTO_DB_ENV', $prevOverlay, 'Process')
     }
 }
 
-function Wait-MysqlReady {
-    param([int]$TimeoutSec = 120)
-    $status = Get-ContainerStatus
-    if ($status -ne 'running') {
-        Write-OntoLog 'WARN' "pmg-mysql 容器状态=$status，尝试 docker start pmg-mysql"
-        docker start pmg-mysql 2>&1 | Out-Null
-    }
+function Wait-DbReady {
+    param([int]$TimeoutSec = 60)
+    $cfg = Get-OntoDbConfig
+    $server = [string]$cfg['DB_HOST']
+    $port = [int]$cfg['DB_PORT']
     $sw = [Diagnostics.Stopwatch]::StartNew()
     while ($sw.Elapsed.TotalSeconds -lt $TimeoutSec) {
-        if ((Get-ContainerStatus) -eq 'running' -and (Test-TcpPort -Port 3306 -TimeoutMs 800)) { return $true }
-        Start-Sleep -Milliseconds 500
+        if ((Test-TcpPort -Port $port -TimeoutMs 1200 -Server $server) -and (Test-DbAuth)) { return $true }
+        Start-Sleep -Milliseconds 700
     }
     return $false
 }
@@ -210,6 +293,10 @@ function Start-ConsoleService {
     $errLog = Join-Path $logDir 'console.err.log'
 
     $saved = @{}
+    if ($script:DbEnvOverlay) {
+        $saved['ONTO_DB_ENV'] = [Environment]::GetEnvironmentVariable('ONTO_DB_ENV', 'Process')
+        [Environment]::SetEnvironmentVariable('ONTO_DB_ENV', $script:DbEnvOverlay, 'Process')
+    }
     $envNodes = @($svc.env)
     foreach ($e in $envNodes) {
         if ($null -eq $e -or -not $e.name) { continue }

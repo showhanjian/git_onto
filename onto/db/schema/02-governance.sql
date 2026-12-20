@@ -1,8 +1,8 @@
 -- 单库 onto — 治理 4 表
 -- 由现网 SHOW CREATE 自动改写（T1-2）：去库名前缀 / 排序规则统一 general_ci（保留 utf8mb4_bin）
--- DEFINER 统一 root@localhost；经 docker exec -i pmg-mysql mariadb 导入（不经 JDBC 拆句）
+-- DEFINER 统一 root@localhost；N2 起导入不再带 USE：
+--   onto-admin db-run --file <本文件> --database <onto|onto_test>（连接默认库即目标库）
 
-USE onto;
 
 -- ---------- 治理 4 表 ----------
 CREATE TABLE `t_user_token` (

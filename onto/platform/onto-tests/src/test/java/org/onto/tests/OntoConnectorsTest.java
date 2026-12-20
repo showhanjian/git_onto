@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * T4-1d onto-connectors 17 项（迁移自 graphdb/t3/tests/test_ext_services.py，C01–C17，1:1）。
- * 四真实实例 7311–7314（contract/first/acceptance/final），共享 onto.t_ext_fact。
+ * 四真实实例 7311–7314（contract/first/acceptance/final），共享 t_ext_fact。
  * 用例按序执行（同一项目序号 9001 的状态机推进），@BeforeAll 清理 9001 上轮数据。
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -22,7 +22,7 @@ class OntoConnectorsTest {
 
     @BeforeAll
     static void reset() {
-        T.sql("DELETE FROM onto.t_ext_fact WHERE project_id = " + C);
+        T.sql("DELETE FROM t_ext_fact WHERE project_id = " + C);
     }
 
     private static T.Res call(String domain, String path, Object body, String idem, Object ifMatch) {

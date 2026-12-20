@@ -276,17 +276,17 @@ class E2eTest {
     }
 
     private static void sqlSet(String setClause) {
-        T.sql("UPDATE onto.t_project SET " + setClause + " WHERE id=" + pid);
+        T.sql("UPDATE t_project SET " + setClause + " WHERE id=" + pid);
     }
 
     private static void addVoucher(int seq, String evt, String vtype, String stage) {
         String n3 = String.format("%03d", seq);
         String eventNo = CODE + "-E" + n3;
         String voucherNo = eventNo + "-01";
-        T.sql("INSERT INTO onto.t_event (event_no,project_id,event_type,action_type,occurred_at,operator_id,"
+        T.sql("INSERT INTO t_event (event_no,project_id,event_type,action_type,occurred_at,operator_id,"
                 + "before_value,after_value) VALUES ('" + eventNo + "'," + pid + ",'" + evt + "','act-complete',"
                 + "'2026-12-14 10:00:00','fzr01',NULL,NULL)");
-        T.sql("INSERT INTO onto.t_voucher (voucher_no,project_id,event_no,voucher_type,file_url,mime_type,"
+        T.sql("INSERT INTO t_voucher (voucher_no,project_id,event_no,voucher_type,file_url,mime_type,"
                 + "file_name,uploader_id,belongs_stage) VALUES ('" + voucherNo + "'," + pid + ",'" + eventNo + "',"
                 + "'" + vtype + "','https://docs.example/pmg/" + voucherNo + ".pdf','application/pdf',"
                 + "'" + voucherNo + ".pdf','fzr01','" + stage + "')");
@@ -301,21 +301,21 @@ class E2eTest {
     private static void cleanup() {
         if (dupTrace != null && !dupTrace.isEmpty()) {
             try {
-                T.sql("DELETE FROM onto.t_action_log WHERE trace_id='" + dupTrace + "'");
+                T.sql("DELETE FROM t_action_log WHERE trace_id='" + dupTrace + "'");
             } catch (Exception ignored) {
             }
             dupTrace = null;
         }
         try {
             List<Map<String, Object>> rows = T.rows(
-                    "SELECT id FROM onto.t_project WHERE project_code='" + CODE + "'");
+                    "SELECT id FROM t_project WHERE project_code='" + CODE + "'");
             for (Map<String, Object> r : rows) {
                 String id = String.valueOf(r.get("id"));
-                T.sql("DELETE FROM onto.t_ext_fact WHERE project_id=" + id);
-                T.sql("DELETE FROM onto.t_voucher WHERE project_id=" + id);
-                T.sql("DELETE FROM onto.t_event WHERE project_id=" + id);
-                T.sql("DELETE FROM onto.t_action_log WHERE project_id=" + id);
-                T.sql("DELETE FROM onto.t_project WHERE id=" + id);
+                T.sql("DELETE FROM t_ext_fact WHERE project_id=" + id);
+                T.sql("DELETE FROM t_voucher WHERE project_id=" + id);
+                T.sql("DELETE FROM t_event WHERE project_id=" + id);
+                T.sql("DELETE FROM t_action_log WHERE project_id=" + id);
+                T.sql("DELETE FROM t_project WHERE id=" + id);
             }
         } catch (Exception ignored) {
         }
@@ -490,9 +490,9 @@ class E2eTest {
         assertFalse(iq.isError, iq.text);
         String regNo = iq.body.path("regNo").asText("");
         assertFalse(regNo.isEmpty(), iq.text);
-        assertEquals(q("SELECT COUNT(*) FROM onto.t_project"),
+        assertEquals(q("SELECT COUNT(*) FROM t_project"),
                 iq.body.path("rows").path(0).path("c").asText(), "实例库项目数应与 t_project 一致");
-        String auditRows = q("SELECT COUNT(*) FROM onto.t_query_log WHERE request_id='" + regNo
+        String auditRows = q("SELECT COUNT(*) FROM t_query_log WHERE request_id='" + regNo
                 + "' AND event_type='result' AND decision='allow' AND http_status=200");
         assertEquals("1", auditRows, "审计应付费记录 result/allow: " + regNo);
     }
@@ -506,9 +506,9 @@ class E2eTest {
         String cid = expectConfirmCard(call1, "签约登记");
         pid = call1.body.path("project").asText("");
         assertTrue(pid.matches("^\\d+$"), "建档应分配内部序号: " + call1.text);
-        assertEquals("1", q("SELECT COUNT(*) FROM onto.t_project WHERE project_code='" + CODE + "'"),
+        assertEquals("1", q("SELECT COUNT(*) FROM t_project WHERE project_code='" + CODE + "'"),
                 "签约登记应建档 t_project");
-        assertEquals("", q("SELECT IFNULL(sign_state,'') FROM onto.t_project WHERE id=" + pid),
+        assertEquals("", q("SELECT IFNULL(sign_state,'') FROM t_project WHERE id=" + pid),
                 "新档签约状态应为空（未签约）");
 
         // 卡片视图 + 列表（onto_card_view）
@@ -527,12 +527,12 @@ class E2eTest {
         // 旧原型 graphdb/t3/api.py handle_call/handle_card/_judge_and_forward 同一路径口径一致（非迁移回归），
         // 此处按原型保持并留待后续单独变更本体/闸门口径时同步修正（见 E2E报告.md 遗留）。
         assertApplied(sub, "A-01", "contract", "draft", "state-sign-unsigned", ":sign");
-        assertEquals("1", q("SELECT COUNT(*) FROM onto.t_ext_fact WHERE domain='contract' AND project_id="
+        assertEquals("1", q("SELECT COUNT(*) FROM t_ext_fact WHERE domain='contract' AND project_id="
                 + pid + " AND state='draft' AND onto_state='state-sign-unsigned' AND ver=1"),
                 "t_ext_fact 应落 draft/state-sign-unsigned");
-        assertEquals("1", q("SELECT COUNT(*) FROM onto.t_action_log WHERE project_id=" + pid
+        assertEquals("1", q("SELECT COUNT(*) FROM t_action_log WHERE project_id=" + pid
                 + " AND event_type='card_issue' AND card_id='" + cid + "'"), "应留痕 card_issue");
-        assertEquals("1", q("SELECT COUNT(*) FROM onto.t_action_log WHERE project_id=" + pid
+        assertEquals("1", q("SELECT COUNT(*) FROM t_action_log WHERE project_id=" + pid
                 + " AND event_type='card_consumed' AND card_id='" + cid + "'"), "应留痕 card_consumed");
         ToolRes consumed = view(cid);
         assertEquals("consumed", consumed.body.path("state").asText(), consumed.text);
@@ -545,7 +545,7 @@ class E2eTest {
         assertEquals("project_code_duplicate", dup.code(), dup.text);
         assertEquals("project", dup.body.path("stage").asText(), dup.text);
         dupTrace = dup.body.path("traceId").asText("");
-        assertEquals("1", q("SELECT COUNT(*) FROM onto.t_project WHERE project_code='" + CODE + "'"),
+        assertEquals("1", q("SELECT COUNT(*) FROM t_project WHERE project_code='" + CODE + "'"),
                 "重码不得新增项目");
     }
 
@@ -568,7 +568,7 @@ class E2eTest {
         String cid = expectConfirmCard(call, "签约完成");
         ToolRes sub = submit("A-04", cid, U_FZR, J_FZR, T.map("_confirm", true));
         assertApplied(sub, "A-04", "contract", "effective", "state-sign-signed", pid + ":sign:complete");
-        assertEquals("1", q("SELECT COUNT(*) FROM onto.t_ext_fact WHERE domain='contract' AND project_id="
+        assertEquals("1", q("SELECT COUNT(*) FROM t_ext_fact WHERE domain='contract' AND project_id="
                 + pid + " AND state='effective' AND onto_state='state-sign-signed' AND ver=2"),
                 "合同域应推进 effective/state-sign-signed（ver=2）");
 
@@ -593,7 +593,7 @@ class E2eTest {
         ToolRes v1 = view(c1);
         assertEquals("cancelled", v1.body.path("state").asText(), v1.text);
         assertEquals("closed", v1.body.path("status").asText(), v1.text);
-        assertEquals("0", q("SELECT COUNT(*) FROM onto.t_action_log WHERE card_id='" + c1
+        assertEquals("0", q("SELECT COUNT(*) FROM t_action_log WHERE card_id='" + c1
                 + "' AND event_type='card_consumed'"), "取消卡不得被消费");
 
         ToolRes call2 = act("A-05", U_CW, J_CW, p5);
@@ -612,7 +612,7 @@ class E2eTest {
         String c7 = expectConfirmCard(call7, "首付完成");
         ToolRes sub7 = submit("A-07", c7, U_CW, J_CW, T.map("_confirm", true));
         assertApplied(sub7, "A-07", "first", "received", "state-first-paid", pid + ":first:complete");
-        assertEquals("1", q("SELECT COUNT(*) FROM onto.t_ext_fact WHERE domain='first' AND project_id="
+        assertEquals("1", q("SELECT COUNT(*) FROM t_ext_fact WHERE domain='first' AND project_id="
                 + pid + " AND state='received' AND onto_state='state-first-paid' AND ver=2"
                 + " AND bank_ref='BANK-E2E-001'"), "首付域应推进 received/state-first-paid");
 
@@ -637,7 +637,7 @@ class E2eTest {
         String c10 = expectConfirmCard(call10, "验收完成");
         ToolRes sub10 = submit("A-10", c10, U_FZR, J_FZR, T.map("_confirm", true));
         assertApplied(sub10, "A-10", "acceptance", "passed", "state-accept-passed", pid + ":accept:complete");
-        assertEquals("1", q("SELECT COUNT(*) FROM onto.t_ext_fact WHERE domain='acceptance' AND project_id="
+        assertEquals("1", q("SELECT COUNT(*) FROM t_ext_fact WHERE domain='acceptance' AND project_id="
                 + pid + " AND state='passed' AND onto_state='state-accept-passed' AND ver=2"),
                 "验收域应推进 passed/state-accept-passed");
 
@@ -663,7 +663,7 @@ class E2eTest {
         String c13 = expectConfirmCard(call13, "尾款完成");
         ToolRes sub13 = submit("A-13", c13, U_CW, J_CW, T.map("_confirm", true));
         assertApplied(sub13, "A-13", "final", "received", "state-final-paid", pid + ":final:complete");
-        assertEquals("1", q("SELECT COUNT(*) FROM onto.t_ext_fact WHERE domain='final' AND project_id="
+        assertEquals("1", q("SELECT COUNT(*) FROM t_ext_fact WHERE domain='final' AND project_id="
                 + pid + " AND state='received' AND onto_state='state-final-paid' AND ver=2"
                 + " AND bank_ref='BANK-E2E-002'"), "尾款域应推进 received/state-final-paid");
 
@@ -676,7 +676,7 @@ class E2eTest {
         assertNotNull(pid, "前置 A-01 未建档");
         // 1) 业务库终态（四阶段 + 里程碑）
         Map<String, Object> p = T.rows("SELECT sign_state,first_state,accept_state,final_state,milestone "
-                + "FROM onto.t_project WHERE id=" + pid).get(0);
+                + "FROM t_project WHERE id=" + pid).get(0);
         assertEquals("state-sign-signed", p.get("sign_state"));
         assertEquals("state-first-paid", p.get("first_state"));
         assertEquals("state-accept-passed", p.get("accept_state"));
@@ -690,18 +690,18 @@ class E2eTest {
         assertEquals("final|received|state-final-paid|2", fact("final"));
 
         // 3) 动作日志轨迹：9 张卡（8 消费 + 1 取消）、8 次转发成功、无拒绝/失败
-        assertEquals("9", q("SELECT COUNT(*) FROM onto.t_action_log WHERE project_id=" + pid
+        assertEquals("9", q("SELECT COUNT(*) FROM t_action_log WHERE project_id=" + pid
                 + " AND event_type='card_issue'"), "期望 9 张卡（A-05 取消重开多 1 张）");
-        assertEquals("8", q("SELECT COUNT(*) FROM onto.t_action_log WHERE project_id=" + pid
+        assertEquals("8", q("SELECT COUNT(*) FROM t_action_log WHERE project_id=" + pid
                 + " AND event_type='card_consumed'"), "期望 8 次一次性消费");
-        assertEquals("1", q("SELECT COUNT(*) FROM onto.t_action_log WHERE project_id=" + pid
+        assertEquals("1", q("SELECT COUNT(*) FROM t_action_log WHERE project_id=" + pid
                 + " AND event_type='card_cancelled'"), "期望 1 次取消");
-        assertEquals("8", q("SELECT COUNT(*) FROM onto.t_action_log WHERE project_id=" + pid
+        assertEquals("8", q("SELECT COUNT(*) FROM t_action_log WHERE project_id=" + pid
                 + " AND event_type='forward_ok'"), "期望 8 次转发成功");
-        assertEquals("0", q("SELECT COUNT(*) FROM onto.t_action_log WHERE project_id=" + pid
+        assertEquals("0", q("SELECT COUNT(*) FROM t_action_log WHERE project_id=" + pid
                 + " AND event_type IN ('gate_reject','forward_fail')"), "全链不应有拒绝或转发失败");
         List<String> acts = new ArrayList<>();
-        for (Map<String, Object> r : T.rows("SELECT action_id, COUNT(*) c FROM onto.t_action_log "
+        for (Map<String, Object> r : T.rows("SELECT action_id, COUNT(*) c FROM t_action_log "
                 + "WHERE project_id=" + pid + " AND event_type='forward_ok' GROUP BY action_id ORDER BY action_id")) {
             acts.add(String.valueOf(r.get("action_id")));
         }
@@ -725,15 +725,15 @@ class E2eTest {
         assertTrue(row.path("ms").asText().endsWith("#ms-final"), row.toString());
         String regNo = iq.body.path("regNo").asText("");
         assertFalse(regNo.isEmpty(), iq.text);
-        assertEquals("1", q("SELECT COUNT(*) FROM onto.t_query_log WHERE request_id='" + regNo
+        assertEquals("1", q("SELECT COUNT(*) FROM t_query_log WHERE request_id='" + regNo
                 + "' AND event_type='result' AND decision='allow' AND row_count=1"),
                 "终态核验查询的审计应落库: " + regNo);
     }
 
     private static String fact(String domain) {
-        String state = q("SELECT state FROM onto.t_ext_fact WHERE domain='" + domain + "' AND project_id=" + pid);
-        String onto = q("SELECT onto_state FROM onto.t_ext_fact WHERE domain='" + domain + "' AND project_id=" + pid);
-        String ver = q("SELECT ver FROM onto.t_ext_fact WHERE domain='" + domain + "' AND project_id=" + pid);
+        String state = q("SELECT state FROM t_ext_fact WHERE domain='" + domain + "' AND project_id=" + pid);
+        String onto = q("SELECT onto_state FROM t_ext_fact WHERE domain='" + domain + "' AND project_id=" + pid);
+        String ver = q("SELECT ver FROM t_ext_fact WHERE domain='" + domain + "' AND project_id=" + pid);
         return domain + "|" + state + "|" + onto + "|" + ver;
     }
 }

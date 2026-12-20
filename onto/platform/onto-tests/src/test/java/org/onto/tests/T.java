@@ -2,6 +2,7 @@ package org.onto.tests;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.onto.common.DbConfig;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -33,6 +34,17 @@ import java.util.Map;
  */
 final class T {
     static final ObjectMapper M = new ObjectMapper();
+    /** N2：统一经 DbConfig 读取 conf/db.env + ONTO_DB_ENV（surefire 注入 db.test.env → onto_test）。 */
+    static final DbConfig CFG = DbConfig.load();
+
+    static String dbName() {
+        String db = CFG.get("DB_NAME", "onto_test");
+        if (!db.endsWith("_test")) {
+            throw new IllegalStateException("测试必须连接 *_test 库（当前 DB_NAME=" + db
+                    + "）；请经 mvn test（surefire 注入 ONTO_DB_ENV）或 run-tests.ps1 运行");
+        }
+        return db;
+    }
 
     static final String T1 = env("T1_BASE", "http://127.0.0.1:7301");
     static final String T2 = env("T2_BASE", "http://127.0.0.1:7302");
@@ -177,16 +189,35 @@ final class T {
         return false;
     }
 
-    // ---------------- root JDBC（测试专用；口令仅环境变量注入） ----------------
-    static Connection rootConn() throws SQLException {
+    // ---------------- root JDBC（测试专用；口令仅环境变量注入；库名必须 *_test） ----------------
+    /**
+     * root 口令来源：环境变量 DB_ROOT_PASSWORD 优先，其次仓库本地不入库文件 onto/conf/db.admin.env
+     * （与 apply_grants.py / 运维脚本一致；测试进程不打印口令）。
+     */
+    static String rootPassword() {
         String pwd = System.getenv("DB_ROOT_PASSWORD");
-        if (pwd == null || pwd.isEmpty()) {
-            throw new IllegalStateException("DB_ROOT_PASSWORD not set (tests needing direct SQL require root env)");
+        if (pwd != null && !pwd.isEmpty()) return pwd;
+        Path admin = repoRoot().resolve("onto").resolve("conf").resolve("db.admin.env");
+        if (Files.isRegularFile(admin)) {
+            try {
+                for (String line : Files.readAllLines(admin, StandardCharsets.UTF_8)) {
+                    String t = line.trim();
+                    if (t.startsWith("DB_ROOT_PASSWORD=")) {
+                        String v = t.substring("DB_ROOT_PASSWORD=".length()).trim();
+                        if (!v.isEmpty()) return v;
+                    }
+                }
+            } catch (Exception e) {
+                throw new IllegalStateException("读取 onto/conf/db.admin.env 失败: " + e.getMessage(), e);
+            }
         }
-        String host = env("DB_HOST", "127.0.0.1");
-        String port = env("DB_PORT", "3306");
-        String url = "jdbc:mariadb://" + host + ":" + port + "/?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai";
-        return DriverManager.getConnection(url, env("DB_ROOT_USER", "root"), pwd);
+        throw new IllegalStateException("需要 root 口令：请设置环境变量 DB_ROOT_PASSWORD 或创建 onto/conf/db.admin.env");
+    }
+
+    static Connection rootConn() throws SQLException {
+        String pwd = rootPassword();
+        dbName(); // 守卫：拒绝连生产库
+        return DriverManager.getConnection(CFG.jdbcUrl(), env("DB_ROOT_USER", "root"), pwd);
     }
 
     static int sql(String statement) {
@@ -219,30 +250,19 @@ final class T {
         return v == null ? null : String.valueOf(v);
     }
 
-    /** 测试运行期读取本地 db.env 键（不入库、不打印）；环境变量优先。 */
+    /** 测试运行期读取配置键（环境变量 > db.test.env 覆盖 > db.env；不打印口令）。 */
     static String dbEnv(String key) {
         String v = System.getenv(key);
         if (v != null && !v.isEmpty()) return v;
-        try {
-            for (String line : Files.readAllLines(repoRoot().resolve("onto/conf/db.env"), StandardCharsets.UTF_8)) {
-                String t = line.trim();
-                if (t.isEmpty() || t.startsWith("#") || !t.contains("=")) continue;
-                int i = t.indexOf('=');
-                if (t.substring(0, i).trim().equals(key)) return t.substring(i + 1).trim();
-            }
-        } catch (Exception e) {
-            throw new IllegalStateException("db.env 读取失败: " + e.getMessage());
-        }
-        throw new IllegalStateException("db.env 缺少键: " + key);
+        v = CFG.get(key, null);
+        if (v != null && !v.isEmpty()) return v;
+        throw new IllegalStateException("配置缺少键: " + key);
     }
 
-    /** 以指定应用账号连接 onto 单库（口令取自 db.env 对应键）。 */
+    /** 以指定应用账号连接测试库（口令取自 db.env 对应键；库名 = DB_NAME 且必须 *_test）。 */
     static Connection connAs(String user, String pwdKey) throws SQLException {
-        String host = env("DB_HOST", "127.0.0.1");
-        String port = env("DB_PORT", "3306");
-        String url = "jdbc:mariadb://" + host + ":" + port + "/onto"
-                + "?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai";
-        return DriverManager.getConnection(url, user, dbEnv(pwdKey));
+        dbName();
+        return DriverManager.getConnection(CFG.jdbcUrl(), user, dbEnv(pwdKey));
     }
 
     /** 期望 SQL 报错时返回错误消息（含 errno），成功则返回 null。 */
@@ -261,10 +281,17 @@ final class T {
         if (!Files.isRegularFile(jar)) throw new IllegalStateException("jar not found: " + jar);
         List<String> cmd = List.of("java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
                 "-Dstderr.encoding=UTF-8", "-Duser.timezone=Asia/Shanghai", "-Xmx384m", "-jar", jar.toString());
+        dbName();
         ProcessBuilder pb = new ProcessBuilder(cmd);
         pb.directory(repoRoot().toFile());
         pb.redirectErrorStream(true);
         pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
+        // 子进程显式继承测试 profile（DB_HOST/DB_PORT/DB_NAME 与 ONTO_DB_ENV 均指向测试库）
+        pb.environment().put("ONTO_DB_ENV", repoRoot().resolve("onto").resolve("conf").resolve("db.test.env").toAbsolutePath().normalize().toString());
+        pb.environment().put("DB_HOST", CFG.get("DB_HOST", "127.0.0.1"));
+        pb.environment().put("DB_PORT", CFG.get("DB_PORT", "3306"));
+        pb.environment().put("DB_NAME", dbName());
+        pb.environment().put("DB_SSL_MODE", CFG.get("DB_SSL_MODE", "trust"));
         if (extraEnv != null) pb.environment().putAll(extraEnv);
         return pb.start();
     }

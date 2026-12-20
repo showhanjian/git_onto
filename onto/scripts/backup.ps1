@@ -1,33 +1,37 @@
 ﻿<#
 .SYNOPSIS
-    Onto 本体平台备份与恢复脚本（T5-2）。
+    Onto 本体平台备份与恢复脚本（T5-2 / N2：远端 MySQL）。
 .DESCRIPTION
     备份（默认动作）：
-      1) mariadb-dump onto（容器内执行，--single-transaction --routines --triggers --events --databases onto）
+      1) mariadb-dump 远端 onto 库（经一次性 Docker 客户端容器 mariadb:11.8，TLS 连接 DB_HOST:DB_PORT；
+         --single-transaction --routines --triggers --events --databases onto）
          → onto/backup/mysql/onto-<yyyyMMdd-HHmmss>.sql
       2) TDB2 目录 onto/data/fuseki-data/onto-def → onto/backup/tdb2/onto-def-<yyyyMMdd-HHmmss>/
          （robocopy 复制，排除运行时锁文件 tdb.lock；恢复后自动重建）
       3) 生成清单 onto/backup/manifest-<ts>.json 与 latest.txt（含字节数、SHA-256）
     恢复（-Restore）：
       要求 6 个服务已停止（端口 3030/8080/7301-7303/7311-7314 全部释放，先运行 stop-all.ps1）；
-      -DbDump <sql> 恢复单库 onto（docker cp 入容器 + mariadb 导入）；
+      -DbDump <sql> 恢复远端库（一次性 Docker 客户端容器导入）；
       -Tdb2Backup <dir> 替换 TDB2 目录并校验 Data-0001 SHA-256；
       -RestoreFrom <manifest.json> 可从备份清单直接取路径。恢复后需 start-all.ps1 并核验。
-    数据库 root 口令只从环境变量 DB_ROOT_PASSWORD 读取（不写死、不落盘、不入库）。
+    口令：数据库 root 口令只从环境变量 DB_ROOT_PASSWORD 或本地不入库文件 onto/conf/db.admin.env 读取
+         （不写死、不入库）；连接参数来自 conf/db.env。
+    前置：本机 Docker 可用且存在镜像 mariadb:11.8（仅作命令行客户端，不启动本地数据库容器）。
 .EXAMPLE
-    $env:DB_ROOT_PASSWORD='***'; powershell -ExecutionPolicy Bypass -File "D:\My_play\业务本体mcp研究\onto\scripts\backup.ps1"
-    powershell -ExecutionPolicy Bypass -File "D:\My_play\业务本体mcp研究\onto\scripts\backup.ps1" -Restore -RestoreFrom "D:\My_play\业务本体mcp研究\onto\backup\manifest-<ts>.json"
+    backup.ps1
+    backup.ps1 -Restore -RestoreFrom "D:\My_play\业务本体mcp研究\onto\backup\manifest-<ts>.json"
 .NOTES
     文件编码：UTF-8 with BOM；路径参数一律双引号。
 #>
 [CmdletBinding()]
 param(
     [string]$OutRoot = '',
-    [string]$DbRootUser = 'root',
+    [string]$DbRootUser = '',
     [switch]$Restore,
     [string]$DbDump = '',
     [string]$Tdb2Backup = '',
-    [string]$RestoreFrom = ''
+    [string]$RestoreFrom = '',
+    [string]$MysqlImage = 'mariadb:11.8'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -36,7 +40,21 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 
 if (-not $OutRoot) { $OutRoot = Join-Path $script:OntoRoot 'backup' }
 $Tdb2Source = Join-Path $script:OntoRoot 'data\fuseki-data\onto-def'
-$dbPwd = [Environment]::GetEnvironmentVariable('DB_ROOT_PASSWORD', 'Process')
+$dbCfg = Get-OntoDbConfig
+$dbHost = [string]$dbCfg['DB_HOST']
+$dbPort = [string]$dbCfg['DB_PORT']
+$dbName = [string]$dbCfg['DB_NAME']
+if ($dbName -notmatch '^[A-Za-z0-9_]+$' -or $dbHost -notmatch '^[A-Za-z0-9_.:-]+$' -or $dbPort -notmatch '^\d+$') {
+    Write-Error "conf/db.env 连接参数非法：host=$dbHost port=$dbPort db=$dbName"
+    exit 2
+}
+$cred = Get-RootDbCredentials
+$dbPwd = $cred.Password
+if (-not $DbRootUser) { $DbRootUser = $cred.User }
+if ($DbRootUser -notmatch '^[A-Za-z0-9_]+$') {
+    Write-Error "非法数据库账号：$DbRootUser"
+    exit 2
+}
 
 function Get-FileSha256 {
     param([string]$Path)
@@ -59,9 +77,97 @@ function Get-DirSha256 {
     return (-join ($bytes | ForEach-Object { $_.ToString('x2') }))
 }
 
+function Assert-DockerImage {
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+        throw '未找到 docker 命令；备份/恢复需要 Docker 仅作客户端容器运行 mariadb:11.8。'
+    }
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & docker image inspect $MysqlImage 2>&1 | Out-Null
+        $ok = ($LASTEXITCODE -eq 0)
+    } finally { $ErrorActionPreference = $prev }
+    if (-not $ok) {
+        throw "缺少 Docker 镜像 $MysqlImage；请先执行 docker pull $MysqlImage"
+    }
+}
+
+function Invoke-DbDumpToFile {
+    param([string]$DestFile)
+    $ErrorActionPreference = 'Continue'
+    Assert-DockerImage
+    $inner = "mariadb-dump -h $dbHost -P $dbPort -u $DbRootUser --single-transaction --routines --triggers --events --default-character-set=utf8mb4 --databases $dbName --result-file=/tmp/onto-dump.sql"
+    $cid = (& docker create -e "MYSQL_PWD=$dbPwd" $MysqlImage sh -c $inner 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0 -or $cid -notmatch '^[0-9a-f]{12,}$') {
+        throw "docker create 失败：$cid"
+    }
+    try {
+        & docker start -a $cid 2>&1 | Out-Null
+        $rc = $LASTEXITCODE
+        if ($rc -ne 0) {
+            $log = (& docker logs $cid 2>&1 | Out-String).Trim()
+            throw "mariadb-dump 失败（exit=$rc）：$log"
+        }
+        & docker cp "${cid}:/tmp/onto-dump.sql" $DestFile 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $DestFile)) {
+            throw "dump 文件拷出失败（docker cp exit=$LASTEXITCODE）"
+        }
+    } finally {
+        & docker rm -f $cid 2>&1 | Out-Null
+    }
+}
+
+function Invoke-DbImportFromFile {
+    param([string]$SrcFile)
+    $ErrorActionPreference = 'Continue'
+    Assert-DockerImage
+    $inner = "mariadb -h $dbHost -P $dbPort -u $DbRootUser --default-character-set=utf8mb4 < /tmp/onto-restore.sql"
+    $cid = (& docker create -e "MYSQL_PWD=$dbPwd" $MysqlImage sh -c $inner 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0 -or $cid -notmatch '^[0-9a-f]{12,}$') {
+        throw "docker create 失败：$cid"
+    }
+    try {
+        & docker cp $SrcFile "${cid}:/tmp/onto-restore.sql" 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "docker cp 备份文件入客户端容器失败（exit=$LASTEXITCODE）" }
+        & docker start -a $cid 2>&1 | Out-Null
+        $rc = $LASTEXITCODE
+        if ($rc -ne 0) {
+            $log = (& docker logs $cid 2>&1 | Out-String).Trim()
+            throw "mariadb 导入失败（exit=$rc）：$log"
+        }
+    } finally {
+        & docker rm -f $cid 2>&1 | Out-Null
+    }
+}
+
+function Invoke-AdminSql {
+    param([string]$Sql, [string]$Database = '')
+    $ErrorActionPreference = 'Continue'
+    $java = Get-JavaExe
+    $jar = Join-Path $script:AppDir 'onto-admin.jar'
+    if (-not (Test-Path -LiteralPath $jar)) { throw "缺少 $jar（先 mvn package 并拷入 onto/app/）" }
+    $savedUser = [Environment]::GetEnvironmentVariable('DB_ROOT_USER', 'Process')
+    $savedPwd = [Environment]::GetEnvironmentVariable('DB_ROOT_PASSWORD', 'Process')
+    try {
+        [Environment]::SetEnvironmentVariable('DB_ROOT_USER', $DbRootUser, 'Process')
+        [Environment]::SetEnvironmentVariable('DB_ROOT_PASSWORD', $dbPwd, 'Process')
+        $cmdArgs = @('-Dfile.encoding=UTF-8', '-jar', $jar, 'db-run', '--sql', $Sql, '--user', $DbRootUser, '--password-env', 'DB_ROOT_PASSWORD')
+        if ($Database) { $cmdArgs += @('--database', $Database) }
+        $out = & $java @cmdArgs 2>$null | Out-String
+        return @{ Code = $LASTEXITCODE; Output = $out.Trim() }
+    } finally {
+        [Environment]::SetEnvironmentVariable('DB_ROOT_USER', $savedUser, 'Process')
+        [Environment]::SetEnvironmentVariable('DB_ROOT_PASSWORD', $savedPwd, 'Process')
+    }
+}
+
 if ($Restore) {
     if ($RestoreFrom) {
-        if (-not (Test-Path -LiteralPath $RestoreFrom)) { Write-Error "备份清单不存在：`"$RestoreFrom`""; exit 1 }
+        if (-not (Test-Path -LiteralPath $RestoreFrom)) {
+            $cand = Join-Path $OutRoot $RestoreFrom
+            if (Test-Path -LiteralPath $cand) { $RestoreFrom = $cand }
+            else { Write-Error "备份清单不存在：`"$RestoreFrom`""; exit 1 }
+        }
         $mf = Get-Content -LiteralPath $RestoreFrom -Raw -Encoding UTF8 | ConvertFrom-Json
         if (-not $DbDump -and $mf.database -and $mf.database.dump) { $DbDump = [string]$mf.database.dump }
         if (-not $Tdb2Backup -and $mf.tdb2 -and $mf.tdb2.dir) { $Tdb2Backup = [string]$mf.tdb2.dir }
@@ -76,7 +182,7 @@ if ($Restore) {
         exit 1
     }
     if ($DbDump -and (-not $dbPwd)) {
-        Write-Error '恢复数据库需要环境变量 DB_ROOT_PASSWORD（不写死、不落盘）'
+        Write-Error '恢复数据库需要环境变量 DB_ROOT_PASSWORD 或 onto/conf/db.admin.env'
         exit 2
     }
 
@@ -90,22 +196,15 @@ if ($Restore) {
         exit 1
     }
 
-    $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
     if ($DbDump) {
-        $tmpIn = "/tmp/onto-restore-$stamp.sql"
-        & docker cp $DbDump "pmg-mysql:$tmpIn" 2>&1 | Out-Null
-        if ($LASTEXITCODE -ne 0) { Write-Error "docker cp 备份文件入容器失败（exit=$LASTEXITCODE）"; exit 1 }
-        & docker exec -e "MYSQL_PWD=$dbPwd" pmg-mysql sh -c "mariadb -u$DbRootUser --default-character-set=utf8mb4 < $tmpIn"
-        $rc = $LASTEXITCODE
-        & docker exec pmg-mysql rm -f $tmpIn 2>&1 | Out-Null
-        if ($rc -ne 0) { Write-Error "mariadb 导入失败（exit=$rc）"; exit 1 }
-        # 恢复会按 dump 重建过程（DROP/CREATE PROCEDURE），过程级授权随 DROP 丢失；重授 onto_audit_app 执行权（design §9.1）
-        & docker exec -e "MYSQL_PWD=$dbPwd" pmg-mysql mariadb "-u$DbRootUser" -e "GRANT EXECUTE ON PROCEDURE onto.sp_audit_append TO 'onto_audit_app'@'%'; FLUSH PRIVILEGES;" 2>&1 | Out-Null
-        if ($LASTEXITCODE -ne 0) { Write-Error "恢复后重授 sp_audit_append EXECUTE 失败（exit=$LASTEXITCODE）"; exit 1 }
-        $grantText = (& docker exec -e "MYSQL_PWD=$dbPwd" pmg-mysql mariadb "-u$DbRootUser" -N -B -e "SHOW GRANTS FOR 'onto_audit_app'@'%'" 2>&1 | Out-String)
-        if ($grantText -notmatch 'EXECUTE ON PROCEDURE') { Write-Error '恢复后授权校验失败：onto_audit_app 缺少 sp_audit_append 的 EXECUTE'; exit 1 }
-        $counts = & docker exec -e "MYSQL_PWD=$dbPwd" pmg-mysql mariadb "-u$DbRootUser" -N -B -e "SELECT CONCAT('t_project=',(SELECT COUNT(*) FROM onto.t_project),' t_ext_fact=',(SELECT COUNT(*) FROM onto.t_ext_fact),' t_user_token=',(SELECT COUNT(*) FROM onto.t_user_token),' t_query_log=',(SELECT COUNT(*) FROM onto.t_query_log),' t_audit_head=',(SELECT COUNT(*) FROM onto.t_audit_head))"
-        Write-Host ("[restore] 数据库已从 `"$DbDump`" 恢复；行数核对：{0}；过程授权已复核" -f (($counts | Out-String).Trim()))
+        Invoke-DbImportFromFile -SrcFile $DbDump
+        # 恢复会按 dump 重建过程（DROP/CREATE PROCEDURE），过程级授权随 DROP 丢失；重授 onto_audit_app 执行权
+        $g = Invoke-AdminSql -Sql "GRANT EXECUTE ON PROCEDURE ``$dbName``.sp_audit_append TO 'onto_audit_app'@'%'; FLUSH PRIVILEGES;"
+        if ($g.Code -ne 0) { Write-Error "恢复后重授 sp_audit_append EXECUTE 失败：$($g.Output)"; exit 1 }
+        $gv = Invoke-AdminSql -Sql "SHOW GRANTS FOR 'onto_audit_app'@'%';"
+        if ($gv.Output -notmatch 'EXECUTE ON PROCEDURE') { Write-Error '恢复后授权校验失败：onto_audit_app 缺少 sp_audit_append 的 EXECUTE'; exit 1 }
+        $cv = Invoke-AdminSql -Sql "SELECT CONCAT('t_project=',(SELECT COUNT(*) FROM t_project),' t_ext_fact=',(SELECT COUNT(*) FROM t_ext_fact),' t_user_token=',(SELECT COUNT(*) FROM t_user_token),' t_query_log=',(SELECT COUNT(*) FROM t_query_log),' t_audit_head=',(SELECT COUNT(*) FROM t_audit_head));" -Database $dbName
+        Write-Host ("[restore] 数据库已从 `"$DbDump`" 恢复；行数核对：{0}；过程授权已复核" -f ($cv.Output -replace "`r?`n", ' '))
     }
     if ($Tdb2Backup) {
         $target = Join-Path $script:OntoRoot 'data\fuseki-data\onto-def'
@@ -128,11 +227,11 @@ if ($Restore) {
 
 # ---------------- 备份 ----------------
 if (-not $dbPwd) {
-    Write-Error '备份数据库需要环境变量 DB_ROOT_PASSWORD（不写死、不落盘）。请先设置 $env:DB_ROOT_PASSWORD。'
+    Write-Error '备份数据库需要 root 口令：请设置环境变量 DB_ROOT_PASSWORD 或创建本地 onto/conf/db.admin.env'
     exit 2
 }
-if ((Get-ContainerStatus) -ne 'running') {
-    Write-Error 'pmg-mysql 容器未运行，无法备份数据库；请先启动容器/全链。'
+if (-not (Test-TcpPort -Port ([int]$dbPort) -TimeoutMs 1500 -Server $dbHost) -or -not (Test-DbAuth)) {
+    Write-Error "远端数据库不可达或认证失败（${dbHost}:${dbPort}），无法备份；请检查 conf/db.env / 白名单 / 口令。"
     exit 1
 }
 if (-not (Test-Path -LiteralPath (Join-Path $Tdb2Source 'Data-0001'))) {
@@ -148,15 +247,10 @@ foreach ($d in @($OutRoot, $mysqlDir, $tdb2DirRoot, $rollbackDir)) {
     if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
 }
 
-# 1) mariadb-dump onto
+# 1) mariadb-dump 远端 onto
 $dumpFile = Join-Path $mysqlDir ("onto-$ts.sql")
-$tmpDump = "/tmp/onto-dump-$ts.sql"
-& docker exec -e "MYSQL_PWD=$dbPwd" pmg-mysql mariadb-dump "-u$DbRootUser" --single-transaction --routines --triggers --events --default-character-set=utf8mb4 --databases onto "--result-file=$tmpDump"
-if ($LASTEXITCODE -ne 0) { Write-Error "mariadb-dump 失败（exit=$LASTEXITCODE）"; exit 1 }
-& docker cp "pmg-mysql:$tmpDump" $dumpFile 2>&1 | Out-Null
-$cpCode = $LASTEXITCODE
-& docker exec pmg-mysql rm -f $tmpDump 2>&1 | Out-Null
-if ($cpCode -ne 0 -or -not (Test-Path -LiteralPath $dumpFile)) { Write-Error "dump 文件拷出失败（exit=$cpCode）"; exit 1 }
+Invoke-DbDumpToFile -DestFile $dumpFile
+if (-not (Test-Path -LiteralPath $dumpFile)) { Write-Error 'dump 文件未生成'; exit 1 }
 $dumpInfo = Get-Item -LiteralPath $dumpFile
 if ($dumpInfo.Length -lt 1024) { Write-Error "dump 文件过小（$($dumpInfo.Length) B），备份失败"; exit 1 }
 if (-not (Select-String -LiteralPath $dumpFile -Pattern 'CREATE TABLE' -Quiet)) {
@@ -180,7 +274,8 @@ $treeHash = Get-DirSha256 $tdbDest
 $manifest = [ordered]@{
     createdAt = (Get-Date).ToString('o')
     database  = [ordered]@{
-        name   = 'onto'
+        name   = $dbName
+        host   = "${dbHost}:${dbPort}"
         dump   = $dumpFile
         bytes  = $dumpInfo.Length
         sha256 = $dumpHash

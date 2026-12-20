@@ -134,7 +134,7 @@ class OntoActionsTest {
         String pid = project == null ? "NULL" : project;
         String pj = payloadJson == null ? "NULL" : "'" + payloadJson.replace("'", "''") + "'";
         String sha = sha256(payloadJson == null ? "{}" : payloadJson);
-        return "INSERT INTO onto.t_action_log (trace_id,card_id,actor,action_id,project_id,event_type,"
+        return "INSERT INTO t_action_log (trace_id,card_id,actor,action_id,project_id,event_type,"
                 + "outcome,payload,payload_sha) VALUES ('" + trace + "'," + cid + ",'" + actor + "','"
                 + aid + "'," + pid + ",'" + etype + "','" + outcome + "'," + pj + ",'" + sha + "')";
     }
@@ -392,13 +392,13 @@ class OntoActionsTest {
                 "param_missing".equals(a03r.code) && hasAuthCode, a03r.code + " " + a03r.missing);
 
         // ---- G3 前置（真实项目） ----
-        String cUnsigned = T.scalar("SELECT id FROM onto.t_project WHERE sign_state='state-sign-unsigned' LIMIT 1");
-        String cAcceptAbsent = T.scalar("SELECT id FROM onto.t_project WHERE milestone='ms-first' "
+        String cUnsigned = T.scalar("SELECT id FROM t_project WHERE sign_state='state-sign-unsigned' LIMIT 1");
+        String cAcceptAbsent = T.scalar("SELECT id FROM t_project WHERE milestone='ms-first' "
                 + "AND accept_state IS NULL AND first_state='state-first-paid' LIMIT 1");
-        String cAcceptPending = T.scalar("SELECT id FROM onto.t_project WHERE milestone='ms-first' "
+        String cAcceptPending = T.scalar("SELECT id FROM t_project WHERE milestone='ms-first' "
                 + "AND accept_state='state-accept-pending' LIMIT 1");
-        String cSigned = T.scalar("SELECT id FROM onto.t_project WHERE sign_state='state-sign-signed' LIMIT 1");
-        String cMsAccept = T.scalar("SELECT id FROM onto.t_project WHERE milestone='ms-accept' LIMIT 1");
+        String cSigned = T.scalar("SELECT id FROM t_project WHERE sign_state='state-sign-signed' LIMIT 1");
+        String cMsAccept = T.scalar("SELECT id FROM t_project WHERE milestone='ms-accept' LIMIT 1");
         Gate.Ask ask = Gate.askOf(vkg);
 
         Gate.Result r1 = Gate.precondition(spec, "A-04", cUnsigned, ask, false);
@@ -455,7 +455,7 @@ class OntoActionsTest {
     void l3Log() throws Exception {
         int fs = FAILS.size();
         // 清理历史遗留的 L3 测试事件（仅本测试自有 card/trace 标识）
-        T.sql("DELETE FROM onto.t_action_log WHERE card_id IN ('C1','C0100','C0101','C0102','C0103','C0104') "
+        T.sql("DELETE FROM t_action_log WHERE card_id IN ('C1','C0100','C0101','C0102','C0103','C0104') "
                 + "OR trace_id IN ('t1','t2','t3','t4','p0','p1','p2','p3','p4')");
         int a1 = insertErrno(evSql("t1", null, "role-C", "A-05", "1", "gate_reject", "reject", "{\"a\":1}"));
         check("L3.A1 gate_reject 可无 card_id", a1 == 0, "errno=" + a1);
@@ -463,12 +463,12 @@ class OntoActionsTest {
                 "{\"missing\":[\"amount\"]}"));
         check("L3.A2 card_issue 需带 card_id", a2 == 0, "errno=" + a2);
         int e3 = insertErrno(evSql("t2", null, "role-C", "A-05", "1", "card_issue", "pending", "{}"));
-        check("L3.A3 card_issue 缺 card_id → CHECK 拒绝", e3 == 4025, "errno=" + e3);
+        check("L3.A3 card_issue 缺 card_id → CHECK 触发器拒绝(1644)", e3 == 1644, "errno=" + e3);
         int e4 = insertErrno(evSql("t3", null, "role-C", "A-05", "1", "bogus_event", "pass", "{}"));
-        check("L3.A4 未知 event_type → CHECK 拒绝", e4 == 4025, "errno=" + e4);
+        check("L3.A4 未知 event_type → CHECK 触发器拒绝(1644)", e4 == 1644, "errno=" + e4);
 
-        String q = "SELECT COUNT(*) FROM onto.t_action_log a WHERE a.card_id='C1' AND a.event_type='card_issue' "
-                + "AND NOT EXISTS (SELECT 1 FROM onto.t_action_log b WHERE b.card_id='C1' "
+        String q = "SELECT COUNT(*) FROM t_action_log a WHERE a.card_id='C1' AND a.event_type='card_issue' "
+                + "AND NOT EXISTS (SELECT 1 FROM t_action_log b WHERE b.card_id='C1' "
                 + "AND b.event_type IN ('card_consumed','card_cancelled'))";
         check("L3.B1 有 issue 无 consumed → 卡片开着", "1".equals(T.scalar(q)), T.scalar(q));
         int b2 = insertErrno(evSql("t4", "C1", "role-C", "A-05", "1", "card_consumed", "pass",
@@ -479,7 +479,7 @@ class OntoActionsTest {
         // 并发双击：每轮恰好 1 成功 + 1 个 1062
         for (int i = 0; i < 5; i++) {
             String card = String.format("C%04d", 100 + i);
-            T.sql("DELETE FROM onto.t_action_log WHERE card_id='" + card + "'");
+            T.sql("DELETE FROM t_action_log WHERE card_id='" + card + "'");
             T.sql(evSql("p" + i, card, "role-C", "A-05", "1", "card_issue", "pending",
                     "{\"missing\":[\"amount\"]}"));
         }
@@ -513,11 +513,11 @@ class OntoActionsTest {
             else System.out.println("    第 " + (i + 1) + " 轮异常: " + results);
         }
         check("L3.C1 5 轮并发，每轮恰好 1 成功 1 个 1062", roundsOk == 5, roundsOk + "/5");
-        String c2 = T.scalar("SELECT COUNT(*) FROM onto.t_action_log WHERE card_id LIKE 'C01%' "
+        String c2 = T.scalar("SELECT COUNT(*) FROM t_action_log WHERE card_id LIKE 'C01%' "
                 + "AND event_type='card_consumed'");
         check("L3.C2 5 张卡共 5 条消费记录（无重复）", "5".equals(c2), c2);
 
-        List<Map<String, Object>> rows = T.rows("SELECT event_type,outcome,actor FROM onto.t_action_log "
+        List<Map<String, Object>> rows = T.rows("SELECT event_type,outcome,actor FROM t_action_log "
                 + "WHERE card_id='C1' ORDER BY log_id");
         List<String> evs = new ArrayList<>();
         for (Map<String, Object> row : rows) evs.add(String.valueOf(row.get("event_type")));
@@ -532,7 +532,7 @@ class OntoActionsTest {
     void l4E2e() throws Exception {
         int fs = FAILS.size();
         // 复位：首付域外部事实（12/13/15），保证 A-05 可重复登记
-        T.sql("DELETE FROM onto.t_ext_fact WHERE domain='first' AND project_id IN (12,13,15)");
+        T.sql("DELETE FROM t_ext_fact WHERE domain='first' AND project_id IN (12,13,15)");
 
         // E1 A-05 首付登记（role-C 两轮：确认卡 → 回填）
         String P = "12";
@@ -587,21 +587,21 @@ class OntoActionsTest {
                 e4r2.status() == 403 && "prohibition".equals(e4r2.str("code")),
                 e4r2.status() + " " + e4r2.raw());
         int rej = 0;
-        for (Map<String, Object> row : T.rows("SELECT COUNT(*) c FROM onto.t_action_log WHERE action_id='A-02' "
+        for (Map<String, Object> row : T.rows("SELECT COUNT(*) c FROM t_action_log WHERE action_id='A-02' "
                 + "AND event_type='gate_reject'")) {
             rej = Integer.parseInt(String.valueOf(row.get("c")));
         }
         check("L4.E4.3 拒绝已留痕", rej >= 1, rej);
 
         // E5 A-03 duty（两人控制）
-        String p3 = T.scalar("SELECT id FROM onto.t_project WHERE sign_state='state-sign-unsigned' LIMIT 1");
+        String p3 = T.scalar("SELECT id FROM t_project WHERE sign_state='state-sign-unsigned' LIMIT 1");
         T.Res e5r1 = call("/onto/actions/A-03", body("operator", op("fzr01"),
                 "params", body("projectId", p3, "authCode", "NOT-ISSUED")));
         check("L4.E5.1 无有效授权码 → 403 duty_unmet",
                 e5r1.status() == 403 && "duty_unmet".equals(e5r1.str("code")),
                 e5r1.status() + " " + e5r1.raw());
-        T.sql("DELETE FROM onto.t_action_log WHERE event_type='auth_code_issue' AND project_id=" + p3);
-        T.sql("DELETE FROM onto.t_action_log WHERE event_type='auth_code_used' AND project_id=" + p3);
+        T.sql("DELETE FROM t_action_log WHERE event_type='auth_code_issue' AND project_id=" + p3);
+        T.sql("DELETE FROM t_action_log WHERE event_type='auth_code_used' AND project_id=" + p3);
         T.Res e5r2 = call("/onto/actions/authcodes", body("operator", op("guanli01"),
                 "projectCode", p3, "code", "AC-E5-TEST"));
         check("L4.E5.2 role-B 签发授权码",
@@ -676,7 +676,7 @@ class OntoActionsTest {
                         "voucherId", "INV-E9-001")));
         String cid9 = e9r1.str("cardId");
         if (cid9 != null) {
-            T.sql("UPDATE onto.t_action_log SET payload=JSON_SET(payload,'$.expires_at','2026-01-01 00:00:00') "
+            T.sql("UPDATE t_action_log SET payload=JSON_SET(payload,'$.expires_at','2026-01-01 00:00:00') "
                     + "WHERE card_id='" + cid9 + "' AND event_type='card_issue'");
             T.Res e9 = call("/onto/actions/A-05/card", body("operator", op("caiwu04"),
                     "cardId", cid9, "fields", body("_confirm", true)));
@@ -703,7 +703,7 @@ class OntoActionsTest {
                 e11.status() == 401 && "unauthorized".equals(e11.str("code")),
                 e11.status() + " " + e11.raw());
         Set<String> types = new HashSet<>();
-        for (Map<String, Object> row : T.rows("SELECT DISTINCT event_type FROM onto.t_action_log")) {
+        for (Map<String, Object> row : T.rows("SELECT DISTINCT event_type FROM t_action_log")) {
             types.add(String.valueOf(row.get("event_type")));
         }
         check("L4.E11.2 已记录 card_issue / card_consumed / gate_reject / forward_ok",
@@ -740,8 +740,8 @@ class OntoActionsTest {
                 && f0.has("enum") && f0.has("value");
         check("L5.H1.4 字段规格可直接渲染（name/label/type/enum/value）", h14, f0);
 
-        String P = T.scalar("SELECT p.id FROM onto.t_project p WHERE p.sign_state='state-sign-signed' "
-                + "AND NOT EXISTS (SELECT 1 FROM onto.t_ext_fact f WHERE f.domain='first' "
+        String P = T.scalar("SELECT p.id FROM t_project p WHERE p.sign_state='state-sign-signed' "
+                + "AND NOT EXISTS (SELECT 1 FROM t_ext_fact f WHERE f.domain='first' "
                 + "AND f.project_id=p.id) ORDER BY p.id LIMIT 1");
         String uid = "host01";
         T.Res card = call("/onto/actions/A-05", body("operator", op(uid),

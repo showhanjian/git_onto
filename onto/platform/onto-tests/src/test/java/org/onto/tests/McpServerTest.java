@@ -188,14 +188,14 @@ class McpServerTest {
     }
 
     private static String freshProject() {
-        return T.scalar("SELECT p.id FROM onto.t_project p WHERE p.sign_state='state-sign-signed' "
-                + "AND NOT EXISTS (SELECT 1 FROM onto.t_ext_fact f WHERE f.domain='first' "
+        return T.scalar("SELECT p.id FROM t_project p WHERE p.sign_state='state-sign-signed' "
+                + "AND NOT EXISTS (SELECT 1 FROM t_ext_fact f WHERE f.domain='first' "
                 + "AND f.project_id=p.id) ORDER BY p.id LIMIT 1");
     }
 
     @BeforeAll
     static void setUp() throws Exception {
-        T.sql("DELETE FROM onto.t_ext_fact WHERE domain='first' AND project_id IN (16,17)");
+        T.sql("DELETE FROM t_ext_fact WHERE domain='first' AND project_id IN (16,17)");
         Path gp = Path.of("docs", "migration", "baseline", "svc-mcp-handshake.json");
         if (!java.nio.file.Files.exists(gp)) {
             gp = Path.of("..", "..", "docs", "migration", "baseline", "svc-mcp-handshake.json");
@@ -208,7 +208,7 @@ class McpServerTest {
     static void tearDown() {
         if (mcp != null) mcp.close();
         try {
-            T.sql("DELETE FROM onto.t_ext_fact WHERE domain='first' AND project_id IN (16,17)");
+            T.sql("DELETE FROM t_ext_fact WHERE domain='first' AND project_id IN (16,17)");
         } catch (Exception ignored) {
         }
     }
@@ -289,7 +289,7 @@ class McpServerTest {
         assertFalse(tr.isError, tr.text);
         String regNo = tr.body.path("regNo").asText("");
         assertFalse(regNo.isEmpty(), "应返回登记号: " + tr.text);
-        String expect = T.scalar("SELECT COUNT(*) FROM onto.t_project");
+        String expect = T.scalar("SELECT COUNT(*) FROM t_project");
         assertEquals(expect, tr.body.path("rows").path(0).path("c").asText(),
                 "role-A 查询行数应与 t_project 一致: " + tr.text);
     }

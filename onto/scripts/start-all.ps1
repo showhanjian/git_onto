@@ -1,25 +1,28 @@
 ﻿<#
 .SYNOPSIS
-    Onto 本体平台全链启动脚本（T5-1b）。
+    Onto 本体平台全链启动脚本（T5-1b / N2）。
 .DESCRIPTION
-    按依赖链启动：
-      pmg-mysql 容器就绪（TCP 3306）
+    按依赖链启动（N2：数据库为远端阿里云 MySQL，先做 TCP+TLS+认证探测）：
+      远端 DB 就绪（conf/db.env 的 DB_HOST:DB_PORT，TCP + onto-admin db-ping）
         → Fuseki(:3030) → Ontop(:8080) → OntoConnectors(:7311-7314)
         → OntoActions(:7303) → OntoInstances(:7302) → OntoContext(:7301)
     MCP（onto-mcp.jar）不在此链，由宿主按需启动。
     每个环节在进入下一环前等待健康检查通过；任一环节失败立即停止并告警，
     反序回滚本次已启动的服务后退出非零。
-    若 6 个 WinSW 服务已安装，通过 WinSW 命令控制（Windows 服务模式）；
+    若 6 个 WinSW 服务已安装，通过 WinSW 命令控制（Windows 服务模式；-EnvFile 仅控制台模式生效）；
     若均未安装（非管理员会话），按 onto/app/<Service>.xml 以控制台子进程运行（同一依赖链与健康门禁）。
 .PARAMETER Stop
-    逆序停止链上服务（OntoContext → ... → Fuseki）并校验端口释放；不停止 MariaDB 容器。
+    逆序停止链上服务（OntoContext → ... → Fuseki）并校验端口释放；不影响远端数据库。
 .PARAMETER TimeoutSec
     单个环节健康检查等待秒数，默认 90。
-.PARAMETER ContainerTimeoutSec
-    容器就绪等待秒数，默认 120。
+.PARAMETER DbTimeoutSec
+    远端数据库就绪等待秒数，默认 60（兼容旧参数名 -ContainerTimeoutSec）。
+.PARAMETER EnvFile
+    可选：数据库覆盖配置文件（如 conf\db.test.env，仅覆盖 DB_NAME=onto_test）；
+    仅控制台模式生效，供 run-tests.ps1 测试编排使用。
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File "D:\My_play\业务本体mcp研究\onto\scripts\start-all.ps1"
-    powershell -ExecutionPolicy Bypass -File "D:\My_play\业务本体mcp研究\onto\scripts\start-all.ps1" -Stop
+    start-all.ps1
+    start-all.ps1 -Stop
 .NOTES
     文件编码：UTF-8 with BOM；路径参数一律双引号。
 #>
@@ -27,15 +30,18 @@
 param(
     [switch]$Stop,
     [int]$TimeoutSec = 90,
-    [int]$ContainerTimeoutSec = 120
+    [Alias('ContainerTimeoutSec')][int]$DbTimeoutSec = 60,
+    [string]$EnvFile = ''
 )
 
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = [System.Text.Encoding]::UTF8
 . (Join-Path $PSScriptRoot 'onto-services.ps1')
 
+if ($EnvFile) { Set-OntoEnvFile $EnvFile }
 $mode = Get-ServiceRunMode
 Write-OntoLog 'INFO' "start-all 运行模式=$mode"
+if ($EnvFile) { Write-OntoLog 'INFO' "数据库覆盖配置=$EnvFile（仅控制台模式注入子进程 ONTO_DB_ENV）" }
 
 if ($Stop) {
     $failed = $false
@@ -55,16 +61,17 @@ if ($Stop) {
         Write-OntoLog 'ERROR' '逆序停止存在失败项（可能有残留进程）'
         exit 1
     }
-    Write-OntoLog 'INFO' '全链已按逆序停止，无残留监听端口'
+    Write-OntoLog 'INFO' '全链已按逆序停止，无残留监听端口（远端数据库保持运行）'
     exit 0
 }
 
 $started = @()
 try {
-    if (-not (Wait-MysqlReady -TimeoutSec $ContainerTimeoutSec)) {
-        throw "pmg-mysql 容器未在 ${ContainerTimeoutSec}s 内就绪（需容器 running 且 127.0.0.1:3306 可连）"
+    if (-not (Wait-DbReady -TimeoutSec $DbTimeoutSec)) {
+        throw "远端数据库未在 ${DbTimeoutSec}s 内就绪（需 DB_HOST:DB_PORT TCP 可连且 onto-admin db-ping 认证通过；检查 conf/db.env / 白名单 / 口令）"
     }
-    Write-OntoLog 'INFO' 'pmg-mysql 容器就绪（running 且 TCP 3306 可连）'
+    $dbCfg = Get-OntoDbConfig
+    Write-OntoLog 'INFO' ("远端数据库就绪（{0}:{1}，TLS+认证探测通过，库={2}）" -f $dbCfg['DB_HOST'], $dbCfg['DB_PORT'], $dbCfg['DB_NAME'])
 
     foreach ($svc in $script:ServiceChain) {
         if (Test-Health -Name $svc) {
@@ -80,13 +87,14 @@ try {
         Write-OntoLog 'INFO' "$svc 健康检查通过（ok）"
     }
     $pending = @()
+    if (-not (Wait-DbReady -TimeoutSec 10)) { $pending += 'DB' }
     foreach ($svc in $script:ServiceChain) {
         if (-not (Test-Health -Name $svc)) { $pending += $svc }
     }
     if ($pending.Count -gt 0) {
         throw "启动收尾校验失败，以下服务健康检查未通过：$($pending -join ', ')"
     }
-    Write-OntoLog 'INFO' '全链启动完成：容器+Fuseki+Ontop+OntoConnectors+OntoActions+OntoInstances+OntoContext 全部健康；MCP 由宿主按需启动'
+    Write-OntoLog 'INFO' '全链启动完成：远端DB+Fuseki+Ontop+OntoConnectors+OntoActions+OntoInstances+OntoContext 全部健康；MCP 由宿主按需启动'
     exit 0
 } catch {
     Write-OntoLog 'ERROR' "启动失败：$($_.Exception.Message)。开始反序回滚本次已启动服务"

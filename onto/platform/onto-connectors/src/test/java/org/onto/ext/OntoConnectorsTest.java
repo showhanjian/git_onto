@@ -71,7 +71,7 @@ class OntoConnectorsTest {
         try (java.sql.Connection c = java.sql.DriverManager.getConnection(
                 DbConfig.load().govJdbcUrl(), "onto_app", DbConfig.load().require("ONTO_APP_PASSWORD"));
              java.sql.PreparedStatement ps = c.prepareStatement(
-                     "DELETE FROM onto.t_ext_fact WHERE domain='contract' AND project_id=900001")) {
+                     "DELETE FROM t_ext_fact WHERE domain='contract' AND project_id=900001")) {
             ps.executeUpdate();
         } catch (Exception e) {
             // 清理失败不影响断言

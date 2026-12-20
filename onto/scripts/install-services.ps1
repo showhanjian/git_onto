@@ -1,17 +1,17 @@
 ﻿<#
 .SYNOPSIS
-    Onto 本体平台 WinSW 服务安装/卸载脚本（T5-1a）
+    Onto 本体平台 WinSW 服务安装/卸载脚本（T5-1a / N2）。
 .DESCRIPTION
     基于 onto/app/<Service>.xml 定义安装 6 个常驻 WinSW 服务：
       Fuseki -> Ontop -> OntoConnectors -> OntoActions -> OntoInstances -> OntoContext
-    MariaDB 容器 pmg-mysql 由 Docker 重启策略（unless-stopped）托管，不注册为 WinSW 服务；
+    N2：数据库为远端阿里云 MySQL（conf/db.env），不在本机托管、不注册为服务；
     MCP（onto-mcp.jar）为宿主按需 stdio 启动，不注册为服务。
     需要以管理员身份运行（WinSW install / uninstall 需要服务管理器权限）。
 .PARAMETER Uninstall
     反序卸载 6 个服务（OntoContext -> ... -> Fuseki），卸载前先停止。
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File "D:\My_play\业务本体mcp研究\onto\scripts\install-services.ps1"
-    powershell -ExecutionPolicy Bypass -File "D:\My_play\业务本体mcp研究\onto\scripts\install-services.ps1" -Uninstall
+    install-services.ps1
+    install-services.ps1 -Uninstall
 .NOTES
     文件编码：UTF-8 with BOM；路径参数一律双引号。WinSW 版本 v2.15.0（版本与命名清单 V10）。
 #>
@@ -83,21 +83,13 @@ foreach ($name in $Services) {
     $xml = Join-Path $AppDir "$name.xml"
     if (-not (Test-Path -LiteralPath $xml)) { Write-Error "缺少服务定义：`"$xml`""; exit 1 }
 }
-foreach ($jar in @('onto-context.jar', 'onto-instances.jar', 'onto-actions.jar', 'onto-connectors.jar')) {
+foreach ($jar in @('onto-context.jar', 'onto-instances.jar', 'onto-actions.jar', 'onto-connectors.jar', 'onto-admin.jar')) {
     $p = Join-Path $AppDir $jar
     if (-not (Test-Path -LiteralPath $p)) { Write-Error "缺少运行 jar：`"$p`"（先执行 mvn package 并拷入 onto/app/）"; exit 1 }
 }
 
-# 确保 MariaDB 容器重启策略（仅 update，不重建容器、不写入口令）
-try {
-    $policy = (docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' pmg-mysql 2>$null | Out-String).Trim()
-    if ($policy -ne 'unless-stopped') {
-        docker update --restart unless-stopped pmg-mysql | Out-Null
-        Write-Host 'pmg-mysql 重启策略已设为 unless-stopped'
-    }
-} catch {
-    Write-Warning "未能设置 pmg-mysql 重启策略（Docker 不可用？）：$($_.Exception.Message)"
-}
+# 数据库为远端 MySQL：不注册服务；仅提示部署前需确保 conf/db.env 与白名单/连通性已就绪
+Write-Host '远端数据库（conf/db.env）为外部依赖，不注册 WinSW 服务；启动前请确认 onto\scripts\start-all.ps1 的 DB 就绪探测通过。'
 
 $failed = $false
 foreach ($name in $Services) {

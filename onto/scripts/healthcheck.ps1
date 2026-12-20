@@ -1,9 +1,9 @@
 ﻿<#
 .SYNOPSIS
-    Onto 本体平台健康检查聚合脚本（T5-2）。
+    Onto 本体平台健康检查聚合脚本（T5-2 / N2）。
 .DESCRIPTION
     聚合检查 7 个常驻运行单元：
-      pmg-mysql 容器（running + TCP 3306）
+      MySQL 远端数据库（DB_HOST:DB_PORT TCP + onto-admin db-ping 认证探测）
       Fuseki（/$/ping 200 + onto-def 三元组计数）
       Ontop（/sparql 查询 200 + Project 计数）
       OntoConnectors（7311–7314 /health 200 且 ok=true）
@@ -12,7 +12,7 @@
       OntoContext（7301 /health 200 且 ok=true）
     全部 UP 返回 0；任一 DOWN 返回 1。MCP（stdio）为按需单元不在此检查。
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File "D:\My_play\业务本体mcp研究\onto\scripts\healthcheck.ps1"
+    healthcheck.ps1
 .NOTES
     文件编码：UTF-8 with BOM；路径参数一律双引号。
 #>
@@ -44,14 +44,18 @@ function Get-SparqlCount {
 $rows = @()
 $failed = @()
 
-# 1. 容器 pmg-mysql
-$cStatus = Get-ContainerStatus
-$cPort = Test-TcpPort -Port 3306 -TimeoutMs 1200
-if ($cStatus -eq 'running' -and $cPort) {
-    $rows += [pscustomobject]@{ Unit = 'pmg-mysql'; Status = 'UP'; Detail = "container=$cStatus tcp3306=open" }
+# 1. 远端 MySQL（conf/db.env；TCP + TLS/认证探测）
+$dbCfg = Get-OntoDbConfig
+$dbHost = [string]$dbCfg['DB_HOST']
+$dbPort = [int]$dbCfg['DB_PORT']
+$dbTcp = Test-TcpPort -Port $dbPort -TimeoutMs 1500 -Server $dbHost
+$dbPing = $false
+if ($dbTcp) { $dbPing = Test-DbAuth }
+if ($dbTcp -and $dbPing) {
+    $rows += [pscustomobject]@{ Unit = 'MySQL'; Status = 'UP'; Detail = "host=${dbHost}:${dbPort} tcp=open ping=ok" }
 } else {
-    $rows += [pscustomobject]@{ Unit = 'pmg-mysql'; Status = 'DOWN'; Detail = "container=$cStatus tcp3306=$cPort" }
-    $failed += 'pmg-mysql'
+    $rows += [pscustomobject]@{ Unit = 'MySQL'; Status = 'DOWN'; Detail = "host=${dbHost}:${dbPort} tcp=$dbTcp ping=$dbPing" }
+    $failed += 'MySQL'
 }
 
 # 2-7. 6 个常驻服务

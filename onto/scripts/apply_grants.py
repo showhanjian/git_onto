@@ -1,36 +1,38 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-T1-1 单库 onto 建库授权执行器（幂等）。
+"""单库 onto 建库授权执行器（幂等；N2：目标为远端 MySQL 5.7，不再依赖本地 docker 容器）。
+
+执行通道：统一经 onto-admin.jar 的 db-run 子命令走 JDBC（MariaDB Connector/J，TLS + 会话 UTC），
+          root 口令只来自环境变量 DB_ROOT_PASSWORD 或本地不入库文件 onto/conf/db.admin.env。
 
 阶段：
-  accounts  建库 + 建四账号（随机口令注入，USAGE 级）—— T1-1 执行
-  tables    表级授权（需 13 表已由 T1-2 建成）—— T1-2 后执行
-  verify    验证完成标准（SHOW GRANTS 无库级/ALL/DDL；四账号可连；1142 负向）
-  show-env  仅打印脱敏后的连接信息（不打印口令）
-
-口令策略：首次运行生成 32 位随机口令写入 onto/conf/db.env（chmod 600，不入库），
-         后续运行复用；SQL 模板占位符由本脚本从 db.env 注入，任何入库文件不含真实口令。
+  accounts [--schema onto]   建库 + 建四账号（随机口令注入，USAGE 级）
+  tables   [--schema onto]   表级授权（需 13 表 + 1 视图 + 2 过程已建成；可对 onto_test 复用）
+  verify   [--schema onto]   验证：SHOW GRANTS 无库级/通配/ALL/DDL；四账号可连；1142 负向
+  show-env                   打印脱敏连接信息（不打印口令）
 
 用法：
   python onto/scripts/apply_grants.py accounts
-  python onto/scripts/apply_grants.py tables
+  python onto/scripts/apply_grants.py tables --schema onto_test
   python onto/scripts/apply_grants.py verify
 """
 import os
 import re
 import secrets
+import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # onto/
+REPO = os.path.dirname(ROOT)
 CONF = os.path.join(ROOT, "conf", "db.env")
+ADMIN_ENV = os.path.join(ROOT, "conf", "db.admin.env")
 SQL_ACCOUNTS = os.path.join(ROOT, "db", "schema", "00-grants.sql")
 SQL_TABLES = os.path.join(ROOT, "db", "schema", "00-grants-tables.sql")
-CONTAINER = "pmg-mysql"
-ROOT_USER = "root"
-ROOT_PWD = "pmg123"  # 现网容器既有 root 口令，仅初始化用
+APP_JAR = os.path.join(ROOT, "app", "onto-admin.jar")
+TARGET_JAR = os.path.join(ROOT, "platform", "onto-admin", "target", "onto-admin-1.0.0.jar")
 ACCOUNTS = ["onto_app", "onto_ro", "onto_gov_app", "onto_audit_app"]
 ENV_KEYS = {
     "onto_app": "ONTO_APP_PASSWORD",
@@ -47,16 +49,21 @@ AUDIT_TABLES = ["t_query_log", "t_audit_head", "t_audit_anchor"]
 ALL_TABLES = BUSINESS_TABLES + GOV_TABLES + AUDIT_TABLES
 
 
-def ensure_env():
-    """首次生成随机口令写入 db.env（600），后续复用。返回 {账号: 口令}。"""
-    values = {}
-    if os.path.exists(CONF):
-        with open(CONF, encoding="utf-8") as f:
+def load_kv(path):
+    out = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if line and not line.startswith("#") and "=" in line:
                     k, v = line.split("=", 1)
-                    values[k.strip()] = v.strip()
+                    out[k.strip()] = v.strip()
+    return out
+
+
+def ensure_env():
+    """首次生成随机口令写入 db.env（后续复用；不覆盖已有远端连接参数）。"""
+    values = load_kv(CONF)
     changed = False
     for acct, key in ENV_KEYS.items():
         if not values.get(key):
@@ -64,153 +71,213 @@ def ensure_env():
             changed = True
     if changed or not os.path.exists(CONF):
         os.makedirs(os.path.dirname(CONF), exist_ok=True)
+        host = os.environ.get("DB_HOST") or values.get("DB_HOST") or "47.92.224.221"
+        port = os.environ.get("DB_PORT") or values.get("DB_PORT") or "33067"
+        name = os.environ.get("DB_NAME") or values.get("DB_NAME") or "onto"
         lines = [
             "# 本地生成，勿入库；由 apply_grants.py 维护。",
-            "# 首次生成时间见文件修改时间；口令仅存本文件与容器 mysql.user。",
+            "# 首次生成时间见文件修改时间；口令仅存本文件与远端 MySQL mysql.user。",
         ]
         for key in ENV_KEYS.values():
             lines.append("%s=%s" % (key, values[key]))
         lines += [
             "",
-            "DB_URL=jdbc:mariadb://127.0.0.1:3306/onto?useUnicode=true&characterEncoding=utf8",
-            "DB_HOST=127.0.0.1",
-            "DB_PORT=3306",
-            "DB_NAME=onto",
+            "DB_URL=jdbc:mariadb://%s:%s/%s?useUnicode=true&characterEncoding=utf8" % (host, port, name),
+            "DB_HOST=%s" % host,
+            "DB_PORT=%s" % port,
+            "DB_NAME=%s" % name,
+            "DB_SSL_MODE=trust",
         ]
-        with open(CONF, "w", encoding="utf-8") as f:
+        with open(CONF, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(lines) + "\n")
-        os.chmod(CONF, stat.S_IRUSR | stat.S_IWUSR)  # 600
+        try:
+            os.chmod(CONF, stat.S_IRUSR | stat.S_IWUSR)  # 600
+        except OSError:
+            pass
     return values
 
 
-def mariadb(sql, user=ROOT_USER, pwd=ROOT_PWD, database=None):
-    """通过 docker exec 把 SQL 经 stdin 传给 mariadb，返回 (rc, stdout, stderr)。"""
-    cmd = ["docker", "exec", "-i", CONTAINER, "mariadb", "-u" + user, "-p" + pwd, "-N", "-B"]
+def admin_credentials():
+    """root 账号：环境变量优先，其次本地不入库 db.admin.env。"""
+    user = os.environ.get("DB_ROOT_USER")
+    pwd = os.environ.get("DB_ROOT_PASSWORD")
+    kv = load_kv(ADMIN_ENV)
+    if not user:
+        user = kv.get("DB_ROOT_USER") or "root"
+    if not pwd:
+        pwd = kv.get("DB_ROOT_PASSWORD")
+    if not pwd:
+        raise SystemExit("缺少 root 口令：请设置环境变量 DB_ROOT_PASSWORD 或创建 onto/conf/db.admin.env")
+    return user, pwd
+
+
+def find_jar():
+    for p in (APP_JAR, TARGET_JAR):
+        if os.path.isfile(p):
+            return p
+    raise SystemExit("找不到 onto-admin.jar（先执行 mvn package 并复制到 onto/app/）")
+
+
+def java_exe():
+    exe = shutil.which("java")
+    if exe:
+        return exe
+    default = r"C:\Program Files\Java\jdk-17\bin\java.exe"
+    if os.path.isfile(default):
+        return default
+    raise SystemExit("找不到 java 可执行文件")
+
+
+def db_run(sql_text, database=None, user=None, password_env=None, sub_env=None):
+    """调用 onto-admin db-run，返回 (rc, stdout)。"""
+    admin_user, admin_pwd = admin_credentials()
+    env = os.environ.copy()
+    env["DB_ROOT_USER"] = admin_user
+    env["DB_ROOT_PASSWORD"] = admin_pwd
+    if sub_env:
+        env.update(sub_env)
+    jar = find_jar()
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".sql", delete=False) as tf:
+        tf.write(sql_text)
+        sql_file = tf.name
+    cmd = [java_exe(), "-Dfile.encoding=UTF-8", "-jar", jar, "db-run", "--file", sql_file]
     if database:
-        cmd.append(database)
-    p = subprocess.run(cmd, input=sql, capture_output=True, text=True, encoding="utf-8")
-    return p.returncode, p.stdout or "", p.stderr or ""
+        cmd += ["--database", database]
+    if user:
+        cmd += ["--user", user]
+    if password_env:
+        cmd += ["--password-env", password_env]
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", cwd=REPO, env=env)
+        return p.returncode, (p.stdout or "") + (p.stderr or "")
+    finally:
+        try:
+            os.unlink(sql_file)
+        except OSError:
+            pass
 
 
-def render_accounts(env):
+def db_query(sql, database=None, user=None, password_env=None, sub_env=None):
+    rc, out = db_run(sql, database=database, user=user, password_env=password_env, sub_env=sub_env)
+    lines = [l for l in out.replace("\r\n", "\n").split("\n") if l != ""]
+    return rc, lines, out
+
+
+def render_accounts(env, schema):
     sql = open(SQL_ACCOUNTS, encoding="utf-8").read()
+    sql = sql.replace("{{ONTO_SCHEMA}}", schema)
     for acct, key in ENV_KEYS.items():
         sql = sql.replace("{{%s}}" % key, env[key])
     return sql
 
 
-def phase_accounts():
+def render_tables(schema):
+    sql = open(SQL_TABLES, encoding="utf-8").read()
+    return sql.replace("{{ONTO_SCHEMA}}", schema)
+
+
+def phase_accounts(schema):
     env = ensure_env()
-    sql = render_accounts(env)
-    rc, out, err = mariadb(sql)
-    print("[accounts] rc=%d" % rc)
+    sql = render_accounts(env, schema)
+    rc, out = db_run(sql)
+    print("[accounts] schema=%s rc=%d" % (schema, rc))
     if out.strip():
         print(out.strip())
-    if err.strip():
-        print(err.strip())
     return 0 if rc == 0 else 1
 
 
-def phase_tables():
-    # 前置校验：13 表须齐备，否则拒绝授权（避免对不存在表 GRANT 触发 1146）
-    rc, out, err = mariadb(
+def phase_tables(schema):
+    rc, out, raw = db_query(
         "SELECT TABLE_NAME FROM information_schema.TABLES "
-        "WHERE TABLE_SCHEMA='onto' AND TABLE_TYPE='BASE TABLE';"
-    )
-    present = {x.strip() for x in out.splitlines() if x.strip()}
+        "WHERE TABLE_SCHEMA='%s' AND TABLE_TYPE='BASE TABLE';" % schema)
+    if rc != 0:
+        print("[tables] 查询表清单失败: %s" % raw.strip())
+        return 1
+    present = {x.strip() for x in out if x.strip()}
     missing = [t for t in ALL_TABLES if t not in present]
     if missing:
         print("[tables] 前置不满足，缺少表: %s" % ", ".join(missing))
-        print("[tables] 请先执行 T1-2 建表。未执行任何授权。")
+        print("[tables] 请先导入 onto/db/schema/01~03。未执行任何授权。")
         return 1
-    # 过程 sp_audit_append 也须存在
-    rc2, out2, _ = mariadb(
+    rc2, out2, raw2 = db_query(
         "SELECT ROUTINE_NAME FROM information_schema.ROUTINES "
-        "WHERE ROUTINE_SCHEMA='onto' AND ROUTINE_NAME='sp_audit_append';"
-    )
-    if "sp_audit_append" not in out2:
-        print("[tables] 前置不满足：过程 onto.sp_audit_append 不存在。未执行任何授权。")
+        "WHERE ROUTINE_SCHEMA='%s' AND ROUTINE_NAME='sp_audit_append';" % schema)
+    if rc2 != 0 or "sp_audit_append" not in "\n".join(out2):
+        print("[tables] 前置不满足：过程 %s.sp_audit_append 不存在。未执行任何授权。" % schema)
         return 1
-    sql = open(SQL_TABLES, encoding="utf-8").read()
-    rc3, out3, err3 = mariadb(sql)
-    print("[tables] rc=%d" % rc3)
+    sql = render_tables(schema)
+    rc3, out3 = db_run(sql)
+    print("[tables] schema=%s rc=%d" % (schema, rc3))
     if out3.strip():
         print(out3.strip())
-    if err3.strip():
-        print(err3.strip())
     return 0 if rc3 == 0 else 1
 
 
 def _grants_of(acct):
-    rc, out, err = mariadb("SHOW GRANTS FOR '%s'@'%%';" % acct)
-    return rc, out, err
+    return db_query("SHOW GRANTS FOR '%s'@'%%';" % acct)
 
 
-def phase_verify():
+def phase_verify(schema):
     env = ensure_env()
     ok = True
-    print("[verify] === A. SHOW GRANTS 无库级/ALL/DDL ===")
+    print("[verify] schema=%s ===" % schema)
+    print("[verify] === A. SHOW GRANTS 无库级通配/ALL/DDL ===")
     for acct in ACCOUNTS:
-        rc, out, err = _grants_of(acct)
+        rc, lines, raw = _grants_of(acct)
         if rc != 0:
-            print("  %-16s 取授权失败: %s" % (acct, err.strip()))
+            print("  %-16s 取授权失败: %s" % (acct, raw.strip()[:120]))
             ok = False
             continue
         bad = []
-        for line in out.splitlines():
-            # 只看 ON 子句右侧的授权对象与权限词，排除语句关键字 GRANT/TO/IDENTIFIED
+        for line in lines:
             m = re.search(r"^GRANT\s+(.+?)\s+ON\s+(\S+)\s+TO\s", line, re.I)
             if not m:
                 continue
-            privs, target = m.group(1).upper(), m.group(2)
-            if re.search(r"\bonto\.\*", target, re.I):
-                bad.append("ON onto.*")
-            if "ALL" in privs or "ALL PRIVILEGES" in privs:
+            privs = m.group(1).upper()
+            target = m.group(2).replace("`", "")
+            if target.endswith(".*") and target != "*.*":
+                bad.append("ON %s" % target)
+            if "ALL" in privs:
                 bad.append("ALL")
             if any(p in privs for p in ("CREATE", "ALTER", "DROP", "TRIGGER", "REFERENCES", "INDEX")):
                 bad.append("DDL")
-            # USAGE 是账号默认最小权限（无对象访问权），不算违规
         flag = "OK" if not bad else "FAIL(" + ",".join(sorted(set(bad))) + ")"
         print("  %-16s %s" % (acct, flag))
         if bad:
             ok = False
 
-    print("[verify] === B. 四账号认证可连（不指定库，表级授权待 T1-2）===")
+    print("[verify] === B. 四账号认证可连 ===")
     for acct in ACCOUNTS:
-        rc, out, err = mariadb("SELECT 1;", user=acct, pwd=env[ENV_KEYS[acct]])
-        flag = "OK" if rc == 0 and out.strip() == "1" else "FAIL(%s)" % err.strip()[:60]
-        print("  %-16s %s" % (acct, flag))
-        if rc != 0:
+        key = ENV_KEYS[acct]
+        rc, lines, raw = db_query("SELECT 1;", user=acct, password_env=key,
+                                  sub_env={key: env[key]})
+        good = rc == 0 and any(l.strip() == "1" for l in lines)
+        print("  %-16s %s" % (acct, "OK" if good else "FAIL(%s)" % raw.strip()[:80]))
+        if not good:
             ok = False
 
     print("[verify] === C. onto_ro 查 t_user_token 期望 1142 ===")
-    rc_t, out_t, _ = mariadb(
-        "SELECT TABLE_NAME FROM information_schema.TABLES "
-        "WHERE TABLE_SCHEMA='onto' AND TABLE_NAME='t_user_token';"
-    )
-    if "t_user_token" not in out_t:
-        # 表级授权/1142 依赖 T1-2 建表；T1-1 阶段无表属预期，不判失败
-        print("  SKIP (t_user_token 未建，表级授权与 1142 验证待 T1-2 后执行)")
+    rc, lines, raw = db_query(
+        "SELECT token_jti FROM `%s`.t_user_token LIMIT 1;" % schema,
+        user="onto_ro", password_env="ONTO_RO_PASSWORD",
+        sub_env={"ONTO_RO_PASSWORD": env["ONTO_RO_PASSWORD"]})
+    if rc != 0 and "1142" in raw:
+        print("  OK  (ERROR 1142 权限不足)")
     else:
-        rc, out, err = mariadb(
-            "SELECT token_jti FROM onto.t_user_token LIMIT 1;",
-            user="onto_ro", pwd=env[ENV_KEYS["onto_ro"]],
-        )
-        if rc != 0 and "1142" in err:
-            print("  OK  (ERROR 1142 权限不足)")
-        else:
-            print("  FAIL rc=%d out=%s err=%s" % (rc, out.strip()[:60], err.strip()[:120]))
-            ok = False
-
-    print("[verify] 结论: %s" % ("通过（C 项待 T1-2）" if ok else "存在未通过项")
-          + ("  [T1-1 阶段]" if "t_user_token" not in out_t else "  [含表级验证]"))
+        print("  FAIL rc=%d out=%s" % (rc, raw.strip()[:160]))
+        ok = False
+    print("[verify] 结论: %s" % ("通过" if ok else "存在未通过项"))
     return 0 if ok else 1
 
 
 def phase_show_env():
+    env = ensure_env()
     print("db.env 路径: %s (存在=%s)" % (CONF, os.path.exists(CONF)))
     print("口令: 已生成则不显示（脚本不打印口令）")
-    print("DB_URL=jdbc:mariadb://127.0.0.1:3306/onto?useUnicode=true&characterEncoding=utf8")
+    print("schema=%s host=%s port=%s sslMode=%s" % (
+        env.get("DB_NAME", ""), env.get("DB_HOST", ""), env.get("DB_PORT", ""),
+        env.get("DB_SSL_MODE", "")))
+    print("DB_URL=%s" % (env.get("DB_URL", ""),))
 
 
 def main():
@@ -218,12 +285,30 @@ def main():
         print(__doc__)
         return 2
     phase = sys.argv[1]
-    return {
-        "accounts": phase_accounts,
-        "tables": phase_tables,
-        "verify": phase_verify,
-        "show-env": phase_show_env,
-    }.get(phase, lambda: (print("未知阶段: %s" % phase), 2)[1])()
+    args = sys.argv[2:]
+    schema = "onto"
+    i = 0
+    while i < len(args):
+        if args[i] == "--schema" and i + 1 < len(args):
+            schema = args[i + 1]
+            i += 2
+        else:
+            print("未知参数: %s" % args[i])
+            return 2
+    if not re.match(r"^[A-Za-z0-9_]+$", schema):
+        print("非法 schema 名: %s" % schema)
+        return 2
+    if phase == "accounts":
+        return phase_accounts(schema)
+    if phase == "tables":
+        return phase_tables(schema)
+    if phase == "verify":
+        return phase_verify(schema)
+    if phase == "show-env":
+        phase_show_env()
+        return 0
+    print("未知阶段: %s" % phase)
+    return 2
 
 
 if __name__ == "__main__":

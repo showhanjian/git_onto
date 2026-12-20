@@ -1,5 +1,6 @@
 package org.onto.ext;
 
+import com.zaxxer.hikari.HikariDataSource;
 import org.onto.common.DbConfig;
 
 import java.math.BigDecimal;
@@ -17,22 +18,22 @@ import java.util.*;
  */
 public class ExtStore {
     private final DbConfig cfg;
+    private final HikariDataSource ds;
 
     public ExtStore(DbConfig cfg) {
         this.cfg = cfg;
-        try { Class.forName("org.mariadb.jdbc.Driver"); }
-        catch (ClassNotFoundException e) { throw new RuntimeException(e); }
+        this.ds = cfg.dataSource("onto_app", "ONTO_APP_PASSWORD", 4);
     }
 
     private Connection conn() throws SQLException {
-        return DriverManager.getConnection(cfg.govJdbcUrl(), "onto_app", cfg.require("ONTO_APP_PASSWORD"));
+        return ds.getConnection();
     }
 
     /** 读权威事实行；projectId 非内部序号格式返回 null。 */
     public Map<String, Object> fetch(String domain, String projectId) {
         if (projectId == null || !projectId.matches("^\\d{1,20}$")) return null;
         String sql = "SELECT domain,project_id,project_code,state,onto_state,amount,biz_date,doc_no,"
-                + "bank_ref,conclusion,ver,idem_key,receipt_no FROM onto.t_ext_fact "
+                + "bank_ref,conclusion,ver,idem_key,receipt_no FROM t_ext_fact "
                 + "WHERE domain=? AND project_id=?";
         try (Connection c = conn(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, domain);
@@ -75,7 +76,7 @@ public class ExtStore {
     public void write(String domain, long projectId, String projectCode, String state,
                       String ontoState, BigDecimal amount, String bizDate, String docNo,
                       String bankRef, String conclusion, int ver, String idemKey, String receiptNo) {
-        String sql = "REPLACE INTO onto.t_ext_fact (domain,project_id,project_code,state,onto_state,"
+        String sql = "REPLACE INTO t_ext_fact (domain,project_id,project_code,state,onto_state,"
                 + "amount,biz_date,doc_no,bank_ref,conclusion,ver,idem_key,receipt_no) "
                 + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
         try (Connection c = conn(); PreparedStatement ps = c.prepareStatement(sql)) {

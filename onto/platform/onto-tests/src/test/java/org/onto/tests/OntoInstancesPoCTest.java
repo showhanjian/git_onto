@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * T4-1c onto-instances PoC 15 项（迁移自 graphdb/t2/run_cases.py：C1–C14 + C9b，1:1 语义）。
- * 连真实 onto-instances :7302 → Ontop :8080 / Fuseki :3030，审计落 onto.t_query_log。
+ * 连真实 onto-instances :7302 → Ontop :8080 / Fuseki :3030，审计落 t_query_log。
  */
 class OntoInstancesPoCTest {
 
@@ -50,18 +50,20 @@ class OntoInstancesPoCTest {
 
     private static List<Map<String, Object>> auditRows(String regNo) {
         return T.rows("SELECT seq, event_type, template_id, decision, deny_reason, http_status, row_count, sparql_final "
-                + "FROM onto.t_query_log WHERE request_id='" + regNo + "' ORDER BY seq");
+                + "FROM t_query_log WHERE request_id='" + regNo + "' ORDER BY seq");
     }
 
     private static long badChainRows(String table) {
+        // MySQL 5.7 无窗口函数（LAG/OVER）：用按 seq 的相关子查询取前一行 row_hash 校验链衔接
         String q = "SELECT COUNT(*) FROM ("
-                + "SELECT seq, "
-                + "(row_hash = SHA2(CONCAT_WS('|', prev_hash, event_type, request_id, user_id, role, "
-                + "COALESCE(template_id,''), COALESCE(slots_json,''), COALESCE(sparql_final,''), "
-                + "COALESCE(decision,''), COALESCE(row_count,''), "
-                + "DATE_FORMAT(created_at,'%Y-%m-%d %H:%i:%s.%f')),256)) AS hash_ok, "
-                + "(prev_hash = COALESCE(LAG(row_hash) OVER (ORDER BY seq), REPEAT('0',64))) AS link_ok "
-                + "FROM onto." + table + ") x WHERE hash_ok<>1 OR link_ok<>1";
+                + "SELECT q.seq, "
+                + "(q.row_hash = SHA2(CONCAT_WS('|', q.prev_hash, q.event_type, q.request_id, q.user_id, q.role, "
+                + "COALESCE(q.template_id,''), COALESCE(q.slots_json,''), COALESCE(q.sparql_final,''), "
+                + "COALESCE(q.decision,''), COALESCE(q.row_count,''), "
+                + "DATE_FORMAT(q.created_at,'%Y-%m-%d %H:%i:%s.%f')),256)) AS hash_ok, "
+                + "(q.prev_hash = COALESCE((SELECT p.row_hash FROM " + table + " p WHERE p.seq < q.seq "
+                + "ORDER BY p.seq DESC LIMIT 1), REPEAT('0',64))) AS link_ok "
+                + "FROM " + table + " q) x WHERE hash_ok<>1 OR link_ok<>1";
         return Long.parseLong(T.scalar(q));
     }
 
@@ -132,12 +134,12 @@ class OntoInstancesPoCTest {
         try (Connection c = T.connAs("onto_ro", "ONTO_RO_PASSWORD");
              Statement st = c.createStatement()) {
             // 正向：只读账号可查
-            try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM onto.t_project")) {
+            try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM t_project")) {
                 assertTrue(rs.next() && rs.getInt(1) > 0, "onto_ro 应可读业务表");
             }
             // 负向：改业务数据被拒（1142）
             SQLException err = assertThrows(SQLException.class,
-                    () -> st.executeUpdate("UPDATE onto.t_project SET project_name='X' WHERE project_code='260385-6'"));
+                    () -> st.executeUpdate("UPDATE t_project SET project_name='X' WHERE project_code='260385-6'"));
             assertEquals(1142, err.getErrorCode(), "应命中 1142 权限拒: " + err.getMessage());
             assertTrue(err.getMessage().toUpperCase().contains("DENIED"), err.getMessage());
         }
@@ -146,8 +148,8 @@ class OntoInstancesPoCTest {
     // ---------------------------------------------------------------- C7 审计不可改
     @Test
     void c7_auditImmutableEvenForRoot() {
-        String u = T.sqlError("UPDATE onto.t_query_log SET intent_text='tampered' WHERE seq=1");
-        String d = T.sqlError("DELETE FROM onto.t_query_log WHERE seq=1");
+        String u = T.sqlError("UPDATE t_query_log SET intent_text='tampered' WHERE seq=1");
+        String d = T.sqlError("DELETE FROM t_query_log WHERE seq=1");
         assertTrue(u != null && u.contains("AUDIT_APPEND_ONLY"), "UPDATE 应被触发器拒绝: " + u);
         assertTrue(d != null && d.contains("AUDIT_APPEND_ONLY"), "DELETE 应被触发器拒绝: " + d);
     }
@@ -155,22 +157,22 @@ class OntoInstancesPoCTest {
     // ---------------------------------------------------------------- C8 哈希链自校验
     @Test
     void c8_hashChainSelfVerify() {
-        long total = Long.parseLong(T.scalar("SELECT COUNT(*) FROM onto.t_query_log"));
+        long total = Long.parseLong(T.scalar("SELECT COUNT(*) FROM t_query_log"));
         assertTrue(total > 0, "审计表为空");
         assertEquals(0, badChainRows("t_query_log"), "审计链存在断点/哈希不一致");
-        assertEquals(T.scalar("SELECT last_seq FROM onto.t_audit_head WHERE id=1"),
-                T.scalar("SELECT MAX(seq) FROM onto.t_query_log"), "链头 last_seq 与表尾不一致");
-        assertEquals(T.scalar("SELECT last_hash FROM onto.t_audit_head WHERE id=1"),
-                T.scalar("SELECT row_hash FROM onto.t_query_log ORDER BY seq DESC LIMIT 1"), "链头 last_hash 不一致");
+        assertEquals(T.scalar("SELECT last_seq FROM t_audit_head WHERE id=1"),
+                T.scalar("SELECT MAX(seq) FROM t_query_log"), "链头 last_seq 与表尾不一致");
+        assertEquals(T.scalar("SELECT last_hash FROM t_audit_head WHERE id=1"),
+                T.scalar("SELECT row_hash FROM t_query_log ORDER BY seq DESC LIMIT 1"), "链头 last_hash 不一致");
     }
 
     // ---------------------------------------------------------------- C9 审计通道下线（管理者被拒）
     @Test
     void c9_auditChannelRetiredManagerDenied() {
         // 现役 role-A / role-B 均无审计权限（can_audit=0）；审计员角色已随身份统一下线
-        assertEquals("0", T.scalar("SELECT CAST(can_audit AS CHAR) FROM onto.t_query_role WHERE role='role-B'"));
-        assertEquals("0", T.scalar("SELECT CAST(can_audit AS CHAR) FROM onto.t_query_role WHERE role='role-A'"));
-        assertEquals("0", T.scalar("SELECT COUNT(*) FROM onto.t_user_token WHERE role='role-auditor' AND status='active'"));
+        assertEquals("0", T.scalar("SELECT CAST(can_audit AS CHAR) FROM t_query_role WHERE role='role-B'"));
+        assertEquals("0", T.scalar("SELECT CAST(can_audit AS CHAR) FROM t_query_role WHERE role='role-A'"));
+        assertEquals("0", T.scalar("SELECT COUNT(*) FROM t_user_token WHERE role='role-auditor' AND status='active'"));
         // 已停用的审计员令牌不能进入任何查询通道（统一身份解析 401）
         T.Res r = ask("u-audit01", "jti-audit01-j1k2l3", "SELECT ?s WHERE { ?s ?p ?o } LIMIT 1");
         assertEquals(401, r.status(), "body=" + r.raw());
@@ -184,14 +186,14 @@ class OntoInstancesPoCTest {
         for (String[] acc : new String[][]{{"onto_gov_app", "ONTO_GOV_APP_PASSWORD"}, {"onto_ro", "ONTO_RO_PASSWORD"}}) {
             try (Connection c = T.connAs(acc[0], acc[1]); Statement st = c.createStatement()) {
                 SQLException err = assertThrows(SQLException.class,
-                        () -> st.executeQuery("SELECT COUNT(*) FROM onto.t_query_log"));
+                        () -> st.executeQuery("SELECT COUNT(*) FROM t_query_log"));
                 assertEquals(1142, err.getErrorCode(), acc[0] + " 不应可读审计表: " + err.getMessage());
             }
         }
         // 审计只读账号可查
         try (Connection c = T.connAs("onto_audit_app", "ONTO_AUDIT_APP_PASSWORD");
              Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM onto.t_query_log")) {
+             ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM t_query_log")) {
             assertTrue(rs.next() && rs.getInt(1) > 0, "onto_audit_app 应可读审计表");
         }
         // 应用面不暴露审计通道路由
@@ -203,7 +205,7 @@ class OntoInstancesPoCTest {
     @Test
     void c10_scopeModeFailClosed() {
         String q = ex("E01_amount_threshold", Map.of("threshold", "0"));
-        T.sql("UPDATE onto.t_gate_config SET cfg_value='on' WHERE cfg_key='scope_mode'");
+        T.sql("UPDATE t_gate_config SET cfg_value='on' WHERE cfg_key='scope_mode'");
         try {
             T.Res r = ask(OWNER_ID, OWNER_TOK, q);
             assertEquals(403, r.status(), "范围开关打开应拒绝: " + r.raw());
@@ -215,7 +217,7 @@ class OntoInstancesPoCTest {
             assertEquals("deny", a.get(0).get("decision"));
             assertTrue(String.valueOf(a.get(0).get("deny_reason")).contains("scope_unsupported"));
         } finally {
-            T.sql("UPDATE onto.t_gate_config SET cfg_value='off' WHERE cfg_key='scope_mode'");
+            T.sql("UPDATE t_gate_config SET cfg_value='off' WHERE cfg_key='scope_mode'");
         }
         // 恢复 off 后全量可见 + 留痕
         T.Res ok = ask(OWNER_ID, OWNER_TOK, q);
@@ -251,15 +253,15 @@ class OntoInstancesPoCTest {
     @Test
     void c13_tamperDetectedOnCopy() {
         try {
-            T.sql("DROP TABLE IF EXISTS onto.t_query_log_demo");
-            T.sql("CREATE TABLE onto.t_query_log_demo AS SELECT * FROM onto.t_query_log");
-            T.sql("ALTER TABLE onto.t_query_log_demo ADD PRIMARY KEY (seq)");
-            assertTrue(Long.parseLong(T.scalar("SELECT COUNT(*) FROM onto.t_query_log_demo")) > 2, "副本表行数不足");
+            T.sql("DROP TABLE IF EXISTS t_query_log_demo");
+            T.sql("CREATE TABLE t_query_log_demo AS SELECT * FROM t_query_log");
+            T.sql("ALTER TABLE t_query_log_demo ADD PRIMARY KEY (seq)");
+            assertTrue(Long.parseLong(T.scalar("SELECT COUNT(*) FROM t_query_log_demo")) > 2, "副本表行数不足");
             assertEquals(0, badChainRows("t_query_log_demo"), "副本表本身应通过校验");
-            T.sql("UPDATE onto.t_query_log_demo SET sparql_final='PREFIX : <x> SELECT * WHERE {?s ?p ?o}' WHERE seq=2");
+            T.sql("UPDATE t_query_log_demo SET sparql_final='PREFIX : <x> SELECT * WHERE {?s ?p ?o}' WHERE seq=2");
             assertTrue(badChainRows("t_query_log_demo") >= 1, "改一行即应检出 hash_ok=0");
         } finally {
-            T.sql("DROP TABLE IF EXISTS onto.t_query_log_demo");
+            T.sql("DROP TABLE IF EXISTS t_query_log_demo");
         }
     }
 
@@ -272,7 +274,7 @@ class OntoInstancesPoCTest {
         T.Res r = T.get(T.ONTOP, "/sparql?query=" + encoded);
         assertEquals(200, r.status(), "body=" + r.raw());
         String n = r.body().path("results").path("bindings").path(0).path("n").path("value").asText();
-        String expect = T.scalar("SELECT COUNT(*) FROM onto.t_project");
+        String expect = T.scalar("SELECT COUNT(*) FROM t_project");
         assertEquals(expect, n, "匿名直连 Ontop 即可取全量项目数（无 RBAC）→ 必须 127.0.0.1 绑定 + 网络隔离");
         // 定义库 Fuseki 同样匿名可读（只存本体定义，不含业务实例）
         T.Res f = T.get(T.FUSEKI, "/onto-def/sparql?query=" + URLEncoder.encode(

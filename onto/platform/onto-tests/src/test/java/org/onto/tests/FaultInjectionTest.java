@@ -262,7 +262,7 @@ class FaultInjectionTest {
         assertNotNull(reg1, r1.raw());
 
         List<Map<String, Object>> audit = T.rows(
-                "SELECT decision, http_status, deny_reason FROM onto.t_query_log WHERE request_id='" + reg1 + "'");
+                "SELECT decision, http_status, deny_reason FROM t_query_log WHERE request_id='" + reg1 + "'");
         assertEquals(1, audit.size(), "审计 deny 行数: " + audit);
         Map<String, Object> row = audit.get(0);
         assertEquals("deny", String.valueOf(row.get("decision")));
@@ -290,7 +290,7 @@ class FaultInjectionTest {
 
     @Test
     void t04DoubleClickOnlyOneWins() throws Exception {
-        T.sql("DELETE FROM onto.t_ext_fact WHERE domain='first' AND project_id=15");
+        T.sql("DELETE FROM t_ext_fact WHERE domain='first' AND project_id=15");
         String cid = null;
         Set<String> traces = ConcurrentHashMap.newKeySet();
         try {
@@ -334,21 +334,21 @@ class FaultInjectionTest {
             assertEquals(0, broken, "异常结果: " + describe(out));
 
             // 唯一约束 1062 落库语义：同卡仅 1 条 card_consumed、仅 1 条 forward_ok（按胜方 trace）
-            assertEquals("1", T.scalar("SELECT COUNT(*) FROM onto.t_action_log WHERE card_id='" + cid
+            assertEquals("1", T.scalar("SELECT COUNT(*) FROM t_action_log WHERE card_id='" + cid
                     + "' AND event_type='card_consumed'"));
             // 胜方 trace 必为 applied 的 traceId
             String winTrace = null;
             for (T.Res x : out) if (x.status() == 200) winTrace = x.str("traceId");
             assertNotNull(winTrace);
-            assertEquals("1", T.scalar("SELECT COUNT(*) FROM onto.t_action_log WHERE trace_id='"
+            assertEquals("1", T.scalar("SELECT COUNT(*) FROM t_action_log WHERE trace_id='"
                     + winTrace + "' AND event_type='forward_ok'"));
-            assertEquals("1", T.scalar("SELECT COUNT(*) FROM onto.t_action_log WHERE card_id='" + cid
+            assertEquals("1", T.scalar("SELECT COUNT(*) FROM t_action_log WHERE card_id='" + cid
                     + "' AND event_type='card_issue'"));
         } finally {
             try {
-                if (cid != null) T.sql("DELETE FROM onto.t_action_log WHERE card_id='" + cid + "'");
-                for (String t : traces) T.sql("DELETE FROM onto.t_action_log WHERE trace_id='" + t + "'");
-                T.sql("DELETE FROM onto.t_ext_fact WHERE domain='first' AND project_id=15");
+                if (cid != null) T.sql("DELETE FROM t_action_log WHERE card_id='" + cid + "'");
+                for (String t : traces) T.sql("DELETE FROM t_action_log WHERE trace_id='" + t + "'");
+                T.sql("DELETE FROM t_ext_fact WHERE domain='first' AND project_id=15");
             } catch (Exception ignored) {
             }
         }
@@ -364,13 +364,13 @@ class FaultInjectionTest {
 
     @Test
     void t05AuditDirectModifyRejected45000() throws Exception {
-        String up = T.sqlError("UPDATE onto.t_query_log SET decision='allow' WHERE seq > 0 LIMIT 1");
+        String up = T.sqlError("UPDATE t_query_log SET decision='allow' WHERE seq > 0 LIMIT 1");
         assertNotNull(up, "t_query_log UPDATE 应被触发器拒绝");
         assertTrue(up.contains("1644"), up);
         assertTrue(up.contains("AUDIT_APPEND_ONLY"), up);
         assertTrue(up.contains("forbids UPDATE"), up);
 
-        String del = T.sqlError("DELETE FROM onto.t_query_log WHERE seq > 0 LIMIT 1");
+        String del = T.sqlError("DELETE FROM t_query_log WHERE seq > 0 LIMIT 1");
         assertNotNull(del, "t_query_log DELETE 应被触发器拒绝");
         assertTrue(del.contains("1644"), del);
         assertTrue(del.contains("AUDIT_APPEND_ONLY"), del);
@@ -380,7 +380,7 @@ class FaultInjectionTest {
         SQLException ex1 = assertThrows(SQLException.class, () -> {
             try (Connection c = T.connAs("onto_audit_app", "ONTO_AUDIT_APP_PASSWORD");
                  Statement st = c.createStatement()) {
-                st.executeUpdate("UPDATE onto.t_query_log SET decision='allow' WHERE seq > 0 LIMIT 1");
+                st.executeUpdate("UPDATE t_query_log SET decision='allow' WHERE seq > 0 LIMIT 1");
             }
         });
         assertTrue(ex1.getErrorCode() == 1142 || ex1.getMessage().toLowerCase().contains("denied"),
@@ -389,7 +389,7 @@ class FaultInjectionTest {
         SQLException ex2 = assertThrows(SQLException.class, () -> {
             try (Connection c = T.connAs("onto_app", "ONTO_APP_PASSWORD");
                  Statement st = c.createStatement()) {
-                st.executeUpdate("INSERT INTO onto.t_query_log (event_type,request_id,user_id,role,"
+                st.executeUpdate("INSERT INTO t_query_log (event_type,request_id,user_id,role,"
                         + "created_at,prev_hash,row_hash) VALUES ('result','X','u','r',NOW(),'x','y')");
             }
         });
@@ -424,7 +424,7 @@ class FaultInjectionTest {
         SQLException ex = assertThrows(SQLException.class, () -> {
             try (Connection c = T.connAs("onto_audit_app", "ONTO_AUDIT_APP_PASSWORD");
                  Statement st = c.createStatement()) {
-                st.execute("CALL onto.sp_audit_anchor()");
+                st.execute("CALL sp_audit_anchor()");
             }
         });
         assertEquals(1370, ex.getErrorCode(), ex.getMessage());
@@ -433,7 +433,7 @@ class FaultInjectionTest {
         SQLException ex2 = assertThrows(SQLException.class, () -> {
             try (Connection c = T.connAs("onto_app", "ONTO_APP_PASSWORD");
                  Statement st = c.createStatement()) {
-                st.execute("CALL onto.sp_audit_anchor()");
+                st.execute("CALL sp_audit_anchor()");
             }
         });
         assertTrue(ex2.getErrorCode() == 1370 || ex2.getMessage().toLowerCase().contains("denied"),

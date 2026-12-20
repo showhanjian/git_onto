@@ -1,33 +1,30 @@
 package org.onto.instances;
 
+import com.zaxxer.hikari.HikariDataSource;
 import org.onto.common.ApiException;
 import org.onto.common.DbConfig;
 import org.onto.common.ErrorCode;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.UUID;
 
 /**
- * 审计链写入（design §7.2）：经 onto_audit_app 调 onto.sp_audit_append（18 参数）。
+ * 审计链写入（design §7.2）：经 onto_audit_app 调 sp_audit_append（18 参数）。
  * 只追加，不重算哈希（哈希链由过程内部维护）。审计失败 → 503 dependency_unavailable，
  * 结果不返回（"写不进则不返回数据"）。
  */
 public class AuditWriter {
     private final DbConfig cfg;
+    private final HikariDataSource ds;
     private static final String TPL_VERSION = "v4.0.0";
     private static final String MAP_VERSION = "obda-8";
 
     public AuditWriter(DbConfig cfg) {
         this.cfg = cfg;
-        try {
-            Class.forName("org.mariadb.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            throw ApiException.dependencyUnavailable("MariaDB 驱动加载失败");
-        }
+        this.ds = cfg.dataSource("onto_audit_app", "ONTO_AUDIT_APP_PASSWORD", 2);
     }
 
     /** 生成 26 位请求号（现网 regNo 口径，如 2EF8D53C5F9A4909A242171F70）。 */
@@ -40,10 +37,8 @@ public class AuditWriter {
     public long append(String event, String requestId, String user, String role,
                        String sparql, String decision, String reason, int status,
                        int rows, int elapsedMs, String ip) {
-        String sql = "CALL onto.sp_audit_append(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-        try (Connection c = DriverManager.getConnection(
-                cfg.govJdbcUrl(), "onto_audit_app",
-                cfg.require("ONTO_AUDIT_APP_PASSWORD"));
+        String sql = "CALL sp_audit_append(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+        try (Connection c = ds.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, event);         // register / result
             ps.setString(2, requestId);

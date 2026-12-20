@@ -21,6 +21,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.onto.common.DbConfig;
+
 /**
  * Admin_CLI 管理命令行（T3-7）：本体装载 / 健康检查 / 重载 / 造数（种子幂等回灌）。
  * 全部输出显式 UTF-8，规避 Windows 控制台 GBK 乱码；口令一律不写死（环境变量或命令行参数注入）。
@@ -53,6 +55,12 @@ public class AdminCli {
                     return load(opts, true);
                 case "seed":
                     return seed(opts);
+                case "db-ping":
+                    return DbAdmin.ping(opts);
+                case "db-run":
+                    return DbAdmin.runSql(opts);
+                case "db-provision-test":
+                    return DbAdmin.provisionTest(opts);
                 default:
                     OUT.println("未知子命令: " + cmd);
                     usage(OUT);
@@ -70,6 +78,11 @@ public class AdminCli {
         out.println("  load   [--file <ttl>] [--dataset] 装载本体到 Fuseki（PUT 替换 default graph）");
         out.println("  reload [--file <ttl>] [--dataset] 重载本体（CLEAR DEFAULT 后 PUT）");
         out.println("  seed   [--dir <seed目录>]         造数：幂等回灌 onto/db/seed/01~03（需 DB_ROOT_PASSWORD）");
+        out.println("  db-ping [--user u] [--password-env K]  数据库认证探测（默认 onto_gov_app，读 conf/db.env）");
+        out.println("  db-run --file <sql>|--sql <sql> [--database db] [--user u] [--password-env K]");
+        out.println("                                     执行 SQL 脚本（结果集按 TSV 输出；root 口令用 DB_ROOT_PASSWORD）");
+        out.println("  db-provision-test [--source onto] [--target onto_test]");
+        out.println("                                     由生产库 schema+数据重建测试库（目标必须 *_test）");
         out.println("  help                              本帮助");
     }
 
@@ -180,9 +193,7 @@ public class AdminCli {
             OUT.println("缺少数据库口令：请设置环境变量 DB_ROOT_PASSWORD 或传 --password");
             return 2;
         }
-        String host = env("DB_HOST", "127.0.0.1");
-        String port = env("DB_PORT", "3306");
-        String url = "jdbc:mariadb://" + host + ":" + port + "/?useUnicode=true&characterEncoding=utf8";
+        String url = DbConfig.load().jdbcUrl();
         Map<String, Long> before = new LinkedHashMap<>();
         Map<String, Long> after = new LinkedHashMap<>();
         String[] files = {"01-business.sql", "02-governance.sql", "03-audit.sql"};
@@ -214,7 +225,7 @@ public class AdminCli {
                 "t_query_log", "t_audit_head", "t_audit_anchor"};
         try (Statement st = conn.createStatement()) {
             for (String t : tables) {
-                try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM onto." + t)) {
+                try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM " + t)) {
                     rs.next();
                     m.put(t, rs.getLong(1));
                 }
