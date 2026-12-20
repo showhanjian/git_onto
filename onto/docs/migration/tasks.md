@@ -410,6 +410,14 @@
 - 验证方式：`mvn clean package`、`healthcheck.ps1` 7/7、`diff_services.py` 12/12、`mvn test` 116/116、MCP 初始化工具清单、`smoke.py` 7/7；记录见 `变更-N1-通用能力命名统一.md`
 - 是否可并行：否
 
+### T5-6 数据库迁至阿里云远端 MySQL（变更 N2）　P1【已完成（2026-12-20；远端 MySQL 5.7.44 建库/授权/13 触发器；13 表逐表摘要一致；7/7 UP；diff 12/12；smoke 7/7；备份/恢复冒烟通过；mvn test 116/116 走 onto_test）】
+- 前置依赖：T5-5
+- 涉及文件/模块：`onto/conf/*`（db.env/db.admin.env 不入库、db.test.env、vkg.properties、db.env.example）、`onto/platform/onto-common/.../DbConfig.java`、`onto-admin`（DbAdmin：db-ping/db-run/db-provision-test）、`onto-actions/onto-connectors/onto-instances`（连接池与去库前缀）、`onto/db/schema/*`（01~03 参数化/去 USE、04-check-triggers.sql）、`onto/scripts/*`（onto-services/start-all/stop-all/healthcheck/install-services/backup/apply_grants/render_vkg_properties）、`onto/platform/onto-tests`（T、OntoActionsTest、OntoInstancesPoCTest 等）与 `pom.xml` surefire、`onto/docs/*`、`版本与命名清单.md`、`design.md`
+- 具体工作内容：业务库由本地容器 `pmg-mysql`（MariaDB 11.8）迁至阿里云 `47.92.224.221:33067`（MySQL 5.7.44，单库 `onto`）；实现连接池化、会话 UTC 对齐、TLS（sslMode=trust）、CHECK 触发器补偿（1644）、去容器化运维脚本与测试库 `onto_test` 隔离；迁移 13 表数据并对齐自增。
+- 完成标准：远端库 13 表+1 视图+2 过程+13 触发器；四账号表级授权矩阵通过；数据逐表行数/摘要一致；全链 7/7 UP、diff 12/12、smoke 7/7、备份恢复冒烟通过；`mvn test` 116/116（仅连 `onto_test`）；本地 `pmg-mysql` 不再为运行依赖（由用户关闭）。
+- 验证方式：`mvn clean package`；`apply_grants.py verify`；`onto-admin db-run --file db/seed/04-verify.sql`（bad_rowhash=0、chain_broken=0、head_match=1）；`healthcheck.ps1` 7/7；`diff_services.py` 12/12；`backup.ps1` 备份+恢复；`mvn test` 116/116；记录见 `变更-N2-数据库迁至阿里云.md`
+- 是否可并行：否
+
 ---
 
 ## 需求覆盖映射（任务并集 ⊇ 需求）
@@ -425,6 +433,7 @@
 | M7 172 项 JUnit + 差分 | T4-1a~T4-4 | A7、A8 |
 | M8 服务化与切换 | T5-1a~T5-4 | A10、A11 |
 | N1 通用能力命名统一 | T5-5 | 工具/服务/路径/基线/测试一致 |
+| N2 数据库迁至阿里云 | T5-6 | 远端建库授权/数据一致/7-7 UP/diff 12-12/备份恢复/116 测试 |
 
 ## 关键路径
 

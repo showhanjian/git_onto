@@ -4,6 +4,7 @@
 > 依据：`docs/迁移实施方案_Jena_Fuseki_Ontop_Java17_Windows.html`（下称「方案」）、`proposal.md`、`S0-基线记录.md`
 > 约束：本设计逐条追溯到 proposal 的 M1–M8；不引入 proposal 未支持的功能；用户指定技术栈严格遵守。
 > 根路径：`D:\My_play\业务本体mcp研究\onto\`（唯一根目录，路径含中文，见 R5/§10）。
+> **变更 N2 修订（2026-12-20）**：业务数据库由本地容器 `pmg-mysql`（MariaDB 11.8）迁至阿里云 MySQL 5.7.44（`47.92.224.221:33067`，库 `onto`；测试库 `onto_test`），本机不再依赖或管理该容器。原设计 S-5/S-6/§5.3 中 `pmg-mysql`、3306、`127.0.0.1` 的数据库口径以 N2 为准；MySQL 5.7 不执行 CHECK 约束，由 `db/schema/04-check-triggers.sql` 的 BEFORE 触发器 `SIGNAL 1644` 补偿；会话时区固定 UTC（`sessionVariables=time_zone='+00:00'`）；连接启用 TLS（`sslMode=trust`）。详见 `变更-N2-数据库迁至阿里云.md`。
 
 ---
 
@@ -15,7 +16,7 @@
 | S-2 | Web 框架 | Spring Boot 3.3.x（fat jar） | Java 17 基线、单文件部署、WinSW 托管成熟、团队可维护性最佳 | Javalin/Jetty 需自建配置校验；纯 JDK HttpServer 仅适合单端点服务，不统一 |
 | S-3 | 图数据库（定义库） | Fuseki 5.6.0 + TDB2 数据集 `onto-def` | 方案锁定版本；Java 原生；端点 `/onto-def/sparql` | Jena 6.x 未评估（proposal §10 明确不做）；GraphDB 需替换 |
 | S-4 | 虚拟图（实例库） | Ontop 5.1.0 endpoint，端口 8080 | 方案锁定版本；复用 `vkg.obda`/`vkg-onto.ttl`/`vkg.properties` | 升 5.5.0 需重跑否定类与 SERVICE 负向用例，风险不可控（R7） |
-| S-5 | 业务数据库 | 沿用 Docker 容器 `pmg-mysql`（MariaDB 11.8），容器内建单库 `onto` | 用户决策：沿用容器、不新建本机 MySQL；Phase 2 决策 2：仍按单库 onto | 新建 MySQL 8.4 本机实例被否决；本机 8.4.9 未初始化且 3306 已被容器占用 |
+| S-5 | 业务数据库 | 沿用 Docker 容器 `pmg-mysql`（MariaDB 11.8），容器内建单库 `onto` | 用户决策：沿用容器、不新建本机 MySQL；Phase 2 决策 2：仍按单库 onto（**N2 修订：已迁至阿里云 MySQL 5.7.44 `47.92.224.221:33067`，单库 `onto` + 测试库 `onto_test`，见变更 N2**） | 新建 MySQL 8.4 本机实例被否决；本机 8.4.9 未初始化且 3306 已被容器占用 |
 | S-6 | JDBC 驱动 | MariaDB Connector/J 3.x（`jdbc:mariadb://`）；Ontop 侧不识别时备 Connector/J 9.x | 官方推荐、与 MariaDB 11.8 匹配；9.x 已就位于 `onto/runtime/ontop-5.1.0/jdbc/` | `jdbc:mysql://`（MySQL 驱动）在 MariaDB 上有兼容差异，仅作 Ontop 兜底 |
 | S-7 | 连接池 | HikariCP（Spring Boot 默认），maximumPoolSize 8–10 | 轻量、稳定、与 Spring Boot 集成好；支撑 100 并发不耗尽 | 不用 DBCP/C3P0（无优势）；不自建池（重复造轮子） |
 | S-8 | 推理策略 | 默认无推理装载；差异出现时物化 domain/range 闭包，RDFS 次选 | 方案 R1：v4 本体 `subClassOf`/`equivalentClass` 均为 0，仅 51/50 处 domain/range，无推理大概率足够 | 不用 owl2-rl-optimized（现网配置但实际无推理收益）；不启用全量推理（扩大范围） |
