@@ -245,3 +245,4 @@ MCP 版本：`onto-tools 2.0.0`；支持的协议版本：`2024-11-05`（默认�
 | 实测（手工探针） | `initialize(2025-03-26)` → 协议回显、serverInfo `onto-tools 2.0.0`、capabilities `tools/resources listChanged=false`、`instructions` 252 字符；`tools/list` 6 个；`resources/list` 2 个；`resources/read` 两模板 1717 / 1581 字符；`ping` 返回 `{}`；`onto_context`（定义库 1 行 11 ms）、`onto_instances`（3 行 337 ms，regNo `BC283FCFD3AD4EAAB994FF525F`）、`onto_card_view(op=list)` 均 `isError=false`；stdout 仅 JSON-RPC 帧，日志仅 stderr `[mcp]` |
 | 实测（技能冒烟） | `python .workbuddy/skills/pmg-ontology-guide/scripts/smoke.py` → 7/7 PASS（S1–S7） |
 | 后端前提 | 宿主调用工具时 7301/7302/7303 必须在线（当前 Console 回退模式进程随会话回收，掉线时工具返回 `service_unreachable` 并带 `hint`；请管理员执行 `install-services.ps1` 安装 WinSW 服务后常驻） |
+| 引导技能 | 用户级薄技能 `~/.workbuddy/skills/onto-mcp-guide/SKILL.md`（68 行）：只放路由与纪律（发现顺序、身份、卡片循环、拒因速查），动作/字段仍取 MCP 资源模板与定义库；`settings.json` 未列入 `skillOverrides`，重启宿主后按 description 自动可触发。原有 `pmg-ontology-guide` 保留为深度手册（仍 `user-invocable-only`），两者不重复真值 |
