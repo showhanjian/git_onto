@@ -28,12 +28,14 @@ public class CardStore {
     public static final int TTL_SEC = 15 * 60;
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private final DbConfig cfg;
-    private final HikariDataSource ds;
+    private final HikariDataSource ds;       // 平台库：t_action_log（事件日志/卡片/授权码）
+    private final HikariDataSource bizDs;    // 业务库：t_project（A-01 建档）；单库形态与 ds 同库
     private final ObjectMapper M = new ObjectMapper();
 
     public CardStore(DbConfig cfg) {
         this.cfg = cfg;
         this.ds = cfg.dataSource("onto_app", "ONTO_APP_PASSWORD", 6);
+        this.bizDs = cfg.bizDataSource("onto_app", "ONTO_APP_PASSWORD", 2);
     }
 
     /** 携带 SQL errno 的异常（1062 幂等冲突等）。 */
@@ -401,7 +403,8 @@ public class CardStore {
                 ? "INSERT INTO t_project (project_name) VALUES (" + lit(nm) + ")"
                 : "INSERT INTO t_project (project_name, project_code) VALUES ("
                         + lit(nm) + "," + lit(cd) + ")";
-        try (Connection c = conn()) {
+        // A-01 建档写业务库（分库后 t_project 在 pmg）；事件日志仍写平台库——两库弱一致，靠 trace_id 幂等补写。
+        try (Connection c = bizDs.getConnection()) {
             try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                 ps.executeUpdate();
                 try (ResultSet rs = ps.getGeneratedKeys()) {

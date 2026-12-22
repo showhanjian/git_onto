@@ -22,6 +22,13 @@ import java.util.concurrent.ConcurrentHashMap;
  *   2) ONTO_DB_ENV 指向的覆盖文件（测试 profile 用 conf/db.test.env，仅覆盖 DB_NAME=onto_test）
  *   3) conf/db.env（或 onto/conf/db.env，不入库；本地生成，含四账号随机口令与连接参数）
  *
+ * 分库（双库）：
+ *   - 平台库 = DB_NAME（默认 onto）：治理 4 表 + 审计 3 表 + t_action_log + t_ext_fact + 源宽表。
+ *   - 业务库 = DB_NAME_BIZ（默认回落 DB_NAME，即未分库的单库形态）：t_project/t_event/t_voucher（VKG 投影）。
+ *   - jdbcUrl()/govJdbcUrl()/dataSource() 仍指平台库，既有调用方零改动；
+ *     仅 CardStore.createProject 用 bizDataSource() 写业务库。
+ *   - 测试 profile：db.test.env 同时覆盖 DB_NAME=onto_test 与 DB_NAME_BIZ=onto_test（测试库保持单库合一）。
+ *
  * 连接统一约定：
  *   - TLS：DB_SSL_MODE（trust / verify-ca / verify-full；空或 disable 关闭）
  *   - 会话时区固定 UTC（sessionVariables=time_zone='+00:00'）：本地 MariaDB 历史数据按 UTC 写入，
@@ -30,7 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class DbConfig {
     private static final String[] KEYS = {
-            "DB_URL", "DB_HOST", "DB_PORT", "DB_NAME", "DB_SSL_MODE",
+            "DB_URL", "DB_HOST", "DB_PORT", "DB_NAME", "DB_NAME_BIZ", "DB_SSL_MODE",
             "DB_CONNECT_TIMEOUT", "DB_SOCKET_TIMEOUT",
             "ONTO_APP_PASSWORD", "ONTO_RO_PASSWORD", "ONTO_GOV_APP_PASSWORD", "ONTO_AUDIT_APP_PASSWORD"
     };
@@ -143,7 +150,17 @@ public final class DbConfig {
         return sb.toString();
     }
 
-    /** 兼容旧调用名：治理库 JDBC URL（onto 单库 + onto_gov_app 账号）。 */
+    /** 业务库名：缺省回落 DB_NAME（单库形态），分库时由 DB_NAME_BIZ 指定（如 pmg）。 */
+    public String bizDbName() {
+        return get("DB_NAME_BIZ", get("DB_NAME", "onto"));
+    }
+
+    /** 业务库 JDBC URL（VKG 投影业务事实：t_project/t_event/t_voucher）。 */
+    public String bizJdbcUrl() {
+        return jdbcUrl(bizDbName());
+    }
+
+    /** 兼容旧调用名：治理库 JDBC URL（平台库 + onto_gov_app 账号）。 */
     public String govJdbcUrl() {
         return jdbcUrl();
     }
@@ -163,10 +180,19 @@ public final class DbConfig {
      * 启动不因数据库暂不可达而崩溃（initializationFailTimeout=-1），请求期失败统一映射 503。
      */
     public HikariDataSource dataSource(String user, String pwdKey, int maxPoolSize) {
-        String key = jdbcUrl() + "|" + user;
+        return pool(jdbcUrl(), user, pwdKey, maxPoolSize);
+    }
+
+    /** 业务库连接池（分库后写 t_project/t_event/t_voucher）；单库形态等价于 dataSource()。 */
+    public HikariDataSource bizDataSource(String user, String pwdKey, int maxPoolSize) {
+        return pool(bizJdbcUrl(), user, pwdKey, maxPoolSize);
+    }
+
+    private HikariDataSource pool(String url, String user, String pwdKey, int maxPoolSize) {
+        String key = url + "|" + user;
         return POOLS.computeIfAbsent(key, k -> {
             HikariConfig hc = new HikariConfig();
-            hc.setJdbcUrl(jdbcUrl());
+            hc.setJdbcUrl(url);
             hc.setUsername(user);
             hc.setPassword(require(pwdKey));
             hc.setDriverClassName("org.mariadb.jdbc.Driver");

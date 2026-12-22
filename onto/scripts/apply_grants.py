@@ -41,12 +41,14 @@ ENV_KEYS = {
     "onto_audit_app": "ONTO_AUDIT_APP_PASSWORD",
 }
 
-BUSINESS_TABLES = [
-    "t_project", "t_event", "t_voucher", "t_ext_fact", "t_action_log", "bkn_project_test",
-]
+# 分库后：业务库只放 VKG 投影的 3 张事实表；其余留平台库。
+# t_ext_fact 为动力层外部桩回执（归平台库），bkn_project_test 为历史宽表（用户决定不纳入业务库）。
+BIZ_TABLES = ["t_project", "t_event", "t_voucher"]
+PLAT_DRIVE_TABLES = ["t_ext_fact", "t_action_log", "bkn_project_test"]
 GOV_TABLES = ["t_user_token", "t_query_role", "t_gate_config", "t_authz_scope"]
 AUDIT_TABLES = ["t_query_log", "t_audit_head", "t_audit_anchor"]
-ALL_TABLES = BUSINESS_TABLES + GOV_TABLES + AUDIT_TABLES
+PLAT_TABLES = PLAT_DRIVE_TABLES + GOV_TABLES + AUDIT_TABLES
+ALL_TABLES = BIZ_TABLES + PLAT_TABLES  # 兼容：单库(测试)形态仍含全部 13 表
 
 
 def load_kv(path):
@@ -171,9 +173,13 @@ def render_accounts(env, schema):
     return sql
 
 
-def render_tables(schema):
+def render_tables(schema, schema_biz=None):
+    """渲染表级授权模板。分库前单库形态：两占位符同指向 schema；分库后分别指向平台库/业务库。"""
     sql = open(SQL_TABLES, encoding="utf-8").read()
-    return sql.replace("{{ONTO_SCHEMA}}", schema)
+    biz = schema_biz or schema
+    sql = sql.replace("{{PLAT_SCHEMA}}", schema).replace("{{BIZ_SCHEMA}}", biz)
+    sql = sql.replace("{{ONTO_SCHEMA}}", schema)  # 兼容旧模板
+    return sql
 
 
 def phase_accounts(schema):
@@ -186,28 +192,40 @@ def phase_accounts(schema):
     return 0 if rc == 0 else 1
 
 
-def phase_tables(schema):
+def _tables_present(schema):
     rc, out, raw = db_query(
         "SELECT TABLE_NAME FROM information_schema.TABLES "
         "WHERE TABLE_SCHEMA='%s' AND TABLE_TYPE='BASE TABLE';" % schema)
     if rc != 0:
-        print("[tables] 查询表清单失败: %s" % raw.strip())
-        return 1
-    present = {x.strip() for x in out if x.strip()}
-    missing = [t for t in ALL_TABLES if t not in present]
-    if missing:
-        print("[tables] 前置不满足，缺少表: %s" % ", ".join(missing))
-        print("[tables] 请先导入 onto/db/schema/01~03。未执行任何授权。")
-        return 1
+        return None, raw
+    return {x.strip() for x in out if x.strip()}, ""
+
+
+def phase_tables(schema, schema_biz=None):
+    """分库授权：schema=平台库，schema_biz=业务库（缺省同库=单库形态）。"""
+    split = bool(schema_biz) and schema_biz != schema
+    checks = [(schema, PLAT_TABLES)]
+    if split:
+        checks.append((schema_biz, BIZ_TABLES))
+    for sch, need in checks:
+        present, raw = _tables_present(sch)
+        if present is None:
+            print("[tables] 查询 %s 表清单失败: %s" % (sch, raw.strip()))
+            return 1
+        missing = [t for t in need if t not in present]
+        if missing:
+            print("[tables] 前置不满足，%s 缺少表: %s" % (sch, ", ".join(missing)))
+            print("[tables] 请先导入对应 schema 的 DDL。未执行任何授权。")
+            return 1
     rc2, out2, raw2 = db_query(
         "SELECT ROUTINE_NAME FROM information_schema.ROUTINES "
         "WHERE ROUTINE_SCHEMA='%s' AND ROUTINE_NAME='sp_audit_append';" % schema)
     if rc2 != 0 or "sp_audit_append" not in "\n".join(out2):
         print("[tables] 前置不满足：过程 %s.sp_audit_append 不存在。未执行任何授权。" % schema)
         return 1
-    sql = render_tables(schema)
+    sql = render_tables(schema, schema_biz)
     rc3, out3 = db_run(sql)
-    print("[tables] schema=%s rc=%d" % (schema, rc3))
+    print("[tables] platform=%s biz=%s rc=%d" % (schema, schema_biz or schema, rc3))
     if out3.strip():
         print(out3.strip())
     return 0 if rc3 == 0 else 1
@@ -287,21 +305,25 @@ def main():
     phase = sys.argv[1]
     args = sys.argv[2:]
     schema = "onto"
+    schema_biz = None
     i = 0
     while i < len(args):
         if args[i] == "--schema" and i + 1 < len(args):
             schema = args[i + 1]
             i += 2
+        elif args[i] == "--schema-biz" and i + 1 < len(args):
+            schema_biz = args[i + 1]
+            i += 2
         else:
             print("未知参数: %s" % args[i])
             return 2
-    if not re.match(r"^[A-Za-z0-9_]+$", schema):
-        print("非法 schema 名: %s" % schema)
+    if not re.match(r"^[A-Za-z0-9_]+$", schema) or (schema_biz and not re.match(r"^[A-Za-z0-9_]+$", schema_biz)):
+        print("非法 schema 名: %s / %s" % (schema, schema_biz))
         return 2
     if phase == "accounts":
         return phase_accounts(schema)
     if phase == "tables":
-        return phase_tables(schema)
+        return phase_tables(schema, schema_biz)
     if phase == "verify":
         return phase_verify(schema)
     if phase == "show-env":

@@ -156,7 +156,7 @@
   <aside class="side">
     <div class="brand">ONTO PLATFORM</div>
     <h1>业务本体平台<br>详细技术设计</h1>
-    <div class="meta">基于当前工程与代码<br>状态时点：2026-12-20<br>文档版本：v1.1（现状 + 资产归并对齐）</div>
+    <div class="meta">基于当前工程与代码<br>状态时点：2026-12-22<br>文档版本：v1.2（现状 + 资产归并 + 业务/平台分库）</div>
     <nav id="toc">
       <a href="#s1">1　概述与现状</a>
       <a href="#s2">2　总体架构</a>
@@ -233,6 +233,7 @@
 
       <p class="mini">运行环境：Windows 本机（含中文根路径 <code>D:\My_play\业务本体mcp研究\onto\</code>，UTF-8 全链路），6 个服务均只监听 <code>127.0.0.1</code>；数据库为阿里云外部 MySQL 5.7.44（<code>47.92.224.221:33067</code>，TLS、会话 UTC）；本地 <code>pmg-mysql</code> 容器已于 2026-12-20 21:26 停止，不再作为运行依赖。</p>
       <p class="mini"><b>资产归并（2026-12-20）：</b>仓库内有效资产已全部归入 <code>onto/</code>：权威本体定义源为 <code>onto/conf/pmg-ontology-v4.ttl</code>（703 行，含 <code>pm:deprecated</code>，原在 <code>graphdb/import/</code>）；方案与设计依据归入 <code>onto/docs/design/</code>（Phase-1 规范在 <code>phase1/</code>、历史备份在 <code>archive/</code>）；建模资产与 14 条场景 SPARQL 模板归入 <code>onto/docs/ontology/</code>。仓库根 <code>docs/</code> 已移除；残留的 <code>graphdb/</code>（Phase-1 Python 原型及重复映射副本）与 <code>ontology/</code>（旧 697 行 TTL、layered/pizza 等）为旧栈素材，不参与构建、运行、重载与测试。</p>
+      <p class="mini"><b>业务/平台分库（2026-12-22 已落地）：</b>生产库拆为 <code>pmg</code>（业务库：<code>t_project</code>/<code>t_event</code>/<code>t_voucher</code>，VKG 只读投影）+ <code>onto</code>（平台库：治理 4 表、审计 3 表、<code>t_action_log</code>、<code>t_ext_fact</code>、源宽表、视图与过程）。<code>t_ext_fact</code> 经归属复核归平台库（动力层回执，非业务权威源）；源宽表 <code>bkn_project_test</code> 不纳入业务库。<code>DbConfig</code> 增 <code>DB_NAME_BIZ</code> 与 <code>bizDataSource()</code>，仅 A-01 建档跨库写业务库；Ontop VKG 经 <code>${DB_NAME_BIZ}</code> 投影业务库。测试库保持单库合一（<code>DB_NAME_BIZ=onto_test</code>）。实测 116/116、healthcheck 7/7、diff 12/12、审计链四项全绿。</p>
 
       <h3>1.3 设计不变量</h3>
       <div class="table-wrap">
@@ -469,15 +470,15 @@
           <path d="M742 92 v72 a110 18 0 0 0 220 0 v-72" fill="#e0f3f6" stroke="#0f766e" stroke-width="1.5"/>
           <ellipse cx="852" cy="92" rx="110" ry="18" fill="#cfedf2" stroke="#0f766e" stroke-width="1.5"/>
           <text x="852" y="118" text-anchor="middle" fill="#0b4f4a" font-size="13" font-weight="700">MySQL 5.7.44 · :33067</text>
-          <text x="852" y="136" text-anchor="middle" fill="#2d5f5f" font-size="11">库 onto（生产） · onto_test（测试）</text>
+          <text x="852" y="136" text-anchor="middle" fill="#2d5f5f" font-size="11">分库：pmg（业务） · onto（平台）</text>
           <text x="852" y="154" text-anchor="middle" fill="#2d5f5f" font-size="11">TLS sslMode=trust · 会话 UTC</text>
           <text x="852" y="180" text-anchor="middle" fill="#4a7474" font-size="10.5">max_allowed_packet=4MB · sql_mode 含 ONLY_FULL_GROUP_BY</text>
 
           <!-- accounts -->
           <rect x="716" y="204" width="292" height="146" rx="12" fill="#ffffff" stroke="#bfe3e6" stroke-width="1.3"/>
           <text x="732" y="227" fill="#0b4f4a" font-size="12.2" font-weight="700">四账号（表级授权，无 ON onto.* / DDL）</text>
-          <text x="732" y="249" fill="#31556d" font-size="11">onto_app　　　业务 6 表 SELECT/INSERT/UPDATE/DELETE</text>
-          <text x="732" y="269" fill="#31556d" font-size="11">onto_ro　　　 业务 6 表 SELECT（Ontop 投影专用）</text>
+          <text x="732" y="249" fill="#31556d" font-size="11">onto_app　　　pmg 3 表 + onto 动力表 CRUD</text>
+          <text x="732" y="269" fill="#31556d" font-size="11">onto_ro　　　 pmg 3 表 SELECT（Ontop 投影专用）</text>
           <text x="732" y="289" fill="#31556d" font-size="11">onto_gov_app　治理 4 表 SELECT（含 t_user_token）</text>
           <text x="732" y="309" fill="#31556d" font-size="11">onto_audit_app 审计 3 表 SELECT</text>
           <text x="732" y="329" fill="#31556d" font-size="11">　　　　　　+ EXECUTE sp_audit_append</text>
@@ -882,7 +883,7 @@ onto-context    (7301)      → SparqlHttpClient → Fuseki（定义库查询 + 
         <table>
           <thead><tr><th>配置项</th><th>来源 / 取值</th><th>作用</th></tr></thead>
           <tbody>
-            <tr><td><code>DB_HOST</code> / <code>DB_PORT</code> / <code>DB_NAME</code></td><td><code>db.env</code>：<code>47.92.224.221</code> / <code>33067</code> / <code>onto</code>（测试覆盖 <code>onto_test</code>）</td><td>JDBC 目标；SQL 中不再写 <code>onto.</code> 库前缀，由连接默认库决定目标</td></tr>
+            <tr><td><code>DB_HOST</code> / <code>DB_PORT</code> / <code>DB_NAME</code> / <code>DB_NAME_BIZ</code></td><td><code>db.env</code>：<code>47.92.224.221</code> / <code>33067</code>；<code>DB_NAME=onto</code>（平台库）、<code>DB_NAME_BIZ=pmg</code>（业务库，缺省回落 <code>DB_NAME</code>）；测试覆盖两者均为 <code>onto_test</code></td><td>平台/业务双库路由：<code>jdbcUrl()/dataSource()</code> 指平台库，<code>bizJdbcUrl()/bizDataSource()</code> 指业务库；SQL 无库名前缀，由连接默认库决定目标</td></tr>
             <tr><td><code>DB_SSL_MODE</code></td><td><code>trust</code>（可选 <code>verify-ca</code> / <code>verify-full</code> / <code>disable</code>）</td><td>非空且非 <code>disable</code> 时 URL 追加 <code>sslMode=…</code>；当前 TLS 套件 <code>ECDHE-RSA-AES256-GCM-SHA384</code></td></tr>
             <tr><td><code>connectTimeout</code> / <code>socketTimeout</code></td><td>默认 <code>3000</code> / <code>4000</code> ms（<code>DB_CONNECT_TIMEOUT</code>/<code>DB_SOCKET_TIMEOUT</code> 可覆盖）</td><td>有界失败；超时映射 503/504 而非无限阻塞</td></tr>
             <tr><td><code>sessionVariables</code></td><td><code>time_zone='+00:00'</code></td><td>会话级 UTC；保证 <code>NOW(3)</code> 与历史数据/审计哈希口径一致</td></tr>
@@ -1393,6 +1394,7 @@ MCP：content[0].text = 后端 JSON 文本 + 提示；isError = (status==0 || >=
             <tr><td>服务层金标准差分</td><td><code>python onto/scripts/diff_services.py</code>（旧 GraphDB 原型 vs Java 栈，12 项）</td><td><b>12/12 一致</b>（含 MCP 握手 6 工具 / 2 资源）</td></tr>
             <tr><td>技能 smoke</td><td><code>~/.workbuddy/skills/onto-mcp-guide/scripts/smoke.py</code>（MCP 链路 7 项，原 <code>pmg-ontology-guide</code> 已并入本技能）</td><td><b>7/7 PASS</b></td></tr>
             <tr><td>审计链与数据自校验</td><td><code>onto-admin db-run --file onto/db/seed/04-verify.sql --database onto --user root</code></td><td><code>bad_rowhash=0</code>、<code>chain_broken=0</code>、<code>head_match=1</code>、<code>head_seq_match=1</code></td></tr>
+            <tr><td>业务/平台分库实测</td><td><code>pmg</code>（业务：3 表）+ <code>onto</code>（平台：10 表）；<code>apply_grants.py tables --schema onto --schema-biz pmg</code>；Ontop 经 <code>${DB_NAME_BIZ}</code> 投影</td><td>pmg 三表 <b>51/0/0</b> 行、AUTO_INCREMENT=55、2 FK + 6 CHECK 触发器；Ontop 实测读到 <b>51</b> 项目；A-01 建档写 pmg 实测通过；1142 负向用例成立</td></tr>
             <tr><td>CHECK 补偿负向实测</td><td>非法 <code>t_event.event_type</code> / 缺 <code>card_id</code> 的 <code>t_action_log</code> 插入</td><td>被触发器拒绝：<code>errno=1644 CHECK_FAILED: ck_event_type / ck_card_only / ck_outcome</code></td></tr>
             <tr><td>迁移一致性</td><td>本地 <code>onto</code> vs 远端 <code>onto</code> 逐表 <code>COUNT</code> + <code>SUM(CRC32(CONCAT_WS('#',…)))</code> + AUTO_INCREMENT</td><td>13/13 表行数与摘要一致；<code>t_project AUTO_INCREMENT=64</code> 对齐后 <code>ALL_MATCH=True</code></td></tr>
             <tr><td>备份/恢复演练</td><td><code>backup.ps1</code> → <code>stop-all</code> → <code>backup.ps1 -Restore -RestoreFrom manifest-20261220-212006.json</code> → <code>start-all</code></td><td>恢复成功、7/7 UP、审计链自校验通过；TDB2 目录摘要一致</td></tr>
@@ -1492,6 +1494,7 @@ mvn -f onto\platform\pom.xml test
             <tr><td><b>Windows 中文根路径</b></td><td>UTF-8 全链路 + ASCII junction <code>C:\ontowk</code>（Ontop）；脚本 UTF-8 BOM + 路径双引号</td><td>跨机器迁移需保留 junction 与编码设置；PowerShell 版本敏感</td><td>部署手册已固化前置检查；迁移到无中文路径机器时降低风险</td></tr>
             <tr><td><b>MCP 仅 stdio</b></td><td>无网络端口、按需进程</td><td>与宿主同机；无远程共享与推送</td><td>如需远程接入，另评估 MCP Streamable HTTP/SSE 与鉴权（当前需求无此要求）</td></tr>
             <tr><td><b>仓库目录资产归并</b></td><td>2026-12-20 已把仓库根 <code>docs/</code>、<code>ontology/sparql</code>、权威 TTL（原 <code>graphdb/import/</code>）归入 <code>onto/</code>；<code>Ontop.xml</code>、<code>reload.ps1</code>、<code>AdminCli</code>、<code>capture_golden.py</code> 同步改指新路径</td><td>运行链只引用 <code>onto/</code> 内路径；历史执行记录中的旧路径保留原貌；<code>graphdb/</code> 与 <code>ontology/</code> 残留为旧栈</td><td>本体变更固定走 <code>onto/conf/pmg-ontology-v4.ttl</code> + <code>reload.ps1</code>；确认旧栈无回退需求后归档或删除 <code>graphdb/</code>、<code>ontology/</code> 残留</td></tr>
+            <tr><td><b>业务/平台分库</b></td><td>2026-12-22 落地：业务库 <code>pmg</code>（t_project/t_event/t_voucher）+ 平台库 <code>onto</code>（治理/审计/动作/外部回执/源宽表）；<code>DbConfig</code> 双库路由、CardStore 双池、VKG 指业务库；测试库单库合一</td><td>三原则对应：标准化引擎共用平台底座、差异化业务数据独立、MCP 能力面不变；判据仍实时读 <code>onto-def</code>，平台库不存规则副本</td><td>A-01 跨库双写靠 <code>UNIQUE(card_id,event_type)</code> 幂等 + 503 重试补写；<code>onto</code> 三表保留至观察期结束；详见《数据库拆分方案-业务库与平台库.md》</td></tr>
             <tr><td><b>数据与回退素材</b></td><td>本地容器已停；全库快照 + 单库快照保留在 <code>backup/mysql/</code>；旧 GraphDB 容器 <code>graphdb-t1</code> 已停</td><td>二进制/快照不入库；恢复远端或回退需按备份手册操作</td><td>定期演练恢复；确认回退窗口过期后可归档/清理旧快照</td></tr>
           </tbody>
         </table>
@@ -1515,7 +1518,7 @@ mvn -f onto\platform\pom.xml test
             <tr><td><b>A-14</b></td><td>本体中的 SPARQL 查询策略动作（<code>pm:A-14</code>），其 <code>odrl:permission</code> 定义可查实例的角色集合</td></tr>
             <tr><td><b>ODRL / SHACL</b></td><td>W3C 权限策略语言 / 形状约束语言：分别承载动作授权与参数/前置校验</td></tr>
             <tr><td><b>regNo / traceId / cardId</b></td><td>查询登记号（26 位，对调用方可见）/ 动作链路追踪号（32 位 hex）/ 卡片标识（26 位）</td></tr>
-            <tr><td><b>N1 / N2</b></td><td>N1：通用能力层统一命名为 <code>onto</code> 命名空间；N2：业务库迁至阿里云 MySQL 5.7.44 并去本地容器化</td></tr>
+            <tr><td><b>N1 / N2 / N3</b></td><td>N1：通用能力层统一命名为 <code>onto</code> 命名空间；N2：业务库迁至阿里云 MySQL 5.7.44 并去本地容器化；N3：业务/平台分库（<code>pmg</code> / <code>onto</code>）</td></tr>
           </tbody>
         </table>
       </div>
@@ -1558,8 +1561,8 @@ mvn -f onto\platform\pom.xml test
     </section>
 
     <div class="footer">
-      <b>业务本体平台 · 详细技术设计（图文版 v1.1）</b>　·　状态时点 2026-12-20　·　基于当前工程与代码实际情况整理<br>
-      配套：<code>onto/docs/部署手册.md</code> · <code>onto/docs/运行手册.md</code> · <code>onto/docs/MCP宿主配置说明.md</code> · <code>onto/docs/migration/变更-N2-数据库迁至阿里云.md</code> · <code>onto/docs/migration/服务清单.md</code><br>修订：v1.0（2026-12-20）初版 12 节 8 图；v1.1（同日）同步资产归并后的目录边界与权威本体源路径，补充宿主引导薄技能（<code>onto-mcp-guide</code>）说明
+      <b>业务本体平台 · 详细技术设计（图文版 v1.2）</b>　·　状态时点 2026-12-22　·　基于当前工程与代码实际情况整理<br>
+      配套：<code>onto/docs/部署手册.md</code> · <code>onto/docs/运行手册.md</code> · <code>onto/docs/MCP宿主配置说明.md</code> · <code>onto/docs/migration/变更-N2-数据库迁至阿里云.md</code> · <code>onto/docs/migration/服务清单.md</code><br>修订：v1.0（2026-12-20）初版 12 节 8 图；v1.1（同日）同步资产归并后的目录边界与权威本体源路径，补充宿主引导薄技能（<code>onto-mcp-guide</code>）；v1.2（2026-12-22）同步业务库 <code>pmg</code> / 平台库 <code>onto</code> 分库落地（§1.2、§5、§10、§11，详见《数据库拆分方案-业务库与平台库.md》）
     </div>
   </main>
 </div>

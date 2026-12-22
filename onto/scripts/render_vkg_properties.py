@@ -6,7 +6,7 @@ ONTO_RO_PASSWORD，替换 conf/vkg.properties 中占位符，输出 conf/vkg.pro
 占位符：${DB_HOST} ${DB_PORT} ${DB_NAME} ${DB_SSL_MODE} ${ONTO_RO_PASSWORD}
 - 入库模板只含占位符，不含真实口令。
 - 渲染结果 vkg.properties.local 不入库（.gitignore 排除）。
-- 支持测试 profile：--env-file onto/conf/db.test.env 只覆盖 DB_NAME=onto_test。
+- 支持测试 profile：--env-file onto/conf/db.test.env 只覆盖 DB_NAME_BIZ=onto_test（测试库单库合一）。
 用法：
   python onto/scripts/render_vkg_properties.py
   python onto/scripts/render_vkg_properties.py --env-file onto/conf/db.test.env
@@ -21,7 +21,7 @@ CONF = os.path.join(ROOT, "conf")
 SRC = os.path.join(CONF, "vkg.properties")
 DST = os.path.join(CONF, "vkg.properties.local")
 ENV = os.path.join(CONF, "db.env")
-PLACEHOLDERS = ("DB_HOST", "DB_PORT", "DB_NAME", "DB_SSL_MODE", "ONTO_RO_PASSWORD")
+PLACEHOLDERS = ("DB_HOST", "DB_PORT", "DB_NAME_BIZ", "DB_SSL_MODE", "ONTO_RO_PASSWORD")
 
 
 def load_env(path: str) -> dict:
@@ -60,6 +60,9 @@ def main(argv) -> int:
     if overlay:
         vals.update(load_env(overlay))
     vals.setdefault("DB_SSL_MODE", "trust")
+    # 业务库名缺省回落 DB_NAME（未分库的单库形态）
+    if not vals.get("DB_NAME_BIZ"):
+        vals["DB_NAME_BIZ"] = vals.get("DB_NAME", "onto")
     for key in PLACEHOLDERS:
         if not vals.get(key):
             print("ERROR: 缺少配置项 %s（conf/db.env 或覆盖文件）" % key, file=sys.stderr)
