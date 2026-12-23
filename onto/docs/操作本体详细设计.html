@@ -181,8 +181,8 @@
     .main{padding:20px 18px 70px}
     .stats,.grid2,.grid3{grid-template-columns:1fr 1fr}
   }
-  /* 侧栏保持左侧显示，仅在窄屏（<=900px）折叠为顶部横排 */
-  @media (max-width:900px){
+  /* 侧栏保持左侧显示，仅在窄屏（<=720px）折叠为顶部横排 */
+  @media (max-width:720px){
     .shell{grid-template-columns:1fr}
     .side{position:relative; height:auto; padding:18px 20px}
     .side nav{display:flex; flex-wrap:wrap; gap:4px}
@@ -318,9 +318,9 @@
       <h1 data-page-node-id="vCzJQgLmn09hupVdlFYNjj">操作本体 · 详细设计</h1>
       
       <div data-page-node-id="YiBZg53IkCvRmdQKhl6j0b" class="chips">
-        <span data-page-node-id="2C9hTO5J3R9bdyeql6Y29s" class="chip" style="font-weight:700;font-size:14px">借鉴总行数字大脑架构</span>
-        <span data-page-node-id="xgxGy6Ht6Vquq9rS1XL0cY" class="chip" style="font-weight:700;font-size:14px">使用总行W3C本体标准</span>
-        <span data-page-node-id="g73HFs7T5908Q2CTAVctgR" class="chip" style="font-weight:700;font-size:14px">融合分行AgentScope框架</span>
+        <span data-page-node-id="2C9hTO5J3R9bdyeql6Y29s" class="chip" style="font-weight:700;font-size:14px">使用总行数字大脑技术</span>
+        <span data-page-node-id="xgxGy6Ht6Vquq9rS1XL0cY" class="chip" style="font-weight:700;font-size:14px">基于总行W3C本体标准</span>
+        <span data-page-node-id="g73HFs7T5908Q2CTAVctgR" class="chip" style="font-weight:700;font-size:14px">融合分行智能体框架</span>
         <span data-page-node-id="sTUv25p17sdWRLalXwppZn" class="chip ok" style="font-weight:700;font-size:14px">系统结构化提准降幻</span>
         <span data-page-node-id="AfACuAF65p4NsKtuFywF4V" class="chip ok" style="font-weight:700;font-size:14px">强约束可溯源的行动</span>
         <span data-page-node-id="7AVrUKaujg1moVzHrV7oGI" class="chip ok" style="font-weight:700;font-size:14px">形式化沉淀业务经验</span>
@@ -336,12 +336,12 @@
       <div data-page-node-id="tfNQDDQBhBA2FOhQaUpz4L" class="ov-lead">
         <div data-page-node-id="6GnR3g9iUdbAyGsijPk4Oc" class="ov-box p">
           <div data-page-node-id="vvOhpBqjCdvm4AcoffjzKH" class="ov-h"><span data-page-node-id="ppEqHsIIYWmxHEVELIP0MR" class="k">1</span><b data-page-node-id="jZFLA0Hra94V52rtY6G0Ft">背景问题</b></div>
-          <p data-page-node-id="iz3fXiXKl5IihzxEF4xgvm">目前 Agent 项目生产使用过程中，存在<strong data-page-node-id="8OIHCdFftiZMIEbvToBIad">准确性差、鲁棒性差、不可解释、不易控制</strong>等问题，且业务应用往往停留在<strong data-page-node-id="W4FktyVMjohVrYn1RtZBCh">单点工具试点</strong>层面，难以走向体系化业务赋能。究其根本原因，主要是由于缺乏<strong data-page-node-id="nzEDCSH8NRbNstteyI3Op6">系统化结构化的语义上下文</strong>、及基于此的<strong data-page-node-id="NCRlCx1xFKcHZaRLTYDy8S">硬规则约束管控手段</strong>。</p>
+          <p data-page-node-id="iz3fXiXKl5IihzxEF4xgvm"><strong data-page-node-id="8OIHCdFftiZMIEbvToBIad">准确性差、鲁棒性差问题，另一方面存在过程不可解释、不易控制</strong><strong data-page-node-id="W4FktyVMjohVrYn1RtZBCh">单点工具试点</strong>层面，难以走向体系化业务赋能。<strong data-page-node-id="nzEDCSH8NRbNstteyI3Op6"></strong><strong data-page-node-id="NCRlCx1xFKcHZaRLTYDy8S"></strong></p>
           <div data-page-node-id="Z573ntlbLEvObI6xUkGdXR" class="ov-tags"><span data-page-node-id="EdCO9oqrxIVCPL9bRM1MWc">准确性差</span><span data-page-node-id="Ozcw1pACXrI04xaJyHRHEP">鲁棒性差</span><span data-page-node-id="3dd4o6aZMvKotTzNd0TQ89">不可解释</span><span data-page-node-id="PLR9nsVa7OdBfN7QadKyqK">不易控制</span><span data-page-node-id="wHrAlJOjEG0JERlEeBhBxX">单点工具试点</span></div>
         </div>
         <div data-page-node-id="7qg6c8TPyAuwMcfZEBtnoG" class="ov-box i">
           <div data-page-node-id="UR73PNdhbtnngAp2Fq8Ec9" class="ov-h"><span data-page-node-id="pDQD9iT3ksW7xGg6Mad0MH" class="k">2</span><b data-page-node-id="KcHgSh1VLVhq7GRlTAiShX">解决思路</b></div>
-          <p data-page-node-id="cwebHIjbeFajjosl2zd6EM">LLM本质基于上下文驱动的隐性规则概率计算，其输出调用工具行动便是Agent。目前条件下，可行的解决思路之一是<strong data-page-node-id="7TRMCnatN6L01UWEE1CrWP">上下文质量</strong>和<strong data-page-node-id="k3CWxsUjuMKwyGiNoi2IZ8"></strong><strong data-page-node-id="HpwyRKjHy3BvF5gnP52qBX">人机皆可理解的系统化标准化业务语义模型</strong><strong data-page-node-id="7pcRVvjvdhd5t4VDNkxh8W">管控、可溯源的读写行动约束引擎</strong></p>
+          <p data-page-node-id="cwebHIjbeFajjosl2zd6EM">LLM是基于上下文驱动的概率计算，其输出调用工具便是Agent。目前条件下可行的解决思路之一，是<strong data-page-node-id="7TRMCnatN6L01UWEE1CrWP">上下文质量</strong>和<strong data-page-node-id="k3CWxsUjuMKwyGiNoi2IZ8"></strong><strong data-page-node-id="HpwyRKjHy3BvF5gnP52qBX">人机皆可理解的系统化标准化业务语义模型，并基于此</strong><strong data-page-node-id="7pcRVvjvdhd5t4VDNkxh8W">进行读写行动规则约束。</strong></p>
           <div data-page-node-id="uHtLj24WWhhqBB8DVtzgso" class="ov-tags i"><span data-page-node-id="SWZVe2e8gna8oZVU731Biw">上下文 · 系统化语义模型</span><span data-page-node-id="zjLG1ehvKAXpHdGLVNBY3Q">行动 · 规则约束读写引擎</span></div>
         </div>
       </div>
@@ -350,8 +350,8 @@
       
       <div data-page-node-id="TMIxMSYMGLZ7IcKyLzsvz5" class="grid2">
         <div data-page-node-id="6w5ZeM6VxJuQnQ03bMVJ5l" class="pl c1">
-          <h4 data-page-node-id="d24W98pqNQNNAPcpwjxUOZ"><span data-page-node-id="lDEaphyDfxHXDlaijRuis8" class="n">1</span>优势融合：符号本体 + 神经大模型</h4>
-          <p data-page-node-id="dIZS4S0FM3WTP8idTqR2mn"><strong data-page-node-id="ey83Y9PDOkCHT4yIIfw2Gg">符号本体 + 神经大模型</strong>融合方式，发挥各自优势互补，构建操作本体融合架构。</p>
+          <h4 data-page-node-id="d24W98pqNQNNAPcpwjxUOZ"><span data-page-node-id="lDEaphyDfxHXDlaijRuis8" class="n">1</span>优势融合：本体 + 大模型&nbsp; 发挥各自优势互补&nbsp;&nbsp;</h4>
+          
           <div data-page-node-id="PzABEZddXGcqHXPh02vb4C" class="split">
             <div data-page-node-id="hFCJHl6TAS8kqDsOmCYJUd" style="font-size:14px"><span data-page-node-id="b3ZCsLfxkBoSboT2aNO3F3" class="role" style="font-size:14px">本体负责</span>提供业务结构化语义上下文，并基于此构建规则约束读写引擎工具。</div>
             <div data-page-node-id="vmaT5lH2neg2KRU7OnBJn8" style="font-size:14px"><span data-page-node-id="Zd2T0yfkJdNyCchJGkz6np" class="role b" style="font-size:14px">大模型负责</span>基于语义进行识别理解、组合推理、规划决策。</div>
@@ -359,13 +359,13 @@
         </div>
         <div data-page-node-id="0Uv2b3y7rfgAZcUxobmgYG" class="pl c2">
           <h4 data-page-node-id="FAMi5LFq0f11KLhIsArf9g"><span data-page-node-id="QVFX95oM4XpKnG9NhdoWk4" class="n">2</span>本体标准：W3C OWL + 三层模型</h4>
-          <p data-page-node-id="JgNt0TebFNCi0x6Mqd82AF"><strong data-page-node-id="9CF2x2Radtv4EfOUYxo5Lr">W3C OWL</strong> 标准本体语言<strong data-page-node-id="MZNYMFRF5usetDvI3RAjDP">事实、事理、行动三层模型</strong>，将业务对象、关系、规则、流程、能力、事件、接口等形式化为机器可理解、可推理的语义模型，从而支持 LLM 识别理解推理规划，支持读写引擎约束行动。</p>
+          <p data-page-node-id="JgNt0TebFNCi0x6Mqd82AF"><strong data-page-node-id="9CF2x2Radtv4EfOUYxo5Lr">基于总行W3C标准本体语言</strong><strong data-page-node-id="MZNYMFRF5usetDvI3RAjDP">事实、事理、行动三层模型</strong>，将业务对象、关系、规则、流程、能力、事件、接口等形式化为机器可理解、可推理的语义模型，从而支持 LLM 识别理解推理规划，支持读写引擎约束行动。</p>
           <div data-page-node-id="oCHYN5DwMKalIblQNS5GkZ" class="ov-chips"><span data-page-node-id="ynFRIzdBXyQpgO735wBJ9K">业务对象</span><span data-page-node-id="m06izd986Cnf60Il5a3GKf">关系</span><span data-page-node-id="Em2igJinWBSCmgH7m6mJUC">规则</span><span data-page-node-id="Y4nyYZpoPi5Gzi9ZJX90bF">流程</span><span data-page-node-id="RKMnskCZXcZMItMyyCDeIE">能力</span><span data-page-node-id="SAoTpOmpsFdCPJlMDcUo2K">事件</span><span data-page-node-id="0kQmpPkJMfOCOnBB8mIlng">接口</span></div>
         </div>
       </div>
       <div data-page-node-id="YOZuYvsX4cqtrUY7x9qX16" class="pl c3">
         <h4 data-page-node-id="wr7GFxWk8KYkFDaR30yt6B"><span data-page-node-id="wxI0SMpleu0EUUzkco8PVY" class="n">3</span>服务架构：MCP Server 暴露三大能力，由 Agent 按需发现规划</h4>
-        <p data-page-node-id="TpolkUGsyHnd3ptgV8WR7K"><strong data-page-node-id="0K3JKGCbm0y9BWsLfRgV5b">AgentScope</strong> 智能体框架<strong data-page-node-id="eos6w2FWx5VSMiAHvurUiS">MCP Server</strong> 方式</p>
+        <p data-page-node-id="TpolkUGsyHnd3ptgV8WR7K" style="font-weight:700;font-size:14px"><strong data-page-node-id="0K3JKGCbm0y9BWsLfRgV5b">使用总行数字大脑技术，融合分行AgentScope智能体框架，</strong>&nbsp;以<strong data-page-node-id="eos6w2FWx5VSMiAHvurUiS"></strong> 方式</p>
         <div data-page-node-id="9TIjFGHGY1C5Ki3p5Eizc0" class="eng">
           <div data-page-node-id="DnGA3CqiVgEGnNdGScUYZQ" style="font-size:14px"><span data-page-node-id="wl9B7OAxrHg6FrM9hqCDD9" class="e">T1</span><b data-page-node-id="8bm1lkeALJ9HR2DvbDACXI">语义供给引擎工具</b>通过 Jena Fuseki 承载本体定义运行态，以 SPARQL（精确 / 模糊召回）支持 Agent 多跳语义探索，系统化识别理解、流程规划决策。</div>
           <div data-page-node-id="2pcMHCVzmaga0aVB0zzRfH" style="font-size:14px"><span data-page-node-id="92MizAdGbIVtY9xlTFZDuW" class="e">T2</span><b data-page-node-id="wHDk6m991Pd6jwdYz0LUct">实例查询引擎工具</b>基于本体定义 + Ontop + OBDA 方式，提供虚拟化多源数据实例映射访问能力，支持基于本体的标准化访问权限、规则检查和留痕溯源。</div>
@@ -376,9 +376,9 @@
       <div data-page-node-id="FkkRJbBA2dR2tvzf8h5ZZG" class="pl c4">
         <h4 data-page-node-id="GXW5akfXjtGjhAOWHTHRPn"><span data-page-node-id="ERpM33zESvpZBq8d33c2jR" class="n">4</span>设计原则：统一定义与约束，标准化与差异化，Agent宿主无关</h4>
         <div data-page-node-id="NFvJk53OjoGVoIt3Ft7VWp" class="pl-list">
-          <div data-page-node-id="uAPmvyE4NfIwEULOWF3Alf"><span data-page-node-id="SKHD6dXj2DJNCPsqSbgj3E" class="tag" style="font-size:14px">原则一：统一定义与约束</span><span data-page-node-id="3ihFcCzGTBwqUXXPmd7YyR">业务 / 事实 / 规则 / 行动语义统一来源于本体，同时3个规则引擎确定性约束也统一来源于本体。</span></div>
-          <div data-page-node-id="Q94DQI0RYbT6Sp0t83LKqR"><span data-page-node-id="Lpn0T5r1A3U6dV0AdDhy2p" class="tag" style="font-size:14px">原则二：标准化与差异化</span><span data-page-node-id="nlaiw6QTFKo48SM68NfuEk">标准化：本体结构与定义 + 3 个规则引擎。 差异化：具体本体业务内容 / 业务数据 / 行动接口。</span></div>
-          <div data-page-node-id="rOd07sjrjOgIStKPNB5XbC"><span data-page-node-id="GHOuiXHewZd5F1nZCOdtjl" class="tag" style="font-size:14px">原则三：Agent宿主无关</span><span data-page-node-id="D4cgMxNyYOkKCUfmsOeAPO">标准 MCP Server能力发布，Agent 宿主平台无关性、轻量化 skill 引导能力发现与规划。</span></div>
+          <div data-page-node-id="uAPmvyE4NfIwEULOWF3Alf"><span data-page-node-id="SKHD6dXj2DJNCPsqSbgj3E" class="tag" style="font-size:14px">原则一：统一定义与约束</span><span data-page-node-id="3ihFcCzGTBwqUXXPmd7YyR" style="font-weight:700">定义即一切：业务 / 事实 / 规则 / 行动语义统一来源于本体，3个规则引擎确定性约束也统一来源于本体。</span></div>
+          <div data-page-node-id="Q94DQI0RYbT6Sp0t83LKqR"><span data-page-node-id="Lpn0T5r1A3U6dV0AdDhy2p" class="tag" style="font-size:14px">原则二：标准化与差异化</span><span data-page-node-id="nlaiw6QTFKo48SM68NfuEk" style="font-weight:700">技术标准化：本体结构与定义 + 3 个规则引擎。 业务差异化：具体本体业务内容 / 业务数据 / 行动接口。</span></div>
+          <div data-page-node-id="rOd07sjrjOgIStKPNB5XbC"><span data-page-node-id="GHOuiXHewZd5F1nZCOdtjl" class="tag" style="font-size:14px">原则三：Agent宿主无关</span><span data-page-node-id="D4cgMxNyYOkKCUfmsOeAPO" style="font-weight:700">宿主平台解耦：标准 MCP Server能力发布，Agent 宿主平台无关性、轻量化 skill 引导能力发现与规划。</span></div>
         </div>
         
       </div>
@@ -391,7 +391,7 @@
         </div>
         <div data-page-node-id="1vKfbnSvG5iG7ESrn4HyAF" class="pl c2">
           <h4 data-page-node-id="ZNs33GHNZA8ii5vRIfrfYT"><span data-page-node-id="zGWOsl29MLsPeHxWXKgS1a" class="n">2</span>强约束可溯源的行动</h4>
-          <p data-page-node-id="KAXE1X0mO3KL3rBwDfAkVy">基于本体规则流程的读写引擎，作为 Agent 访问外部的<strong data-page-node-id="w6cRSR2dECSPTvMwIoYR0V">统一读写通道</strong>；以本体统一定义一切、引擎统一管理与执行，硬约束确保业务行动执行过程满足准入标准、访问权限、合规流程，并全程留痕溯源，使 Agent 行为可控制、可解释、可审计。</p>
+          <p data-page-node-id="KAXE1X0mO3KL3rBwDfAkVy">基于本体规则流程的读写引擎，作为 Agent 访问外部的<strong data-page-node-id="w6cRSR2dECSPTvMwIoYR0V">统一受控读写通道​​</strong>；以本体统一定义一切、引擎统一管理与执行，硬约束确保业务行动执行过程满足准入标准、访问权限、合规流程，并全程留痕溯源，使 Agent 行为可控制、可溯源。</p>
         </div>
         <div data-page-node-id="AApD41HpinWzz2jylUZnA3" class="pl c3">
           <h4 data-page-node-id="Wy55vpmKNFRBaECTEurmKZ"><span data-page-node-id="p1v3E7dKGKNDcRvJBVNQdo" class="n">3</span>形式化沉淀业务经验​​​​</h4>
