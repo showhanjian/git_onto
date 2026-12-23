@@ -1,6 +1,6 @@
 # MCP 宿主配置说明（stdio）
 
-> 适用：业务本体平台 Java 版 MCP 服务（`onto/app/onto-mcp.jar`，T3-6/T3-8）
+> 适用：业务本体平台 Java 版 MCP 服务（`onto/app/onto_mcp.jar`，T3-6/T3-8）
 > 依据：`docs/migration/design.md`（§5.3、§6.2、§8）、`docs/migration/服务清单.md`、`T4-4 执行记录`
 > 配套：`部署手册.md`、`运行手册.md`
 
@@ -11,9 +11,9 @@
 - **形态**：独立 Java 进程，经 **stdio** 与宿主通信（换行分隔 JSON-RPC 2.0，UTF-8 字节流）；不监听任何网络端口。
 - **定位**：薄适配层（`Backend`），只做协议分发与 HTTP 转发；授权、参数校验、闸门判定全部在后端服务完成，不复制判定规则。
 - **后端依赖**（需已启动，`healthcheck.ps1` 7/7 UP）：
-  - OntoContext `http://127.0.0.1:7301`（`onto_context`、资源模板辅助）
-  - OntoInstances `http://127.0.0.1:7302`（`onto_instances`）
-  - OntoActions `http://127.0.0.1:7303`（`onto_actions`/`onto_card_view`/`onto_card_submit`/`onto_card_cancel`）
+  - onto_context `http://127.0.0.1:7301`（`onto_context`、资源模板辅助）
+  - onto_instances `http://127.0.0.1:7302`（`onto_instances`）
+  - onto_actions `http://127.0.0.1:7303`（`onto_actions`/`onto_card_view`/`onto_card_submit`/`onto_card_cancel`）
 - **输出约定**：stdout 仅输出 JSON-RPC 帧；日志一律 stderr（`[mcp]` 前缀），避免污染协议流。
 - **协议版本**：支持 `2024-11-05` 与 `2025-03-26`（未知版本回退 `2024-11-05`）；`serverInfo = onto-tools / 2.0.0`；能力声明 `tools.listChanged=false`、`resources.listChanged=false`。
 
@@ -24,7 +24,7 @@
 | 项 | 要求 | 核验 |
 |---|---|---|
 | JDK | Java 17（`C:\Program Files\Java\jdk-17\bin\java.exe`） | `java -version` |
-| MCP 包 | `onto\app\onto-mcp.jar`（构建产物，不入库；由 `mvn package` 拷入） | 文件存在 |
+| MCP 包 | `onto\app\onto_mcp.jar`（构建产物，不入库；由 `mvn package` 拷入） | 文件存在 |
 | 资源模板 | `onto\conf\queries\actions.rq`、`action-fields.rq` | 文件存在；或通过 `MCP_QUERIES_DIR` 指定目录 |
 | 后端服务 | 7301/7302/7303 已健康（建议 7/7 UP） | `healthcheck.ps1` 返回 0 |
 | 权限 | 宿主进程可读写 `onto\conf\queries` 及执行 java.exe | 宿主配置的 `command` 路径可执行 |
@@ -50,7 +50,7 @@
         "-Dsun.stderr.encoding=UTF-8",
         "-Duser.timezone=Asia/Shanghai",
         "-jar",
-        "D:\\My_play\\业务本体mcp研究\\onto\\app\\onto-mcp.jar"
+        "D:\\My_play\\业务本体mcp研究\\onto\\app\\onto_mcp.jar"
       ],
       "env": {
         "T1_BASE": "http://127.0.0.1:7301",
@@ -63,7 +63,7 @@
 }
 ```
 
-- **启动命令**：`java -Dfile.encoding=UTF-8 -jar "D:\My_play\业务本体mcp研究\onto\app\onto-mcp.jar"`（推荐同时带上 `-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8`，Windows 下双保险）。
+- **启动命令**：`java -Dfile.encoding=UTF-8 -jar "D:\My_play\业务本体mcp研究\onto\app\onto_mcp.jar"`（推荐同时带上 `-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8`，Windows 下双保险）。
 - 宿主若不支持 `env` 字段，可省略（默认值即 `http://127.0.0.1:7301/7302/7303` 与相对探测 `conf/queries`）；但建议显式配置 `MCP_QUERIES_DIR` 为绝对路径，避免宿主工作目录不确定导致资源读取失败。
 - 若宿主以工作目录方式启动，工作目录可设为 `D:\My_play\业务本体mcp研究\onto`（`DbConfig`/资源探测的默认相对路径基于此）；命令行参数中的路径必须使用绝对路径并保持在 JSON 中双引号内（由宿主按数组传参，无需额外嵌套引号）。
 
@@ -72,7 +72,7 @@
 ```powershell
 # 以管道喂入一行 initialize 请求（每行一条 JSON-RPC 消息）
 '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"probe","version":"0"}}}' |
-  & "C:\Program Files\Java\jdk-17\bin\java.exe" -Dfile.encoding=UTF-8 -jar "D:\My_play\业务本体mcp研究\onto\app\onto-mcp.jar"
+  & "C:\Program Files\Java\jdk-17\bin\java.exe" -Dfile.encoding=UTF-8 -jar "D:\My_play\业务本体mcp研究\onto\app\onto_mcp.jar"
 # 期望：stdout 返回一行 JSON-RPC 结果（protocolVersion=2024-11-05、serverInfo onto-tools 2.0.0），
 #       stderr 打印 [mcp] started, t1=... t2=... t3=... tools=6 queries=...
 ```
@@ -81,9 +81,9 @@
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `T1_BASE` | `http://127.0.0.1:7301` | OntoContext 基址（`onto_context` 后端） |
-| `T2_BASE` | `http://127.0.0.1:7302` | OntoInstances 基址（`onto_instances` 后端） |
-| `T3_BASE` | `http://127.0.0.1:7303` | OntoActions 基址（动作/卡片工具后端） |
+| `T1_BASE` | `http://127.0.0.1:7301` | onto_context 基址（`onto_context` 后端） |
+| `T2_BASE` | `http://127.0.0.1:7302` | onto_instances 基址（`onto_instances` 后端） |
+| `T3_BASE` | `http://127.0.0.1:7303` | onto_actions 基址（动作/卡片工具后端） |
 | `MCP_QUERIES_DIR` | 依次探测 `onto/conf/queries`、`conf/queries`、`../conf/queries`、`../../conf/queries` | 资源模板所在目录；建议显式绝对路径 |
 
 > 设计 §5.3 映射说明：旧栈 `T1_BASE`/`T2_BASE`/`T3_BASE` → 目标 `CD_BASE`/`IQ_BASE`/`AC_BASE`，端口 7301/7302/7303 不变；服务端实现以 `CD_PORT`/`IQ_PORT`/`AC_PORT` 及端点环境变量配置，MCP 宿主侧仍使用 `T1_BASE`/`T2_BASE`/`T3_BASE` 指向同端口。不要同时让宿主指向旧栈实现（见 §8）。
@@ -154,7 +154,7 @@
 | 现象 | 可能原因 | 处置 |
 |---|---|---|
 | 宿主显示 MCP 启动失败 | `command` 路径错误/未找到 java | 用绝对路径 `C:\Program Files\Java\jdk-17\bin\java.exe`，确认 `java -version` 可用 |
-| 握手无响应 | 宿主使用了旧 Python 原型入口（已废弃） | 改为 Java 版命令 `java -Dfile.encoding=UTF-8 -jar "…\onto\app\onto-mcp.jar"` |
+| 握手无响应 | 宿主使用了旧 Python 原型入口（已废弃） | 改为 Java 版命令 `java -Dfile.encoding=UTF-8 -jar "…\onto\app\onto_mcp.jar"` |
 | 工具返回 `service_unreachable` | 后端服务未启动或 `T1_BASE/T2_BASE/T3_BASE` 配错 | 先运行 `healthcheck.ps1` 确认 7/7 UP；核对 env 端口 7301/7302/7303 |
 | `resources/read` 失败/为空 | `MCP_QUERIES_DIR` 未指向含 `actions.rq`/`action-fields.rq` 的目录 | 设置 `MCP_QUERIES_DIR` 为 `onto\conf\queries` 绝对路径 |
 | 中文乱码 | 未传 UTF-8 JVM 参数/宿主按 GBK 解码 | 保留 `-Dfile.encoding=UTF-8` 及 `stdout/stderr.encoding`；确认宿主按 UTF-8 读取 stdio |
@@ -178,7 +178,7 @@
 ### 8.1 旧入口废弃
 
 - 旧版 Python 原型入口（`graphdb/mcp_server.py`）**已废弃**，不得再作为宿主 `command` 配置；原宿主配置中的旧入口命令须整体替换为本说明 §3.1 的 Java 命令（本手册不复述旧命令）。
-- 新版入口统一为：`java -Dfile.encoding=UTF-8 -jar "D:\My_play\业务本体mcp研究\onto\app\onto-mcp.jar"`，协议与工具契约与金标准 `svc-mcp-handshake.json` 逐字段一致（6 工具 2 资源）。
+- 新版入口统一为：`java -Dfile.encoding=UTF-8 -jar "D:\My_play\业务本体mcp研究\onto\app\onto_mcp.jar"`，协议与工具契约与金标准 `svc-mcp-handshake.json` 逐字段一致（6 工具 2 资源）。
 
 ### 8.2 切换操作
 
@@ -226,7 +226,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| `onto/app/onto-mcp.jar` | MCP stdio 服务（构建产物，不入库；6 工具 2 资源，主类 `org.onto.mcp.McpServerApplication`） |
+| `onto/app/onto_mcp.jar` | MCP stdio 服务（构建产物，不入库；6 工具 2 资源，主类 `org.onto.mcp.McpServerApplication`） |
 | `onto/conf/queries/actions.rq`、`action-fields.rq` | 资源模板（入库） |
 | `onto/docs/MCP宿主配置说明.md` | 本文件 |
 
@@ -238,11 +238,13 @@ MCP 版本：`onto-tools 2.0.0`；支持的协议版本：`2024-11-05`（默认�
 
 | 项 | 内容 |
 |---|---|
-| 构建 | `mvn -B -f onto/platform/pom.xml -pl onto-mcp -am clean package` → BUILD SUCCESS（14.6 s）；单测 14/14：`IdentityResolverTest` 4、`SparqlHttpClientTest` 6、`McpServerTest` 4（与金标准 `svc-mcp-handshake.json` 逐字段一致） |
-| 产物 | `onto/platform/onto-mcp/target/onto-mcp-1.0.0.jar`（shade，Main-Class `org.onto.mcp.McpServerApplication`）→ 拷入 `onto/app/onto-mcp.jar`；7,707,000 B；SHA-256 `c1fa676170928ffbd5ca88fedf8b9758f2be4f8c7776f54fc595529457c131a2`（同目录 `onto-mcp.jar.sha256`） |
+| 构建 | `mvn -B -f onto/platform/pom.xml -pl onto_mcp -am clean package` → BUILD SUCCESS（14.6 s）；单测 14/14：`IdentityResolverTest` 4、`SparqlHttpClientTest` 6、`McpServerTest` 4（与金标准 `svc-mcp-handshake.json` 逐字段一致） |
+| 产物 | `onto/platform/onto_mcp/target/onto_mcp-1.0.0.jar`（shade，Main-Class `org.onto.mcp.McpServerApplication`）→ 拷入 `onto/app/onto_mcp.jar`；7,707,000 B；SHA-256 `c1fa676170928ffbd5ca88fedf8b9758f2be4f8c7776f54fc595529457c131a2`（同目录 `onto_mcp.jar.sha256`） |
 | 宿主注册 | `~/.workbuddy/mcp.json` → `mcpServers.onto-tools`：`type=stdio`、`command=C:\Program Files\Java\jdk-17\bin\java.exe`、8 个 JVM 参数（UTF-8×4 + timezone + `-jar` + jar 路径）、`env` = `T1_BASE/T2_BASE/T3_BASE` + `MCP_QUERIES_DIR`；`x-workbuddy.displayName/description` 同步为本版能力与触发词；修改前备份 `~/.workbuddy/mcp.json.bak-20261220-2228` |
 | 手工信任（必须） | 自定义连接器不会自动启用：WorkBuddy → 右上角「连接器管理」→「自定义连接器」→ 找到 `onto-tools` → 点击「信任」；条目变绿并显示 6 个工具后，在**新对话**中验证（工具清单在会话启动时加载） |
 | 实测（手工探针） | `initialize(2025-03-26)` → 协议回显、serverInfo `onto-tools 2.0.0`、capabilities `tools/resources listChanged=false`、`instructions` 252 字符；`tools/list` 6 个；`resources/list` 2 个；`resources/read` 两模板 1717 / 1581 字符；`ping` 返回 `{}`；`onto_context`（定义库 1 行 11 ms）、`onto_instances`（3 行 337 ms，regNo `BC283FCFD3AD4EAAB994FF525F`）、`onto_card_view(op=list)` 均 `isError=false`；stdout 仅 JSON-RPC 帧，日志仅 stderr `[mcp]` |
 | 实测（技能冒烟） | `python "%USERPROFILE%\.workbuddy\skills\onto-mcp-guide\scripts\smoke.py"` → 7/7 PASS（S1–S7；脚本已从旧技能迁入 `onto-mcp-guide/scripts/smoke.py`） |
 | 后端前提 | 宿主调用工具时 7301/7302/7303 必须在线（当前 Console 回退模式进程随会话回收，掉线时工具返回 `service_unreachable` 并带 `hint`；请管理员执行 `install-services.ps1` 安装 WinSW 服务后常驻） |
 | 引导技能 | 用户级薄技能 `~/.workbuddy/skills/onto-mcp-guide/`（`SKILL.md` + `references/query-templates.md` + `scripts/smoke.py`）：只放路由与纪律（发现顺序、身份、卡片循环、拒因速查），动作/字段仍取 MCP 资源模板与定义库。旧技能 `pmg-ontology-guide`（用户级与项目级）已于 2026-12-20 22:42 删除，其参考模板与冒烟脚本迁入本技能；`settings.json` 的失效 `skillOverrides` 项已清理；备份见 `onto/backup/skills/pmg-ontology-guide-20261220-2242/` |
+
+> **N3 更新（2026-12-23）**：按 `变更-N3-标识命名统一为下划线.md`，jar 名统一为 `onto_mcp.jar`（模块 `onto_mcp`），`~/.workbuddy/mcp.json` 路径已同步；重新打包产物 7,707,175 B、SHA-256 `9388c9d58a319459ea803e94560fed6aa3f394b85647519897546024964b294b`，MCP 握手 `onto-tools 2.0.0` / 6 工具验证通过。上表其余字段为 2026-12-20 当时记录。

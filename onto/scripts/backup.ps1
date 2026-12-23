@@ -144,7 +144,7 @@ function Invoke-AdminSql {
     param([string]$Sql, [string]$Database = '')
     $ErrorActionPreference = 'Continue'
     $java = Get-JavaExe
-    $jar = Join-Path $script:AppDir 'onto-admin.jar'
+    $jar = Join-Path $script:AppDir 'onto_admin.jar'
     if (-not (Test-Path -LiteralPath $jar)) { throw "缺少 $jar（先 mvn package 并拷入 onto/app/）" }
     $savedUser = [Environment]::GetEnvironmentVariable('DB_ROOT_USER', 'Process')
     $savedPwd = [Environment]::GetEnvironmentVariable('DB_ROOT_PASSWORD', 'Process')

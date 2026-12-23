@@ -3,16 +3,16 @@
     Onto 本体平台全链启动脚本（T5-1b / N2）。
 .DESCRIPTION
     按依赖链启动（N2：数据库为远端阿里云 MySQL，先做 TCP+TLS+认证探测）：
-      远端 DB 就绪（conf/db.env 的 DB_HOST:DB_PORT，TCP + onto-admin db-ping）
-        → Fuseki(:3030) → Ontop(:8080) → OntoConnectors(:7311-7314)
-        → OntoActions(:7303) → OntoInstances(:7302) → OntoContext(:7301)
-    MCP（onto-mcp.jar）不在此链，由宿主按需启动。
+      远端 DB 就绪（conf/db.env 的 DB_HOST:DB_PORT，TCP + onto_admin db-ping）
+        → Fuseki(:3030) → Ontop(:8080) → onto_connectors(:7311-7314)
+        → onto_actions(:7303) → onto_instances(:7302) → onto_context(:7301)
+    MCP（onto_mcp.jar）不在此链，由宿主按需启动。
     每个环节在进入下一环前等待健康检查通过；任一环节失败立即停止并告警，
     反序回滚本次已启动的服务后退出非零。
     若 6 个 WinSW 服务已安装，通过 WinSW 命令控制（Windows 服务模式；-EnvFile 仅控制台模式生效）；
     若均未安装（非管理员会话），按 onto/app/<Service>.xml 以控制台子进程运行（同一依赖链与健康门禁）。
 .PARAMETER Stop
-    逆序停止链上服务（OntoContext → ... → Fuseki）并校验端口释放；不影响远端数据库。
+    逆序停止链上服务（onto_context → ... → Fuseki）并校验端口释放；不影响远端数据库。
 .PARAMETER TimeoutSec
     单个环节健康检查等待秒数，默认 90。
 .PARAMETER DbTimeoutSec
@@ -68,7 +68,7 @@ if ($Stop) {
 $started = @()
 try {
     if (-not (Wait-DbReady -TimeoutSec $DbTimeoutSec)) {
-        throw "远端数据库未在 ${DbTimeoutSec}s 内就绪（需 DB_HOST:DB_PORT TCP 可连且 onto-admin db-ping 认证通过；检查 conf/db.env / 白名单 / 口令）"
+        throw "远端数据库未在 ${DbTimeoutSec}s 内就绪（需 DB_HOST:DB_PORT TCP 可连且 onto_admin db-ping 认证通过；检查 conf/db.env / 白名单 / 口令）"
     }
     $dbCfg = Get-OntoDbConfig
     Write-OntoLog 'INFO' ("远端数据库就绪（{0}:{1}，TLS+认证探测通过，库={2}）" -f $dbCfg['DB_HOST'], $dbCfg['DB_PORT'], $dbCfg['DB_NAME'])
@@ -94,7 +94,7 @@ try {
     if ($pending.Count -gt 0) {
         throw "启动收尾校验失败，以下服务健康检查未通过：$($pending -join ', ')"
     }
-    Write-OntoLog 'INFO' '全链启动完成：远端DB+Fuseki+Ontop+OntoConnectors+OntoActions+OntoInstances+OntoContext 全部健康；MCP 由宿主按需启动'
+    Write-OntoLog 'INFO' '全链启动完成：远端DB+Fuseki+Ontop+onto_connectors+onto_actions+onto_instances+onto_context 全部健康；MCP 由宿主按需启动'
     exit 0
 } catch {
     Write-OntoLog 'ERROR' "启动失败：$($_.Exception.Message)。开始反序回滚本次已启动服务"

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """单库 onto 建库授权执行器（幂等；N2：目标为远端 MySQL 5.7，不再依赖本地 docker 容器）。
 
-执行通道：统一经 onto-admin.jar 的 db-run 子命令走 JDBC（MariaDB Connector/J，TLS + 会话 UTC），
+执行通道：统一经 onto_admin.jar 的 db-run 子命令走 JDBC（MariaDB Connector/J，TLS + 会话 UTC），
           root 口令只来自环境变量 DB_ROOT_PASSWORD 或本地不入库文件 onto/conf/db.admin.env。
 
 阶段：
@@ -31,8 +31,8 @@ CONF = os.path.join(ROOT, "conf", "db.env")
 ADMIN_ENV = os.path.join(ROOT, "conf", "db.admin.env")
 SQL_ACCOUNTS = os.path.join(ROOT, "db", "schema", "00-grants.sql")
 SQL_TABLES = os.path.join(ROOT, "db", "schema", "00-grants-tables.sql")
-APP_JAR = os.path.join(ROOT, "app", "onto-admin.jar")
-TARGET_JAR = os.path.join(ROOT, "platform", "onto-admin", "target", "onto-admin-1.0.0.jar")
+APP_JAR = os.path.join(ROOT, "app", "onto_admin.jar")
+TARGET_JAR = os.path.join(ROOT, "platform", "onto_admin", "target", "onto_admin-1.0.0.jar")
 ACCOUNTS = ["onto_app", "onto_ro", "onto_gov_app", "onto_audit_app"]
 ENV_KEYS = {
     "onto_app": "ONTO_APP_PASSWORD",
@@ -117,7 +117,7 @@ def find_jar():
     for p in (APP_JAR, TARGET_JAR):
         if os.path.isfile(p):
             return p
-    raise SystemExit("找不到 onto-admin.jar（先执行 mvn package 并复制到 onto/app/）")
+    raise SystemExit("找不到 onto_admin.jar（先执行 mvn package 并复制到 onto/app/）")
 
 
 def java_exe():
@@ -131,7 +131,7 @@ def java_exe():
 
 
 def db_run(sql_text, database=None, user=None, password_env=None, sub_env=None):
-    """调用 onto-admin db-run，返回 (rc, stdout)。"""
+    """调用 onto_admin db-run，返回 (rc, stdout)。"""
     admin_user, admin_pwd = admin_credentials()
     env = os.environ.copy()
     env["DB_ROOT_USER"] = admin_user

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.onto</groupId>
+    <artifactId>onto_platform</artifactId>
+    <version>1.0.0</version>
+  </parent>
+  <artifactId>onto_common</artifactId>
+  <name>onto_common</name>
+  <description>Common 公共库</description>
+
+  <dependencies>
+    <!-- MariaDB Connector/J 3.5.11（T1-4 / V8 冻结）：JDBC 直连单库 onto，版本写死不用 BOM 默认 -->
+    <dependency>
+      <groupId>org.mariadb.jdbc</groupId>
+      <artifactId>mariadb-java-client</artifactId>
+      <version>3.5.11</version>
+    </dependency>
+  </dependencies>
+</project>

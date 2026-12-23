@@ -2,7 +2,7 @@
 -- 判据：13 表行数可核对；bad_rowhash=0；chain_broken=0；head_match=1；head_seq_match=1
 -- 执行（root 口令经环境变量 DB_ROOT_PASSWORD 提供，不写入仓库）：
 --   $env:DB_ROOT_PASSWORD = "<root口令>"
---   java -Dfile.encoding=UTF-8 -jar onto\app\onto-admin.jar db-run --file onto\db\seed\04-verify.sql --database onto --user root
+--   java -Dfile.encoding=UTF-8 -jar onto\app\onto_admin.jar db-run --file onto\db\seed\04-verify.sql --database onto --user root
 -- 历史 T1-3 跨库源对照（pmg/pmg_gov/pmg_audit）已归档于迁移记录；本文件面向单库 onto。
 
 SELECT '=== 1. 13 表现状行数 ===' AS section;

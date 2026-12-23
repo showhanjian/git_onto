@@ -1,6 +1,6 @@
 -- ============================================================
 -- 单库 onto 四账号创建（T1-1；N2：目标库为远端 MySQL 5.7，库名参数化）
--- 占位符 {{ONTO_SCHEMA}} / {{*_PASSWORD}} 由 onto/scripts/apply_grants.py 渲染后经 onto-admin db-run 执行；
+-- 占位符 {{ONTO_SCHEMA}} / {{*_PASSWORD}} 由 onto/scripts/apply_grants.py 渲染后经 onto_admin db-run 执行；
 -- 本文件不含真实口令；账号 host 统一 '%'（沿用原授权矩阵）。
 -- 此时仅建库与账号（USAGE 级），表级授权见 00-grants-tables.sql（建表后执行）。
 -- ============================================================

@@ -2,7 +2,7 @@
 -- 双库表级授权（分库后：业务库 {{BIZ_SCHEMA}} + 平台库 {{PLAT_SCHEMA}}）
 -- 严格按《数据库拆分方案-业务库与平台库》授权矩阵；禁止 ON <schema>.* / ALL / DDL。
 -- 占位符 {{BIZ_SCHEMA}} / {{PLAT_SCHEMA}} 由 onto/scripts/apply_grants.py 渲染；
--- 执行经 onto-admin db-run。账号本身为全局用户（见 00-grants.sql），只按库授表级权限。
+-- 执行经 onto_admin db-run。账号本身为全局用户（见 00-grants.sql），只按库授表级权限。
 --
 -- 业务库（差异化事实）：t_project / t_event / t_voucher —— VKG 只读投影
 --   注：t_ext_fact 经分析归平台库（动力层外部桩回执，非业务权威源）；

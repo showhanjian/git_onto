@@ -1,7 +1,7 @@
 -- 单库 onto — 审计 3 表 + 视图 + 过程 + 触发器
 -- 由现网 SHOW CREATE 自动改写（T1-2）：去库名前缀 / 排序规则统一 general_ci（保留 utf8mb4_bin）
 -- DEFINER 统一 root@localhost；N2 起导入不再带 USE：
---   onto-admin db-run --file <本文件> --database <onto|onto_test>（连接默认库即目标库）
+--   onto_admin db-run --file <本文件> --database <onto|onto_test>（连接默认库即目标库）
 
 
 -- ---------- 审计 3 表 ----------

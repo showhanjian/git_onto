@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<service>
+  <id>onto_actions</id>
+  <name>Onto Actions</name>
+  <description>Onto 受控动作（onto_actions）：/onto/actions 与 /onto/cards，G1/G2/G3 判定、13 动作、卡片状态机、授权码，端口 7303。</description>
+  <executable>C:\Program Files\Java\jdk-17\bin\java.exe</executable>
+  <arguments>-Xmx512m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar "%BASE%\onto_actions.jar"</arguments>
+  <workingdirectory>%BASE%\..</workingdirectory>
+  <startmode>Automatic</startmode>
+  <depend>onto_connectors</depend>
+  <env name="AC_DEF" value="http://127.0.0.1:3030/onto-def/sparql"/>
+  <env name="AC_VKG" value="http://127.0.0.1:8080/sparql"/>
+  <env name="AC_PORT" value="7303"/>
+  <env name="AC_TIMEOUT_MS" value="15000"/>
+  <logpath>%BASE%\..\data\logs\onto_actions</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>8</keepFiles>
+  </log>
+  <stoptimeout>15sec</stoptimeout>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+</service>

@@ -4,24 +4,24 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <!-- 父工程 artifactId=onto-platform（T0-2 命名清单冻结） -->
+  <!-- 父工程 artifactId=onto_platform（T0-2 命名清单冻结） -->
   <groupId>org.onto</groupId>
-  <artifactId>onto-platform</artifactId>
+  <artifactId>onto_platform</artifactId>
   <version>1.0.0</version>
   <packaging>pom</packaging>
-  <name>onto-platform</name>
+  <name>onto_platform</name>
   <description>操作本体运行栈迁移 - 全 Java 17 多模块工程</description>
 
   <!-- 8 子模块：common + 6 服务 + tests（T0-2 修正口径） -->
   <modules>
-    <module>onto-common</module>
-    <module>onto-context</module>
-    <module>onto-instances</module>
-    <module>onto-actions</module>
-    <module>onto-connectors</module>
-    <module>onto-mcp</module>
-    <module>onto-admin</module>
-    <module>onto-tests</module>
+    <module>onto_common</module>
+    <module>onto_context</module>
+    <module>onto_instances</module>
+    <module>onto_actions</module>
+    <module>onto_connectors</module>
+    <module>onto_mcp</module>
+    <module>onto_admin</module>
+    <module>onto_tests</module>
   </modules>
 
   <properties>

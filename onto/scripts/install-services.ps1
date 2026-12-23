@@ -3,12 +3,12 @@
     Onto 本体平台 WinSW 服务安装/卸载脚本（T5-1a / N2）。
 .DESCRIPTION
     基于 onto/app/<Service>.xml 定义安装 6 个常驻 WinSW 服务：
-      Fuseki -> Ontop -> OntoConnectors -> OntoActions -> OntoInstances -> OntoContext
+      Fuseki -> Ontop -> onto_connectors -> onto_actions -> onto_instances -> onto_context
     N2：数据库为远端阿里云 MySQL（conf/db.env），不在本机托管、不注册为服务；
-    MCP（onto-mcp.jar）为宿主按需 stdio 启动，不注册为服务。
+    MCP（onto_mcp.jar）为宿主按需 stdio 启动，不注册为服务。
     需要以管理员身份运行（WinSW install / uninstall 需要服务管理器权限）。
 .PARAMETER Uninstall
-    反序卸载 6 个服务（OntoContext -> ... -> Fuseki），卸载前先停止。
+    反序卸载 6 个服务（onto_context -> ... -> Fuseki），卸载前先停止。
 .EXAMPLE
     install-services.ps1
     install-services.ps1 -Uninstall
@@ -26,7 +26,7 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 $OntoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $AppDir = Join-Path $OntoRoot 'app'
 $WinSw = Join-Path $AppDir 'WinSW-x64.exe'
-$Services = @('Fuseki', 'Ontop', 'OntoConnectors', 'OntoActions', 'OntoInstances', 'OntoContext')
+$Services = @('Fuseki', 'Ontop', 'onto_connectors', 'onto_actions', 'onto_instances', 'onto_context')
 
 function Test-Administrator {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -83,7 +83,7 @@ foreach ($name in $Services) {
     $xml = Join-Path $AppDir "$name.xml"
     if (-not (Test-Path -LiteralPath $xml)) { Write-Error "缺少服务定义：`"$xml`""; exit 1 }
 }
-foreach ($jar in @('onto-context.jar', 'onto-instances.jar', 'onto-actions.jar', 'onto-connectors.jar', 'onto-admin.jar')) {
+foreach ($jar in @('onto_context.jar', 'onto_instances.jar', 'onto_actions.jar', 'onto_connectors.jar', 'onto_admin.jar')) {
     $p = Join-Path $AppDir $jar
     if (-not (Test-Path -LiteralPath $p)) { Write-Error "缺少运行 jar：`"$p`"（先执行 mvn package 并拷入 onto/app/）"; exit 1 }
 }

@@ -4,7 +4,7 @@
 --      为保持"非法状态写不进库"的数据库层不变量，把每张表的 CHECK 改写为
 --       BEFORE INSERT / BEFORE UPDATE 触发器（SIGNAL SQLSTATE '45000'，errno 1644）。
 -- 错误消息格式：'CHECK_FAILED: <约束名>'，便于上层与测试断言。
--- 导入：onto-admin db-run --file onto/db/schema/04-check-triggers.sql --database <onto|onto_test>
+-- 导入：onto_admin db-run --file onto/db/schema/04-check-triggers.sql --database <onto|onto_test>
 -- 兼容性：MySQL 5.7 / 8.x 与 MariaDB 10.2+ 均支持 SIGNAL 触发器。
 -- ============================================================
 

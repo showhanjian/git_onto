@@ -242,7 +242,7 @@
       <div class="sec-head"><span class="no">2</span><h2>项目整体架构</h2></div>
 
             <h3>2.1 逻辑架构</h3>
-      <p>逻辑架构回答「平台由哪些能力构件、以何种语义关系组织而成」，与端口、进程、托管方式等部署细节解耦。平台可归纳为<strong>一条主干、两类承载、三台引擎、四个视角</strong>：以「本体即判据」为主干，事实 / 事理 / 行动三层语义由单一权威 TTL 定义；定义库（Fuseki <code>onto-def</code>）与数据 / 能力承载（Ontop 虚拟图 + OntoConnectors 四域桩 + MySQL 分库）构成两类承载；T1 / T2 / T3 三台引擎把语义供给、实例查询与受控行动收敛为确定性能力；宿主 Agent、MCP 工具面、能力引擎、存储与建模态形成四个观察视角。全链不设独立编排层，治理固化在工具契约与判据直读中。</p>
+      <p>逻辑架构回答「平台由哪些能力构件、以何种语义关系组织而成」，与端口、进程、托管方式等部署细节解耦。平台可归纳为<strong>一条主干、两类承载、三台引擎、四个视角</strong>：以「本体即判据」为主干，事实 / 事理 / 行动三层语义由单一权威 TTL 定义；定义库（Fuseki <code>onto-def</code>）与数据 / 能力承载（Ontop 虚拟图 + onto_connectors 四域桩 + MySQL 分库）构成两类承载；T1 / T2 / T3 三台引擎把语义供给、实例查询与受控行动收敛为确定性能力；宿主 Agent、MCP 工具面、能力引擎、存储与建模态形成四个观察视角。全链不设独立编排层，治理固化在工具契约与判据直读中。</p>
       <figure class="fig">
         <svg viewBox="0 0 1040 690" role="img" aria-label="宏观逻辑架构图" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -271,28 +271,28 @@
           <text x="256" y="192" text-anchor="middle" font-size="10.8" fill="#bcd3e4">LLM 自主发现 → 调 T1 取上下文 → 规划 → 按需调用 T2/T3；规则来自语义包，不预置</text>
           <line x1="486" y1="178" x2="512" y2="178" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#lg1)"/>
           <rect x="518" y="150" width="492" height="56" rx="10" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.5"/>
-          <text x="764" y="173" text-anchor="middle" font-size="13" font-weight="700" fill="#0b3d5c">MCP 工具面 · onto-mcp.jar（onto-tools 2.0.0）</text>
+          <text x="764" y="173" text-anchor="middle" font-size="13" font-weight="700" fill="#0b3d5c">MCP 工具面 · onto_mcp.jar（onto-tools 2.0.0）</text>
           <text x="764" y="192" text-anchor="middle" font-size="10.8" fill="#31556d">6 工具（2 查询/发现 + 4 行动/卡片）＋ 2 资源模板 · stdio JSON-RPC · 零判定薄适配</text>
           <line x1="520" y1="206" x2="520" y2="230" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#lg1)"/>
           <text x="530" y="224" font-size="10.5" fill="#5c7185">HTTP 127.0.0.1（能力层调用）</text>
 
           <!-- 视角二：三引擎 -->
           <rect x="30" y="278" width="312" height="132" rx="12" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.5"/>
-          <text x="186" y="302" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b4f4a">T1 语义供给引擎 · OntoContext</text>
+          <text x="186" y="302" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b4f4a">T1 语义供给引擎 · onto_context</text>
           <text x="46" y="324" font-size="11" fill="#26565a">入：单条只读 SPARQL（精确 / 相似度）</text>
           <text x="46" y="344" font-size="11" fill="#26565a">出：bindings；三层语义包库外装配</text>
           <text x="46" y="364" font-size="11" fill="#26565a">源：Fuseki 定义库 onto-def</text>
           <text x="46" y="386" font-size="10.5" fill="#0f766e">只读 · 无推理机 · 唯一流程源</text>
 
           <rect x="364" y="278" width="312" height="132" rx="12" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.5"/>
-          <text x="520" y="302" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b3d5c">T2 实例查询引擎 · OntoInstances</text>
+          <text x="520" y="302" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b3d5c">T2 实例查询引擎 · onto_instances</text>
           <text x="380" y="324" font-size="11" fill="#31556d">入：LLM 生成的单条 SPARQL</text>
           <text x="380" y="344" font-size="11" fill="#31556d">闸：G1 角色准入（A-14）＋ G2 语句安全</text>
           <text x="380" y="364" font-size="11" fill="#31556d">出：Ontop 直查结果 ＋ 审计留痕</text>
           <text x="380" y="386" font-size="10.5" fill="#1d6fa5">只读 · 数据零搬运 · fail-closed</text>
 
           <rect x="698" y="278" width="312" height="132" rx="12" fill="#f3effd" stroke="#6d28d9" stroke-width="1.5"/>
-          <text x="854" y="302" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4c1d95">T3 受控行动引擎 · OntoActions</text>
+          <text x="854" y="302" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4c1d95">T3 受控行动引擎 · onto_actions</text>
           <text x="714" y="324" font-size="11" fill="#4b3a72">入：tool / params / operator</text>
           <text x="714" y="344" font-size="11" fill="#4b3a72">闸：G1 权限义务 ＋ G2 参数/HITL ＋ G3 形状</text>
           <text x="714" y="364" font-size="11" fill="#4b3a72">出：幂等键 → 路由绑定 → 回执 → 日志</text>
@@ -321,7 +321,7 @@
           <text x="376" y="550" font-size="10.5" fill="#3b82c4">虚拟实例图 · 只读投影</text>
 
           <rect x="694" y="440" width="316" height="140" rx="12" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
-          <text x="852" y="464" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3a06">能力承载 · OntoConnectors 四域桩</text>
+          <text x="852" y="464" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3a06">能力承载 · onto_connectors 四域桩</text>
           <text x="710" y="486" font-size="10.8" fill="#6b4a22">contract / first / acceptance / final</text>
           <text x="710" y="506" font-size="10.8" fill="#6b4a22">幂等键 ＋ If-Match CAS ＋ 回执双词表</text>
           <text x="710" y="526" font-size="10.8" fill="#6b4a22">T3 统一写入落点，源系统不改造</text>
@@ -339,11 +339,11 @@
       </figure>
       <div class="grid3">
         <div class="card"><h4>主干 · 单一权威本体</h4><p class="mini">事实 / 事理 / 行动三层与行为契约全部声明在一份 TTL；换业务只换 ttl 与映射源，三引擎代码不改。判据每请求实时读，进程内无副本。</p></div>
-        <div class="card"><h4>承载 · 定义库 + 数据/能力面</h4><p class="mini">Fuseki 定义库存判据；Ontop 只读投影业务库 pmg；OntoConnectors 承接写入。判据源与数据源分离，互不越权。</p></div>
+        <div class="card"><h4>承载 · 定义库 + 数据/能力面</h4><p class="mini">Fuseki 定义库存判据；Ontop 只读投影业务库 pmg；onto_connectors 承接写入。判据源与数据源分离，互不越权。</p></div>
         <div class="card"><h4>引擎 · T1 / T2 / T3</h4><p class="mini">T1 供语义、T2 查实例、T3 控行动；任一闸门不过即 fail-closed。宿主只经 MCP 发现与调用，不做业务判定。</p></div>
       </div>
       <h3>2.2 部署架构</h3>
-      <p>部署架构把 §2.1 的逻辑构件落到进程、端口与数据实例：本机 6 个常驻单元（4 个自研服务 + Fuseki + Ontop，可由 WinSW 托管或 Console 回退），加上外部托管的阿里云 MySQL，共 7 个常驻运行单元；<code>onto-mcp</code> 由宿主按需以 stdio 启动，不计入常驻。启动链路为严格线性依赖：远端 MySQL 就绪 → Fuseki → Ontop → OntoConnectors → OntoActions → OntoInstances → OntoContext；<code>start-all.ps1</code> 逐环健康轮询，任一环失败即逆序回滚。数据库已按 N3 拆分为<strong>平台库 onto</strong> 与<strong>业务库 pmg</strong> 两个独立库，分别见图 3、图 4。</p>
+      <p>部署架构把 §2.1 的逻辑构件落到进程、端口与数据实例：本机 6 个常驻单元（4 个自研服务 + Fuseki + Ontop，可由 WinSW 托管或 Console 回退），加上外部托管的阿里云 MySQL，共 7 个常驻运行单元；<code>onto_mcp</code> 由宿主按需以 stdio 启动，不计入常驻。启动链路为严格线性依赖：远端 MySQL 就绪 → Fuseki → Ontop → onto_connectors → onto_actions → onto_instances → onto_context；<code>start-all.ps1</code> 逐环健康轮询，任一环失败即逆序回滚。数据库已按 N3 拆分为<strong>平台库 onto</strong> 与<strong>业务库 pmg</strong> 两个独立库，分别见图 3、图 4。</p>
       <figure class="fig">
 <svg viewBox="0 0 1040 640" role="img" aria-label="总体架构分层图" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -363,7 +363,7 @@
 
           <!-- MCP -->
           <rect x="250" y="106" width="540" height="70" rx="14" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.6"/>
-          <text x="520" y="132" text-anchor="middle" fill="#0b3d5c" font-size="15" font-weight="700">onto-mcp.jar · onto-tools 2.0.0（零判定薄适配）</text>
+          <text x="520" y="132" text-anchor="middle" fill="#0b3d5c" font-size="15" font-weight="700">onto_mcp.jar · onto-tools 2.0.0（零判定薄适配）</text>
           <text x="520" y="153" text-anchor="middle" fill="#31556d" font-size="11.5">6 工具（2 查询/发现 + 4 行动/卡片） · 2 资源模板（actions.rq / action-fields.rq） · HTTP 转发</text>
           <line x1="365" y1="176" x2="220" y2="248" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar1)"/>
           <line x1="520" y1="176" x2="520" y2="248" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar1)"/>
@@ -372,17 +372,17 @@
 
           <!-- Services -->
           <rect x="40" y="250" width="300" height="80" rx="12" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.5"/>
-          <text x="190" y="276" text-anchor="middle" fill="#0b4f4a" font-size="13.5" font-weight="700">OntoContext · :7301（T1 语义供给）</text>
+          <text x="190" y="276" text-anchor="middle" fill="#0b4f4a" font-size="13.5" font-weight="700">onto_context · :7301（T1 语义供给）</text>
           <text x="190" y="297" text-anchor="middle" fill="#26565a" font-size="11.5">POST /onto/context（单条 SELECT → Fuseki）</text>
           <text x="190" y="315" text-anchor="middle" fill="#26565a" font-size="11.5">POST /labels（标签相似度 top-N）</text>
 
           <rect x="370" y="250" width="300" height="80" rx="12" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.5"/>
-          <text x="520" y="276" text-anchor="middle" fill="#0b3d5c" font-size="13.5" font-weight="700">OntoInstances · :7302（T2 实例查询）</text>
+          <text x="520" y="276" text-anchor="middle" fill="#0b3d5c" font-size="13.5" font-weight="700">onto_instances · :7302（T2 实例查询）</text>
           <text x="520" y="297" text-anchor="middle" fill="#31556d" font-size="11.5">POST /onto/instances</text>
           <text x="520" y="315" text-anchor="middle" fill="#31556d" font-size="11.5">令牌 → A-14 → 守卫 → Ontop → 审计</text>
 
           <rect x="700" y="250" width="300" height="80" rx="12" fill="#f3effd" stroke="#6d28d9" stroke-width="1.5"/>
-          <text x="850" y="276" text-anchor="middle" fill="#4c1d95" font-size="13.5" font-weight="700">OntoActions · :7303（T3 受控行动）</text>
+          <text x="850" y="276" text-anchor="middle" fill="#4c1d95" font-size="13.5" font-weight="700">onto_actions · :7303（T3 受控行动）</text>
           <text x="850" y="297" text-anchor="middle" fill="#4b3a72" font-size="11.5">POST /onto/actions/{id}[/card[/cancel]]</text>
           <text x="850" y="315" text-anchor="middle" fill="#4b3a72" font-size="11.5">G1 → G2 → HITL → G3 → 转发 → 回执 → 日志</text>
 
@@ -407,7 +407,7 @@
           <text x="520" y="442" text-anchor="middle" fill="#31556d" font-size="11.3">虚拟实例图，数据零搬运</text>
 
           <rect x="700" y="380" width="300" height="78" rx="12" fill="#fff4e5" stroke="#b45309" stroke-width="1.4"/>
-          <text x="850" y="405" text-anchor="middle" fill="#7c3a06" font-size="13.2" font-weight="700">OntoConnectors · :7311–7314（四域外部桩）</text>
+          <text x="850" y="405" text-anchor="middle" fill="#7c3a06" font-size="13.2" font-weight="700">onto_connectors · :7311–7314（四域外部桩）</text>
           <text x="850" y="425" text-anchor="middle" fill="#6b4a22" font-size="11.3">contract / first / acceptance / final</text>
           <text x="850" y="442" text-anchor="middle" fill="#6b4a22" font-size="11.3">幂等键 + If-Match CAS + 回执双词表</text>
 
@@ -422,16 +422,16 @@
           <rect x="40" y="506" width="300" height="82" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
           <text x="190" y="531" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">TDB2 · data/fuseki-data/onto-def</text>
           <text x="190" y="551" text-anchor="middle" fill="#425466" font-size="11.2">持久化定义本体（pmg-ontology-v4）</text>
-          <text x="190" y="568" text-anchor="middle" fill="#425466" font-size="11.2">重载：reload.ps1 → onto-admin reload</text>
+          <text x="190" y="568" text-anchor="middle" fill="#425466" font-size="11.2">重载：reload.ps1 → onto_admin reload</text>
 
           <rect x="410" y="506" width="480" height="82" rx="10" fill="#eef8fb" stroke="#0f766e" stroke-width="1.4"/>
           <text x="650" y="530" text-anchor="middle" fill="#0b4f4a" font-size="13" font-weight="700">阿里云 MySQL 5.7.44 · 47.92.224.221:33067（TLS）</text>
           <text x="650" y="551" text-anchor="middle" fill="#26565a" font-size="11.3">分库 pmg（业务）/ onto（平台）/ onto_test（测试合一） · 四账号表级授权 · 会话 UTC</text>
           <text x="650" y="568" text-anchor="middle" fill="#26565a" font-size="11.3">连接池：DbConfig Hikari（应用） + Ontop 直连（onto_ro）</text>
 
-          <text x="20" y="624" fill="#6b8094" font-size="11.3">图例：实线 = 主调用 / 数据访问；虚线 = 只读判据与治理访问（OntoInstances 读 A-14 角色准入；OntoActions 读本体判据与 Ontop 形状取证）。</text>
+          <text x="20" y="624" fill="#6b8094" font-size="11.3">图例：实线 = 主调用 / 数据访问；虚线 = 只读判据与治理访问（onto_instances 读 A-14 角色准入；onto_actions 读本体判据与 Ontop 形状取证）。</text>
         </svg>
-        <figcaption><span class="fig-no">图 2</span><b>分层部署视图。</b>宿主只经 MCP 协议接入；判定与数据访问全部收敛在三个能力引擎与 OntoConnectors；判据源为 Fuseki 定义库 <code>onto-def</code>，数据源为远端 MySQL 的虚拟投影（Ontop 只读投影业务库 pmg）与直连访问（平台库 onto）。两库的独立结构见图 3 / 图 4。</figcaption>
+        <figcaption><span class="fig-no">图 2</span><b>分层部署视图。</b>宿主只经 MCP 协议接入；判定与数据访问全部收敛在三个能力引擎与 onto_connectors；判据源为 Fuseki 定义库 <code>onto-def</code>，数据源为远端 MySQL 的虚拟投影（Ontop 只读投影业务库 pmg）与直连访问（平台库 onto）。两库的独立结构见图 3 / 图 4。</figcaption>
       </figure>
 <div class="table-wrap"><table>
         <thead><tr><th>单元</th><th>进程 / 定义</th><th>端口</th><th>SCM 依赖</th><th>主要接口 / 健康判据</th></tr></thead>
@@ -439,12 +439,12 @@
           <tr><td>MySQL 5.7.44</td><td>阿里云 ECS 外部托管（不注册）</td><td>33067（TLS）</td><td>无（脚本首环）</td><td><code>db-ping</code>：TCP + TLS + 认证 + SELECT 1</td></tr>
           <tr><td>Fuseki</td><td><code>Fuseki.xml</code> → Fuseki.exe</td><td>3030</td><td>无</td><td><code>/onto-def/sparql</code>、<code>/$/ping</code>；附三元组数</td></tr>
           <tr><td>Ontop</td><td><code>Ontop.xml</code> → Ontop.exe</td><td>8080</td><td>Fuseki</td><td><code>/sparql</code>（Project 计数 200）</td></tr>
-          <tr><td>OntoConnectors</td><td><code>OntoConnectors.xml</code> → jar</td><td>7311 合同 · 7312 首付 · 7313 验收 · 7314 尾款</td><td>Ontop</td><td>GET /health ×4；GET /facts/{id}；POST /{域}/{id}/{verb}</td></tr>
-          <tr><td>OntoActions</td><td><code>OntoActions.xml</code> → jar</td><td>7303</td><td>OntoConnectors</td><td>GET /health（actions=13 / openCards / logRows）；/onto/actions/*、/onto/cards*</td></tr>
-          <tr><td>OntoInstances</td><td><code>OntoInstances.xml</code> → jar</td><td>7302</td><td>OntoActions</td><td>GET /health（queryRoles / ontologyVersion）；POST /onto/instances</td></tr>
-          <tr><td>OntoContext</td><td><code>OntoContext.xml</code> → jar</td><td>7301</td><td>OntoInstances</td><td>GET /health；POST /onto/context、/labels</td></tr>
-          <tr><td>onto-mcp（按需）</td><td><code>onto-mcp.jar</code>（宿主启动）</td><td>无（stdio）</td><td>宿主保证 7301/7302/7303</td><td>initialize / ping / tools/list / resources/list</td></tr>
-          <tr><td>onto-admin（CLI）</td><td>不入服务、不常驻</td><td>—</td><td>—</td><td>health / load / reload / seed / db-ping / db-run / db-provision-test</td></tr>
+          <tr><td>onto_connectors</td><td><code>onto_connectors.xml</code> → jar</td><td>7311 合同 · 7312 首付 · 7313 验收 · 7314 尾款</td><td>Ontop</td><td>GET /health ×4；GET /facts/{id}；POST /{域}/{id}/{verb}</td></tr>
+          <tr><td>onto_actions</td><td><code>onto_actions.xml</code> → jar</td><td>7303</td><td>onto_connectors</td><td>GET /health（actions=13 / openCards / logRows）；/onto/actions/*、/onto/cards*</td></tr>
+          <tr><td>onto_instances</td><td><code>onto_instances.xml</code> → jar</td><td>7302</td><td>onto_actions</td><td>GET /health（queryRoles / ontologyVersion）；POST /onto/instances</td></tr>
+          <tr><td>onto_context</td><td><code>onto_context.xml</code> → jar</td><td>7301</td><td>onto_instances</td><td>GET /health；POST /onto/context、/labels</td></tr>
+          <tr><td>onto_mcp（按需）</td><td><code>onto_mcp.jar</code>（宿主启动）</td><td>无（stdio）</td><td>宿主保证 7301/7302/7303</td><td>initialize / ping / tools/list / resources/list</td></tr>
+          <tr><td>onto_admin（CLI）</td><td>不入服务、不常驻</td><td>—</td><td>—</td><td>health / load / reload / seed / db-ping / db-run / db-provision-test</td></tr>
         </tbody>
       </table></div>
       <p class="mini">存储层为同一 MySQL 实例（<code>47.92.224.221:33067</code>，TLS、会话 UTC）上的两个独立库，按 N3 拆分方案落地；下表与后两图分别给出平台库与业务库的表级构成、账号授权与访问路径。</p>
@@ -502,7 +502,7 @@
           <rect x="30" y="438" width="980" height="106" rx="12" fill="#f0f9f5" stroke="#2f9e75" stroke-width="1.3"/>
           <text x="46" y="462" font-size="12.5" font-weight="700" fill="#085041">访问路径（谁读 / 谁写 / 判据从哪来）</text>
           <text x="46" y="486" font-size="11" fill="#2f9e75">T1 / T2 / T3 判据　→ 直接读 Fuseki 定义库 onto-def（每请求实时读，不经平台库）</text>
-          <text x="46" y="507" font-size="11" fill="#2f9e75">OntoActions 写 t_action_log　→ onto_app（平台库）；OntoConnectors 写 t_ext_fact　→ onto_app（平台库）</text>
+          <text x="46" y="507" font-size="11" fill="#2f9e75">onto_actions 写 t_action_log　→ onto_app（平台库）；onto_connectors 写 t_ext_fact　→ onto_app（平台库）</text>
           <text x="46" y="528" font-size="11" fill="#2f9e75">平台库与审计过程同库同事务；跨库弱引用 t_action_log.project_id 指向业务库 t_project，现状无 FK</text>
         </svg>
         <figcaption><span class="fig-no">图 3</span><b>平台库 onto。</b>标准化治理与审计底座：治理 4 表、审计 3 表（哈希链）、动作日志、外部回执副本、源宽表、视图与过程，共 10 表 / 对象 + 7 触发器。四账号表级授权；判据不在库内，始终实时读本体。</figcaption>
@@ -554,7 +554,7 @@
           <text x="46" y="280" font-size="12.5" font-weight="700" fill="#854f0b">判据 / 数据流（读从本体，取数从 pmg，写从源系统）</text>
           <text x="46" y="304" font-size="11" fill="#6b4a22">读判据：T2 角色准入（A-14）/ G3 前置形状 → Fuseki onto-def（每请求实时读，不在本库）</text>
           <text x="46" y="325" font-size="11" fill="#6b4a22">取实例：T2 SPARQL → Ontop OBDA 8 映射重写为 SQL → onto_ro 直查 pmg（数据零搬运）</text>
-          <text x="46" y="346" font-size="11" fill="#6b4a22">写入：A-01 建档经 bizDataSource() 写 t_project；其余写由 OntoConnectors 外部桩执行，源系统为权威</text>
+          <text x="46" y="346" font-size="11" fill="#6b4a22">写入：A-01 建档经 bizDataSource() 写 t_project；其余写由 onto_connectors 外部桩执行，源系统为权威</text>
 
           <!-- 分库对照 -->
           <rect x="30" y="372" width="980" height="82" rx="12" fill="#f0f9f5" stroke="#2f9e75" stroke-width="1.3"/>
@@ -692,7 +692,7 @@
 
       <rect x="794" y="168" width="226" height="88" rx="10" fill="#f1f5f9" stroke="#64748b"/>
       <text x="810" y="192" font-size="12.5" font-weight="700" fill="#334155">流程八　本体重载与索引刷新</text>
-      <text x="810" y="214">reload.ps1 → CLEAR + PUT</text><text x="810" y="232">→ 重启 OntoContext 刷标签</text><text x="810" y="248" font-size="10.5" fill="#5c7185">改 TTL 下一请求即生效</text>
+      <text x="810" y="214">reload.ps1 → CLEAR + PUT</text><text x="810" y="232">→ 重启 onto_context 刷标签</text><text x="810" y="248" font-size="10.5" fill="#5c7185">改 TTL 下一请求即生效</text>
     </g>
     <rect x="20" y="276" width="1000" height="176" rx="12" fill="#0c2133"/>
     <text x="40" y="302" font-size="13" font-weight="700" fill="#7dd3fc">T1 / T2 / T3 三引擎的技术说明见 §3.1.2 – §3.1.6（含逐环节图文与错误语义）</text>
@@ -709,13 +709,13 @@
 </figure>
 
       <h4>3.1.1 流程一　能力发现与规划驱动</h4>
-      <p>宿主启动 <code>onto-mcp.jar</code> → MCP <code>initialize</code> → <code>resources/read</code> 取 <code>onto://queries/actions</code> 动作清单模板 → 原文交给 <code>onto_context</code> 执行 → 取得动作、权限、参数族与前置形状；再读 <code>onto://queries/action-fields</code> 替换动作号取字段规格 → Agent 自主规划 → 按需调用 T2 / T3。发现路径与闸门 Spec 共读同一份 onto-def，同源一致。详见 §2.3 与图 3。</p>
+      <p>宿主启动 <code>onto_mcp.jar</code> → MCP <code>initialize</code> → <code>resources/read</code> 取 <code>onto://queries/actions</code> 动作清单模板 → 原文交给 <code>onto_context</code> 执行 → 取得动作、权限、参数族与前置形状；再读 <code>onto://queries/action-fields</code> 替换动作号取字段规格 → Agent 自主规划 → 按需调用 T2 / T3。发现路径与闸门 Spec 共读同一份 onto-def，同源一致。详见 §2.3 与图 3。</p>
 
       <h4>3.1.2 流程二　T1 语义供给引擎（图文）</h4>
       <figure class="fig">
   <svg viewBox="0 0 1040 380" role="img" aria-label="T1语义供给引擎链路" xmlns="http://www.w3.org/2000/svg">
     <defs><marker id="t1-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b6e8f"/></marker></defs>
-    <text x="520" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0b3350">T1 语义供给引擎（OntoContext · :7301）单入口链路</text>
+    <text x="520" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0b3350">T1 语义供给引擎（onto_context · :7301）单入口链路</text>
     <text x="520" y="45" text-anchor="middle" font-size="11.5" fill="#5c7185">入参只有 sparql 一条只读 SELECT；不解析意图、不跑推理机、不做循环；三层语义包由 Agent 在库外装配</text>
     <g font-size="12" fill="#0b3a57">
       <rect x="20" y="70" width="180" height="118" rx="10" fill="#eaf4fb" stroke="#1d6fa5"/>
@@ -755,7 +755,7 @@
       <text x="36" y="344" fill="#5c7185">多跳由 Agent 循环编排；T1 每次只执行一条确定性 SPARQL，检索在库内完成、装配在 Agent 侧完成，两端均无 LLM。</text>
     </g>
   </svg>
-  <figcaption><span class="fig-no">图 7</span><b>T1 语义供给引擎链路。</b>OntoContext 以单条只读 SPARQL 访问定义库并原样返回 bindings；三层语义包由 Agent 库外装配。检索在库内、装配在 Agent 侧，两端确定、无推理机。</figcaption>
+  <figcaption><span class="fig-no">图 7</span><b>T1 语义供给引擎链路。</b>onto_context 以单条只读 SPARQL 访问定义库并原样返回 bindings；三层语义包由 Agent 库外装配。检索在库内、装配在 Agent 侧，两端确定、无推理机。</figcaption>
 </figure>
       <div class="table-wrap"><table>
         <thead><tr><th>维度</th><th>实现口径</th></tr></thead>
@@ -965,7 +965,7 @@
           <!-- forward -->
           <rect x="290" y="516" width="400" height="86" rx="10" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"/>
           <text x="304" y="538" fill="#0b3d5c" font-size="12.6" font-weight="700">⑥ 装配转发 + 回执校验</text>
-          <text x="304" y="557" fill="#31556d" font-size="10.8">binding.json → OntoConnectors（路径 / 幂等键模板 / 必需额外字段）</text>
+          <text x="304" y="557" fill="#31556d" font-size="10.8">binding.json → onto_connectors（路径 / 幂等键模板 / 必需额外字段）</text>
           <text x="304" y="575" fill="#31556d" font-size="10.8">Idempotency-Key 幂等；回执 ontoState == expect_onto → applied</text>
           <text x="304" y="593" fill="#b91c1c" font-size="10.5">不一致或上游 4xx/5xx → forward_fail（409 / 502）</text>
           <line x1="690" y1="558" x2="715" y2="558" stroke="#0f766e" stroke-width="1.4" marker-end="url(#ar6)"/>
@@ -1050,33 +1050,33 @@
       <p>查询侧 regNo 写 <code>t_query_log</code>、行动侧 traceId 写 <code>t_action_log</code>，均只追加 + 哈希链。<code>sp_audit_append</code> 是唯一写入口（仅 <code>onto_audit_app</code> 有 EXECUTE）；链头 <code>t_audit_head(id=1)</code> 是唯一可变对象，仅在存储过程事务内更新；触发器拒绝对历史行的 UPDATE/DELETE；每日锚点由 <code>sp_audit_anchor</code>（仅 root 可执行）写入。审计写不进即 503，不返回数据。</p>
 
       <h4>3.1.8 流程八　本体重载与标签索引刷新</h4>
-      <p><code>reload.ps1</code> 调 <code>onto-admin.jar reload</code> 以 CLEAR DEFAULT + PUT 方式把 <code>pmg-ontology-v4.ttl</code> 装载进 Fuseki 的 TDB2 数据集 onto-def，校验三元组数 &gt; 0；若 OntoContext 正在运行则重启该服务以刷新 LabelIndex 语料（207 条）。改 ttl 后下一请求即生效，无需重启三引擎——判据实时读，无缓存一致性风险。</p>
+      <p><code>reload.ps1</code> 调 <code>onto_admin.jar reload</code> 以 CLEAR DEFAULT + PUT 方式把 <code>pmg-ontology-v4.ttl</code> 装载进 Fuseki 的 TDB2 数据集 onto-def，校验三元组数 &gt; 0；若 onto_context 正在运行则重启该服务以刷新 LabelIndex 语料（207 条）。改 ttl 后下一请求即生效，无需重启三引擎——判据实时读，无缓存一致性风险。</p>
 
       <h3>3.2 平台接口设计</h3>
       <h4>3.2.1 HTTP 接口清单</h4>
       <div class="table-wrap"><table>
         <thead><tr><th>服务</th><th>方法与路径</th><th>请求要点</th><th>响应要点</th></tr></thead>
         <tbody>
-          <tr><td rowspan="3">OntoContext :7301</td><td>POST /onto/context</td><td>{sparql}（单条只读 SELECT）</td><td>{bindings, rowCount, elapsedMs}</td></tr>
+          <tr><td rowspan="3">onto_context :7301</td><td>POST /onto/context</td><td>{sparql}（单条只读 SELECT）</td><td>{bindings, rowCount, elapsedMs}</td></tr>
           <tr><td>POST /labels</td><td>{intent, topN?}（1–20，默认 5）</td><td>{count, hits:[{documentID, score}]}</td></tr>
           <tr><td>GET /health</td><td>—</td><td>{ok, service, …}</td></tr>
-          <tr><td rowspan="2">OntoInstances :7302</td><td>POST /onto/instances</td><td>{sparql, operatorId, tokenJti}</td><td>成功 {regNo, rows, rowCount}；拒绝 {status:rejected, code, regNo}</td></tr>
+          <tr><td rowspan="2">onto_instances :7302</td><td>POST /onto/instances</td><td>{sparql, operatorId, tokenJti}</td><td>成功 {regNo, rows, rowCount}；拒绝 {status:rejected, code, regNo}</td></tr>
           <tr><td>GET /health</td><td>—</td><td>{ok, queryRoles, ontologyVersion, reachable}</td></tr>
-          <tr><td rowspan="7">OntoActions :7303</td><td>GET /onto/actions</td><td>—</td><td>{actions:[…13 项…]}</td></tr>
+          <tr><td rowspan="7">onto_actions :7303</td><td>GET /onto/actions</td><td>—</td><td>{actions:[…13 项…]}</td></tr>
           <tr><td>POST /onto/actions/{id}</td><td>{operator, params}</td><td>applied / need_input（卡片）/ rejected（stage/code）</td></tr>
           <tr><td>POST /onto/actions/{id}/card</td><td>{operator, cardId, fields, authCode?}</td><td>合并后重跑闸门；applied 或拒绝</td></tr>
           <tr><td>POST /onto/actions/{id}/card/cancel</td><td>{operator, cardId}</td><td>仅归属人；幂等；已消费 409</td></tr>
           <tr><td>POST /onto/actions/authcodes</td><td>{operator, projectCode, code}</td><td>仅 duty 角色签发一次性授权码</td></tr>
           <tr><td>GET /onto/cards / GET /onto/cards/{cardId}</td><td>operator / state / limit（1–100）</td><td>{count, state, cards:[…]} / 单卡视图</td></tr>
           <tr><td>GET /log/{cardId} · GET /health</td><td>—</td><td>{cardId, events:[…]} / {ok, actions, logRows, openCards}</td></tr>
-          <tr><td rowspan="3">OntoConnectors :7311–7314</td><td>GET /health</td><td>—</td><td>{ok:true, service/domain}</td></tr>
+          <tr><td rowspan="3">onto_connectors :7311–7314</td><td>GET /health</td><td>—</td><td>{ok:true, service/domain}</td></tr>
           <tr><td>GET /facts/{id}</td><td>id = 项目内部序号</td><td>200 权威回执（state/ontoState/ver/receiptNo）或 404</td></tr>
           <tr><td>POST /{contracts|receipts|acceptances}/{id}/{verb}</td><td>必须 Idempotency-Key；CAS 用 If-Match</td><td>200 回执；400/409/422 业务拒绝；同键重放返回原回执</td></tr>
           <tr><td>Fuseki :3030</td><td>POST /onto-def/sparql · GET /$/ping</td><td>SPARQL query</td><td>200 JSON / 400 语法错</td></tr>
           <tr><td>Ontop :8080</td><td>POST /sparql（或 GET ?query=）</td><td>SPARQL SELECT</td><td>200 JSON / 500 → 502 rewrite_unavailable</td></tr>
         </tbody>
       </table></div>
-      <p class="mini">OntoActions 请求体上限 256 KB（超限 413 too_large）；非法 JSON → 400 bad_json；未知路由 404 unknown_route；方法不允许 405 method_not_allowed。</p>
+      <p class="mini">onto_actions 请求体上限 256 KB（超限 413 too_large）；非法 JSON → 400 bad_json；未知路由 404 unknown_route；方法不允许 405 method_not_allowed。</p>
 
       <h4>3.2.2 统一信封与错误码</h4>
       <p>成功：<code>{"status":"ok",…}</code>；健康：<code>{"ok":true,"service":"…",…}</code>；拒绝：<code>{"status":"rejected","code":"&lt;具名错误码&gt;","detail":"…","traceId":"…","regNo":"…"}</code>；MCP：<code>content[0].text</code> = 后端 JSON + 提示，<code>isError = (status==0 || &gt;=400)</code>。错误字段集固定，禁止裸 500。</p>
@@ -1314,7 +1314,7 @@
       <div class="table-wrap"><table>
         <thead><tr><th>账号</th><th>权限（库 onto / onto_test 相同）</th><th>使用方</th></tr></thead>
         <tbody>
-          <tr><td><code>onto_app</code></td><td>6 张业务表 SELECT/INSERT/UPDATE/DELETE</td><td>OntoActions（CardStore / 建档）、OntoConnectors（ExtStore）、种子</td></tr>
+          <tr><td><code>onto_app</code></td><td>6 张业务表 SELECT/INSERT/UPDATE/DELETE</td><td>onto_actions（CardStore / 建档）、onto_connectors（ExtStore）、种子</td></tr>
           <tr><td><code>onto_ro</code></td><td>6 张业务表 SELECT</td><td>Ontop 虚拟图（vkg.properties.local）</td></tr>
           <tr><td><code>onto_gov_app</code></td><td>4 张治理表 SELECT（含 t_user_token 的 token_jti）</td><td>IdentityResolver、GateConfig</td></tr>
           <tr><td><code>onto_audit_app</code></td><td>3 张审计表 SELECT + EXECUTE ON PROCEDURE sp_audit_append</td><td>AuditWriter</td></tr>
@@ -1445,7 +1445,7 @@
       </table></div>
 
       <h3>4.5 定义库运行态承载</h3>
-      <p>定义本体由 <code>reload.ps1</code> 经 <code>onto-admin.jar reload</code> 以 CLEAR DEFAULT + PUT 装载进 Fuseki 的 TDB2 数据集 <code>onto-def</code>，健康检查 1,356 triples。库内是同一份标准 RDF 库；下表 14 个具名取数入口是本方案约定（查询入口 / 索引 / 导出映射，非 Fuseki 原生对象），任意引擎按需读取。</p>
+      <p>定义本体由 <code>reload.ps1</code> 经 <code>onto_admin.jar reload</code> 以 CLEAR DEFAULT + PUT 装载进 Fuseki 的 TDB2 数据集 <code>onto-def</code>，健康检查 1,356 triples。库内是同一份标准 RDF 库；下表 14 个具名取数入口是本方案约定（查询入口 / 索引 / 导出映射，非 Fuseki 原生对象），任意引擎按需读取。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>具名取数入口</th><th>依托的原生能力</th><th>承载 ttl 里的什么</th></tr></thead>
         <tbody>
@@ -1463,7 +1463,7 @@
       <div class="note warn"><b>口径提醒：</b>14 个入口不是入参、不是工具签名、也不是准入点，仅作写查询时的取数参照。T1 对外只接收 SPARQL；治理判据由 T2/T3 直读同一份定义库。运行库 ≠ 业务库：这里只存定义，不存业务数据。本期不做启动一致性校验，版本不一致仅告警标注、不阻断（N4）。</div>
 
       <h3>4.6 动作 / 策略 / 参数矩阵</h3>
-      <p>本体声明 14 个动作：A-01..A-13 由 OntoActions 执行（<code>/health</code> actions=13），A-14 仅作为实例查询的角色准入策略。权限判定 <code>permission ∧ ¬prohibition</code>，禁止优先；A-03 另带 <code>odrl:duty</code>（须 role-B 先签发一次性授权码）。</p>
+      <p>本体声明 14 个动作：A-01..A-13 由 onto_actions 执行（<code>/health</code> actions=13），A-14 仅作为实例查询的角色准入策略。权限判定 <code>permission ∧ ¬prohibition</code>，禁止优先；A-03 另带 <code>odrl:duty</code>（须 role-B 先签发一次性授权码）。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>动作</th><th>名称</th><th>允许</th><th>禁止</th><th>参数族</th><th>前置形状</th><th>HITL</th><th>外部绑定</th></tr></thead>
         <tbody>
@@ -1491,7 +1491,7 @@
       <div class="sec-head"><span class="no">5</span><h2>业务接口与数据设计（PMG 示例）</h2></div>
 
       <h3>5.1 四域外部接口</h3>
-      <p>行动接口是 T3 的写落点，由单进程 OntoConnectors 以四端口模拟四域业务系统（合同 / 首付 / 验收 / 尾款），源系统不改造、本体不落业务数据。每域提供 <code>GET /health</code>、<code>GET /facts/{id}</code>（权威回执查询）与域内动词接口。</p>
+      <p>行动接口是 T3 的写落点，由单进程 onto_connectors 以四端口模拟四域业务系统（合同 / 首付 / 验收 / 尾款），源系统不改造、本体不落业务数据。每域提供 <code>GET /health</code>、<code>GET /facts/{id}</code>（权威回执查询）与域内动词接口。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>域</th><th>端口</th><th>动词接口</th><th>目标状态（ontoState）</th></tr></thead>
         <tbody>
@@ -1519,7 +1519,7 @@
       <div class="table-wrap"><table>
         <thead><tr><th>层</th><th>组件</th><th>版本 / 规格</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td>语言与构建</td><td>JDK / Maven</td><td>Oracle JDK 17.0.12 LTS · Maven 3.9.11</td><td>父 POM org.onto:onto-platform:1.0.0，Java 17，UTF-8；-Duser.timezone=Asia/Shanghai</td></tr>
+          <tr><td>语言与构建</td><td>JDK / Maven</td><td>Oracle JDK 17.0.12 LTS · Maven 3.9.11</td><td>父 POM org.onto:onto_platform:1.0.0，Java 17，UTF-8；-Duser.timezone=Asia/Shanghai</td></tr>
           <tr><td>依赖管理</td><td>Spring Boot BOM / 运行容器</td><td>3.3.13（仅 dependencyManagement）</td><td>不引入 Spring 容器；HTTP 用 JDK 内置 com.sun.net.httpserver.HttpServer；依赖仅 Jackson、HikariCP、JUnit 5、MariaDB 驱动</td></tr>
           <tr><td>语义定义库</td><td>Apache Jena Fuseki</td><td>5.6.0（TDB2）</td><td>数据集 onto-def，/onto-def/sparql；1,356 三元组，持久化于 data/fuseki-data/onto-def</td></tr>
           <tr><td>虚拟知识图</td><td>Ontop endpoint</td><td>5.1.0</td><td>/sparql；OBDA 8 条映射把 SPARQL 重写为 SQL 直查 MySQL；ASCII junction C:\ontowk 规避中文路径</td></tr>
@@ -1535,16 +1535,16 @@
 
       <h3>6.2 目录结构与职责（全面完整）</h3>
       <pre><code>onto/
-├─ platform/                       Maven 多模块源码（8 模块 + onto-tests）——运行期不访问
-│  ├─ onto-common/                 DbConfig · SparqlGuard · SparqlHttpClient · IdentityResolver
+├─ platform/                       Maven 多模块源码（8 模块 + onto_tests）——运行期不访问
+│  ├─ onto_common/                 DbConfig · SparqlGuard · SparqlHttpClient · IdentityResolver
 │  │                               ApiException/ErrorCode · JsonEnvelope（公共库，无独立进程）
-│  ├─ onto-context/                ContextHandler · LabelHandler · LabelIndex · HealthHandler → :7301
-│  ├─ onto-instances/              QueryHandler · QueryRewriter · GateConfig · AuditWriter → :7302
-│  ├─ onto-actions/                ActionHandler · Gate · Spec · CardStore · Binding → :7303
-│  ├─ onto-connectors/             ExtHandler · ExtStore → :7311–7314
-│  ├─ onto-mcp/                    McpProtocol · ToolCatalog · Backend（stdio 服务）
-│  ├─ onto-admin/                  AdminCli · DbAdmin（运维 CLI）
-│  └─ onto-tests/                  E2E / 故障注入 / MCP / 各服务系统级测试（81 项）
+│  ├─ onto_context/                ContextHandler · LabelHandler · LabelIndex · HealthHandler → :7301
+│  ├─ onto_instances/              QueryHandler · QueryRewriter · GateConfig · AuditWriter → :7302
+│  ├─ onto_actions/                ActionHandler · Gate · Spec · CardStore · Binding → :7303
+│  ├─ onto_connectors/             ExtHandler · ExtStore → :7311–7314
+│  ├─ onto_mcp/                    McpProtocol · ToolCatalog · Backend（stdio 服务）
+│  ├─ onto_admin/                  AdminCli · DbAdmin（运维 CLI）
+│  └─ onto_tests/                  E2E / 故障注入 / MCP / 各服务系统级测试（81 项）
 ├─ runtime/                        Fuseki 5.6.0 / Ontop 5.1.0 原生解压（含 ontop jdbc 兜底）
 ├─ app/                            6 个 fat jar（onto-*.jar）+ WinSW v2.15.0 + 6 份 &lt;Service&gt;.xml
 ├─ conf/                           onto-def.ttl · vkg.obda · pmg-ontology-v4.ttl · vkg.properties
@@ -1570,13 +1570,13 @@
         <tbody>
           <tr><td><code>start-all.ps1</code> / <code>stop-all.ps1</code></td><td>按依赖链启动 / 逆序停止</td><td>启动等待远端库（-DbTimeoutSec）、支持 -EnvFile；自动识别 WinSW / Console 回退；健康失败逆序回滚并 exit 1</td></tr>
           <tr><td><code>healthcheck.ps1</code></td><td>7 单元聚合健康（MySQL + Fuseki + Ontop + 4 服务）</td><td>全部 UP 返回 0；MySQL 用 TCP + db-ping；Fuseki 附 triples、Ontop 附 projects</td></tr>
-          <tr><td><code>install-services.ps1</code></td><td>管理员安装 / 卸载 WinSW 服务（-Uninstall）</td><td>生成 exe 副本、校验前置（含 onto-admin.jar）与 junction；按依赖顺序 install、反序 uninstall</td></tr>
+          <tr><td><code>install-services.ps1</code></td><td>管理员安装 / 卸载 WinSW 服务（-Uninstall）</td><td>生成 exe 副本、校验前置（含 onto_admin.jar）与 junction；按依赖顺序 install、反序 uninstall</td></tr>
           <tr><td><code>backup.ps1</code></td><td>备份 / 恢复：MySQL dump + TDB2 目录 + manifest</td><td>一次性 mariadb:11.8 容器经 TLS；-Restore / -RestoreFrom / -Tdb2Backup；恢复后重授 EXECUTE 并校验</td></tr>
-          <tr><td><code>reload.ps1</code></td><td>重载定义本体到 onto-def</td><td>调 onto-admin.jar reload（CLEAR DEFAULT + PUT），校验三元组数 &gt; 0；可选重启 OntoContext 刷标签</td></tr>
-          <tr><td><code>apply_grants.py</code></td><td>远端建库 / 四账号 / 表级授权 / 矩阵校验</td><td>经 onto-admin db-run 执行；模板占位符渲染；verify 检查无库级授权、1142 负向用例</td></tr>
+          <tr><td><code>reload.ps1</code></td><td>重载定义本体到 onto-def</td><td>调 onto_admin.jar reload（CLEAR DEFAULT + PUT），校验三元组数 &gt; 0；可选重启 onto_context 刷标签</td></tr>
+          <tr><td><code>apply_grants.py</code></td><td>远端建库 / 四账号 / 表级授权 / 矩阵校验</td><td>经 onto_admin db-run 执行；模板占位符渲染；verify 检查无库级授权、1142 负向用例</td></tr>
           <tr><td><code>render_vkg_properties.py</code></td><td>渲染 vkg.properties → vkg.properties.local</td><td>支持 --env-file（测试指向 onto_test）与 --out；不打印口令</td></tr>
           <tr><td><code>diff_services.py</code> / <code>capture_golden*.py</code></td><td>服务层金标准抓取与差分</td><td>12 项差分含 MCP 握手；旧原型 vs Java 栈一致性校验</td></tr>
-          <tr><td><code>onto-admin.jar</code></td><td>运维 CLI</td><td>health / load / reload / seed / db-ping / db-run（DELIMITER 块切句）/ db-provision-test</td></tr>
+          <tr><td><code>onto_admin.jar</code></td><td>运维 CLI</td><td>health / load / reload / seed / db-ping / db-run（DELIMITER 块切句）/ db-provision-test</td></tr>
         </tbody>
       </table></div>
       <p class="mini">日常操作示例：</p>
@@ -1586,9 +1586,9 @@ powershell -ExecutionPolicy Bypass -File "onto\scripts\stop-all.ps1"
 # 健康检查（7 单元）
 powershell -ExecutionPolicy Bypass -File "onto\scripts\healthcheck.ps1"
 # 诊断远端库
-java -jar onto\app\onto-admin.jar db-ping
+java -jar onto\app\onto_admin.jar db-ping
 # 重建测试库并跑测试
-java -jar onto\app\onto-admin.jar db-provision-test --source onto --target onto_test --schema-dir onto\db\schema
+java -jar onto\app\onto_admin.jar db-provision-test --source onto --target onto_test --schema-dir onto\db\schema
 python onto\scripts\apply_grants.py tables --schema onto_test
 mvn -f onto\platform\pom.xml test</code></pre>
       <figure class="fig">
@@ -1634,7 +1634,7 @@ mvn -f onto\platform\pom.xml test</code></pre>
           <text x="376" y="215" fill="#6b4a22" font-size="11.2" font-weight="700">② 时区与历史数据对齐</text>
           <text x="376" y="234" fill="#5e4a2a" font-size="10.6">远端 time_zone=SYSTEM（CST +8），历史数据按 UTC 写入；</text>
           <text x="376" y="251" fill="#5e4a2a" font-size="10.6">所有 JDBC URL 固定 sessionVariables=time_zone='+00:00'</text>
-          <text x="376" y="268" fill="#5e4a2a" font-size="10.6">（Java 服务 / Ontop / onto-admin 三侧口径一致，不改远端全局）。</text>
+          <text x="376" y="268" fill="#5e4a2a" font-size="10.6">（Java 服务 / Ontop / onto_admin 三侧口径一致，不改远端全局）。</text>
           <text x="712" y="215" fill="#6b4a22" font-size="11.2" font-weight="700">③ 测试去本地化与 SQL 兼容</text>
           <text x="712" y="234" fill="#5e4a2a" font-size="10.6">窗口函数（LAG OVER）→ 相关子查询；04-verify.sql 5.7 兼容；</text>
           <text x="712" y="251" fill="#5e4a2a" font-size="10.6">db-provision-test → onto_test（拒绝覆盖非 *_test）；</text>
@@ -1687,9 +1687,9 @@ mvn -f onto\platform\pom.xml test</code></pre>
       <div class="table-wrap"><table>
         <thead><tr><th>术语</th><th>含义</th></tr></thead>
         <tbody>
-          <tr><td>T1 / OntoContext</td><td>语义供给层：只读单条 SPARQL 访问定义库，提供动作/字段发现与标签相似度</td></tr>
-          <tr><td>T2 / OntoInstances</td><td>实例查询层：令牌解析 + A-14 角色准入 + 只读守卫 + Ontop 下推 + 审计留痕（两道闸门）</td></tr>
-          <tr><td>T3 / OntoActions</td><td>受控行动层：G1 权限、G2 参数、G3 前置三闸门 + HITL 卡片 + 外部转发 + 回执校验 + 动作日志</td></tr>
+          <tr><td>T1 / onto_context</td><td>语义供给层：只读单条 SPARQL 访问定义库，提供动作/字段发现与标签相似度</td></tr>
+          <tr><td>T2 / onto_instances</td><td>实例查询层：令牌解析 + A-14 角色准入 + 只读守卫 + Ontop 下推 + 审计留痕（两道闸门）</td></tr>
+          <tr><td>T3 / onto_actions</td><td>受控行动层：G1 权限、G2 参数、G3 前置三闸门 + HITL 卡片 + 外部转发 + 回执校验 + 动作日志</td></tr>
           <tr><td>VKG</td><td>Virtual Knowledge Graph：Ontop 按 OBDA 映射把关系库投影为 RDF，SPARQL 实时重写为 SQL</td></tr>
           <tr><td>HITL 卡片</td><td>fill 补字段卡 / confirm 确认卡；TTL 15 分钟；状态由事件推导</td></tr>
           <tr><td>A-14</td><td>本体中的 SPARQL 查询策略动作（pm:A-14），其 odrl:permission 定义可查实例的角色集合</td></tr>
@@ -1700,7 +1700,7 @@ mvn -f onto\platform\pom.xml test</code></pre>
       </table></div>
       <h3>A.2 端口与关键文件速查</h3>
       <div class="grid2">
-        <div class="card"><h4>端口</h4><p class="mini">3030 Fuseki（onto-def）<br>8080 Ontop VKG（/sparql）<br>7301 / 7302 / 7303 OntoContext / OntoInstances / OntoActions<br>7311–7314 OntoConnectors（合同 / 首付 / 验收 / 尾款）<br>33067 阿里云 MySQL 5.7.44（TLS）<br>stdio onto-mcp（宿主按需启动，不监听端口）</p></div>
+        <div class="card"><h4>端口</h4><p class="mini">3030 Fuseki（onto-def）<br>8080 Ontop VKG（/sparql）<br>7301 / 7302 / 7303 onto_context / onto_instances / onto_actions<br>7311–7314 onto_connectors（合同 / 首付 / 验收 / 尾款）<br>33067 阿里云 MySQL 5.7.44（TLS）<br>stdio onto_mcp（宿主按需启动，不监听端口）</p></div>
         <div class="card"><h4>关键文件</h4><p class="mini"><code>conf/db.env</code> 主配置（不入库）<br><code>conf/db.admin.env</code> root 口令（不入库）<br><code>conf/db.test.env</code> 测试覆盖（入库无口令）<br><code>conf/binding.json</code> 13 动作 → 外部桩路由<br><code>conf/pmg-ontology-v4.ttl</code> 权威本体源（703 行）<br><code>conf/queries/*.rq</code> MCP 资源模板<br><code>conf/vkg.obda</code> 8 条 OBDA 映射</p></div>
       </div>
       <h3>A.3 文档来源与口径说明</h3>

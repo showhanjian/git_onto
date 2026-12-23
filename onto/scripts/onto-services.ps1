@@ -8,7 +8,7 @@
       PID 记录在 onto/data/logs/run/<Service>.pid，日志重定向到 onto/data/logs/<Service>/console.*.log；
     - 部分安装：视为异常，要求先运行 install-services.ps1（或 -Uninstall）。
     数据库（N2）：远端 MySQL（conf/db.env 的 DB_HOST:DB_PORT）；本模块提供配置读取、
-    TCP+认证就绪等待（onto-admin db-ping），不再管理/依赖本地 pmg-mysql 容器。
+    TCP+认证就绪等待（onto_admin db-ping），不再管理/依赖本地 pmg-mysql 容器。
 #>
 
 $script:OntoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -16,14 +16,14 @@ $script:AppDir = Join-Path $script:OntoRoot 'app'
 $script:LogsDir = Join-Path $script:OntoRoot 'data\logs'
 $script:RunDir = Join-Path $script:LogsDir 'run'
 $script:DbEnvOverlay = ''
-$script:ServiceChain = @('Fuseki', 'Ontop', 'OntoConnectors', 'OntoActions', 'OntoInstances', 'OntoContext')
+$script:ServiceChain = @('Fuseki', 'Ontop', 'onto_connectors', 'onto_actions', 'onto_instances', 'onto_context')
 $script:ServicePorts = @{
     'Fuseki'          = @(3030)
     'Ontop'           = @(8080)
-    'OntoConnectors'     = @(7311, 7312, 7313, 7314)
-    'OntoActions'   = @(7303)
-    'OntoInstances'  = @(7302)
-    'OntoContext' = @(7301)
+    'onto_connectors'     = @(7311, 7312, 7313, 7314)
+    'onto_actions'   = @(7303)
+    'onto_instances'  = @(7302)
+    'onto_context' = @(7301)
 }
 
 function Write-OntoLog {
@@ -155,10 +155,10 @@ function Get-RootDbCredentials {
 }
 
 function Test-DbAuth {
-    # 经 onto-admin db-ping 做 TLS+认证+SELECT 1 探测（默认 onto_gov_app 账号；不打印口令）
+    # 经 onto_admin db-ping 做 TLS+认证+SELECT 1 探测（默认 onto_gov_app 账号；不打印口令）
     # 注意：java 的 SLF4J 警告走 stderr，在 ErrorActionPreference=Stop 下会被当成终止性错误；
     # 因此临时改为 Continue 并丢弃 stderr，工作目录固定为 onto 根以便读取 conf/db.env。
-    $jar = Join-Path $script:AppDir 'onto-admin.jar'
+    $jar = Join-Path $script:AppDir 'onto_admin.jar'
     if (-not (Test-Path -LiteralPath $jar)) { return $false }
     $java = Get-JavaExe
     $prevOverlay = [Environment]::GetEnvironmentVariable('ONTO_DB_ENV', 'Process')
@@ -217,7 +217,7 @@ function Test-Health {
                 $txt = Get-ResponseText $r
                 return ($r.StatusCode -eq 200 -and $txt -match '"head"')
             }
-            'OntoConnectors' {
+            'onto_connectors' {
                 foreach ($p in 7311..7314) {
                     $r = Invoke-WebRequest -UseBasicParsing -Uri ("http://127.0.0.1:$p/health") -TimeoutSec 3
                     if ($r.StatusCode -ne 200) { return $false }
@@ -226,19 +226,19 @@ function Test-Health {
                 }
                 return $true
             }
-            'OntoActions' {
+            'onto_actions' {
                 $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:7303/health' -TimeoutSec 4
                 if ($r.StatusCode -ne 200) { return $false }
                 $j = (Get-ResponseText $r) | ConvertFrom-Json
                 return [bool]$j.ok
             }
-            'OntoInstances' {
+            'onto_instances' {
                 $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:7302/health' -TimeoutSec 4
                 if ($r.StatusCode -ne 200) { return $false }
                 $j = (Get-ResponseText $r) | ConvertFrom-Json
                 return [bool]$j.ok
             }
-            'OntoContext' {
+            'onto_context' {
                 $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:7301/health' -TimeoutSec 4
                 if ($r.StatusCode -ne 200) { return $false }
                 $j = (Get-ResponseText $r) | ConvertFrom-Json

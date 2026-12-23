@@ -336,7 +336,7 @@
       <div data-page-node-id="tfNQDDQBhBA2FOhQaUpz4L" class="ov-lead">
         <div data-page-node-id="6GnR3g9iUdbAyGsijPk4Oc" class="ov-box p">
           <div data-page-node-id="vvOhpBqjCdvm4AcoffjzKH" class="ov-h"><span data-page-node-id="ppEqHsIIYWmxHEVELIP0MR" class="k">1</span><b data-page-node-id="jZFLA0Hra94V52rtY6G0Ft">背景问题</b></div>
-          <p data-page-node-id="iz3fXiXKl5IihzxEF4xgvm"><strong data-page-node-id="8OIHCdFftiZMIEbvToBIad"></strong><strong data-page-node-id="W4FktyVMjohVrYn1RtZBCh"></strong>目前 Agent 项目生产使用过程中，存在准确性差、鲁棒性差、不可解释、不易控制等问题，且业务应用往往停留在单点工具试点层面，难以走向体系化业务赋能。<strong data-page-node-id="nzEDCSH8NRbNstteyI3Op6"></strong><strong data-page-node-id="NCRlCx1xFKcHZaRLTYDy8S"></strong></p>
+          <p data-page-node-id="iz3fXiXKl5IihzxEF4xgvm"><strong data-page-node-id="8OIHCdFftiZMIEbvToBIad"></strong><strong data-page-node-id="W4FktyVMjohVrYn1RtZBCh"></strong>目前面向金融业务场景的Agent应用中，存在准确性差、鲁棒性差、不可解释、不易控制等问题，且业务应用往往停留在单点工具试点层面，难以走向体系化业务赋能。<strong data-page-node-id="nzEDCSH8NRbNstteyI3Op6"></strong><strong data-page-node-id="NCRlCx1xFKcHZaRLTYDy8S"></strong></p>
           <div data-page-node-id="Z573ntlbLEvObI6xUkGdXR" class="ov-tags"><span data-page-node-id="EdCO9oqrxIVCPL9bRM1MWc">准确性差</span><span data-page-node-id="Ozcw1pACXrI04xaJyHRHEP">鲁棒性差</span><span data-page-node-id="3dd4o6aZMvKotTzNd0TQ89">不可解释</span><span data-page-node-id="PLR9nsVa7OdBfN7QadKyqK">不易控制</span><span data-page-node-id="wHrAlJOjEG0JERlEeBhBxX">单点工具试点</span></div>
         </div>
         <div data-page-node-id="7qg6c8TPyAuwMcfZEBtnoG" class="ov-box i">
@@ -472,7 +472,7 @@
         <div data-page-node-id="Gczt9VqiZ16C2Z0uOayCGj" class="lf-paths">
           <span data-page-node-id="3ZBkyiD3TfFSydYpNgRcxY" class="p1">↑ 承上（控制面 ↔ Fuseki 定义库 onto-def）<br data-page-node-id="oC7EOHg9xHiuBSnCWRhjab">判据每请求实时读，进程内无副本</span>
           <span data-page-node-id="25wanonKnydvP5juQuGvjy" class="p2">↓ 读（T2 → Ontop 5.1 · SPARQL→SQL · 非 MCP）<br data-page-node-id="0NFpoVuBmeRQf6EDamG6ol">只读投影业务库 pmg，数据不搬运</span>
-          <span data-page-node-id="Po7xSrPddn7XDiqnqQ7z0t" class="p3">↓ 写（T3 → OntoConnectors / HTTP · 非 MCP）<br data-page-node-id="Egi9zD3AYKtCAQXpMcBFUt">外部桩转发 + 平台库 onto 审计与幂等</span>
+          <span data-page-node-id="Po7xSrPddn7XDiqnqQ7z0t" class="p3">↓ 写（T3 → onto_connectors / HTTP · 非 MCP）<br data-page-node-id="Egi9zD3AYKtCAQXpMcBFUt">外部桩转发 + 平台库 onto 审计与幂等</span>
         </div>
 
         <!-- ③ 两类承载 -->
@@ -487,7 +487,7 @@
           </section>
           <section data-page-node-id="oe5ovjdSOtwwJRvt8YV5cN" class="lf-band lf-capsrc">
             <div data-page-node-id="0bevVbbe6006i3E26VkyTk" class="lf-h2">能力面：外部系统 HTTP 接口</div>
-            <div data-page-node-id="A92j5yMCF3oRUisXLFeBo8" class="lf-sub">现有 HTTP 接口 ←→ OntoConnectors 四域桩；T3 的统一写落点，源系统不改造、本体不落业务数据。</div>
+            <div data-page-node-id="A92j5yMCF3oRUisXLFeBo8" class="lf-sub">现有 HTTP 接口 ←→ onto_connectors 四域桩；T3 的统一写落点，源系统不改造、本体不落业务数据。</div>
           </section>
         </div>
 
@@ -508,19 +508,19 @@
           <div data-page-node-id="xCYOWOko6zn9VB7D8cjoLE" class="lf-bf">
             <div data-page-node-id="RFK5vQjvFoca5zHQtzLPmU"><b data-page-node-id="xYa7bypDPlWtEEuYOAPWZv">① 素材与规范</b><br data-page-node-id="w4YHJVKPde1h5w3HhXaMeJ">六类来源 → 专家 + AI 辅助萃取 → 6 项语义规范</div>
             <div data-page-node-id="EDF5M8VpqxxamuYCkLuARI"><b data-page-node-id="LUS5ow2s9YrF1F5iF1nUp6">② 主本体</b><br data-page-node-id="c5tAtI6KmVHPmKTFGaxlCY">产出 .ttl（权威复核）：TBox / OWL-S / ODRL / OBDA</div>
-            <div data-page-node-id="FmOBeuAMua4kO9YuTxnF15"><b data-page-node-id="q9Wl2rX22WpCxmAseUcFYh">③ 导入 Fuseki</b><br data-page-node-id="73MeHatwLfTEDU98iF4s75">一份 ttl 全量导入（reload.ps1 → onto-admin.jar，CLEAR DEFAULT + PUT；可选刷新标签索引）</div>
+            <div data-page-node-id="FmOBeuAMua4kO9YuTxnF15"><b data-page-node-id="q9Wl2rX22WpCxmAseUcFYh">③ 导入 Fuseki</b><br data-page-node-id="73MeHatwLfTEDU98iF4s75">一份 ttl 全量导入（reload.ps1 → onto_admin.jar，CLEAR DEFAULT + PUT；可选刷新标签索引）</div>
           </div>
         </section>
       </div>
 
       <div data-page-node-id="3jp5IW4uH8RVkURzHapheH" class="grid3">
         <div data-page-node-id="THnGYpcYJ7HQWdQgGHRjoj" class="card"><h4 data-page-node-id="I5xX5neCLRsG1dlDndOqM2">主干 · 单一权威本体</h4><p data-page-node-id="x3rwuEASUEZrvl2mzgNQII" class="mini">事实 / 事理 / 行动三层与行为契约全部声明在一份 TTL；换业务只换 ttl 与映射源，三引擎代码不改。判据每请求实时读，进程内无副本。</p></div>
-        <div data-page-node-id="h8bpFq6MK8jaT7OzwfoQh4" class="card"><h4 data-page-node-id="9yWzkiDVRf89zExSmkCWP8">承载 · 定义库 + 数据/能力面</h4><p data-page-node-id="HbW1TwoIUCJ57sjip66FWa" class="mini">Fuseki 定义库存判据；Ontop 只读投影业务库 pmg；OntoConnectors 承接写入。判据源与数据源分离，互不越权。</p></div>
+        <div data-page-node-id="h8bpFq6MK8jaT7OzwfoQh4" class="card"><h4 data-page-node-id="9yWzkiDVRf89zExSmkCWP8">承载 · 定义库 + 数据/能力面</h4><p data-page-node-id="HbW1TwoIUCJ57sjip66FWa" class="mini">Fuseki 定义库存判据；Ontop 只读投影业务库 pmg；onto_connectors 承接写入。判据源与数据源分离，互不越权。</p></div>
         <div data-page-node-id="EaGatpF4IUtqrCqGT7hwun" class="card"><h4 data-page-node-id="ooWn0RNQVVA8gtVInBc9Hl">引擎 · T1 / T2 / T3</h4><p data-page-node-id="luy2WITli9BDkGu36rkUUd" class="mini">T1 供语义、T2 查实例、T3 控行动；任一闸门不过即 fail-closed。宿主只经 MCP 发现与调用，不做业务判定。</p></div>
       </div>
 
       <h3 data-page-node-id="HVvrRnJI1scriJ36owr0Ut" id="s2-2">2.2 部署架构</h3>
-      <p data-page-node-id="d5WTIiX68ScYxECE6R1COi">部署架构把 §2.1 的逻辑构件落到进程、端口与数据实例：本机 6 个常驻单元（4 个自研服务 + Fuseki + Ontop，可由 WinSW 托管或 Console 回退），加上外部托管的阿里云 MySQL，共 7 个常驻运行单元；<code data-page-node-id="R0UIP9ned5J82hCb3P1DjN" data-pnid-children="isMVuPMPDFMXobOtkHPRDU">onto-mcp</code> 由宿主按需以 stdio 启动，不计入常驻。启动链路为严格线性依赖：远端 MySQL 就绪 → Fuseki → Ontop → OntoConnectors → OntoActions → OntoInstances → OntoContext；<code data-page-node-id="JHq5aHccMAoFQpE5lFvuI2" data-pnid-children="wal12tgZz5pqz4EjEG9yIG">start-all.ps1</code> 逐环健康轮询，任一环失败即逆序回滚。数据库已按 N3 拆分为<strong data-page-node-id="qtB4PpioouhpoaZPDYTOi4">平台库 onto</strong> 与<strong data-page-node-id="r4gOi6sI1t5IMnb3cfHkLi">业务库 pmg</strong> 两个独立库，分别见图 2、图 3。</p>
+      <p data-page-node-id="d5WTIiX68ScYxECE6R1COi">部署架构把 §2.1 的逻辑构件落到进程、端口与数据实例：本机 6 个常驻单元（4 个自研服务 + Fuseki + Ontop，可由 WinSW 托管或 Console 回退），加上外部托管的阿里云 MySQL，共 7 个常驻运行单元；<code data-page-node-id="R0UIP9ned5J82hCb3P1DjN" data-pnid-children="isMVuPMPDFMXobOtkHPRDU">onto_mcp</code> 由宿主按需以 stdio 启动，不计入常驻。启动链路为严格线性依赖：远端 MySQL 就绪 → Fuseki → Ontop → onto_connectors → onto_actions → onto_instances → onto_context；<code data-page-node-id="JHq5aHccMAoFQpE5lFvuI2" data-pnid-children="wal12tgZz5pqz4EjEG9yIG">start-all.ps1</code> 逐环健康轮询，任一环失败即逆序回滚。数据库已按 N3 拆分为<strong data-page-node-id="qtB4PpioouhpoaZPDYTOi4">平台库 onto</strong> 与<strong data-page-node-id="r4gOi6sI1t5IMnb3cfHkLi">业务库 pmg</strong> 两个独立库，分别见图 2、图 3。</p>
       <figure data-page-node-id="AldzjL8XXAJHrGQX82FQ7A" class="fig">
 <svg data-page-node-id="o4BuGEnuR80wpFA9k4rr7F" viewBox="0 0 1040 640" role="img" aria-label="总体架构分层图" xmlns="http://www.w3.org/2000/svg">
           <defs data-page-node-id="1O715qh94RDG900EGI11Rt">
@@ -540,7 +540,7 @@
 
           <!-- MCP -->
           <rect data-page-node-id="xFpIYmGXod1DlbEGTf2LYB" x="250" y="106" width="540" height="70" rx="14" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.6"></rect>
-          <text data-page-node-id="HCWcHdd6mxiUK25dZJXuFA" x="520" y="132" text-anchor="middle" fill="#0b3d5c" font-size="15" font-weight="700">onto-mcp.jar · onto-tools 2.0.0（零判定薄适配）</text>
+          <text data-page-node-id="HCWcHdd6mxiUK25dZJXuFA" x="520" y="132" text-anchor="middle" fill="#0b3d5c" font-size="15" font-weight="700">onto_mcp.jar · onto-tools 2.0.0（零判定薄适配）</text>
           <text data-page-node-id="aCrcQphVOQgkFgnbtB5Cwe" x="520" y="153" text-anchor="middle" fill="#31556d" font-size="11.5">6 工具（2 查询/发现 + 4 行动/卡片） · 2 资源模板（actions.rq / action-fields.rq） · HTTP 转发</text>
           <line data-page-node-id="yofb6f576pJ4dDGrCi3wdB" x1="365" y1="176" x2="220" y2="248" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar1)"></line>
           <line data-page-node-id="GTJBHnKKxYLDUeXkbMoa21" x1="520" y1="176" x2="520" y2="248" stroke="#3b6e8f" stroke-width="1.8" marker-end="url(#ar1)"></line>
@@ -549,17 +549,17 @@
 
           <!-- Services -->
           <rect data-page-node-id="is2yYsEnVl6Y6FA9Jn2VGw" x="40" y="250" width="300" height="80" rx="12" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.5"></rect>
-          <text data-page-node-id="klMx28drdKbHVNedDLNWiQ" x="190" y="276" text-anchor="middle" fill="#0b4f4a" font-size="13.5" font-weight="700">OntoContext · :7301（T1 语义供给）</text>
+          <text data-page-node-id="klMx28drdKbHVNedDLNWiQ" x="190" y="276" text-anchor="middle" fill="#0b4f4a" font-size="13.5" font-weight="700">onto_context · :7301（T1 语义供给）</text>
           <text data-page-node-id="DlGYP8ZjyULBuqYxXzW2rz" x="190" y="297" text-anchor="middle" fill="#26565a" font-size="11.5">POST /onto/context（单条 SELECT → Fuseki）</text>
           <text data-page-node-id="XJLv22EL28Qm06ncv26jvY" x="190" y="315" text-anchor="middle" fill="#26565a" font-size="11.5">POST /labels（标签相似度 top-N）</text>
 
           <rect data-page-node-id="8y450zgEeuzK8GPgjZjCVY" x="370" y="250" width="300" height="80" rx="12" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.5"></rect>
-          <text data-page-node-id="9f72LCXjjka9VFHPeCCE5u" x="520" y="276" text-anchor="middle" fill="#0b3d5c" font-size="13.5" font-weight="700">OntoInstances · :7302（T2 实例查询）</text>
+          <text data-page-node-id="9f72LCXjjka9VFHPeCCE5u" x="520" y="276" text-anchor="middle" fill="#0b3d5c" font-size="13.5" font-weight="700">onto_instances · :7302（T2 实例查询）</text>
           <text data-page-node-id="6BiRfLFNZxDEdUMJ3hF6Zj" x="520" y="297" text-anchor="middle" fill="#31556d" font-size="11.5">POST /onto/instances</text>
           <text data-page-node-id="6qEnUBuFiIFKluDhOj9Xud" x="520" y="315" text-anchor="middle" fill="#31556d" font-size="11.5">令牌 → A-14 → 守卫 → Ontop → 审计</text>
 
           <rect data-page-node-id="1zm39CzJpEcjVPfI0OSd9Q" x="700" y="250" width="300" height="80" rx="12" fill="#f3effd" stroke="#6d28d9" stroke-width="1.5"></rect>
-          <text data-page-node-id="qIFUsgYMUX5Z4QAEClqWub" x="850" y="276" text-anchor="middle" fill="#4c1d95" font-size="13.5" font-weight="700">OntoActions · :7303（T3 受控行动）</text>
+          <text data-page-node-id="qIFUsgYMUX5Z4QAEClqWub" x="850" y="276" text-anchor="middle" fill="#4c1d95" font-size="13.5" font-weight="700">onto_actions · :7303（T3 受控行动）</text>
           <text data-page-node-id="QBH2g3ovIIU6A1YLslDG3L" x="850" y="297" text-anchor="middle" fill="#4b3a72" font-size="11.5">POST /onto/actions/{id}[/card[/cancel]]</text>
           <text data-page-node-id="ZndzJelfENB6eF32Zvg9X4" x="850" y="315" text-anchor="middle" fill="#4b3a72" font-size="11.5">G1 → G2 → HITL → G3 → 转发 → 回执 → 日志</text>
 
@@ -584,7 +584,7 @@
           <text data-page-node-id="PrgQvljnvwnRhwbEWqbcrp" x="520" y="442" text-anchor="middle" fill="#31556d" font-size="11.3">虚拟实例图，数据零搬运</text>
 
           <rect data-page-node-id="HV25AwKQlRxatQxLSjD7ZB" x="700" y="380" width="300" height="78" rx="12" fill="#fff4e5" stroke="#b45309" stroke-width="1.4"></rect>
-          <text data-page-node-id="uTdH3HY2AMiD9KrnDtUPC6" x="850" y="405" text-anchor="middle" fill="#7c3a06" font-size="13.2" font-weight="700">OntoConnectors · :7311–7314（四域外部桩）</text>
+          <text data-page-node-id="uTdH3HY2AMiD9KrnDtUPC6" x="850" y="405" text-anchor="middle" fill="#7c3a06" font-size="13.2" font-weight="700">onto_connectors · :7311–7314（四域外部桩）</text>
           <text data-page-node-id="zAJKkyHfvsHcD2kFPmgHJY" x="850" y="425" text-anchor="middle" fill="#6b4a22" font-size="11.3">contract / first / acceptance / final</text>
           <text data-page-node-id="fWzEt99khjQvrBNQG3Q8WK" x="850" y="442" text-anchor="middle" fill="#6b4a22" font-size="11.3">幂等键 + If-Match CAS + 回执双词表</text>
 
@@ -599,16 +599,16 @@
           <rect data-page-node-id="tsIQKVAKc13wmQNbUSEoJE" x="40" y="506" width="300" height="82" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"></rect>
           <text data-page-node-id="xvaKyE53LkZLraLecLdPPk" x="190" y="531" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">TDB2 · data/fuseki-data/onto-def</text>
           <text data-page-node-id="Z8WHBG7RHN4WDQ0s50gvAg" x="190" y="551" text-anchor="middle" fill="#425466" font-size="11.2">持久化定义本体（pmg-ontology-v4）</text>
-          <text data-page-node-id="UlfQEhlRYJnY4Ubev00QQl" x="190" y="568" text-anchor="middle" fill="#425466" font-size="11.2">重载：reload.ps1 → onto-admin reload</text>
+          <text data-page-node-id="UlfQEhlRYJnY4Ubev00QQl" x="190" y="568" text-anchor="middle" fill="#425466" font-size="11.2">重载：reload.ps1 → onto_admin reload</text>
 
           <rect data-page-node-id="g23YYqQVtytcqFKi4y4Gy1" x="410" y="506" width="480" height="82" rx="10" fill="#eef8fb" stroke="#0f766e" stroke-width="1.4"></rect>
           <text data-page-node-id="bZpXhp0OnjWbsP08ya2eG9" x="650" y="530" text-anchor="middle" fill="#0b4f4a" font-size="13" font-weight="700">阿里云 MySQL 5.7.44 · 47.92.224.221:33067（TLS）</text>
           <text data-page-node-id="PBPOPdjHjSRn0f9WU0GVAG" x="650" y="551" text-anchor="middle" fill="#26565a" font-size="11.3">分库 pmg（业务）/ onto（平台）/ onto_test（测试合一） · 四账号表级授权 · 会话 UTC</text>
           <text data-page-node-id="EE0137maJ3P3DVrIETe9Nn" x="650" y="568" text-anchor="middle" fill="#26565a" font-size="11.3">连接池：DbConfig Hikari（应用） + Ontop 直连（onto_ro）</text>
 
-          <text data-page-node-id="rUxjtrdOXw1lxIH1cOu2uu" x="20" y="624" fill="#6b8094" font-size="11.3">图例：实线 = 主调用 / 数据访问；虚线 = 只读判据与治理访问（OntoInstances 读 A-14 角色准入；OntoActions 读本体判据与 Ontop 形状取证）。</text>
+          <text data-page-node-id="rUxjtrdOXw1lxIH1cOu2uu" x="20" y="624" fill="#6b8094" font-size="11.3">图例：实线 = 主调用 / 数据访问；虚线 = 只读判据与治理访问（onto_instances 读 A-14 角色准入；onto_actions 读本体判据与 Ontop 形状取证）。</text>
         </svg>
-        <figcaption data-page-node-id="xnYBhdGHQnKYxPndwP9zGO"><span data-page-node-id="zYs2qEDFFGCFbRVucgWyDB" class="fig-no">图 1</span><b data-page-node-id="S7Vedj9XUAMuMXIheCq1RW">分层部署视图。</b>宿主只经 MCP 协议接入；判定与数据访问全部收敛在三个能力引擎与 OntoConnectors；判据源为 Fuseki 定义库 <code data-page-node-id="JYU0MtHvy0KM8vxVG18U6L" data-pnid-children="WGZHncJDp2ktOayZgdAFX8">onto-def</code>，数据源为远端 MySQL 的虚拟投影（Ontop 只读投影业务库 pmg）与直连访问（平台库 onto）。两库的独立结构见图 2 / 图 3。</figcaption>
+        <figcaption data-page-node-id="xnYBhdGHQnKYxPndwP9zGO"><span data-page-node-id="zYs2qEDFFGCFbRVucgWyDB" class="fig-no">图 1</span><b data-page-node-id="S7Vedj9XUAMuMXIheCq1RW">分层部署视图。</b>宿主只经 MCP 协议接入；判定与数据访问全部收敛在三个能力引擎与 onto_connectors；判据源为 Fuseki 定义库 <code data-page-node-id="JYU0MtHvy0KM8vxVG18U6L" data-pnid-children="WGZHncJDp2ktOayZgdAFX8">onto-def</code>，数据源为远端 MySQL 的虚拟投影（Ontop 只读投影业务库 pmg）与直连访问（平台库 onto）。两库的独立结构见图 2 / 图 3。</figcaption>
       </figure>
 <div data-page-node-id="CrmjYfiFybuNUYWibEPBr3" class="table-wrap"><table data-page-node-id="NI3cBO1m4Jd5IP7cTF0IDL">
         <thead data-page-node-id="AHCQ0Jq6Y8AOCJFvcRAomL"><tr data-page-node-id="obgG3SryiIsLUApqCFshT0"><th data-page-node-id="rQE6eeVkDZWPw5WhiZFCho">单元</th><th data-page-node-id="fuQczZ8NOlnLx1njxnVvTf">进程 / 定义</th><th data-page-node-id="KRkgM22tnEgDBBVm8hEvey">端口</th><th data-page-node-id="5t8GJzq2yd3NquEvfgEMEM">SCM 依赖</th><th data-page-node-id="OqpvE0IDk6QRjnjUGGoGiX">主要接口 / 健康判据</th></tr></thead>
@@ -616,12 +616,12 @@
           <tr data-page-node-id="dVc1GfwwKc4QP2Z5awVgyM"><td data-page-node-id="JtqsCavxL05J8tPP7ZqqdO">MySQL 5.7.44</td><td data-page-node-id="QLqmTYeSWlXlOv6ncppgUV">阿里云 ECS 外部托管（不注册）</td><td data-page-node-id="LcBlaoBWt4udRAhTIIypJv">33067（TLS）</td><td data-page-node-id="exQbt5lUxeEQhLUDpGBYYC">无（脚本首环）</td><td data-page-node-id="ijFrNfYetan0MhpT2lxhrW"><code data-page-node-id="pHAfghUE7ztC3gF761Dsqz" data-pnid-children="o39pPDcfn8SGKqpEHqkxH1">db-ping</code>：TCP + TLS + 认证 + SELECT 1</td></tr>
           <tr data-page-node-id="nLaf42HZJGj9PvEo6Njfpt"><td data-page-node-id="jCulG5PaRpONentPpCtEBO">Fuseki</td><td data-page-node-id="BckbuOiGgfdSEcBpC8FI87"><code data-page-node-id="IaGOHIX7pWx1EzuWouxKse" data-pnid-children="j08TIoEUjHIJ5n9PqFVnQB">Fuseki.xml</code> → Fuseki.exe</td><td data-page-node-id="cCMw7Akg8ZBYdnV1Hbplhw">3030</td><td data-page-node-id="j2WZkGVMHOLwAneK7ajwUN">无</td><td data-page-node-id="7cD85nZSlBq1vKBrOEf40c"><code data-page-node-id="WHnEuBL8XTGBDD90k4Ne4K" data-pnid-children="peQdULJsPwu65i1gW1Fguf">/onto-def/sparql</code>、<code data-page-node-id="QkUDv5vv8MHDWh3ZWqcQEE" data-pnid-children="7HEUdFAIKt8pdE67n3JOxt">/$/ping</code>；附三元组数</td></tr>
           <tr data-page-node-id="6NQcRjei34nWjYlyyTTqql"><td data-page-node-id="xoYYekMlj6qlHAtsrUE38P">Ontop</td><td data-page-node-id="RWfPg38gXVi0tkaYbyDr6j"><code data-page-node-id="KYSDrD1SojhaIaH1QPo8u3" data-pnid-children="rG1ChYw1JnOiuBtCmww6fQ">Ontop.xml</code> → Ontop.exe</td><td data-page-node-id="nBEYxmCukgqt7s1nQUacFZ">8080</td><td data-page-node-id="FlMb20NdKbEzgd1P3u3ZfG">Fuseki</td><td data-page-node-id="HrvwMSjHGeI5q6NEi8GHds"><code data-page-node-id="9RvBHEbykTiRJrItsFvpIt" data-pnid-children="U2m7Gx9e2QWekuqILCfgtX">/sparql</code>（Project 计数 200）</td></tr>
-          <tr data-page-node-id="0mdtdzSf61w1PH6MP2m5Qj"><td data-page-node-id="mdtbHrZoM1vYfbDEVj8hVe">OntoConnectors</td><td data-page-node-id="z8cqH1xLve9YrvL8atjwsR"><code data-page-node-id="86D3Kr0X9TXpihA9ox9ICD" data-pnid-children="1IXw0d6aknYO6XdHx3PzZ2">OntoConnectors.xml</code> → jar</td><td data-page-node-id="s6ng61T4Yc3dyqiyTrTZnO">7311 合同 · 7312 首付 · 7313 验收 · 7314 尾款</td><td data-page-node-id="n84GO6dAVgxsC1dFpNCL4n">Ontop</td><td data-page-node-id="L7D8jNrtFGQewtBS4lQk4o">GET /health ×4；GET /facts/{id}；POST /{域}/{id}/{verb}</td></tr>
-          <tr data-page-node-id="G7DTZDioLqyA3yA1iElF4X"><td data-page-node-id="oTkbCkNAyNumU1n403Bsoq">OntoActions</td><td data-page-node-id="Div54DEz9zlOROoc4Imrnz"><code data-page-node-id="XjyWgECC3KZ4Vve46W7hbg" data-pnid-children="BWT9bHo0xnVjISWWsq43ts">OntoActions.xml</code> → jar</td><td data-page-node-id="sPTDyGOZRsrhQ4pnjnX2fz">7303</td><td data-page-node-id="r9EvtUChblGfZfZ9oZ7mQE">OntoConnectors</td><td data-page-node-id="YGDdk087PNwtyXzxHZUuBG">GET /health（actions=13 / openCards / logRows）；/onto/actions/*、/onto/cards*</td></tr>
-          <tr data-page-node-id="4KR6e6j1OCkTHgQsm1bQT0"><td data-page-node-id="sPMiQ3nwy66DEOwD8JO8At">OntoInstances</td><td data-page-node-id="bLQb3xrW9SKbDKATgdBB6M"><code data-page-node-id="fsEY3FhUTkr6kNdHFn8Tbf" data-pnid-children="VwTISpoVDE5ClPouzwzawN">OntoInstances.xml</code> → jar</td><td data-page-node-id="P6wAG6pVolTZjW0WUpc773">7302</td><td data-page-node-id="6cqcH8R3n3CXFzy85KD0vR">OntoActions</td><td data-page-node-id="dbHX6YnDkCzqZfWiIlbBAz">GET /health（queryRoles / ontologyVersion）；POST /onto/instances</td></tr>
-          <tr data-page-node-id="jeDBVUxUuftyrDdfZHqdJh"><td data-page-node-id="ZsNZgVE9KyaFzndQih2ZXJ">OntoContext</td><td data-page-node-id="HpOFM31szTzWbvgjVCcTNw"><code data-page-node-id="KAgMJRuVibaOiqxfYhhQ8x" data-pnid-children="WWDEg76PC3TsRNSfePHOLt">OntoContext.xml</code> → jar</td><td data-page-node-id="LKV1uWG50JvW9KmgQeeKZC">7301</td><td data-page-node-id="MtaB6esPn52HpdgWcdxPk3">OntoInstances</td><td data-page-node-id="yxXmsgazGKCNzTCiUkSn2W">GET /health；POST /onto/context、/labels</td></tr>
-          <tr data-page-node-id="F9X5RuFOhkxW0gw5TGe2jK"><td data-page-node-id="owYFtAyuEG9xa2DBqj5jis">onto-mcp（按需）</td><td data-page-node-id="B3oACrtH79YJPtYKYSw0hT"><code data-page-node-id="aCyWQmeEtbQUu8IWR9DYLp" data-pnid-children="zQMM04cH5wpGX34laJc16D">onto-mcp.jar</code>（宿主启动）</td><td data-page-node-id="kzWFjpQV7DCbf3uRrOyy5q">无（stdio）</td><td data-page-node-id="AYXjrEVuMZwltbtzr8xDdv">宿主保证 7301/7302/7303</td><td data-page-node-id="La34MiXfiyujXsdcjozwXf">initialize / ping / tools/list / resources/list</td></tr>
-          <tr data-page-node-id="Lv8AbbwaNECke2U2w5MuCr"><td data-page-node-id="4GfUzp3rWPpiIF6Of6LAWZ">onto-admin（CLI）</td><td data-page-node-id="dHNPYP7PiUvDT5ZQchwKT8">不入服务、不常驻</td><td data-page-node-id="RdyzAQO0Fuz8DuHcSIH3J3">—</td><td data-page-node-id="AoKDvze5fEydk9PGdiDTdh">—</td><td data-page-node-id="7SzjuX28vIQfgnBVPVvnOt">health / load / reload / seed / db-ping / db-run / db-provision-test</td></tr>
+          <tr data-page-node-id="0mdtdzSf61w1PH6MP2m5Qj"><td data-page-node-id="mdtbHrZoM1vYfbDEVj8hVe">onto_connectors</td><td data-page-node-id="z8cqH1xLve9YrvL8atjwsR"><code data-page-node-id="86D3Kr0X9TXpihA9ox9ICD" data-pnid-children="1IXw0d6aknYO6XdHx3PzZ2">onto_connectors.xml</code> → jar</td><td data-page-node-id="s6ng61T4Yc3dyqiyTrTZnO">7311 合同 · 7312 首付 · 7313 验收 · 7314 尾款</td><td data-page-node-id="n84GO6dAVgxsC1dFpNCL4n">Ontop</td><td data-page-node-id="L7D8jNrtFGQewtBS4lQk4o">GET /health ×4；GET /facts/{id}；POST /{域}/{id}/{verb}</td></tr>
+          <tr data-page-node-id="G7DTZDioLqyA3yA1iElF4X"><td data-page-node-id="oTkbCkNAyNumU1n403Bsoq">onto_actions</td><td data-page-node-id="Div54DEz9zlOROoc4Imrnz"><code data-page-node-id="XjyWgECC3KZ4Vve46W7hbg" data-pnid-children="BWT9bHo0xnVjISWWsq43ts">onto_actions.xml</code> → jar</td><td data-page-node-id="sPTDyGOZRsrhQ4pnjnX2fz">7303</td><td data-page-node-id="r9EvtUChblGfZfZ9oZ7mQE">onto_connectors</td><td data-page-node-id="YGDdk087PNwtyXzxHZUuBG">GET /health（actions=13 / openCards / logRows）；/onto/actions/*、/onto/cards*</td></tr>
+          <tr data-page-node-id="4KR6e6j1OCkTHgQsm1bQT0"><td data-page-node-id="sPMiQ3nwy66DEOwD8JO8At">onto_instances</td><td data-page-node-id="bLQb3xrW9SKbDKATgdBB6M"><code data-page-node-id="fsEY3FhUTkr6kNdHFn8Tbf" data-pnid-children="VwTISpoVDE5ClPouzwzawN">onto_instances.xml</code> → jar</td><td data-page-node-id="P6wAG6pVolTZjW0WUpc773">7302</td><td data-page-node-id="6cqcH8R3n3CXFzy85KD0vR">onto_actions</td><td data-page-node-id="dbHX6YnDkCzqZfWiIlbBAz">GET /health（queryRoles / ontologyVersion）；POST /onto/instances</td></tr>
+          <tr data-page-node-id="jeDBVUxUuftyrDdfZHqdJh"><td data-page-node-id="ZsNZgVE9KyaFzndQih2ZXJ">onto_context</td><td data-page-node-id="HpOFM31szTzWbvgjVCcTNw"><code data-page-node-id="KAgMJRuVibaOiqxfYhhQ8x" data-pnid-children="WWDEg76PC3TsRNSfePHOLt">onto_context.xml</code> → jar</td><td data-page-node-id="LKV1uWG50JvW9KmgQeeKZC">7301</td><td data-page-node-id="MtaB6esPn52HpdgWcdxPk3">onto_instances</td><td data-page-node-id="yxXmsgazGKCNzTCiUkSn2W">GET /health；POST /onto/context、/labels</td></tr>
+          <tr data-page-node-id="F9X5RuFOhkxW0gw5TGe2jK"><td data-page-node-id="owYFtAyuEG9xa2DBqj5jis">onto_mcp（按需）</td><td data-page-node-id="B3oACrtH79YJPtYKYSw0hT"><code data-page-node-id="aCyWQmeEtbQUu8IWR9DYLp" data-pnid-children="zQMM04cH5wpGX34laJc16D">onto_mcp.jar</code>（宿主启动）</td><td data-page-node-id="kzWFjpQV7DCbf3uRrOyy5q">无（stdio）</td><td data-page-node-id="AYXjrEVuMZwltbtzr8xDdv">宿主保证 7301/7302/7303</td><td data-page-node-id="La34MiXfiyujXsdcjozwXf">initialize / ping / tools/list / resources/list</td></tr>
+          <tr data-page-node-id="Lv8AbbwaNECke2U2w5MuCr"><td data-page-node-id="4GfUzp3rWPpiIF6Of6LAWZ">onto_admin（CLI）</td><td data-page-node-id="dHNPYP7PiUvDT5ZQchwKT8">不入服务、不常驻</td><td data-page-node-id="RdyzAQO0Fuz8DuHcSIH3J3">—</td><td data-page-node-id="AoKDvze5fEydk9PGdiDTdh">—</td><td data-page-node-id="7SzjuX28vIQfgnBVPVvnOt">health / load / reload / seed / db-ping / db-run / db-provision-test</td></tr>
         </tbody>
       </table></div>
       <p data-page-node-id="ugAXqTvSk1mFFV4XPvTqUW" class="mini">存储层为同一 MySQL 实例（<code data-page-node-id="LlVponqdaCmapEE06yjZa0" data-pnid-children="6kWeYMi2RwL8t727DZ04sG">47.92.224.221:33067</code>，TLS、会话 UTC）上的两个独立库，按 N3 拆分方案落地；下表与后两图分别给出平台库与业务库的表级构成、账号授权与访问路径。</p>
@@ -679,7 +679,7 @@
           <rect data-page-node-id="DHTGtWPCuDoppbpEo0Z8ZC" x="30" y="438" width="980" height="106" rx="12" fill="#f0f9f5" stroke="#2f9e75" stroke-width="1.3">
           <text data-page-node-id="Rx7YDwyfrCL5ehS9fFgUSu" x="46" y="462" font-size="12.5" font-weight="700" fill="#085041">访问路径（谁读 / 谁写 / 判据从哪来）</text>
           <text data-page-node-id="i43dHQTzRsLsDWIsCYRRHK" x="46" y="486" font-size="11" fill="#2f9e75">T1 / T2 / T3 判据　→ 直接读 Fuseki 定义库 onto-def（每请求实时读，不经平台库）</text>
-          <text data-page-node-id="qFVmQupkdGZ8qIYTSTgQJj" x="46" y="507" font-size="11" fill="#2f9e75">OntoActions 写 t_action_log　→ onto_app（平台库）；OntoConnectors 写 t_ext_fact　→ onto_app（平台库）</text>
+          <text data-page-node-id="qFVmQupkdGZ8qIYTSTgQJj" x="46" y="507" font-size="11" fill="#2f9e75">onto_actions 写 t_action_log　→ onto_app（平台库）；onto_connectors 写 t_ext_fact　→ onto_app（平台库）</text>
           <text data-page-node-id="WbuSZQlqodGx7Vt4o7D7Qf" x="46" y="528" font-size="11" fill="#2f9e75">平台库与审计过程同库同事务；跨库弱引用 t_action_log.project_id 指向业务库 t_project，现状无 FK</text>
         
         <figcaption data-page-node-id="Zs2CxWb1CGplKff0Fqn1JK"><span data-page-node-id="dy4q7NKMOhqjKyB9q4HfTX" class="fig-no">图 2</span><b data-page-node-id="dAKzo7yFvcls4GbK9MFLYG">平台库 onto。</b>标准化治理与审计底座：治理 4 表、审计 3 表（哈希链）、动作日志、外部回执副本、源宽表、视图与过程，共 10 表 / 对象 + 7 触发器。四账号表级授权；判据不在库内，始终实时读本体。</figcaption>
@@ -731,7 +731,7 @@
           <text data-page-node-id="vOLvV4E82Y6FhUy4GQjBWN" x="46" y="280" font-size="12.5" font-weight="700" fill="#854f0b">判据 / 数据流（读从本体，取数从 pmg，写从源系统）</text>
           <text data-page-node-id="9n8pouhIRMaDoj1KBwgQEn" x="46" y="304" font-size="11" fill="#6b4a22">读判据：T2 角色准入（A-14）/ G3 前置形状 → Fuseki onto-def（每请求实时读，不在本库）</text>
           <text data-page-node-id="XxPkODtuTGXb6upEOVgiSy" x="46" y="325" font-size="11" fill="#6b4a22">取实例：T2 SPARQL → Ontop OBDA 8 映射重写为 SQL → onto_ro 直查 pmg（数据零搬运）</text>
-          <text data-page-node-id="MWxrB1D3093rR2tpyNAyRX" x="46" y="346" font-size="11" fill="#6b4a22">写入：A-01 建档经 bizDataSource() 写 t_project；其余写由 OntoConnectors 外部桩执行，源系统为权威</text>
+          <text data-page-node-id="MWxrB1D3093rR2tpyNAyRX" x="46" y="346" font-size="11" fill="#6b4a22">写入：A-01 建档经 bizDataSource() 写 t_project；其余写由 onto_connectors 外部桩执行，源系统为权威</text>
 
           <!-- 分库对照 -->
           <rect data-page-node-id="7yQOGjadgGU74777xnGQc4" x="30" y="372" width="980" height="82" rx="12" fill="#f0f9f5" stroke="#2f9e75" stroke-width="1.3">
@@ -870,7 +870,7 @@
 
       <rect data-page-node-id="Mb1Qzp9Efm3myxjslbsujI" x="794" y="168" width="226" height="88" rx="10" fill="#f1f5f9" stroke="#64748b"></rect>
       <text data-page-node-id="D3b34bFhdSga2tX5DpFxFT" x="810" y="192" font-size="12.5" font-weight="700" fill="#334155">流程八　本体重载与索引刷新</text>
-      <text data-page-node-id="3CePdUzw0vdr3hUSWYB34K" x="810" y="214">reload.ps1 → CLEAR + PUT</text><text data-page-node-id="Z7Cjgl9idxGEuPGHGJbYXZ" x="810" y="232">→ 重启 OntoContext 刷标签</text><text data-page-node-id="NJPk9xI3823LexjAW6qXSP" x="810" y="248" font-size="10.5" fill="#5c7185">改 TTL 下一请求即生效</text>
+      <text data-page-node-id="3CePdUzw0vdr3hUSWYB34K" x="810" y="214">reload.ps1 → CLEAR + PUT</text><text data-page-node-id="Z7Cjgl9idxGEuPGHGJbYXZ" x="810" y="232">→ 重启 onto_context 刷标签</text><text data-page-node-id="NJPk9xI3823LexjAW6qXSP" x="810" y="248" font-size="10.5" fill="#5c7185">改 TTL 下一请求即生效</text>
     </g>
     <rect data-page-node-id="Io5e1BIHjlDcsmb85E464w" x="20" y="276" width="1000" height="176" rx="12" fill="#0c2133"></rect>
     <text data-page-node-id="llCLfa3QMBFw5A9kmgcSAQ" x="40" y="302" font-size="13" font-weight="700" fill="#7dd3fc">T1 / T2 / T3 三引擎的技术说明见 §3.1.2 – §3.1.6（含逐环节图文与错误语义）</text>
@@ -887,13 +887,13 @@
 </figure>
 
       <h4 data-page-node-id="qoEQW42MK7XhDXcsvDNPus">3.1.1 流程一　能力发现与规划驱动</h4>
-      <p data-page-node-id="n535O5kFLSG1ruCEvbYKau">宿主启动 <code data-page-node-id="qksHPIJaP5nwHyF5hMqvup" data-pnid-children="2OlhOAeOjMyjl0b84bZX0t">onto-mcp.jar</code> → MCP <code data-page-node-id="2TPi4qjAWvDDuXr9ocYmWG" data-pnid-children="zJwwBPuYz40zvxUhOafIAL">initialize</code> → <code data-page-node-id="nPKi2a2Wb4J2aEuCr3AGea" data-pnid-children="OFTiT7txwFYiMjWssi3DKl">resources/read</code> 取 <code data-page-node-id="YH6HVzEgLy4N3XUPIMdcu0" data-pnid-children="lJa31vFxqtU3r8UMJp3TGQ">onto://queries/actions</code> 动作清单模板 → 原文交给 <code data-page-node-id="S3kaxSdmK7gB4xieIdk5VG" data-pnid-children="6L1re9sdPTLAgEXFgP4Svs">onto_context</code> 执行 → 取得动作、权限、参数族与前置形状；再读 <code data-page-node-id="1fvFgpD2tAYVVzx32c8Usg" data-pnid-children="Mp8ZJtjJjSATI31JcGMd0a">onto://queries/action-fields</code> 替换动作号取字段规格 → Agent 自主规划 → 按需调用 T2 / T3。发现路径与闸门 Spec 共读同一份 onto-def，同源一致。详见 §2.3 与图 4。</p>
+      <p data-page-node-id="n535O5kFLSG1ruCEvbYKau">宿主启动 <code data-page-node-id="qksHPIJaP5nwHyF5hMqvup" data-pnid-children="2OlhOAeOjMyjl0b84bZX0t">onto_mcp.jar</code> → MCP <code data-page-node-id="2TPi4qjAWvDDuXr9ocYmWG" data-pnid-children="zJwwBPuYz40zvxUhOafIAL">initialize</code> → <code data-page-node-id="nPKi2a2Wb4J2aEuCr3AGea" data-pnid-children="OFTiT7txwFYiMjWssi3DKl">resources/read</code> 取 <code data-page-node-id="YH6HVzEgLy4N3XUPIMdcu0" data-pnid-children="lJa31vFxqtU3r8UMJp3TGQ">onto://queries/actions</code> 动作清单模板 → 原文交给 <code data-page-node-id="S3kaxSdmK7gB4xieIdk5VG" data-pnid-children="6L1re9sdPTLAgEXFgP4Svs">onto_context</code> 执行 → 取得动作、权限、参数族与前置形状；再读 <code data-page-node-id="1fvFgpD2tAYVVzx32c8Usg" data-pnid-children="Mp8ZJtjJjSATI31JcGMd0a">onto://queries/action-fields</code> 替换动作号取字段规格 → Agent 自主规划 → 按需调用 T2 / T3。发现路径与闸门 Spec 共读同一份 onto-def，同源一致。详见 §2.3 与图 4。</p>
 
       <h4 data-page-node-id="VFXLhNIGBODphB4unpnAU9">3.1.2 流程二　T1 语义供给引擎（图文）</h4>
       <figure data-page-node-id="8CbbNnFDs83SDqlKyv3flX" class="fig">
   <svg data-page-node-id="bla6T6QzaPjebx2APF2H8G" viewBox="0 0 1040 380" role="img" aria-label="T1语义供给引擎链路" xmlns="http://www.w3.org/2000/svg">
     <defs data-page-node-id="pRgGqFzh07MhxnAB2QK9H0"><marker data-page-node-id="lGBshT5jb6DPzaGY2Lu471" id="t1-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path data-page-node-id="qvU7SwmaQChEfJ0RIQucK1" d="M0,0 L10,5 L0,10 z" fill="#3b6e8f"></path></marker></defs>
-    <text data-page-node-id="fNqr9VyZ5M50EhvBo2avnL" x="520" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0b3350">T1 语义供给引擎（OntoContext · :7301）单入口链路</text>
+    <text data-page-node-id="fNqr9VyZ5M50EhvBo2avnL" x="520" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0b3350">T1 语义供给引擎（onto_context · :7301）单入口链路</text>
     <text data-page-node-id="VucczAkMlKvWB1COO61lnz" x="520" y="45" text-anchor="middle" font-size="11.5" fill="#5c7185">入参只有 sparql 一条只读 SELECT；不解析意图、不跑推理机、不做循环；三层语义包由 Agent 在库外装配</text>
     <g data-page-node-id="UZiRFWH1syPpMbXqmzHl68" font-size="12" fill="#0b3a57">
       <rect data-page-node-id="3nDO8UCZrxcB7GX1qRHlbu" x="20" y="70" width="180" height="118" rx="10" fill="#eaf4fb" stroke="#1d6fa5"></rect>
@@ -933,7 +933,7 @@
       <text data-page-node-id="u3j2xjtUccxnLBUU9TRQDr" x="36" y="344" fill="#5c7185">多跳由 Agent 循环编排；T1 每次只执行一条确定性 SPARQL，检索在库内完成、装配在 Agent 侧完成，两端均无 LLM。</text>
     </g>
   </svg>
-  <figcaption data-page-node-id="2oB7AisTHybcCbZ2mSZjLA"><span data-page-node-id="Gn73HRv6iWPsTDh3IrINSd" class="fig-no">图 6</span><b data-page-node-id="DqGs1OCDns9r1RQAyiCygO">T1 语义供给引擎链路。</b>OntoContext 以单条只读 SPARQL 访问定义库并原样返回 bindings；三层语义包由 Agent 库外装配。检索在库内、装配在 Agent 侧，两端确定、无推理机。</figcaption>
+  <figcaption data-page-node-id="2oB7AisTHybcCbZ2mSZjLA"><span data-page-node-id="Gn73HRv6iWPsTDh3IrINSd" class="fig-no">图 6</span><b data-page-node-id="DqGs1OCDns9r1RQAyiCygO">T1 语义供给引擎链路。</b>onto_context 以单条只读 SPARQL 访问定义库并原样返回 bindings；三层语义包由 Agent 库外装配。检索在库内、装配在 Agent 侧，两端确定、无推理机。</figcaption>
 </figure>
       <div data-page-node-id="9DZXyxQMc5ng92sKK97JJE" class="table-wrap"><table data-page-node-id="3GGGp0EkqKdSbCT3nnsRMN">
         <thead data-page-node-id="1RqzYuJIHelPNsidpJMcs0"><tr data-page-node-id="TQAui5qdKwvaWzuCFuGknL"><th data-page-node-id="BlVnB75LJ2OQfVv2PfZ2sZ">维度</th><th data-page-node-id="ZST8i8uULETsIvxCdK2Jar">实现口径</th></tr></thead>
@@ -1143,7 +1143,7 @@
           <!-- forward -->
           <rect data-page-node-id="iaPAXCPjYnfQj1X0MzWdLj" x="290" y="516" width="400" height="86" rx="10" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"></rect>
           <text data-page-node-id="82R3HVMByhqpOKoGFgGfVI" x="304" y="538" fill="#0b3d5c" font-size="12.6" font-weight="700">⑥ 装配转发 + 回执校验</text>
-          <text data-page-node-id="DX5zmZQ0jOYEcHJJh9cEiw" x="304" y="557" fill="#31556d" font-size="10.8">binding.json → OntoConnectors（路径 / 幂等键模板 / 必需额外字段）</text>
+          <text data-page-node-id="DX5zmZQ0jOYEcHJJh9cEiw" x="304" y="557" fill="#31556d" font-size="10.8">binding.json → onto_connectors（路径 / 幂等键模板 / 必需额外字段）</text>
           <text data-page-node-id="RiHtf9hQNM14FgdWkICDOd" x="304" y="575" fill="#31556d" font-size="10.8">Idempotency-Key 幂等；回执 ontoState == expect_onto → applied</text>
           <text data-page-node-id="ko04t04dexUeFlPIEoDYds" x="304" y="593" fill="#b91c1c" font-size="10.5">不一致或上游 4xx/5xx → forward_fail（409 / 502）</text>
           <line data-page-node-id="9XALQgbUnESHd0A0AFLbXK" x1="690" y1="558" x2="715" y2="558" stroke="#0f766e" stroke-width="1.4" marker-end="url(#ar6)"></line>
@@ -1228,33 +1228,33 @@
       <p data-page-node-id="97aLsC2mTz0SMNJ5oWjC5p">查询侧 regNo 写 <code data-page-node-id="RDVF2eS5PPHRIsOT5baES6" data-pnid-children="ObtHNHmAB7AWfk2sQDega3">t_query_log</code>、行动侧 traceId 写 <code data-page-node-id="aG4QiEqDQJjeSAjLz6QpTx" data-pnid-children="M82TbeZE9SEx3JZ58aWcpg">t_action_log</code>，均只追加 + 哈希链。<code data-page-node-id="khMn11ZxkppbTAhloGf0Es" data-pnid-children="zEXtaAJiDA9gYipgL2qy7X">sp_audit_append</code> 是唯一写入口（仅 <code data-page-node-id="RwyDr1LtCzzq1NaBo0GnUk" data-pnid-children="Mo059lxIPZetzoQNHOXVr8">onto_audit_app</code> 有 EXECUTE）；链头 <code data-page-node-id="HP4b3CtIkJEocZeuXyNDJj" data-pnid-children="pVJiu5HD2yylvArOFlL8ZS">t_audit_head(id=1)</code> 是唯一可变对象，仅在存储过程事务内更新；触发器拒绝对历史行的 UPDATE/DELETE；每日锚点由 <code data-page-node-id="BTgjtY9w9hyNJGwbrT4mP4" data-pnid-children="8sPyjsALo3xKU3PAcGEyeU">sp_audit_anchor</code>（仅 root 可执行）写入。审计写不进即 503，不返回数据。</p>
 
       <h4 data-page-node-id="c1mPvRmunenp3stuCvfQoF">3.1.8 流程八　本体重载与标签索引刷新</h4>
-      <p data-page-node-id="EBhvwr3MSElhEyFzA0tcsy"><code data-page-node-id="Btzd3HmGNSPyGUPrWTqkHl" data-pnid-children="ONzLjDiZ6ji96rja47aWtQ">reload.ps1</code> 调 <code data-page-node-id="KHtgPT6sbaLl5mJUBRDrlE" data-pnid-children="RQjOv13OqFjTEfC6FHnH4t">onto-admin.jar reload</code> 以 CLEAR DEFAULT + PUT 方式把 <code data-page-node-id="2Agq13ryNKLrNYZrsnWTHY" data-pnid-children="eYazd5zrBDAHgz86HHLJ2k">pmg-ontology-v4.ttl</code> 装载进 Fuseki 的 TDB2 数据集 onto-def，校验三元组数 &gt; 0；若 OntoContext 正在运行则重启该服务以刷新 LabelIndex 语料（207 条）。改 ttl 后下一请求即生效，无需重启三引擎——判据实时读，无缓存一致性风险。</p>
+      <p data-page-node-id="EBhvwr3MSElhEyFzA0tcsy"><code data-page-node-id="Btzd3HmGNSPyGUPrWTqkHl" data-pnid-children="ONzLjDiZ6ji96rja47aWtQ">reload.ps1</code> 调 <code data-page-node-id="KHtgPT6sbaLl5mJUBRDrlE" data-pnid-children="RQjOv13OqFjTEfC6FHnH4t">onto_admin.jar reload</code> 以 CLEAR DEFAULT + PUT 方式把 <code data-page-node-id="2Agq13ryNKLrNYZrsnWTHY" data-pnid-children="eYazd5zrBDAHgz86HHLJ2k">pmg-ontology-v4.ttl</code> 装载进 Fuseki 的 TDB2 数据集 onto-def，校验三元组数 &gt; 0；若 onto_context 正在运行则重启该服务以刷新 LabelIndex 语料（207 条）。改 ttl 后下一请求即生效，无需重启三引擎——判据实时读，无缓存一致性风险。</p>
 
       <h3 data-page-node-id="PEfqAbeBMrJXWt84nCcnN4" id="s3-2">3.2 平台接口设计</h3>
       <h4 data-page-node-id="vy2WpjDeBQyEiMY7HsHzJX">3.2.1 HTTP 接口清单</h4>
       <div data-page-node-id="WiCahSxzX1ERCwy61PEu6Z" class="table-wrap"><table data-page-node-id="6hJ2lFKMhx2npj1aRL9915">
         <thead data-page-node-id="5SGZhXoEx423PWqQpVKLel"><tr data-page-node-id="Db0RGFjXTlzVkrCeav0xgD"><th data-page-node-id="chTJqvCjODpMEd8fG2w537">服务</th><th data-page-node-id="fb2UE5HcPA0QjU9Xtkr6Ff">方法与路径</th><th data-page-node-id="A66GcJL4iHtSZIiYlt2Qfe">请求要点</th><th data-page-node-id="s9GxnW8LG5fqgR0CsMX3rz">响应要点</th></tr></thead>
         <tbody data-page-node-id="oMekjHYnnPotBDGtoHE5Sa">
-          <tr data-page-node-id="3jsTad5FDJ3rFXLmFrd91f"><td data-page-node-id="n3snDgfRHMBS3ytCgZqCFE" rowspan="3">OntoContext :7301</td><td data-page-node-id="gVMFXOd1QiZAEEwFuff2cx">POST /onto/context</td><td data-page-node-id="mg7zAWZ4Fkl1YEdBwhIDFj">{sparql}（单条只读 SELECT）</td><td data-page-node-id="E1kv4mLttorGebWgcvGCSV">{bindings, rowCount, elapsedMs}</td></tr>
+          <tr data-page-node-id="3jsTad5FDJ3rFXLmFrd91f"><td data-page-node-id="n3snDgfRHMBS3ytCgZqCFE" rowspan="3">onto_context :7301</td><td data-page-node-id="gVMFXOd1QiZAEEwFuff2cx">POST /onto/context</td><td data-page-node-id="mg7zAWZ4Fkl1YEdBwhIDFj">{sparql}（单条只读 SELECT）</td><td data-page-node-id="E1kv4mLttorGebWgcvGCSV">{bindings, rowCount, elapsedMs}</td></tr>
           <tr data-page-node-id="LQBahF7IXeydjr3g5ZQ7Zf"><td data-page-node-id="9B7MOOLFzdupM6jG4bQQr7">POST /labels</td><td data-page-node-id="6So9WlSBPDSLYuggb7IIEx">{intent, topN?}（1–20，默认 5）</td><td data-page-node-id="JioTHK97DnvGsXvycVXYYn">{count, hits:[{documentID, score}]}</td></tr>
           <tr data-page-node-id="plqvggyxeJ2LC0ntjZB7NN"><td data-page-node-id="u0IupyfCETruIPlH0pGcy7">GET /health</td><td data-page-node-id="Ta0wDTGiKUbwlI0O57gs2f">—</td><td data-page-node-id="kIY902JHVwsADQlJr2nF88">{ok, service, …}</td></tr>
-          <tr data-page-node-id="lgCXOvWodIrre8auLVkaC0"><td data-page-node-id="l3ejYhFur6dC8VZl849fyR" rowspan="2">OntoInstances :7302</td><td data-page-node-id="Y9oNAiIbR7wdhMVIU9sYiQ">POST /onto/instances</td><td data-page-node-id="L9pDbpMXY9X8x787wz4UrC">{sparql, operatorId, tokenJti}</td><td data-page-node-id="tbKF0AfLnSx7HoIwAJ3Fnx">成功 {regNo, rows, rowCount}；拒绝 {status:rejected, code, regNo}</td></tr>
+          <tr data-page-node-id="lgCXOvWodIrre8auLVkaC0"><td data-page-node-id="l3ejYhFur6dC8VZl849fyR" rowspan="2">onto_instances :7302</td><td data-page-node-id="Y9oNAiIbR7wdhMVIU9sYiQ">POST /onto/instances</td><td data-page-node-id="L9pDbpMXY9X8x787wz4UrC">{sparql, operatorId, tokenJti}</td><td data-page-node-id="tbKF0AfLnSx7HoIwAJ3Fnx">成功 {regNo, rows, rowCount}；拒绝 {status:rejected, code, regNo}</td></tr>
           <tr data-page-node-id="b7PcaxOHCySAskIjhTQFKC"><td data-page-node-id="bJtDMHpuebMnV8UcdDbntT">GET /health</td><td data-page-node-id="dXu3xuE2Y2jwuFKSB9OQdf">—</td><td data-page-node-id="UxpkrF9NlUKOsxJ3Oak6HS">{ok, queryRoles, ontologyVersion, reachable}</td></tr>
-          <tr data-page-node-id="vFdOVSso6IDy5vVAmicBf7"><td data-page-node-id="5NxJAFkkLNBUfOGIF8VT1j" rowspan="7">OntoActions :7303</td><td data-page-node-id="E39sYHuADv0L6yO1uGhS17">GET /onto/actions</td><td data-page-node-id="iHYmGdiBrWEYrOJKc6fgYL">—</td><td data-page-node-id="CB1FrH9L1VRHsaQ5gYmNA2">{actions:[…13 项…]}</td></tr>
+          <tr data-page-node-id="vFdOVSso6IDy5vVAmicBf7"><td data-page-node-id="5NxJAFkkLNBUfOGIF8VT1j" rowspan="7">onto_actions :7303</td><td data-page-node-id="E39sYHuADv0L6yO1uGhS17">GET /onto/actions</td><td data-page-node-id="iHYmGdiBrWEYrOJKc6fgYL">—</td><td data-page-node-id="CB1FrH9L1VRHsaQ5gYmNA2">{actions:[…13 项…]}</td></tr>
           <tr data-page-node-id="liZunyhD6lMdofNmGmAI7I"><td data-page-node-id="SK6wysZQIxHEe2FFqJOvQ4">POST /onto/actions/{id}</td><td data-page-node-id="HKqTb5nPzWZrkOAFNy7SRf">{operator, params}</td><td data-page-node-id="utmfFgn9DxBbYie70H6f3e">applied / need_input（卡片）/ rejected（stage/code）</td></tr>
           <tr data-page-node-id="qjOz9oy9YaOG64qFEk5BBH"><td data-page-node-id="ljC2NVXyBMyN4BPkNVZBsU">POST /onto/actions/{id}/card</td><td data-page-node-id="Noa546N1PMsUbB4bWHGvKG">{operator, cardId, fields, authCode?}</td><td data-page-node-id="nGPxKfV6BE47XZ3Neu6cGw">合并后重跑闸门；applied 或拒绝</td></tr>
           <tr data-page-node-id="LJZG74H06I1W0lNGpAweYt"><td data-page-node-id="CpFZj1r5j6Ku5mEqkrQcfz">POST /onto/actions/{id}/card/cancel</td><td data-page-node-id="sRGTySzbLjAvNLjYIruA99">{operator, cardId}</td><td data-page-node-id="1uI47lmDfjoxRm4VmDRBdA">仅归属人；幂等；已消费 409</td></tr>
           <tr data-page-node-id="ZFuPvLW9IG1TQQYCRtS1tM"><td data-page-node-id="NMprJja5CwjpmowwdUdPGf">POST /onto/actions/authcodes</td><td data-page-node-id="IW63a88ZirpfxgI1zwIlhY">{operator, projectCode, code}</td><td data-page-node-id="H5gH9uGhPncl2JnCCoIJyb">仅 duty 角色签发一次性授权码</td></tr>
           <tr data-page-node-id="mMYwDUOZAKyJH02A63oO8w"><td data-page-node-id="A8T2i0gFDjB4pMXoXqLCvK">GET /onto/cards / GET /onto/cards/{cardId}</td><td data-page-node-id="LdCzyaOxijhDcpAqF23dSD">operator / state / limit（1–100）</td><td data-page-node-id="htBdpdgxbKJnidLDZ1dejy">{count, state, cards:[…]} / 单卡视图</td></tr>
           <tr data-page-node-id="gvOedDAV4W4Sq7OQ4yToHG"><td data-page-node-id="9A4BHSiBHc6TE36FhAPUFk">GET /log/{cardId} · GET /health</td><td data-page-node-id="y7sZYHH29z4t4mokaYbmVX">—</td><td data-page-node-id="tnzujP6sfeHJ0nRJDeIXqh">{cardId, events:[…]} / {ok, actions, logRows, openCards}</td></tr>
-          <tr data-page-node-id="cS1dGCL8tgmUnWX7hNtCiL"><td data-page-node-id="0MY9EvGpNSDHhga7svZaA4" rowspan="3">OntoConnectors :7311–7314</td><td data-page-node-id="s4H3MRTETuOejR9GxpGE97">GET /health</td><td data-page-node-id="sfGThqmCtHCthzkwpmjxwm">—</td><td data-page-node-id="fpA9D663VJ1pCVN1MaTeBG">{ok:true, service/domain}</td></tr>
+          <tr data-page-node-id="cS1dGCL8tgmUnWX7hNtCiL"><td data-page-node-id="0MY9EvGpNSDHhga7svZaA4" rowspan="3">onto_connectors :7311–7314</td><td data-page-node-id="s4H3MRTETuOejR9GxpGE97">GET /health</td><td data-page-node-id="sfGThqmCtHCthzkwpmjxwm">—</td><td data-page-node-id="fpA9D663VJ1pCVN1MaTeBG">{ok:true, service/domain}</td></tr>
           <tr data-page-node-id="9hwuTAFKXyG9YsBaEwA6kh"><td data-page-node-id="ARIYAEuif0TdGC4Vzl9rmq">GET /facts/{id}</td><td data-page-node-id="xxeuoMCZ19c6fRXYQWKFxH">id = 项目内部序号</td><td data-page-node-id="GVNWahWZmhIBxil1ao9YNG">200 权威回执（state/ontoState/ver/receiptNo）或 404</td></tr>
           <tr data-page-node-id="CefuFCGwm04zneCfYri3ZR"><td data-page-node-id="uvD9Hgz5ulLKTePmG17Yf6">POST /{contracts|receipts|acceptances}/{id}/{verb}</td><td data-page-node-id="uKGcjZKnK0LQI7H0RStzzs">必须 Idempotency-Key；CAS 用 If-Match</td><td data-page-node-id="CDeIJfs9CJCxJm4u2y9t7B">200 回执；400/409/422 业务拒绝；同键重放返回原回执</td></tr>
           <tr data-page-node-id="WRcH6bIlTBUdpjkg36AlYO"><td data-page-node-id="2u7HJwUOuNPHAjYiphd2rk">Fuseki :3030</td><td data-page-node-id="bgKeUe8Bjjyc1TAlNWcAvZ">POST /onto-def/sparql · GET /$/ping</td><td data-page-node-id="Rj0vtGXn6bvAUdxVzPSerB">SPARQL query</td><td data-page-node-id="AOADqT5vnRTcQpYuPTPe2u">200 JSON / 400 语法错</td></tr>
           <tr data-page-node-id="Cr7lZyanvd5xEnAQ2UWI9I"><td data-page-node-id="E4twjm4c2p4Mev12ZdwHK4">Ontop :8080</td><td data-page-node-id="GSEe1ABrmkbvANt7AJgjxJ">POST /sparql（或 GET ?query=）</td><td data-page-node-id="xMTWKhSukEG9l2kpzsfqXi">SPARQL SELECT</td><td data-page-node-id="yIdSrSag8YFBRCHOPKCrdE">200 JSON / 500 → 502 rewrite_unavailable</td></tr>
         </tbody>
       </table></div>
-      <p data-page-node-id="kZFTgSXk6LRisy9GJddc4t" class="mini">OntoActions 请求体上限 256 KB（超限 413 too_large）；非法 JSON → 400 bad_json；未知路由 404 unknown_route；方法不允许 405 method_not_allowed。</p>
+      <p data-page-node-id="kZFTgSXk6LRisy9GJddc4t" class="mini">onto_actions 请求体上限 256 KB（超限 413 too_large）；非法 JSON → 400 bad_json；未知路由 404 unknown_route；方法不允许 405 method_not_allowed。</p>
 
       <h4 data-page-node-id="3wH7RnEmJO9CkOXimQby06">3.2.2 统一信封与错误码</h4>
       <p data-page-node-id="FG8Z8dR7maMSiA0esMYFIx">成功：<code data-page-node-id="nCiRr0AirqVT58C6Fk2XuA" data-pnid-children="ptqPod0Daask207loHBsfE">{"status":"ok",…}</code>；健康：<code data-page-node-id="axFZB4zPQDZlIQHL2DfS7B" data-pnid-children="8pdY43JW9SNQmk2rGn7WQD">{"ok":true,"service":"…",…}</code>；拒绝：<code data-page-node-id="W5XQfFZ8FrLYYGGZt2jFOs" data-pnid-children="nbbbXsCbu0PIyhLWJlmyCR">{"status":"rejected","code":"&lt;具名错误码&gt;","detail":"…","traceId":"…","regNo":"…"}</code>；MCP：<code data-page-node-id="XpZg3Q2LcW9QWizYLVwLes" data-pnid-children="TeD9Jln7sbcrUYMiZXI89u">content[0].text</code> = 后端 JSON + 提示，<code data-page-node-id="emozguQaMW7JundLOdNGI2" data-pnid-children="GCuzjfdS5AarkDcOg5uJL7">isError = (status==0 || &gt;=400)</code>。错误字段集固定，禁止裸 500。</p>
@@ -1492,7 +1492,7 @@
       <div data-page-node-id="bnpQtmcsPE1hZ5mjEUSSLZ" class="table-wrap"><table data-page-node-id="L53YcyUyZz6UWMxRWER1Dw">
         <thead data-page-node-id="ART8raDNd1JXNjDfKozDMV"><tr data-page-node-id="s79mep6d20pySTNGFUks2u"><th data-page-node-id="jbtKuBGkQkygHZYN7eUvCn">账号</th><th data-page-node-id="4aesznmBPAKsIB9MeaPf9R">权限（库 onto / onto_test 相同）</th><th data-page-node-id="vOFTMuMVuqZLo5yDAoBFYs">使用方</th></tr></thead>
         <tbody data-page-node-id="upDSRc7lqnGUlNBJQiCENE">
-          <tr data-page-node-id="k64bTa8M0A6oQvR53tN5I1"><td data-page-node-id="Gx75mL8FZj6FTv7WsbT4Bf"><code data-page-node-id="MCriSXNYAmZmXfw3hBY0kD" data-pnid-children="NIxm9xVbICVzjBVPq4Caqn">onto_app</code></td><td data-page-node-id="Hla58cinU0QOgGJdk2Kga1">6 张业务表 SELECT/INSERT/UPDATE/DELETE</td><td data-page-node-id="Df0tEbD7hUfF0ePVvHcfLx">OntoActions（CardStore / 建档）、OntoConnectors（ExtStore）、种子</td></tr>
+          <tr data-page-node-id="k64bTa8M0A6oQvR53tN5I1"><td data-page-node-id="Gx75mL8FZj6FTv7WsbT4Bf"><code data-page-node-id="MCriSXNYAmZmXfw3hBY0kD" data-pnid-children="NIxm9xVbICVzjBVPq4Caqn">onto_app</code></td><td data-page-node-id="Hla58cinU0QOgGJdk2Kga1">6 张业务表 SELECT/INSERT/UPDATE/DELETE</td><td data-page-node-id="Df0tEbD7hUfF0ePVvHcfLx">onto_actions（CardStore / 建档）、onto_connectors（ExtStore）、种子</td></tr>
           <tr data-page-node-id="ypwZgkjnnVj8KZAeYdNwLk"><td data-page-node-id="D4OhIOoyzrboio4gNXACNX"><code data-page-node-id="6qThPhjP8hxPzvzMfB9BLG" data-pnid-children="Ed8bs9cczHsXrEeBYxhiBu">onto_ro</code></td><td data-page-node-id="majYPqoRuK8EBF0oNDBXFN">6 张业务表 SELECT</td><td data-page-node-id="Eiez9BhEpwIA60c8mzddfq">Ontop 虚拟图（vkg.properties.local）</td></tr>
           <tr data-page-node-id="wR5aEShsI96OjjTgz1TNNw"><td data-page-node-id="Tg26RiCyrXyHPbo2kWOSYJ"><code data-page-node-id="HQ7As0VMYuMR4ihvFvPG2E" data-pnid-children="x5uEZWhpgQW6r64A9DeqrS">onto_gov_app</code></td><td data-page-node-id="h4JZ6bV4l6jVHB5aCsCa9W">4 张治理表 SELECT（含 t_user_token 的 token_jti）</td><td data-page-node-id="fBSyY3O0OzBqLgVnholB14">IdentityResolver、GateConfig</td></tr>
           <tr data-page-node-id="2AQFhKcf5ufYWjylpuBiHe"><td data-page-node-id="mhQCWjJX2hdIEfVvwJYmDH"><code data-page-node-id="97qbz9hETFXYgygbNSZShq" data-pnid-children="SFy7e92NlMNh4nosozzmly">onto_audit_app</code></td><td data-page-node-id="fXgAALKw2tMZ5DkeuOByPD">3 张审计表 SELECT + EXECUTE ON PROCEDURE sp_audit_append</td><td data-page-node-id="LQXzu9D1FHUWzYb1XDFbuL">AuditWriter</td></tr>
@@ -1624,7 +1624,7 @@
       </table></div>
 
       <h3 data-page-node-id="TClrtRy5ZBWkXEi33WLjnn" id="s4-5">4.5 定义库运行态承载</h3>
-      <p data-page-node-id="KjT1fRh63YC9WQAyU9a8sh">定义本体由 <code data-page-node-id="SUo9BsMzxYeW73MdHvHIHI" data-pnid-children="ojRVpjj1EfWGmFQHreIjlT">reload.ps1</code> 经 <code data-page-node-id="975uyARUVMiJDS3BEtuj21" data-pnid-children="dQmcAgVLZCzkDa6h4Z6ePe">onto-admin.jar reload</code> 以 CLEAR DEFAULT + PUT 装载进 Fuseki 的 TDB2 数据集 <code data-page-node-id="ZJtsx9FmyaiFKJjmirGXhn" data-pnid-children="KpH0NG4VwjuWDZVzoSTiWk">onto-def</code>，健康检查 1,356 triples。库内是同一份标准 RDF 库；下表 14 个具名取数入口是本方案约定（查询入口 / 索引 / 导出映射，非 Fuseki 原生对象），任意引擎按需读取。</p>
+      <p data-page-node-id="KjT1fRh63YC9WQAyU9a8sh">定义本体由 <code data-page-node-id="SUo9BsMzxYeW73MdHvHIHI" data-pnid-children="ojRVpjj1EfWGmFQHreIjlT">reload.ps1</code> 经 <code data-page-node-id="975uyARUVMiJDS3BEtuj21" data-pnid-children="dQmcAgVLZCzkDa6h4Z6ePe">onto_admin.jar reload</code> 以 CLEAR DEFAULT + PUT 装载进 Fuseki 的 TDB2 数据集 <code data-page-node-id="ZJtsx9FmyaiFKJjmirGXhn" data-pnid-children="KpH0NG4VwjuWDZVzoSTiWk">onto-def</code>，健康检查 1,356 triples。库内是同一份标准 RDF 库；下表 14 个具名取数入口是本方案约定（查询入口 / 索引 / 导出映射，非 Fuseki 原生对象），任意引擎按需读取。</p>
       <div data-page-node-id="neKRIuYpgDSmFbijJAtYuc" class="table-wrap"><table data-page-node-id="Ojph2E4oArpFrVjmtFEUKz">
         <thead data-page-node-id="qqACpvf58Nl4zxM27cAPmQ"><tr data-page-node-id="UNiA8LxFQKOe9p3QzoYHcM"><th data-page-node-id="kQMHs6xXT60TFDALGqGr3n">具名取数入口</th><th data-page-node-id="wqB8gntFuHVqm6V2i0TZaC">依托的原生能力</th><th data-page-node-id="UcUZrqVlebo6hwusTFWIg8">承载 ttl 里的什么</th></tr></thead>
         <tbody data-page-node-id="RGiUNX6GKoiTKLByIoUh6a">
@@ -1642,7 +1642,7 @@
       <div data-page-node-id="cz47HDoXFtZgAA9iEi2gN2" class="note warn"><b data-page-node-id="CSvWYiGfXXSt4AzvIZFEP1">口径提醒：</b>14 个入口不是入参、不是工具签名、也不是准入点，仅作写查询时的取数参照。T1 对外只接收 SPARQL；治理判据由 T2/T3 直读同一份定义库。运行库 ≠ 业务库：这里只存定义，不存业务数据。本期不做启动一致性校验，版本不一致仅告警标注、不阻断（N4）。</div>
 
       <h3 data-page-node-id="kT06osHPkuPlT3vII6wgEp" id="s4-6">4.6 动作 / 策略 / 参数矩阵</h3>
-      <p data-page-node-id="HIT6ABOiCpROrKy2cul3yb">本体声明 14 个动作：A-01..A-13 由 OntoActions 执行（<code data-page-node-id="mgTPZyem3fu3vr6cqQwfTO" data-pnid-children="8HIvHtjfpVnJJsc0lyPX7W">/health</code> actions=13），A-14 仅作为实例查询的角色准入策略。权限判定 <code data-page-node-id="BrnnmF7MO1rgC4NrILotE5" data-pnid-children="mTDjAgDxRvAVCKPsjtAWtn">permission ∧ ¬prohibition</code>，禁止优先；A-03 另带 <code data-page-node-id="ARIK3OeW0hjujImraRTvZ7" data-pnid-children="MzHzB2w3w31vUYDKmvnvG3">odrl:duty</code>（须 role-B 先签发一次性授权码）。</p>
+      <p data-page-node-id="HIT6ABOiCpROrKy2cul3yb">本体声明 14 个动作：A-01..A-13 由 onto_actions 执行（<code data-page-node-id="mgTPZyem3fu3vr6cqQwfTO" data-pnid-children="8HIvHtjfpVnJJsc0lyPX7W">/health</code> actions=13），A-14 仅作为实例查询的角色准入策略。权限判定 <code data-page-node-id="BrnnmF7MO1rgC4NrILotE5" data-pnid-children="mTDjAgDxRvAVCKPsjtAWtn">permission ∧ ¬prohibition</code>，禁止优先；A-03 另带 <code data-page-node-id="ARIK3OeW0hjujImraRTvZ7" data-pnid-children="MzHzB2w3w31vUYDKmvnvG3">odrl:duty</code>（须 role-B 先签发一次性授权码）。</p>
       <div data-page-node-id="hentF5xPtYQAZ3VW4FCS59" class="table-wrap"><table data-page-node-id="V5QuTzrKCJVXPrWQOd1HIF">
         <thead data-page-node-id="TVFjHiS2XIxQ9OgGoHHiSm"><tr data-page-node-id="je1ouo9NnSBvMlaBfaqEi4"><th data-page-node-id="Nz5eqClSPRtNMgoOOjGBac">动作</th><th data-page-node-id="bPtvIrBIid5VjBRziiXVJA">名称</th><th data-page-node-id="IA4jr8xNl62ZcbTx8eIALF">允许</th><th data-page-node-id="AEqPd6Qmw0kI3PpylIBHqH">禁止</th><th data-page-node-id="HpJGoHLSNmeTCEaG2bWkRv">参数族</th><th data-page-node-id="k7GasVUYjpzOlSTpqxUBQz">前置形状</th><th data-page-node-id="IQRVgsTxAtE2Q5y0BIm9Ax">HITL</th><th data-page-node-id="GF1tjCzoqwPDc2W45oWR9T">外部绑定</th></tr></thead>
         <tbody data-page-node-id="88fE50uTgCCruesDUoNgo8">
@@ -1670,7 +1670,7 @@
       <div data-page-node-id="OP6i8Pa9xbH3F23w4Ky3uL" class="sec-head"><span data-page-node-id="qkIHQYj2WQxB4q01WkNC2Y" class="no">5</span><h2 data-page-node-id="SJps9Ac3yyUqHJ5EhsWfCq">业务接口与数据设计（PMG 示例）</h2></div>
 
       <h3 data-page-node-id="OJfRhdCpyMUoO0qrgsLEGR" id="s5-1">5.1 四域外部接口</h3>
-      <p data-page-node-id="9CsqtTJVI7wvzvAJMywzbU">行动接口是 T3 的写落点，由单进程 OntoConnectors 以四端口模拟四域业务系统（合同 / 首付 / 验收 / 尾款），源系统不改造、本体不落业务数据。每域提供 <code data-page-node-id="QvbLhH1Iv3A95ifmxkuLLi" data-pnid-children="jGYDlrBWaKb5pe3NfA4IBI">GET /health</code>、<code data-page-node-id="ei4yNrs2RZTqh5S3JpAdj5" data-pnid-children="zGoen3SAL4QDZkfPfe81Fl">GET /facts/{id}</code>（权威回执查询）与域内动词接口。</p>
+      <p data-page-node-id="9CsqtTJVI7wvzvAJMywzbU">行动接口是 T3 的写落点，由单进程 onto_connectors 以四端口模拟四域业务系统（合同 / 首付 / 验收 / 尾款），源系统不改造、本体不落业务数据。每域提供 <code data-page-node-id="QvbLhH1Iv3A95ifmxkuLLi" data-pnid-children="jGYDlrBWaKb5pe3NfA4IBI">GET /health</code>、<code data-page-node-id="ei4yNrs2RZTqh5S3JpAdj5" data-pnid-children="zGoen3SAL4QDZkfPfe81Fl">GET /facts/{id}</code>（权威回执查询）与域内动词接口。</p>
       <div data-page-node-id="YKb562RHvrKr7CftCZQd4J" class="table-wrap"><table data-page-node-id="CKLMAQpmDBshMe3GtsD3EA">
         <thead data-page-node-id="wTF3szKcGlLmFb6EEKek0e"><tr data-page-node-id="Kr3Hr9LiZJ3tDeavpgEbHx"><th data-page-node-id="lU3JAnRsE1quXaAzxBD01U">域</th><th data-page-node-id="cc4uDJiDLSbWssAb7ctmwX">端口</th><th data-page-node-id="fqg91zdPHyLV3J1kzftoyq">动词接口</th><th data-page-node-id="A3KaEG8fksrwD2BAieSMim">目标状态（ontoState）</th></tr></thead>
         <tbody data-page-node-id="30a1Ih34wL6xMDZ5YEdxMc">
@@ -1698,7 +1698,7 @@
       <div data-page-node-id="kdqEiaaQWQiCX3Niq0h0Zf" class="table-wrap"><table data-page-node-id="HjSE9n0KcSXfQvYYHuVNnw">
         <thead data-page-node-id="a50GttbngX7W54S07CPtE1"><tr data-page-node-id="lsAz95Lefs403gGU0uEaxU"><th data-page-node-id="r70MpHynPfWWwrh9l43bIM">层</th><th data-page-node-id="yFsI4xdNRkgJdZt5Xte1RP">组件</th><th data-page-node-id="jENNvmeMHKSpWSgr56T4m2">版本 / 规格</th><th data-page-node-id="BfiITQ9uO16GBJZufwi1C9">说明</th></tr></thead>
         <tbody data-page-node-id="pt3f17PnMq3PXHgyEGvtDF">
-          <tr data-page-node-id="4Py65UK2ZIeT3nIaCHif3C"><td data-page-node-id="H5BRPpr9izGKNGqCBxhKRD">语言与构建</td><td data-page-node-id="qjUAzJI52zXw2T5mo6GGAC">JDK / Maven</td><td data-page-node-id="IgnmgQOKxM7G9kvrFYXcx1">Oracle JDK 17.0.12 LTS · Maven 3.9.11</td><td data-page-node-id="VXF1s18ilPMLg9XjQdKkfD">父 POM org.onto:onto-platform:1.0.0，Java 17，UTF-8；-Duser.timezone=Asia/Shanghai</td></tr>
+          <tr data-page-node-id="4Py65UK2ZIeT3nIaCHif3C"><td data-page-node-id="H5BRPpr9izGKNGqCBxhKRD">语言与构建</td><td data-page-node-id="qjUAzJI52zXw2T5mo6GGAC">JDK / Maven</td><td data-page-node-id="IgnmgQOKxM7G9kvrFYXcx1">Oracle JDK 17.0.12 LTS · Maven 3.9.11</td><td data-page-node-id="VXF1s18ilPMLg9XjQdKkfD">父 POM org.onto:onto_platform:1.0.0，Java 17，UTF-8；-Duser.timezone=Asia/Shanghai</td></tr>
           <tr data-page-node-id="rBp3DiPSl9WMqHDzJjzTY3"><td data-page-node-id="uGxufYU5Pj5tpt99S9wiXh">依赖管理</td><td data-page-node-id="E0XjFZOJ4IH4nLzdxhTl4U">Spring Boot BOM / 运行容器</td><td data-page-node-id="XAOTpXfidXeo7TwylxPV1N">3.3.13（仅 dependencyManagement）</td><td data-page-node-id="tOas3USdJPG6vNdFoI6vRE">不引入 Spring 容器；HTTP 用 JDK 内置 com.sun.net.httpserver.HttpServer；依赖仅 Jackson、HikariCP、JUnit 5、MariaDB 驱动</td></tr>
           <tr data-page-node-id="le8AC4EnkD0L5g3hEGBBC0"><td data-page-node-id="uZLZH5OOAHnUHecCZ6PfWD">语义定义库</td><td data-page-node-id="obiJ4A7u2gRCDL0qipHs46">Apache Jena Fuseki</td><td data-page-node-id="5X5M3uL2HoZ5qpguKLu6t4">5.6.0（TDB2）</td><td data-page-node-id="3HuW7AC8DEflUKN8ARVyKv">数据集 onto-def，/onto-def/sparql；1,356 三元组，持久化于 data/fuseki-data/onto-def</td></tr>
           <tr data-page-node-id="RiKFjLJSyX11BZYUKokdkl"><td data-page-node-id="7H6IBt2ohEA355KWndGZ3W">虚拟知识图</td><td data-page-node-id="WbVFidH1rX143ZyCwNWqyF">Ontop endpoint</td><td data-page-node-id="zLgM01uRZd9zeHisZCSK7c">5.1.0</td><td data-page-node-id="vRYMoUWc1lmhLuFfUrgiwS">/sparql；OBDA 8 条映射把 SPARQL 重写为 SQL 直查 MySQL；ASCII junction C:\ontowk 规避中文路径</td></tr>
@@ -1714,16 +1714,16 @@
 
       <h3 data-page-node-id="H1XxbWwUoCGKBqGxxHvPMY" id="s6-2">6.2 目录结构与职责（全面完整）</h3>
       <pre data-page-node-id="cEE3BiSQ3cpQ87c3cj5Xk1"><code data-page-node-id="kxqcQCDvfn9ckQzzZrELSz" data-pnid-children="I77siatuKoVFerV4e0EBoi">onto/
-├─ platform/                       Maven 多模块源码（8 模块 + onto-tests）——运行期不访问
-│  ├─ onto-common/                 DbConfig · SparqlGuard · SparqlHttpClient · IdentityResolver
+├─ platform/                       Maven 多模块源码（8 模块 + onto_tests）——运行期不访问
+│  ├─ onto_common/                 DbConfig · SparqlGuard · SparqlHttpClient · IdentityResolver
 │  │                               ApiException/ErrorCode · JsonEnvelope（公共库，无独立进程）
-│  ├─ onto-context/                ContextHandler · LabelHandler · LabelIndex · HealthHandler → :7301
-│  ├─ onto-instances/              QueryHandler · QueryRewriter · GateConfig · AuditWriter → :7302
-│  ├─ onto-actions/                ActionHandler · Gate · Spec · CardStore · Binding → :7303
-│  ├─ onto-connectors/             ExtHandler · ExtStore → :7311–7314
-│  ├─ onto-mcp/                    McpProtocol · ToolCatalog · Backend（stdio 服务）
-│  ├─ onto-admin/                  AdminCli · DbAdmin（运维 CLI）
-│  └─ onto-tests/                  E2E / 故障注入 / MCP / 各服务系统级测试（81 项）
+│  ├─ onto_context/                ContextHandler · LabelHandler · LabelIndex · HealthHandler → :7301
+│  ├─ onto_instances/              QueryHandler · QueryRewriter · GateConfig · AuditWriter → :7302
+│  ├─ onto_actions/                ActionHandler · Gate · Spec · CardStore · Binding → :7303
+│  ├─ onto_connectors/             ExtHandler · ExtStore → :7311–7314
+│  ├─ onto_mcp/                    McpProtocol · ToolCatalog · Backend（stdio 服务）
+│  ├─ onto_admin/                  AdminCli · DbAdmin（运维 CLI）
+│  └─ onto_tests/                  E2E / 故障注入 / MCP / 各服务系统级测试（81 项）
 ├─ runtime/                        Fuseki 5.6.0 / Ontop 5.1.0 原生解压（含 ontop jdbc 兜底）
 ├─ app/                            6 个 fat jar（onto-*.jar）+ WinSW v2.15.0 + 6 份 &lt;Service&gt;.xml
 ├─ conf/                           onto-def.ttl · vkg.obda · pmg-ontology-v4.ttl · vkg.properties
@@ -1749,13 +1749,13 @@
         <tbody data-page-node-id="WG8dFUsGMZO3dBkMShjJxg">
           <tr data-page-node-id="htaAM2b1okqQC0VozoRLKq"><td data-page-node-id="6C34WBBUtahcwCyBszQ9k2"><code data-page-node-id="JzHQCmXQTHWEzhsPfZvND5" data-pnid-children="YRpRaOOAgs7MYZoXLC6Cnf">start-all.ps1</code> / <code data-page-node-id="AETt8R9sYLBF8sRMHL6Fku" data-pnid-children="bDtosrSEgSORqMhL4O6TEJ">stop-all.ps1</code></td><td data-page-node-id="8U1eE6DlU6t8rcbHBQkkNa">按依赖链启动 / 逆序停止</td><td data-page-node-id="F5J8yjt3v7cCPKLOBWTwgt">启动等待远端库（-DbTimeoutSec）、支持 -EnvFile；自动识别 WinSW / Console 回退；健康失败逆序回滚并 exit 1</td></tr>
           <tr data-page-node-id="BfA0Y6ExiqCo8aHgRufRUm"><td data-page-node-id="QYf2cvWdD8u8UEukMDwRsd"><code data-page-node-id="p9RNlBOZNQjHJkV8Nd7ZfL" data-pnid-children="8sSfZI3EcWyt8mmaUewvOE">healthcheck.ps1</code></td><td data-page-node-id="viKIsnBEfjjJyOKkvzXXX2">7 单元聚合健康（MySQL + Fuseki + Ontop + 4 服务）</td><td data-page-node-id="1VjxL6SEoqNN1TxdNOANd9">全部 UP 返回 0；MySQL 用 TCP + db-ping；Fuseki 附 triples、Ontop 附 projects</td></tr>
-          <tr data-page-node-id="Sa0zYixFrFpUOUvVY5qSaO"><td data-page-node-id="QI6Qapu6UAxk8sthujBx3a"><code data-page-node-id="XlKgK0UtUAzRPHIQzDMauB" data-pnid-children="KroFC1DKEzqdOfMCNwid3D">install-services.ps1</code></td><td data-page-node-id="0c9PPwqKeewycWOROnAxHX">管理员安装 / 卸载 WinSW 服务（-Uninstall）</td><td data-page-node-id="SZ8UKF6DaErlRyOU41EKZc">生成 exe 副本、校验前置（含 onto-admin.jar）与 junction；按依赖顺序 install、反序 uninstall</td></tr>
+          <tr data-page-node-id="Sa0zYixFrFpUOUvVY5qSaO"><td data-page-node-id="QI6Qapu6UAxk8sthujBx3a"><code data-page-node-id="XlKgK0UtUAzRPHIQzDMauB" data-pnid-children="KroFC1DKEzqdOfMCNwid3D">install-services.ps1</code></td><td data-page-node-id="0c9PPwqKeewycWOROnAxHX">管理员安装 / 卸载 WinSW 服务（-Uninstall）</td><td data-page-node-id="SZ8UKF6DaErlRyOU41EKZc">生成 exe 副本、校验前置（含 onto_admin.jar）与 junction；按依赖顺序 install、反序 uninstall</td></tr>
           <tr data-page-node-id="CGgguB1EScBttPI67bDeUn"><td data-page-node-id="pNa6Dst49BspUVatWoPAb2"><code data-page-node-id="7dcY5kjymirfHkAU77Itxq" data-pnid-children="ckyG69Bn2RgwwFKXw5HlHi">backup.ps1</code></td><td data-page-node-id="F465Eo935sgTwjbpEMwTXA">备份 / 恢复：MySQL dump + TDB2 目录 + manifest</td><td data-page-node-id="1b28IjN9AluYbl5VD71VHf">一次性 mariadb:11.8 容器经 TLS；-Restore / -RestoreFrom / -Tdb2Backup；恢复后重授 EXECUTE 并校验</td></tr>
-          <tr data-page-node-id="tUYRyzYLFbMTwM9FrduSql"><td data-page-node-id="eiDAvADbvChyDhEWcujesv"><code data-page-node-id="CaQGyLTka94NnsJdkqI57E" data-pnid-children="9lzaxH7mi9j7HLxsfL5zub">reload.ps1</code></td><td data-page-node-id="BIWuL8xgJD69Wh4CRqqkm1">重载定义本体到 onto-def</td><td data-page-node-id="g38DFT3Hs1v5YstUOy66BO">调 onto-admin.jar reload（CLEAR DEFAULT + PUT），校验三元组数 &gt; 0；可选重启 OntoContext 刷标签</td></tr>
-          <tr data-page-node-id="mznSWSoaUfkDB9uNbSZAmA"><td data-page-node-id="iE82pDcSW1Yy4rXq1Uk2SO"><code data-page-node-id="Xf4NLlkWnP6FKAAIi09Rsc" data-pnid-children="YLW9AOgAWgEiNu6J224nLB">apply_grants.py</code></td><td data-page-node-id="a2NfXEIoawjWnV5o1YilCH">远端建库 / 四账号 / 表级授权 / 矩阵校验</td><td data-page-node-id="4CsNDtrVUBE022eAkDEFYz">经 onto-admin db-run 执行；模板占位符渲染；verify 检查无库级授权、1142 负向用例</td></tr>
+          <tr data-page-node-id="tUYRyzYLFbMTwM9FrduSql"><td data-page-node-id="eiDAvADbvChyDhEWcujesv"><code data-page-node-id="CaQGyLTka94NnsJdkqI57E" data-pnid-children="9lzaxH7mi9j7HLxsfL5zub">reload.ps1</code></td><td data-page-node-id="BIWuL8xgJD69Wh4CRqqkm1">重载定义本体到 onto-def</td><td data-page-node-id="g38DFT3Hs1v5YstUOy66BO">调 onto_admin.jar reload（CLEAR DEFAULT + PUT），校验三元组数 &gt; 0；可选重启 onto_context 刷标签</td></tr>
+          <tr data-page-node-id="mznSWSoaUfkDB9uNbSZAmA"><td data-page-node-id="iE82pDcSW1Yy4rXq1Uk2SO"><code data-page-node-id="Xf4NLlkWnP6FKAAIi09Rsc" data-pnid-children="YLW9AOgAWgEiNu6J224nLB">apply_grants.py</code></td><td data-page-node-id="a2NfXEIoawjWnV5o1YilCH">远端建库 / 四账号 / 表级授权 / 矩阵校验</td><td data-page-node-id="4CsNDtrVUBE022eAkDEFYz">经 onto_admin db-run 执行；模板占位符渲染；verify 检查无库级授权、1142 负向用例</td></tr>
           <tr data-page-node-id="ZAvuDiFDaEhQIpBRG7wW4b"><td data-page-node-id="TlE6wlFRabOSAuO3GIhin5"><code data-page-node-id="Dz9keO6VeWcvOqcFSnNlLM" data-pnid-children="kFDbdjYB9zcC1smkrYhOar">render_vkg_properties.py</code></td><td data-page-node-id="sWFf0V7vWD9UovMoOjqeP8">渲染 vkg.properties → vkg.properties.local</td><td data-page-node-id="Gdjnf7F1pwQgUAoIphnjF0">支持 --env-file（测试指向 onto_test）与 --out；不打印口令</td></tr>
           <tr data-page-node-id="X7PprGxlcArZWNZ4F51L7M"><td data-page-node-id="Ewv2vSJFPMC7uxbHYt6WL9"><code data-page-node-id="Ylw0kVzDfgWBgyIAU8A3vy" data-pnid-children="zlxMf55op8vLxpOx3Dx220">diff_services.py</code> / <code data-page-node-id="4fx8JGz0LNsCg0CqMHcWyn" data-pnid-children="QtWHLMiX4UTYMcqxzZM3vh">capture_golden*.py</code></td><td data-page-node-id="460f7JjF9mvz8wue8CHD60">服务层金标准抓取与差分</td><td data-page-node-id="Mb1W9t1GCIXGhhXqWDJ1l9">12 项差分含 MCP 握手；旧原型 vs Java 栈一致性校验</td></tr>
-          <tr data-page-node-id="KbrF4aFGYDE87yNPNRM9Xi"><td data-page-node-id="cIO8cQC3ythWQllDHrEg9D"><code data-page-node-id="8HMxMqFd2Xfa9deI4hOsoH" data-pnid-children="2kRqYhwYF6y0ewPSk2ZvpS">onto-admin.jar</code></td><td data-page-node-id="vRtBCxhkZYPF1IxwECkWWb">运维 CLI</td><td data-page-node-id="GDDnIt8Lufpiw1U3JZ23RI">health / load / reload / seed / db-ping / db-run（DELIMITER 块切句）/ db-provision-test</td></tr>
+          <tr data-page-node-id="KbrF4aFGYDE87yNPNRM9Xi"><td data-page-node-id="cIO8cQC3ythWQllDHrEg9D"><code data-page-node-id="8HMxMqFd2Xfa9deI4hOsoH" data-pnid-children="2kRqYhwYF6y0ewPSk2ZvpS">onto_admin.jar</code></td><td data-page-node-id="vRtBCxhkZYPF1IxwECkWWb">运维 CLI</td><td data-page-node-id="GDDnIt8Lufpiw1U3JZ23RI">health / load / reload / seed / db-ping / db-run（DELIMITER 块切句）/ db-provision-test</td></tr>
         </tbody>
       </table></div>
       <p data-page-node-id="qebllXl7cFfULa3rl71PrX" class="mini">日常操作示例：</p>
@@ -1765,9 +1765,9 @@ powershell -ExecutionPolicy Bypass -File "onto\scripts\stop-all.ps1"
 # 健康检查（7 单元）
 powershell -ExecutionPolicy Bypass -File "onto\scripts\healthcheck.ps1"
 # 诊断远端库
-java -jar onto\app\onto-admin.jar db-ping
+java -jar onto\app\onto_admin.jar db-ping
 # 重建测试库并跑测试
-java -jar onto\app\onto-admin.jar db-provision-test --source onto --target onto_test --schema-dir onto\db\schema
+java -jar onto\app\onto_admin.jar db-provision-test --source onto --target onto_test --schema-dir onto\db\schema
 python onto\scripts\apply_grants.py tables --schema onto_test
 mvn -f onto\platform\pom.xml test</code></pre>
       <figure data-page-node-id="R6RgwGbR97bvJt0Hk1UY72" class="fig">
@@ -1813,7 +1813,7 @@ mvn -f onto\platform\pom.xml test</code></pre>
           <text data-page-node-id="pY2aMXYDFzBadXXvSTBdid" x="376" y="215" fill="#6b4a22" font-size="11.2" font-weight="700">② 时区与历史数据对齐</text>
           <text data-page-node-id="4FMKFBciXvlUn2qcDx1NJq" x="376" y="234" fill="#5e4a2a" font-size="10.6">远端 time_zone=SYSTEM（CST +8），历史数据按 UTC 写入；</text>
           <text data-page-node-id="QHjdB1IAdzqVpSQkeDOvRa" x="376" y="251" fill="#5e4a2a" font-size="10.6">所有 JDBC URL 固定 sessionVariables=time_zone='+00:00'</text>
-          <text data-page-node-id="F6GXNHnmHXR1aSpAMS7YsG" x="376" y="268" fill="#5e4a2a" font-size="10.6">（Java 服务 / Ontop / onto-admin 三侧口径一致，不改远端全局）。</text>
+          <text data-page-node-id="F6GXNHnmHXR1aSpAMS7YsG" x="376" y="268" fill="#5e4a2a" font-size="10.6">（Java 服务 / Ontop / onto_admin 三侧口径一致，不改远端全局）。</text>
           <text data-page-node-id="TCcTQ1Hmewk1ZUyDA1HUsj" x="712" y="215" fill="#6b4a22" font-size="11.2" font-weight="700">③ 测试去本地化与 SQL 兼容</text>
           <text data-page-node-id="5A1W1QxJU4FxvHDjfNO18s" x="712" y="234" fill="#5e4a2a" font-size="10.6">窗口函数（LAG OVER）→ 相关子查询；04-verify.sql 5.7 兼容；</text>
           <text data-page-node-id="elvCz78UqMgSRDCAI9H8wk" x="712" y="251" fill="#5e4a2a" font-size="10.6">db-provision-test → onto_test（拒绝覆盖非 *_test）；</text>
@@ -1866,9 +1866,9 @@ mvn -f onto\platform\pom.xml test</code></pre>
       <div data-page-node-id="3Rv1RTSCV6aPNxCZXPePpL" class="table-wrap"><table data-page-node-id="bWASFDGZ7iFjU4XlxbBqhi">
         <thead data-page-node-id="Oi9ZEQlLXSWNKYWXdwaHVs"><tr data-page-node-id="NFebg8i4dcpZUhGxwu7XMx"><th data-page-node-id="Ga452w8ZHBjX9k5EAGu7xK">术语</th><th data-page-node-id="yjIFg6OLxfBPMRzoyJ57Oe">含义</th></tr></thead>
         <tbody data-page-node-id="7iYAeKHC8CLk8PAfg7kFu2">
-          <tr data-page-node-id="ldzgKBUjhDUrnIugzCsdMr"><td data-page-node-id="t5t6vbRijSaBgnXm3zcajI">T1 / OntoContext</td><td data-page-node-id="e1fxolHNpp1iXP1gjteSdZ">语义供给层：只读单条 SPARQL 访问定义库，提供动作/字段发现与标签相似度</td></tr>
-          <tr data-page-node-id="GAxV4bU9FHAWT0AKSZa3ag"><td data-page-node-id="VuPBihhzqbl7qqKzoqqBBG">T2 / OntoInstances</td><td data-page-node-id="kDN8MhCmjoDFVT8sBeP5ks">实例查询层：令牌解析 + A-14 角色准入 + 只读守卫 + Ontop 下推 + 审计留痕（两道闸门）</td></tr>
-          <tr data-page-node-id="ON9Lo9It42SlflW2h5f1n8"><td data-page-node-id="bet6HKTqLq79MUEVrOSaOX">T3 / OntoActions</td><td data-page-node-id="eCuBtFoyOwzU1YrHhhQQsg">受控行动层：G1 权限、G2 参数、G3 前置三闸门 + HITL 卡片 + 外部转发 + 回执校验 + 动作日志</td></tr>
+          <tr data-page-node-id="ldzgKBUjhDUrnIugzCsdMr"><td data-page-node-id="t5t6vbRijSaBgnXm3zcajI">T1 / onto_context</td><td data-page-node-id="e1fxolHNpp1iXP1gjteSdZ">语义供给层：只读单条 SPARQL 访问定义库，提供动作/字段发现与标签相似度</td></tr>
+          <tr data-page-node-id="GAxV4bU9FHAWT0AKSZa3ag"><td data-page-node-id="VuPBihhzqbl7qqKzoqqBBG">T2 / onto_instances</td><td data-page-node-id="kDN8MhCmjoDFVT8sBeP5ks">实例查询层：令牌解析 + A-14 角色准入 + 只读守卫 + Ontop 下推 + 审计留痕（两道闸门）</td></tr>
+          <tr data-page-node-id="ON9Lo9It42SlflW2h5f1n8"><td data-page-node-id="bet6HKTqLq79MUEVrOSaOX">T3 / onto_actions</td><td data-page-node-id="eCuBtFoyOwzU1YrHhhQQsg">受控行动层：G1 权限、G2 参数、G3 前置三闸门 + HITL 卡片 + 外部转发 + 回执校验 + 动作日志</td></tr>
           <tr data-page-node-id="KnxWsXdHILAoSpWjhAN1sr"><td data-page-node-id="ZSoxZUphrXvc6nKO4JWAKq">VKG</td><td data-page-node-id="8JwovjHy9qMnDXppguuoEV">Virtual Knowledge Graph：Ontop 按 OBDA 映射把关系库投影为 RDF，SPARQL 实时重写为 SQL</td></tr>
           <tr data-page-node-id="QTg4t5HZu4iO2tx8yghbX2"><td data-page-node-id="qIhEUbE2UlCmFFcBL92aW9">HITL 卡片</td><td data-page-node-id="qhkUEvEXgNrhSIkzAGYoFR">fill 补字段卡 / confirm 确认卡；TTL 15 分钟；状态由事件推导</td></tr>
           <tr data-page-node-id="ujF7WMFYhZ7PmFhDo0P7a1"><td data-page-node-id="PwYE5COLAexVp8RgVsZlHl">A-14</td><td data-page-node-id="KBv8vlzxzjkgvNs3pXVFKg">本体中的 SPARQL 查询策略动作（pm:A-14），其 odrl:permission 定义可查实例的角色集合</td></tr>
@@ -1879,7 +1879,7 @@ mvn -f onto\platform\pom.xml test</code></pre>
       </table></div>
       <h3 data-page-node-id="nRsLMdhEMqFaN8hMoofjPI" id="s7-2">A.2 端口与关键文件速查</h3>
       <div data-page-node-id="Vfvq5j7THMaQ46qqwsGdFr" class="grid2">
-        <div data-page-node-id="6B6KBTGacaVXcUPp4MQhXZ" class="card"><h4 data-page-node-id="ZGl0fmul5d4i6BBWt5hBzU">端口</h4><p data-page-node-id="y8AuuHTBMS0kk4JU0CdQNg" class="mini">3030 Fuseki（onto-def）<br data-page-node-id="xCtLLIAMK4qdmSMYeBdyrW">8080 Ontop VKG（/sparql）<br data-page-node-id="DAx36BXIVByat8dzQAP8Fi">7301 / 7302 / 7303 OntoContext / OntoInstances / OntoActions<br data-page-node-id="LPY65fFf5rLkmiZoUmDqMt">7311–7314 OntoConnectors（合同 / 首付 / 验收 / 尾款）<br data-page-node-id="UMbKs99rvXaXNXhlTSAcR7">33067 阿里云 MySQL 5.7.44（TLS）<br data-page-node-id="grnGbL4B4mlMnCybY2AEGw">stdio onto-mcp（宿主按需启动，不监听端口）</p></div>
+        <div data-page-node-id="6B6KBTGacaVXcUPp4MQhXZ" class="card"><h4 data-page-node-id="ZGl0fmul5d4i6BBWt5hBzU">端口</h4><p data-page-node-id="y8AuuHTBMS0kk4JU0CdQNg" class="mini">3030 Fuseki（onto-def）<br data-page-node-id="xCtLLIAMK4qdmSMYeBdyrW">8080 Ontop VKG（/sparql）<br data-page-node-id="DAx36BXIVByat8dzQAP8Fi">7301 / 7302 / 7303 onto_context / onto_instances / onto_actions<br data-page-node-id="LPY65fFf5rLkmiZoUmDqMt">7311–7314 onto_connectors（合同 / 首付 / 验收 / 尾款）<br data-page-node-id="UMbKs99rvXaXNXhlTSAcR7">33067 阿里云 MySQL 5.7.44（TLS）<br data-page-node-id="grnGbL4B4mlMnCybY2AEGw">stdio onto_mcp（宿主按需启动，不监听端口）</p></div>
         <div data-page-node-id="L5uFOFxRdmAWA9ZpMfr4JN" class="card"><h4 data-page-node-id="LvCfZe0EK69CUDrRs2sBVD">关键文件</h4><p data-page-node-id="LEqcibTe4RkBoOjvzHwKtt" class="mini"><code data-page-node-id="SpRv1cgL2MOHpWk4khEjPz" data-pnid-children="xdFo8CAm3REfjJbWFzOLKG">conf/db.env</code> 主配置（不入库）<br data-page-node-id="JizBu8x4TupEzl5MqoUFQA"><code data-page-node-id="mM1b9iOtawvPmt0mEe1kFd" data-pnid-children="QMIaBIFjMMUmApkxouGJt7">conf/db.admin.env</code> root 口令（不入库）<br data-page-node-id="nZi7n60PjGHvFM3xng5ROc"><code data-page-node-id="4Fub8Kap1BVmQFCS97fSg6" data-pnid-children="A9TokucGZiCLoqs5us3TqN">conf/db.test.env</code> 测试覆盖（入库无口令）<br data-page-node-id="vevYLAYBWC4XAcFdZXulgC"><code data-page-node-id="FVDrE2B2BElFhV1ksgKiBd" data-pnid-children="UmruYVTMUSIdkxam3S37Fa">conf/binding.json</code> 13 动作 → 外部桩路由<br data-page-node-id="4eEHkEd1ISyeckMK3JnVjA"><code data-page-node-id="jOQuXPw1m8IevqWI2BhaN7" data-pnid-children="4JPU9TJcrmfoyHtIDBFcUD">conf/pmg-ontology-v4.ttl</code> 权威本体源（703 行）<br data-page-node-id="36EscDgAFfFj1htsd1Opmv"><code data-page-node-id="ETDdTW0EiC3GdigfHoEBBx" data-pnid-children="gkvIF5wcrWb6bT9DAEd3iG">conf/queries/*.rq</code> MCP 资源模板<br data-page-node-id="mMUkAzHZei0B8fpnR6rcFz"><code data-page-node-id="3C54Nbrl6u4j9knJi4HA0Q" data-pnid-children="cAcWU2mD5uHKL3sv6a7PVu">conf/vkg.obda</code> 8 条 OBDA 映射</p></div>
       </div>
       <h3 data-page-node-id="pfChRKHAVBBJBfyN0idxDe" id="s7-3">A.3 文档来源与口径说明</h3>

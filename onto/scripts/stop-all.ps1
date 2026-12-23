@@ -3,7 +3,7 @@
     Onto 本体平台全链停止脚本（T5-2 / N2）。
 .DESCRIPTION
     按启动链逆序停止 6 个 JVM 服务：
-      OntoContext → OntoInstances → OntoActions → OntoConnectors → Ontop → Fuseki
+      onto_context → onto_instances → onto_actions → onto_connectors → Ontop → Fuseki
     复用 onto/scripts/onto-services.ps1：支持 WinSW 服务模式（<Service>.exe stopwait）与
     控制台回退模式（按 PID 文件终止进程），逐个校验服务端口已释放；
     任一失败记录并继续停止其余服务，最终以非零退出。
