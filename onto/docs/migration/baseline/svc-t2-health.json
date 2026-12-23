@@ -8,9 +8,9 @@
   "request": null,
   "response": {
     "ok": true,
-    "service": "onto-instances",
+    "service": "onto_instances",
     "repository": "http://127.0.0.1:8080/sparql",
-    "defRepository": "http://127.0.0.1:3030/onto-def/sparql",
+    "defRepository": "http://127.0.0.1:3030/onto_def/sparql",
     "reachable": true,
     "queryRoles": [
       "role-A",

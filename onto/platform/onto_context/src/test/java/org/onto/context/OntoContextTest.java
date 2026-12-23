@@ -27,10 +27,10 @@ class OntoContextTest {
     @BeforeAll
     static void start() throws Exception {
         SparqlHttpClient client = new SparqlHttpClient(
-                "http://127.0.0.1:3030/onto-def/sparql", SparqlHttpClient.EndpointKind.FUSEKI, 10000);
+                "http://127.0.0.1:3030/onto_def/sparql", SparqlHttpClient.EndpointKind.FUSEKI, 10000);
         LabelIndex labels = new LabelIndex(client);
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
-        server.createContext("/health", new HealthHandler(client, "http://127.0.0.1:3030/onto-def/sparql"));
+        server.createContext("/health", new HealthHandler(client, "http://127.0.0.1:3030/onto_def/sparql"));
         server.createContext("/onto/context", new ContextHandler(client));
         server.createContext("/labels", new LabelHandler(labels));
         server.start();

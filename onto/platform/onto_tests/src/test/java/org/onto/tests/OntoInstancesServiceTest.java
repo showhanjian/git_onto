@@ -81,7 +81,7 @@ class OntoInstancesServiceTest {
 
     @Test
     void t2_6_servicePushdownUnsupported502() {
-        String q = "SELECT ?s WHERE { SERVICE <http://127.0.0.1:3030/onto-def/sparql> { ?s ?p ?o } } LIMIT 1";
+        String q = "SELECT ?s WHERE { SERVICE <http://127.0.0.1:3030/onto_def/sparql> { ?s ?p ?o } } LIMIT 1";
         T.Res r = T.post(T.T2, "/onto/instances",
                 Map.of("sparql", q, "operatorId", "u-owner01", "tokenJti", TOKEN_A));
         assertEquals(502, r.status(), "body=" + r.raw());

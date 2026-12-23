@@ -4,7 +4,7 @@
 .DESCRIPTION
     按启动链逆序停止 6 个 JVM 服务：
       onto_context → onto_instances → onto_actions → onto_connectors → Ontop → Fuseki
-    复用 onto/scripts/onto-services.ps1：支持 WinSW 服务模式（<Service>.exe stopwait）与
+    复用 onto/scripts/onto_services.ps1：支持 WinSW 服务模式（<Service>.exe stopwait）与
     控制台回退模式（按 PID 文件终止进程），逐个校验服务端口已释放；
     任一失败记录并继续停止其余服务，最终以非零退出。
     N2：数据库为远端 MySQL（不在本机托管），本脚本只停本机 6 个服务，不影响远端数据库。
@@ -18,7 +18,7 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = [System.Text.Encoding]::UTF8
-. (Join-Path $PSScriptRoot 'onto-services.ps1')
+. (Join-Path $PSScriptRoot 'onto_services.ps1')
 
 $mode = Get-ServiceRunMode
 Write-OntoLog 'INFO' "stop-all 运行模式=$mode"

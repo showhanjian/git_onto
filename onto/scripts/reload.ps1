@@ -2,7 +2,7 @@
 .SYNOPSIS
     Onto 本体平台本体重载脚本（T5-2）。
 .DESCRIPTION
-    通过 onto/app/onto_admin.jar 的 reload 子命令对 Fuseki 定义库 onto-def 执行
+    通过 onto/app/onto_admin.jar 的 reload 子命令对 Fuseki 定义库 onto_def 执行
     CLEAR DEFAULT + PUT 重载（默认本体文件 onto/conf/pmg-ontology-v4.ttl），
     重载后校验三元组数 > 0；若 onto_context(:7301) 正在运行，则重启该服务以刷新标签索引语料
     （LabelIndex 仅在启动/空索引时拉取）。服务未启动时允许仅重载 Fuseki（需 3030 在监听），
@@ -25,7 +25,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = [System.Text.Encoding]::UTF8
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-. (Join-Path $PSScriptRoot 'onto-services.ps1')
+. (Join-Path $PSScriptRoot 'onto_services.ps1')
 
 $java = 'C:\Program Files\Java\jdk-17\bin\java.exe'
 $jar = Join-Path $script:AppDir 'onto_admin.jar'
@@ -48,7 +48,7 @@ if (-not (Test-TcpPort -Port 3030 -TimeoutMs 1200)) {
 }
 
 Write-Host "[reload] 配置模式=$((Get-ServiceRunMode))；本体文件=$OntologyFile"
-$javaArgs = @('-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-Duser.timezone=Asia/Shanghai', '-jar', $jar, 'reload', '--file', $OntologyFile, '--dataset', 'onto-def')
+$javaArgs = @('-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-Duser.timezone=Asia/Shanghai', '-jar', $jar, 'reload', '--file', $OntologyFile, '--dataset', 'onto_def')
 $oldEap = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
 $lines = & $java @javaArgs 2>&1
@@ -65,7 +65,7 @@ if ($outText -notmatch 'triples=(\d+)') {
 } else {
     $triples = [int]$Matches[1]
     if ($triples -le 0) { Write-Host "[reload] 失败：重载后三元组数=$triples"; exit 1 }
-    Write-Host "[reload] onto-def 重载完成，三元组数=$triples"
+    Write-Host "[reload] onto_def 重载完成，三元组数=$triples"
 }
 
 if (-not $SkipContextRestart) {

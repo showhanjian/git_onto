@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """T2-3 / T4-2a 查询层差分：
   A. 查询语料金标准 23 组（def 七组 + q1–q13 共 21 组、vkg 2 组），逐字段比对。
-     - def 组 → Fuseki onto-def :3030；vkg 组 → Ontop :8080。
+     - def 组 → Fuseki onto_def :3030；vkg 组 → Ontop :8080。
      - normalize：空字符串字面量归一为缺失（GraphDB 空聚合返回 ""，Fuseki 返回未绑定）；
        bindings 稳定排序（行序按集合语义）。
      - 白名单：def-all-triples 金标准 1516（GraphDB 含 RDFS 推理）→ Fuseki 1356，
@@ -10,7 +10,7 @@
   B. 形状判据 17 段 sh:select（10 个 SPARQL 形状）：
      - 金标准 baseline/shape-selects.json 为旧栈 pmg-vkg 按原型 gate.py 口径
        （NOT EXISTS 改写 + SELECT $this→SELECT * + $this→?this）求得的违反项目集合。
-     - 校验新栈定义库 onto-def 的 17 段定义（shape/message/select 文本）与金标准一致。
+     - 校验新栈定义库 onto_def 的 17 段定义（shape/message/select 文本）与金标准一致。
      - 新栈 Ontop :8080 重跑同口径改写查询，按状态码 + 集合语义逐字段比对。
      - 负向：原始 NOT EXISTS（未改写）在旧/新 Ontop 均 HTTP 500，由应用层改写规避，
        脚本单独报告（不计 FAIL）；语料中 SERVICE 构造数 = 0。
@@ -27,7 +27,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "migration", "baseline")
-DEF_NEW = "http://127.0.0.1:3030/onto-def/sparql"
+DEF_NEW = "http://127.0.0.1:3030/onto_def/sparql"
 VKG_NEW = "http://127.0.0.1:8080/sparql"
 HEADERS = {"Accept": "application/sparql-results+json"}
 
@@ -147,7 +147,7 @@ def diff_shape_selects():
     ok = fail = explained = 0
     rows = []
 
-    # B0 定义一致性：新栈 onto-def 的 (shape, message, select) 集合与金标准一致
+    # B0 定义一致性：新栈 onto_def 的 (shape, message, select) 集合与金标准一致
     dq = """PREFIX sh: <http://www.w3.org/ns/shacl#>
 SELECT ?shape ?msg ?sel WHERE {
   ?shape sh:sparql ?b . ?b sh:select ?sel . OPTIONAL { ?b sh:message ?msg }
@@ -155,7 +155,7 @@ SELECT ?shape ?msg ?sel WHERE {
     st, body = post(DEF_NEW, dq)
     if st != 200:
         fail += 1
-        rows.append(("定义库 onto-def 17 段", "FAIL", "HTTP %s" % st))
+        rows.append(("定义库 onto_def 17 段", "FAIL", "HTTP %s" % st))
     else:
         new_defs = set()
         for b in body["results"]["bindings"]:
@@ -165,10 +165,10 @@ SELECT ?shape ?msg ?sel WHERE {
         gold_defs = set((r["shape"], r["message"], " ".join(r["select"].split())) for r in rules)
         if new_defs == gold_defs:
             ok += 1
-            rows.append(("定义库 onto-def 17 段", "OK", "%d 段定义文本一致" % len(gold_defs)))
+            rows.append(("定义库 onto_def 17 段", "OK", "%d 段定义文本一致" % len(gold_defs)))
         else:
             fail += 1
-            rows.append(("定义库 onto-def 17 段", "FAIL",
+            rows.append(("定义库 onto_def 17 段", "FAIL",
                          "缺失=%d 多出=%d" % (len(gold_defs - new_defs), len(new_defs - gold_defs))))
 
     # B1 实例求值：新栈 Ontop 重跑同口径改写查询，逐字段集合比对

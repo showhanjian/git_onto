@@ -277,7 +277,7 @@ class OntoInstancesPoCTest {
         String expect = T.scalar("SELECT COUNT(*) FROM t_project");
         assertEquals(expect, n, "匿名直连 Ontop 即可取全量项目数（无 RBAC）→ 必须 127.0.0.1 绑定 + 网络隔离");
         // 定义库 Fuseki 同样匿名可读（只存本体定义，不含业务实例）
-        T.Res f = T.get(T.FUSEKI, "/onto-def/sparql?query=" + URLEncoder.encode(
+        T.Res f = T.get(T.FUSEKI, "/onto_def/sparql?query=" + URLEncoder.encode(
                 "SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }", StandardCharsets.UTF_8));
         assertEquals(200, f.status(), "Fuseki 匿名可达: " + f.raw());
         assertTrue(Integer.parseInt(f.body().path("results").path("bindings").path(0).path("n").path("value").asText()) > 0,

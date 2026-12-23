@@ -27,7 +27,7 @@ class OntoActionsTest {
 
     @BeforeAll
     static void setUp() {
-        def = new SparqlHttpClient("http://127.0.0.1:3030/onto-def/sparql",
+        def = new SparqlHttpClient("http://127.0.0.1:3030/onto_def/sparql",
                 SparqlHttpClient.EndpointKind.FUSEKI, 10000);
         vkg = new SparqlHttpClient("http://127.0.0.1:8080/sparql",
                 SparqlHttpClient.EndpointKind.ONTOP, 15000);

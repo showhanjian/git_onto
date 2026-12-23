@@ -430,9 +430,9 @@ class E2eTest {
             assertEquals(d[2], eh.path("system").asText(), eh.toString());
             ext.put(d[0], eh);
         }
-        JsonNode defCount = sparqlCount(T.FUSEKI, "/onto-def/sparql",
+        JsonNode defCount = sparqlCount(T.FUSEKI, "/onto_def/sparql",
                 "SELECT (COUNT(*) AS ?c) WHERE { ?s ?p ?o }");
-        assertEquals("1356", defCount.asText(), "Fuseki onto-def 三元组数（RDFS 推理后基线）");
+        assertEquals("1356", defCount.asText(), "Fuseki onto_def 三元组数（RDFS 推理后基线）");
         JsonNode vkgProjects = sparqlCount(T.ONTOP, "/sparql",
                 "PREFIX pm: <http://example.org/pmg#> SELECT (COUNT(*) AS ?c) WHERE { ?s a pm:Project }");
         assertEquals("51", vkgProjects.asText(), "Ontop 虚拟图项目数应与基线一致");
@@ -452,7 +452,7 @@ class E2eTest {
                 "onto_instances", T.map("base", T.T2, "health", h2),
                 "onto_actions", T.map("base", T.T3, "health", h3),
                 "onto_connectors", ext,
-                "fuseki", T.map("base", T.FUSEKI, "dataset", "onto-def", "triples", defCount.asText()),
+                "fuseki", T.map("base", T.FUSEKI, "dataset", "onto_def", "triples", defCount.asText()),
                 "ontop", T.map("base", T.ONTOP, "endpoint", "/sparql", "projects", vkgProjects.asText()),
                 "mariadb", T.map("container", "pmg-mysql", "db", "onto", "version", dbVersion)));
         try {

@@ -36,7 +36,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = [System.Text.Encoding]::UTF8
-. (Join-Path $PSScriptRoot 'onto-services.ps1')
+. (Join-Path $PSScriptRoot 'onto_services.ps1')
 
 if ($EnvFile) { Set-OntoEnvFile $EnvFile }
 $mode = Get-ServiceRunMode

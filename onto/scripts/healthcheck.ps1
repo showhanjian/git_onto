@@ -4,7 +4,7 @@
 .DESCRIPTION
     聚合检查 7 个常驻运行单元：
       MySQL 远端数据库（DB_HOST:DB_PORT TCP + onto_admin db-ping 认证探测）
-      Fuseki（/$/ping 200 + onto-def 三元组计数）
+      Fuseki（/$/ping 200 + onto_def 三元组计数）
       Ontop（/sparql 查询 200 + Project 计数）
       onto_connectors（7311–7314 /health 200 且 ok=true）
       onto_actions（7303 /health 200 且 ok=true）
@@ -22,7 +22,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = [System.Text.Encoding]::UTF8
 $ProgressPreference = 'SilentlyContinue'
-. (Join-Path $PSScriptRoot 'onto-services.ps1')
+. (Join-Path $PSScriptRoot 'onto_services.ps1')
 
 function Get-SparqlCount {
     param([string]$Url, [string]$Query)
@@ -65,7 +65,7 @@ foreach ($svc in $script:ServiceChain) {
     if ($ok) {
         switch ($svc) {
             'Fuseki' {
-                $c = Get-SparqlCount -Url 'http://127.0.0.1:3030/onto-def/sparql' -Query 'SELECT (COUNT(*) AS ?c) WHERE { ?s ?p ?o }'
+                $c = Get-SparqlCount -Url 'http://127.0.0.1:3030/onto_def/sparql' -Query 'SELECT (COUNT(*) AS ?c) WHERE { ?s ?p ?o }'
                 $detail = "ping=200 triples=$c"
             }
             'Ontop' {

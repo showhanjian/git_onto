@@ -8,8 +8,8 @@
   "request": null,
   "response": {
     "ok": true,
-    "service": "onto-context",
-    "repository": "http://127.0.0.1:3030/onto-def/sparql",
+    "service": "onto_context",
+    "repository": "http://127.0.0.1:3030/onto_def/sparql",
     "reachable": true,
     "version": "4.0.0",
     "versionSource": "owl:versionInfo(fallback)",

@@ -222,7 +222,7 @@ class McpServerTest {
                 "clientInfo", map("name", "junit-mcp", "version", "0")));
         JsonNode res = r.path("result");
         assertEquals(golden.path("initialize"), res, "initialize 须与金标准 svc-mcp-handshake 逐字段一致");
-        assertEquals("onto-tools", res.path("serverInfo").path("name").asText());
+        assertEquals("onto_tools", res.path("serverInfo").path("name").asText());
         assertEquals("2.0.0", res.path("serverInfo").path("version").asText());
         assertEquals("2024-11-05", res.path("protocolVersion").asText());
         assertEquals("2025-03-26", mcp.request("initialize", map("protocolVersion", "2025-03-26"))

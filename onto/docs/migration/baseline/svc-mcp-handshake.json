@@ -1,7 +1,7 @@
 {
   "group": "svc-mcp-handshake",
   "description": "MCP 能力声明（协议握手/工具清单/资源模板）",
-  "endpoint": "stdio:onto-mcp.jar",
+  "endpoint": "stdio:onto_mcp.jar",
   "capturedAt": "2026-12-19T21:42:13+0800",
   "result": {
     "initialize": {
@@ -15,7 +15,7 @@
         }
       },
       "serverInfo": {
-        "name": "onto-tools",
+        "name": "onto_tools",
         "version": "2.0.0"
       },
       "instructions": "先读 resources/list 取发现模板：resources/read 读 onto://queries/actions 取动作清单模板（读 action-fields 取字段模板），把模板原文作为 onto_context 的单条 sparql 入参执行，得到动作与字段清单；实例数据用 onto_instances 查；再 onto_actions 发起；返回 need_input 时把卡片交给用户，补入后用 onto_card_submit 提交，放弃用 onto_card_cancel。"
@@ -67,7 +67,7 @@
       },
       {
         "name": "onto_actions",
-        "description": "发起一个业务动作（onto-actions）。参数齐全且无需确认时直接执行并返回回执；缺字段或需人工确认时返回 status=need_input 的卡片（cardId/title/fields/actions），应把卡片交给用户补入或确认，再调 onto_card_submit。",
+        "description": "发起一个业务动作（onto_actions）。参数齐全且无需确认时直接执行并返回回执；缺字段或需人工确认时返回 status=need_input 的卡片（cardId/title/fields/actions），应把卡片交给用户补入或确认，再调 onto_card_submit。",
         "inputSchema": {
           "type": "object",
           "properties": {

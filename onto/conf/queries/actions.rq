@@ -14,7 +14,7 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 #   paramFamily   参数族名（已去 params- 前缀），对应 action-fields.rq 的入参
 #   guards        前置形状名（已去 IRI 前缀）
 #   hitlRequired  HITL 要求原值（true / conditional / false；conditional 时执行中可能出卡）
-# 同源声明：本模板判据与 T3 闸门共用同一份 onto-def 定义库，无需改 T1 代码。
+# 同源声明：本模板判据与 T3 闸门共用同一份 onto_def 定义库，无需改 T1 代码。
 SELECT ?actionId ?title
        (GROUP_CONCAT(DISTINCT ?allow; separator=",") AS ?rolesAllowed)
        (GROUP_CONCAT(DISTINCT ?deny;  separator=",") AS ?rolesDenied)

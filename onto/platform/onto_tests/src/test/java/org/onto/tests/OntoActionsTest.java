@@ -46,7 +46,7 @@ class OntoActionsTest {
         EXTRA.put("register", List.of("amount", "date", "voucherId"));
         EXTRA.put("sign-register", List.of("amount", "date", "voucherId"));
         EXTRA.put("A-04", List.of("projectCode"));
-        def = new SparqlHttpClient("http://127.0.0.1:3030/onto-def/sparql",
+        def = new SparqlHttpClient("http://127.0.0.1:3030/onto_def/sparql",
                 SparqlHttpClient.EndpointKind.FUSEKI, 15000);
         vkg = new SparqlHttpClient("http://127.0.0.1:8080/sparql",
                 SparqlHttpClient.EndpointKind.ONTOP, 15000);

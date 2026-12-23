@@ -15,7 +15,7 @@
   - T2 实例查询 regNo 为每次请求随机生成的注册号（26 位大写十六进制），
     校验格式后归一为 <REGNO>。
   - 健康检查中仓储端点地址随迁移变更（旧 GraphDB :7200 pmg-def/pmg-vkg →
-    新 Fuseki :3030/onto-def/sparql、Ontop :8080/sparql），归一为 <DEF_ENDPOINT>/<VKG_ENDPOINT>。
+    新 Fuseki :3030/onto_def/sparql、Ontop :8080/sparql），归一为 <DEF_ENDPOINT>/<VKG_ENDPOINT>。
   - T3 /health 的 logRows/openCards、T3 开放卡列表为运行时动态值：
     静态字段逐字段一致，动态字段按不变量校验（类型/范围/count==len(cards)/卡片 state=="open"）。
   - 写端点不在本脚本逐字段差分范围（Phase 2 决策 3），契约与不变量由 JUnit
@@ -48,7 +48,7 @@ NAMES = [
 DROP_KEYS = {"elapsedMs", "capturedAt", "ts", "timestamp", "requestId"}
 REGNO_RE = re.compile(r"^[0-9A-F]{26}$")
 URL_MASKS = [
-    (re.compile(r"^http://127\.0\.0\.1:(7200/repositories/pmg-def|3030/onto-def/sparql)$"), "<DEF_ENDPOINT>"),
+    (re.compile(r"^http://127\.0\.0\.1:(7200/repositories/pmg-def|3030/onto_def/sparql)$"), "<DEF_ENDPOINT>"),
     (re.compile(r"^http://127\.0\.0\.1:(7200/repositories/pmg-vkg|8080/sparql)$"), "<VKG_ENDPOINT>"),
 ]
 

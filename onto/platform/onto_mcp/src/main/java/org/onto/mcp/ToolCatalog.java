@@ -98,7 +98,7 @@ final class ToolCatalog {
         caps.putObject("tools").put("listChanged", false);
         caps.putObject("resources").put("listChanged", false);
         ObjectNode info = result.putObject("serverInfo");
-        info.put("name", "onto-tools");
+        info.put("name", "onto_tools");
         info.put("version", "2.0.0");
         result.put("instructions", "先读 resources/list 取发现模板：resources/read 读 onto://queries/actions "
                 + "取动作清单模板（读 action-fields 取字段模板），把模板原文作为 onto_context 的单条 sparql 入参执行，"

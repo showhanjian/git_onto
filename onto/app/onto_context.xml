@@ -8,7 +8,7 @@
   <workingdirectory>%BASE%\..</workingdirectory>
   <startmode>Automatic</startmode>
   <depend>onto_instances</depend>
-  <env name="CD_DEF" value="http://127.0.0.1:3030/onto-def/sparql"/>
+  <env name="CD_DEF" value="http://127.0.0.1:3030/onto_def/sparql"/>
   <env name="CD_PORT" value="7301"/>
   <env name="CD_TIMEOUT_MS" value="10000"/>
   <logpath>%BASE%\..\data\logs\onto_context</logpath>

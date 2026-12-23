@@ -55,7 +55,7 @@ class AdminCliTest {
         String body = "query=" + java.net.URLEncoder.encode(
                 "SELECT (COUNT(*) AS ?c) WHERE {?s ?p ?o}", StandardCharsets.UTF_8);
         java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
-                "http://127.0.0.1:3030/onto-def/sparql").openConnection(java.net.Proxy.NO_PROXY);
+                "http://127.0.0.1:3030/onto_def/sparql").openConnection(java.net.Proxy.NO_PROXY);
         c.setRequestMethod("POST");
         c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=utf-8");
         c.setRequestProperty("Accept", "application/sparql-results+json");

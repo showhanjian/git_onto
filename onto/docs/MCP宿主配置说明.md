@@ -15,7 +15,7 @@
   - onto_instances `http://127.0.0.1:7302`（`onto_instances`）
   - onto_actions `http://127.0.0.1:7303`（`onto_actions`/`onto_card_view`/`onto_card_submit`/`onto_card_cancel`）
 - **输出约定**：stdout 仅输出 JSON-RPC 帧；日志一律 stderr（`[mcp]` 前缀），避免污染协议流。
-- **协议版本**：支持 `2024-11-05` 与 `2025-03-26`（未知版本回退 `2024-11-05`）；`serverInfo = onto-tools / 2.0.0`；能力声明 `tools.listChanged=false`、`resources.listChanged=false`。
+- **协议版本**：支持 `2024-11-05` 与 `2025-03-26`（未知版本回退 `2024-11-05`）；`serverInfo = onto_tools / 2.0.0`；能力声明 `tools.listChanged=false`、`resources.listChanged=false`。
 
 ---
 
@@ -40,7 +40,7 @@
 ```json
 {
   "mcpServers": {
-    "onto-tools": {
+    "onto_tools": {
       "command": "C:\\Program Files\\Java\\jdk-17\\bin\\java.exe",
       "args": [
         "-Dfile.encoding=UTF-8",
@@ -73,7 +73,7 @@
 # 以管道喂入一行 initialize 请求（每行一条 JSON-RPC 消息）
 '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"probe","version":"0"}}}' |
   & "C:\Program Files\Java\jdk-17\bin\java.exe" -Dfile.encoding=UTF-8 -jar "D:\My_play\业务本体mcp研究\onto\app\onto_mcp.jar"
-# 期望：stdout 返回一行 JSON-RPC 结果（protocolVersion=2024-11-05、serverInfo onto-tools 2.0.0），
+# 期望：stdout 返回一行 JSON-RPC 结果（protocolVersion=2024-11-05、serverInfo onto_tools 2.0.0），
 #       stderr 打印 [mcp] started, t1=... t2=... t3=... tools=6 queries=...
 ```
 
@@ -102,7 +102,7 @@
 ```
 响应（result 关键字段）：
 ```json
-{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":false},"resources":{"listChanged":false}},"serverInfo":{"name":"onto-tools","version":"2.0.0"},"instructions":"先读 resources/list 取发现模板：resources/read 读 onto://queries/actions 取动作清单模板…"}}
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":false},"resources":{"listChanged":false}},"serverInfo":{"name":"onto_tools","version":"2.0.0"},"instructions":"先读 resources/list 取发现模板：resources/read 读 onto://queries/actions 取动作清单模板…"}}
 ```
 
 - `ping` 返回空结果 `{}`；`tools/list` 返回 6 工具；`resources/list` 返回 2 资源。
@@ -183,7 +183,7 @@
 ### 8.2 切换操作
 
 1. 在宿主中停止旧的 MCP 会话/进程；
-2. 将宿主配置中该 server 条目的 `command/args/env` 替换为 §3.1 内容（保留或重建 server 名称键，如 `onto-tools`）；
+2. 将宿主配置中该 server 条目的 `command/args/env` 替换为 §3.1 内容（保留或重建 server 名称键，如 `onto_tools`）；
 3. 重启宿主（或重载 MCP 配置）；
 4. 握手验证：`initialize` 协议版本与 `serverInfo` → `tools/list`（6）→ `resources/list`（2）→ `resources/read` 两模板 → `ping`；
 5. 业务冒烟：`onto_context`（定义库查询）、`onto_instances`（带有效 `operatorId`/`tokenJti`）、`onto_card_view(op=list)`；
@@ -230,7 +230,7 @@
 | `onto/conf/queries/actions.rq`、`action-fields.rq` | 资源模板（入库） |
 | `onto/docs/MCP宿主配置说明.md` | 本文件 |
 
-MCP 版本：`onto-tools 2.0.0`；支持的协议版本：`2024-11-05`（默认回退）、`2025-03-26`。
+MCP 版本：`onto_tools 2.0.0`；支持的协议版本：`2024-11-05`（默认回退）、`2025-03-26`。
 
 ---
 
@@ -240,11 +240,11 @@ MCP 版本：`onto-tools 2.0.0`；支持的协议版本：`2024-11-05`（默认�
 |---|---|
 | 构建 | `mvn -B -f onto/platform/pom.xml -pl onto_mcp -am clean package` → BUILD SUCCESS（14.6 s）；单测 14/14：`IdentityResolverTest` 4、`SparqlHttpClientTest` 6、`McpServerTest` 4（与金标准 `svc-mcp-handshake.json` 逐字段一致） |
 | 产物 | `onto/platform/onto_mcp/target/onto_mcp-1.0.0.jar`（shade，Main-Class `org.onto.mcp.McpServerApplication`）→ 拷入 `onto/app/onto_mcp.jar`；7,707,000 B；SHA-256 `c1fa676170928ffbd5ca88fedf8b9758f2be4f8c7776f54fc595529457c131a2`（同目录 `onto_mcp.jar.sha256`） |
-| 宿主注册 | `~/.workbuddy/mcp.json` → `mcpServers.onto-tools`：`type=stdio`、`command=C:\Program Files\Java\jdk-17\bin\java.exe`、8 个 JVM 参数（UTF-8×4 + timezone + `-jar` + jar 路径）、`env` = `T1_BASE/T2_BASE/T3_BASE` + `MCP_QUERIES_DIR`；`x-workbuddy.displayName/description` 同步为本版能力与触发词；修改前备份 `~/.workbuddy/mcp.json.bak-20261220-2228` |
-| 手工信任（必须） | 自定义连接器不会自动启用：WorkBuddy → 右上角「连接器管理」→「自定义连接器」→ 找到 `onto-tools` → 点击「信任」；条目变绿并显示 6 个工具后，在**新对话**中验证（工具清单在会话启动时加载） |
-| 实测（手工探针） | `initialize(2025-03-26)` → 协议回显、serverInfo `onto-tools 2.0.0`、capabilities `tools/resources listChanged=false`、`instructions` 252 字符；`tools/list` 6 个；`resources/list` 2 个；`resources/read` 两模板 1717 / 1581 字符；`ping` 返回 `{}`；`onto_context`（定义库 1 行 11 ms）、`onto_instances`（3 行 337 ms，regNo `BC283FCFD3AD4EAAB994FF525F`）、`onto_card_view(op=list)` 均 `isError=false`；stdout 仅 JSON-RPC 帧，日志仅 stderr `[mcp]` |
+| 宿主注册 | `~/.workbuddy/mcp.json` → `mcpServers.onto_tools`：`type=stdio`、`command=C:\Program Files\Java\jdk-17\bin\java.exe`、8 个 JVM 参数（UTF-8×4 + timezone + `-jar` + jar 路径）、`env` = `T1_BASE/T2_BASE/T3_BASE` + `MCP_QUERIES_DIR`；`x-workbuddy.displayName/description` 同步为本版能力与触发词；修改前备份 `~/.workbuddy/mcp.json.bak-20261220-2228` |
+| 手工信任（必须） | 自定义连接器不会自动启用：WorkBuddy → 右上角「连接器管理」→「自定义连接器」→ 找到 `onto_tools` → 点击「信任」；条目变绿并显示 6 个工具后，在**新对话**中验证（工具清单在会话启动时加载） |
+| 实测（手工探针） | `initialize(2025-03-26)` → 协议回显、serverInfo `onto_tools 2.0.0`、capabilities `tools/resources listChanged=false`、`instructions` 252 字符；`tools/list` 6 个；`resources/list` 2 个；`resources/read` 两模板 1717 / 1581 字符；`ping` 返回 `{}`；`onto_context`（定义库 1 行 11 ms）、`onto_instances`（3 行 337 ms，regNo `BC283FCFD3AD4EAAB994FF525F`）、`onto_card_view(op=list)` 均 `isError=false`；stdout 仅 JSON-RPC 帧，日志仅 stderr `[mcp]` |
 | 实测（技能冒烟） | `python "%USERPROFILE%\.workbuddy\skills\onto-mcp-guide\scripts\smoke.py"` → 7/7 PASS（S1–S7；脚本已从旧技能迁入 `onto-mcp-guide/scripts/smoke.py`） |
 | 后端前提 | 宿主调用工具时 7301/7302/7303 必须在线（当前 Console 回退模式进程随会话回收，掉线时工具返回 `service_unreachable` 并带 `hint`；请管理员执行 `install-services.ps1` 安装 WinSW 服务后常驻） |
 | 引导技能 | 用户级薄技能 `~/.workbuddy/skills/onto-mcp-guide/`（`SKILL.md` + `references/query-templates.md` + `scripts/smoke.py`）：只放路由与纪律（发现顺序、身份、卡片循环、拒因速查），动作/字段仍取 MCP 资源模板与定义库。旧技能 `pmg-ontology-guide`（用户级与项目级）已于 2026-12-20 22:42 删除，其参考模板与冒烟脚本迁入本技能；`settings.json` 的失效 `skillOverrides` 项已清理；备份见 `onto/backup/skills/pmg-ontology-guide-20261220-2242/` |
 
-> **N3 更新（2026-12-23）**：按 `变更-N3-标识命名统一为下划线.md`，jar 名统一为 `onto_mcp.jar`（模块 `onto_mcp`），`~/.workbuddy/mcp.json` 路径已同步；重新打包产物 7,707,175 B、SHA-256 `9388c9d58a319459ea803e94560fed6aa3f394b85647519897546024964b294b`，MCP 握手 `onto-tools 2.0.0` / 6 工具验证通过。上表其余字段为 2026-12-20 当时记录。
+> **N3 更新（2026-12-23）**：按 `变更-N3-标识命名统一为下划线.md`，jar 名统一为 `onto_mcp.jar`（模块 `onto_mcp`），`~/.workbuddy/mcp.json` 路径已同步；重新打包产物 7,707,175 B、SHA-256 `9388c9d58a319459ea803e94560fed6aa3f394b85647519897546024964b294b`，MCP 握手 `onto_tools 2.0.0` / 6 工具验证通过。上表其余字段为 2026-12-20 当时记录。

@@ -3,7 +3,7 @@
 """T2-4 标签索引规格与命中率对比（方案 A：应用层排序原型验证）。
 
 规格（写入 docs/migration/差分报告.md）：
-- 语料：rdfs:label ∪ skos:altLabel ∪ skos:definition ∪ skos:notation（新栈 Fuseki onto-def 实测 136+15+20+36=207 条）。
+- 语料：rdfs:label ∪ skos:altLabel ∪ skos:definition ∪ skos:notation（新栈 Fuseki onto_def 实测 136+15+20+36=207 条）。
 - 打分：归一化 token 重叠（Jaccard）+ 编辑距离（归一化 Levenshtein）加权；中文按 bi-gram 切分。
 - topN：默认 5；响应形态沿用 {documentID, score}。
 - 旧分数基线 0.573/0.858 不沿用（R8），只承诺 top-5 命中率不低于现网。
@@ -18,7 +18,7 @@ import re
 import urllib.parse
 import urllib.request
 
-DEF = "http://127.0.0.1:3030/onto-def/sparql"
+DEF = "http://127.0.0.1:3030/onto_def/sparql"
 HEADERS = {"Accept": "application/sparql-results+json"}
 TOPN = 5
 

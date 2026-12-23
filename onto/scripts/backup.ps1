@@ -5,8 +5,8 @@
     备份（默认动作）：
       1) mariadb-dump 远端 onto 库（经一次性 Docker 客户端容器 mariadb:11.8，TLS 连接 DB_HOST:DB_PORT；
          --single-transaction --routines --triggers --events --databases onto）
-         → onto/backup/mysql/onto-<yyyyMMdd-HHmmss>.sql
-      2) TDB2 目录 onto/data/fuseki-data/onto-def → onto/backup/tdb2/onto-def-<yyyyMMdd-HHmmss>/
+         → onto/backup/mysql/onto_<yyyyMMdd-HHmmss>.sql
+      2) TDB2 目录 onto/data/fuseki-data/onto_def → onto/backup/tdb2/onto_def-<yyyyMMdd-HHmmss>/
          （robocopy 复制，排除运行时锁文件 tdb.lock；恢复后自动重建）
       3) 生成清单 onto/backup/manifest-<ts>.json 与 latest.txt（含字节数、SHA-256）
     恢复（-Restore）：
@@ -36,10 +36,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = [System.Text.Encoding]::UTF8
-. (Join-Path $PSScriptRoot 'onto-services.ps1')
+. (Join-Path $PSScriptRoot 'onto_services.ps1')
 
 if (-not $OutRoot) { $OutRoot = Join-Path $script:OntoRoot 'backup' }
-$Tdb2Source = Join-Path $script:OntoRoot 'data\fuseki-data\onto-def'
+$Tdb2Source = Join-Path $script:OntoRoot 'data\fuseki-data\onto_def'
 $dbCfg = Get-OntoDbConfig
 $dbHost = [string]$dbCfg['DB_HOST']
 $dbPort = [string]$dbCfg['DB_PORT']
@@ -96,7 +96,7 @@ function Invoke-DbDumpToFile {
     param([string]$DestFile)
     $ErrorActionPreference = 'Continue'
     Assert-DockerImage
-    $inner = "mariadb-dump -h $dbHost -P $dbPort -u $DbRootUser --single-transaction --routines --triggers --events --default-character-set=utf8mb4 --databases $dbName --result-file=/tmp/onto-dump.sql"
+    $inner = "mariadb-dump -h $dbHost -P $dbPort -u $DbRootUser --single-transaction --routines --triggers --events --default-character-set=utf8mb4 --databases $dbName --result-file=/tmp/onto_dump.sql"
     $cid = (& docker create -e "MYSQL_PWD=$dbPwd" $MysqlImage sh -c $inner 2>&1 | Out-String).Trim()
     if ($LASTEXITCODE -ne 0 -or $cid -notmatch '^[0-9a-f]{12,}$') {
         throw "docker create 失败：$cid"
@@ -108,7 +108,7 @@ function Invoke-DbDumpToFile {
             $log = (& docker logs $cid 2>&1 | Out-String).Trim()
             throw "mariadb-dump 失败（exit=$rc）：$log"
         }
-        & docker cp "${cid}:/tmp/onto-dump.sql" $DestFile 2>&1 | Out-Null
+        & docker cp "${cid}:/tmp/onto_dump.sql" $DestFile 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $DestFile)) {
             throw "dump 文件拷出失败（docker cp exit=$LASTEXITCODE）"
         }
@@ -121,13 +121,13 @@ function Invoke-DbImportFromFile {
     param([string]$SrcFile)
     $ErrorActionPreference = 'Continue'
     Assert-DockerImage
-    $inner = "mariadb -h $dbHost -P $dbPort -u $DbRootUser --default-character-set=utf8mb4 < /tmp/onto-restore.sql"
+    $inner = "mariadb -h $dbHost -P $dbPort -u $DbRootUser --default-character-set=utf8mb4 < /tmp/onto_restore.sql"
     $cid = (& docker create -e "MYSQL_PWD=$dbPwd" $MysqlImage sh -c $inner 2>&1 | Out-String).Trim()
     if ($LASTEXITCODE -ne 0 -or $cid -notmatch '^[0-9a-f]{12,}$') {
         throw "docker create 失败：$cid"
     }
     try {
-        & docker cp $SrcFile "${cid}:/tmp/onto-restore.sql" 2>&1 | Out-Null
+        & docker cp $SrcFile "${cid}:/tmp/onto_restore.sql" 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "docker cp 备份文件入客户端容器失败（exit=$LASTEXITCODE）" }
         & docker start -a $cid 2>&1 | Out-Null
         $rc = $LASTEXITCODE
@@ -207,7 +207,7 @@ if ($Restore) {
         Write-Host ("[restore] 数据库已从 `"$DbDump`" 恢复；行数核对：{0}；过程授权已复核" -f ($cv.Output -replace "`r?`n", ' '))
     }
     if ($Tdb2Backup) {
-        $target = Join-Path $script:OntoRoot 'data\fuseki-data\onto-def'
+        $target = Join-Path $script:OntoRoot 'data\fuseki-data\onto_def'
         if (Test-Path -LiteralPath $target) {
             Remove-Item -LiteralPath $target -Recurse -Force
         }
@@ -248,7 +248,7 @@ foreach ($d in @($OutRoot, $mysqlDir, $tdb2DirRoot, $rollbackDir)) {
 }
 
 # 1) mariadb-dump 远端 onto
-$dumpFile = Join-Path $mysqlDir ("onto-$ts.sql")
+$dumpFile = Join-Path $mysqlDir ("onto_$ts.sql")
 Invoke-DbDumpToFile -DestFile $dumpFile
 if (-not (Test-Path -LiteralPath $dumpFile)) { Write-Error 'dump 文件未生成'; exit 1 }
 $dumpInfo = Get-Item -LiteralPath $dumpFile
@@ -260,7 +260,7 @@ if (-not (Select-String -LiteralPath $dumpFile -Pattern 'CREATE TABLE' -Quiet)) 
 $dumpHash = Get-FileSha256 $dumpFile
 
 # 2) TDB2 目录
-$tdbDest = Join-Path $tdb2DirRoot ("onto-def-$ts")
+$tdbDest = Join-Path $tdb2DirRoot ("onto_def-$ts")
 & robocopy $Tdb2Source $tdbDest /E /COPY:DAT /R:1 /W:1 /XF tdb.lock /NFL /NDL /NJH /NJS /NP | Out-Null
 $rc = $LASTEXITCODE
 if ($rc -ge 8) { Write-Error "TDB2 目录复制失败（robocopy exit=$rc）"; exit 1 }
@@ -281,7 +281,7 @@ $manifest = [ordered]@{
         sha256 = $dumpHash
     }
     tdb2      = [ordered]@{
-        dataset   = 'onto-def'
+        dataset   = 'onto_def'
         dir       = $tdbDest
         files     = $tdbFiles
         bytes     = $tdbSize
