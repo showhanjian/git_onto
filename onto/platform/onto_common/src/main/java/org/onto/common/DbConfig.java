@@ -18,28 +18,26 @@ import java.util.concurrent.ConcurrentHashMap;
  * 数据库配置（N2：远端 MySQL 5.7）。
  *
  * 读取优先级（高 → 低）：
- *   1) 进程环境变量（DB_HOST/DB_PORT/DB_NAME/密码键…）
- *   2) ONTO_DB_ENV 指向的覆盖文件（测试 profile 用 conf/db.test.env，仅覆盖 DB_NAME=onto_test）
- *   3) conf/db.env（或 onto/conf/db.env，不入库；本地生成，含四账号随机口令与连接参数）
+ *   1) 进程环境变量（DB_HOST/DB_PORT/DB_NAME/DB_NAME_BIZ/密码键…）
+ *   2) conf/db.env（或 onto/conf/db.env，不入库；本地生成，含两账号随机口令与连接参数）
  *
  * 分库（双库）：
- *   - 平台库 = DB_NAME（默认 onto）：治理 4 表 + 审计 3 表 + t_action_log + t_ext_fact + 源宽表。
- *   - 业务库 = DB_NAME_BIZ（默认回落 DB_NAME，即未分库的单库形态）：t_project/t_event/t_voucher（VKG 投影）。
- *   - jdbcUrl()/govJdbcUrl()/dataSource() 仍指平台库，既有调用方零改动；
- *     仅 CardStore.createProject 用 bizDataSource() 写业务库。
- *   - 测试 profile：db.test.env 同时覆盖 DB_NAME=onto_test 与 DB_NAME_BIZ=onto_test（测试库保持单库合一）。
+ *   - 平台库 = DB_NAME（onto）：仅 3 表——运行依赖 2 表（t_user_token / t_gate_config）+ 统一留痕表 t_audit_log。
+ *   - 业务库 = DB_NAME_BIZ（pmg）：业务事实 3 表 t_project/t_event/t_voucher（VKG 投影的权威源）。
+ *   - jdbcUrl()/govJdbcUrl()/dataSource() 指平台库；
+ *     访问业务事实（t_project/t_event/t_voucher）一律走 bizJdbcUrl()/bizDataSource()（指向 pmg）。
  *
  * 连接统一约定：
  *   - TLS：DB_SSL_MODE（trust / verify-ca / verify-full；空或 disable 关闭）
  *   - 会话时区固定 UTC（sessionVariables=time_zone='+00:00'）：本地 MariaDB 历史数据按 UTC 写入，
  *     远端 MySQL 服务器时区为 CST(+8)，必须按会话对齐，否则 NOW() 生成的审计时间与历史差 8 小时
- *   - 不写死口令；业务账号仅使用 onto_app / onto_ro / onto_gov_app / onto_audit_app。
+ *   - 不写死口令；两账号：onto_app（平台库 onto 库级访问权）与 pmg_app（业务库 pmg 三表读写）。
  */
 public final class DbConfig {
     private static final String[] KEYS = {
             "DB_URL", "DB_HOST", "DB_PORT", "DB_NAME", "DB_NAME_BIZ", "DB_SSL_MODE",
             "DB_CONNECT_TIMEOUT", "DB_SOCKET_TIMEOUT",
-            "ONTO_APP_PASSWORD", "ONTO_RO_PASSWORD", "ONTO_GOV_APP_PASSWORD", "ONTO_AUDIT_APP_PASSWORD"
+            "ONTO_APP_PASSWORD", "PMG_APP_PASSWORD"
     };
 
     /** 进程内连接池缓存（key = jdbcUrl|user），避免每次 DbConfig.load() 重复建池。 */
@@ -56,16 +54,7 @@ public final class DbConfig {
         // 3) 基础：conf/db.env（从当前目录向上逐级查找，兼容 Maven 模块目录/脚本子目录启动）
         Path env = resolveBaseEnv();
         if (env != null) readEnvFile(env, m, true);
-        // 2) 覆盖：ONTO_DB_ENV（测试 profile；文件缺失必须显式失败，避免误连生产库）
-        String overlay = System.getenv("ONTO_DB_ENV");
-        if (overlay != null && !overlay.isBlank()) {
-            Path ov = resolveOverlay(overlay.trim());
-            if (ov == null) {
-                throw new IllegalStateException("ONTO_DB_ENV 指向的文件不存在: " + overlay);
-            }
-            readEnvFile(ov, m, false);
-        }
-        // 1) 最高：进程环境变量
+        // 2) 最高：进程环境变量
         for (String k : KEYS) {
             String v = System.getenv(k);
             if (v != null && !v.isEmpty()) m.put(k, v);
@@ -81,18 +70,6 @@ public final class DbConfig {
             Path b = dir.resolve("onto").resolve("conf").resolve("db.env");
             if (Files.isRegularFile(b)) return b;
         }
-        return null;
-    }
-
-    private static Path resolveOverlay(String p) {
-        Path path = Path.of(p);
-        if (Files.isRegularFile(path)) return path;
-        Path underOnto = Path.of("onto").resolve(p);
-        if (Files.isRegularFile(underOnto)) return underOnto;
-        Path underConf = Path.of("onto", "conf").resolve(p);
-        if (Files.isRegularFile(underConf)) return underConf;
-        Path underConf2 = Path.of("conf").resolve(p);
-        if (Files.isRegularFile(underConf2)) return underConf2;
         return null;
     }
 
@@ -150,9 +127,9 @@ public final class DbConfig {
         return sb.toString();
     }
 
-    /** 业务库名：缺省回落 DB_NAME（单库形态），分库时由 DB_NAME_BIZ 指定（如 pmg）。 */
+    /** 业务库名（业务事实 t_project/t_event/t_voucher 固定归属业务库，缺省 pmg）。 */
     public String bizDbName() {
-        return get("DB_NAME_BIZ", get("DB_NAME", "onto"));
+        return get("DB_NAME_BIZ", "pmg");
     }
 
     /** 业务库 JDBC URL（VKG 投影业务事实：t_project/t_event/t_voucher）。 */
@@ -160,7 +137,7 @@ public final class DbConfig {
         return jdbcUrl(bizDbName());
     }
 
-    /** 兼容旧调用名：治理库 JDBC URL（平台库 + onto_gov_app 账号）。 */
+    /** 兼容旧调用名：平台库 JDBC URL（兼容旧调用名）。 */
     public String govJdbcUrl() {
         return jdbcUrl();
     }
@@ -183,7 +160,7 @@ public final class DbConfig {
         return pool(jdbcUrl(), user, pwdKey, maxPoolSize);
     }
 
-    /** 业务库连接池（分库后写 t_project/t_event/t_voucher）；单库形态等价于 dataSource()。 */
+    /** 业务库连接池（写 t_project/t_event/t_voucher，固定连业务库 pmg）。 */
     public HikariDataSource bizDataSource(String user, String pwdKey, int maxPoolSize) {
         return pool(bizJdbcUrl(), user, pwdKey, maxPoolSize);
     }

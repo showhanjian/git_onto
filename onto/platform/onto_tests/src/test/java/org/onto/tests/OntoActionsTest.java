@@ -1,6 +1,7 @@
 package org.onto.tests;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.onto.action.CardStore;
@@ -10,9 +11,12 @@ import org.onto.common.SparqlHttpClient;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.sql.CallableStatement;
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.*;
 import java.util.concurrent.CyclicBarrier;
 
@@ -43,8 +47,8 @@ class OntoActionsTest {
     @BeforeAll
     static void setUp() {
         for (int i = 1; i <= 13; i++) KINETIC.add(String.format("A-%02d", i));
-        EXTRA.put("register", List.of("amount", "date", "voucherId"));
-        EXTRA.put("sign-register", List.of("amount", "date", "voucherId"));
+        EXTRA.put("register", List.of("amount", "date"));
+        EXTRA.put("sign-register", List.of("amount", "date"));
         EXTRA.put("A-04", List.of("projectCode"));
         def = new SparqlHttpClient("http://127.0.0.1:3030/onto_def/sparql",
                 SparqlHttpClient.EndpointKind.FUSEKI, 15000);
@@ -72,12 +76,18 @@ class OntoActionsTest {
 
     // ================================================================ 工具
 
+    /** 本轮运行独占会话与交易流水三元组（t_audit_log 只追加，按三元组隔离历史运行）。 */
+    private static final String SESSION = "act-" + UUID.randomUUID().toString().replace("-", "");
+    private static final String TRACE = "act-" + UUID.randomUUID().toString().replace("-", "");
+    private static final Map<String, String> HEADERS = Map.of(
+            "X-Onto-Session-Id", SESSION, "X-Onto-Trace-Id", TRACE);
+
     private static T.Res call(String path, Object body) {
-        return T.call(T.T3, path, body, 40);
+        return T.call(T.T3, path, body, HEADERS, 40);
     }
 
     private static T.Res get(String path) {
-        return T.call(T.T3, path, null, 40);
+        return T.call(T.T3, path, null, HEADERS, 40);
     }
 
     private static Map<String, Object> op(String uid) {
@@ -116,52 +126,32 @@ class OntoActionsTest {
         return out;
     }
 
-    private static String sha256(String s) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] b = md.digest(s.getBytes(StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder();
-            for (byte x : b) sb.append(String.format("%02x", x & 0xFF));
-            return sb.toString();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private static String evSql(String trace, String card, String actor, String aid, String project,
-                                String etype, String outcome, String payloadJson) {
-        String cid = card == null ? "NULL" : "'" + card + "'";
-        String pid = project == null ? "NULL" : project;
-        String pj = payloadJson == null ? "NULL" : "'" + payloadJson.replace("'", "''") + "'";
-        String sha = sha256(payloadJson == null ? "{}" : payloadJson);
-        return "INSERT INTO t_action_log (trace_id,card_id,actor,action_id,project_id,event_type,"
-                + "outcome,payload,payload_sha) VALUES ('" + trace + "'," + cid + ",'" + actor + "','"
-                + aid + "'," + pid + ",'" + etype + "','" + outcome + "'," + pj + ",'" + sha + "')";
-    }
-
-    private static boolean sqlOk(String stmt) {
-        try {
-            T.sql(stmt);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    private static int errnoOfSql(String stmt) {
-        try {
-            T.sql(stmt);
-            return 0;
-        } catch (Exception e) {
-            String m = String.valueOf(e.getMessage());
-            int i = m.indexOf("errno=");
-            if (i >= 0) {
-                int j = i + 6;
-                StringBuilder d = new StringBuilder();
-                while (j < m.length() && Character.isDigit(m.charAt(j))) d.append(m.charAt(j++));
-                if (d.length() > 0) return Integer.parseInt(d.toString());
+    /** 经统一写入口 sp_event_append 追加一条留痕；返回 biz_seq（0 表示 _idem 幂等命中）。 */
+    private static long append(String user, String session, String trace, String type,
+                               String payloadJson, String idem) throws SQLException {
+        try (Connection c = T.rootConn();
+             CallableStatement cs = c.prepareCall("CALL sp_event_append(?,?,?,?,?,?)")) {
+            cs.setString(1, user);
+            cs.setString(2, session);
+            cs.setString(3, trace);
+            cs.setString(4, type);
+            cs.setString(5, payloadJson);
+            if (idem == null) cs.setNull(6, Types.VARCHAR);
+            else cs.setString(6, idem);
+            try (ResultSet rs = cs.executeQuery()) {
+                rs.next();
+                return rs.getLong("biz_seq_");
             }
-            return -1;
+        }
+    }
+
+    private static String appendError(String user, String session, String trace, String type,
+                                      String payloadJson, String idem) {
+        try {
+            append(user, session, trace, type, payloadJson, idem);
+            return null;
+        } catch (Exception e) {
+            return String.valueOf(e.getMessage());
         }
     }
 
@@ -332,8 +322,8 @@ class OntoActionsTest {
         check("L2.T3.2 A-01 缺 projectName/stage（不要求 projectId）",
                 gotMissing.containsAll(List.of("projectName", "stage")) && !gotMissing.contains("projectId"),
                 gotMissing);
-        check("L2.T3.3 A-01 amount/date/voucherId 因 requiredExtra 也必填",
-                gotMissing.containsAll(List.of("amount", "date", "voucherId")), gotMissing);
+        check("L2.T3.3 A-01 amount/date 因 requiredExtra 也必填（登记无 voucherId）",
+                gotMissing.containsAll(List.of("amount", "date")) && !gotMissing.contains("voucherId"), gotMissing);
         check("L2.T3.4 缺字段返回 need_input=True", r.needInput);
 
         Map<String, Object> full = new LinkedHashMap<>();
@@ -341,7 +331,6 @@ class OntoActionsTest {
         full.put("stage", "sign");
         full.put("amount", 1000);
         full.put("date", "2026-12-14");
-        full.put("voucherId", "V1");
         check("L2.T3.5 A-01 参数齐备 → pass",
                 Gate.validate(spec, "A-01", full, EXTRA).ok);
         Map<String, Object> badStage = new LinkedHashMap<>(full);
@@ -392,20 +381,20 @@ class OntoActionsTest {
                 "param_missing".equals(a03r.code) && hasAuthCode, a03r.code + " " + a03r.missing);
 
         // ---- G3 前置（真实项目） ----
-        String cUnsigned = T.scalar("SELECT id FROM t_project WHERE sign_state='state-sign-unsigned' LIMIT 1");
-        String cAcceptAbsent = T.scalar("SELECT id FROM t_project WHERE milestone='ms-first' "
+        String cUnsigned = T.bscalar("SELECT id FROM t_project WHERE sign_state='state-sign-unsigned' LIMIT 1");
+        String cAcceptAbsent = T.bscalar("SELECT id FROM t_project WHERE milestone='ms-first' "
                 + "AND accept_state IS NULL AND first_state='state-first-paid' LIMIT 1");
-        String cAcceptPending = T.scalar("SELECT id FROM t_project WHERE milestone='ms-first' "
+        String cAcceptPending = T.bscalar("SELECT id FROM t_project WHERE milestone='ms-first' "
                 + "AND accept_state='state-accept-pending' LIMIT 1");
-        String cSigned = T.scalar("SELECT id FROM t_project WHERE sign_state='state-sign-signed' LIMIT 1");
-        String cMsAccept = T.scalar("SELECT id FROM t_project WHERE milestone='ms-accept' LIMIT 1");
+        String cSigned = T.bscalar("SELECT id FROM t_project WHERE sign_state='state-sign-signed' LIMIT 1");
+        String cMsAccept = T.bscalar("SELECT id FROM t_project WHERE milestone='ms-accept' LIMIT 1");
         Gate.Ask ask = Gate.askOf(vkg);
 
         Gate.Result r1 = Gate.precondition(spec, "A-04", cUnsigned, ask, false);
-        check("L2.T4.1 A-04 未签约项目 → 前置通过（凭证形状 skipped）", r1.ok, r1.code);
+        check("L2.T4.1 A-04 未签约项目 → 前置通过", r1.ok, r1.code);
         boolean hasVoucherSkipped = false;
         for (String s : skippedShapes(r1)) if (s.contains("voucher")) hasVoucherSkipped = true;
-        check("L2.T4.2 凭证类形状被标记 skipped 而非失败", hasVoucherSkipped, skippedShapes(r1));
+        check("L2.T4.2 A-04 前置不再含凭证形状（凭证改为完成时挂载）", !hasVoucherSkipped, skippedShapes(r1));
 
         Gate.Result r3 = Gate.precondition(spec, "A-04", cSigned, ask, false);
         check("L2.T4.3 A-04 已签约项目 → guard_unmet（非未签约状态）",
@@ -432,13 +421,13 @@ class OntoActionsTest {
         } catch (Exception e) {
             threw = true;
         }
-        check("L2.T5.1 凭证形状严格模式不抛 500（改写生效）",
+        check("L2.T5.1 严格模式不抛 500（A-04 仅状态守卫，改写路径保留）",
                 !threw && r5 != null && ("guard_unmet".equals(r5.code) || r5.ok),
                 threw ? "exception" : (r5 == null ? "null" : r5.code));
         List<String> why5 = new ArrayList<>();
         if (r5 != null) for (Map<String, Object> f : r5.failures) why5.add(String.valueOf(f.get("shape")));
-        check("L2.T5.2 无凭证数据 → 判为缺失（shape-voucher-contract）",
-                why5.contains("shape-voucher-contract"), why5);
+        check("L2.T5.2 A-04 失败项不含凭证形状（凭证不再作前置）",
+                r5 != null && why5.stream().noneMatch(x -> x.contains("voucher")), why5);
 
         String sample = "SELECT $this WHERE { FILTER NOT EXISTS { $this pm:projectHasDocument ?d . "
                 + "?d pm:voucherType pm:vtype-contract } }";
@@ -454,41 +443,52 @@ class OntoActionsTest {
     @Test
     void l3Log() throws Exception {
         int fs = FAILS.size();
-        // 清理历史遗留的 L3 测试事件（仅本测试自有 card/trace 标识）
-        T.sql("DELETE FROM t_action_log WHERE card_id IN ('C1','C0100','C0101','C0102','C0103','C0104') "
-                + "OR trace_id IN ('t1','t2','t3','t4','p0','p1','p2','p3','p4')");
-        int a1 = insertErrno(evSql("t1", null, "role-C", "A-05", "1", "gate_reject", "reject", "{\"a\":1}"));
-        check("L3.A1 gate_reject 可无 card_id", a1 == 0, "errno=" + a1);
-        int a2 = insertErrno(evSql("t1", "C1", "role-C", "A-05", "1", "card_issue", "pending",
-                "{\"missing\":[\"amount\"]}"));
-        check("L3.A2 card_issue 需带 card_id", a2 == 0, "errno=" + a2);
-        int e3 = insertErrno(evSql("t2", null, "role-C", "A-05", "1", "card_issue", "pending", "{}"));
-        check("L3.A3 card_issue 缺 card_id → CHECK 触发器拒绝(1644)", e3 == 1644, "errno=" + e3);
-        int e4 = insertErrno(evSql("t3", null, "role-C", "A-05", "1", "bogus_event", "pass", "{}"));
-        check("L3.A4 未知 event_type → CHECK 触发器拒绝(1644)", e4 == 1644, "errno=" + e4);
+        String U = "l3-user", S = "l3-session";
+        String TR = "l3-" + UUID.randomUUID().toString().replace("-", "").substring(0, 10);
 
-        String q = "SELECT COUNT(*) FROM t_action_log a WHERE a.card_id='C1' AND a.event_type='card_issue' "
-                + "AND NOT EXISTS (SELECT 1 FROM t_action_log b WHERE b.card_id='C1' "
-                + "AND b.event_type IN ('card_consumed','card_cancelled'))";
+        // A1 参数拒绝事件可无 cardId（payload 仅带拒绝原因）
+        long s1 = append(U, S, TR + "-t1", "action.gate_reject",
+                "{\"stage\":\"param\",\"code\":\"param_invalid\"}", null);
+        check("L3.A1 action.gate_reject 无 cardId 可追加", s1 == 1, s1);
+        // A2 卡片签发事件带 cardId，业务序号连续
+        long s2 = append(U, S, TR + "-t1", "action.card_issue",
+                "{\"_idem\":\"C1\",\"cardId\":\"C1\",\"actor\":\"role-C\",\"actionId\":\"A-05\","
+                        + "\"project\":\"1\",\"outcome\":\"pending\",\"missing\":[\"amount\"]}", "C1");
+        check("L3.A2 action.card_issue 带 cardId 可追加（biz_seq 连续）", s2 == 2, s2);
+        // A3 缺宿主三要素 → 过程 fail-closed 拒绝
+        String e3 = appendError(U, "", TR + "-t2", "action.card_issue", "{}", null);
+        check("L3.A3 缺少 session_id → TRACE_CONTEXT_REQUIRED 拒绝",
+                e3 != null && (e3.contains("TRACE_CONTEXT_REQUIRED") || e3.contains("45000")), e3);
+        // A4 非法 payload JSON → 过程拒绝（CHECK 补偿）
+        String e4 = appendError(U, S, TR + "-t3", "action.card_issue", "not-json", null);
+        check("L3.A4 非法 payload_json → CHECK_FAILED 拒绝",
+                e4 != null && (e4.contains("CHECK_FAILED") || e4.contains("45000")), e4);
+
+        // B1 有 issue 无 consumed → 卡片开着
+        String q = "SELECT COUNT(*) FROM t_audit_log a WHERE a.user_id='" + U + "' AND a.session_id='" + S
+                + "' AND a.trace_id='" + TR + "-t1' AND a.event_type='action.card_issue' "
+                + "AND JSON_UNQUOTE(JSON_EXTRACT(a.payload_json,'$.cardId'))='C1' "
+                + "AND NOT EXISTS (SELECT 1 FROM t_audit_log b WHERE b.user_id=a.user_id "
+                + "AND b.session_id=a.session_id AND b.trace_id=a.trace_id "
+                + "AND JSON_UNQUOTE(JSON_EXTRACT(b.payload_json,'$.cardId'))='C1' "
+                + "AND b.event_type IN ('action.card_consumed','action.card_cancelled'))";
         check("L3.B1 有 issue 无 consumed → 卡片开着", "1".equals(T.scalar(q)), T.scalar(q));
-        int b2 = insertErrno(evSql("t4", "C1", "role-C", "A-05", "1", "card_consumed", "pass",
-                "{\"amount\":100}"));
-        check("L3.B2 首次消费成功", b2 == 0, "errno=" + b2);
+        long b2 = append(U, S, TR + "-t1", "action.card_consumed",
+                "{\"_idem\":\"C1\",\"cardId\":\"C1\",\"outcome\":\"pass\",\"amount\":100}", "C1");
+        check("L3.B2 首次消费成功", b2 == 3, b2);
         check("L3.B3 消费后卡片关闭", "0".equals(T.scalar(q)), T.scalar(q));
 
-        // 并发双击：每轮恰好 1 成功 + 1 个 1062
-        for (int i = 0; i < 5; i++) {
-            String card = String.format("C%04d", 100 + i);
-            T.sql("DELETE FROM t_action_log WHERE card_id='" + card + "'");
-            T.sql(evSql("p" + i, card, "role-C", "A-05", "1", "card_issue", "pending",
-                    "{\"missing\":[\"amount\"]}"));
-        }
+        // 并发双击：过程内锁末行串行化 + _idem 去重 → 每轮恰好 1 成功 + 1 幂等命中
         int roundsOk = 0;
         for (int i = 0; i < 5; i++) {
-            final int round = i;
-            final String cardF = String.format("C%04d", 100 + i);
+            String card = "C" + UUID.randomUUID().toString().replace("-", "").substring(0, 20);
+            String tr = TR + "-p" + i;
+            append(U, S, tr, "action.card_issue",
+                    "{\"_idem\":\"" + card + "\",\"cardId\":\"" + card + "\"}", card);
+            final String cardF = card;
+            final String trF = tr;
             CyclicBarrier barrier = new CyclicBarrier(2);
-            List<Integer> results = Collections.synchronizedList(new ArrayList<>());
+            List<Long> results = Collections.synchronizedList(new ArrayList<>());
             Thread[] ts = new Thread[2];
             for (int n = 1; n <= 2; n++) {
                 final int worker = n;
@@ -497,42 +497,72 @@ class OntoActionsTest {
                         barrier.await();
                     } catch (Exception ignored) {
                     }
-                    results.add(insertErrno(evSql("p" + round, cardF, "role-C", "A-05", "1",
-                            "card_consumed", "pass",
-                            "{\"amount\":" + (100 + worker) + ",\"worker\":" + worker + "}")));
+                    try {
+                        results.add(append(U, S, trF, "action.card_consumed",
+                                "{\"_idem\":\"" + cardF + "\",\"cardId\":\"" + cardF
+                                        + "\",\"amount\":" + (100 + worker) + "}", cardF));
+                    } catch (Exception e) {
+                        results.add(-1L);
+                    }
                 });
                 ts[n - 1].start();
             }
             for (Thread t : ts) t.join();
-            int succ = 0, dup = 0;
-            for (int x : results) {
-                if (x == 0) succ++;
-                if (x == 1062) dup++;
+            int succ = 0, dedup = 0;
+            for (long x : results) {
+                if (x > 0) succ++;
+                if (x == 0) dedup++;
             }
-            if (results.size() == 2 && succ == 1 && dup == 1) roundsOk++;
+            if (results.size() == 2 && succ == 1 && dedup == 1) roundsOk++;
             else System.out.println("    第 " + (i + 1) + " 轮异常: " + results);
         }
-        check("L3.C1 5 轮并发，每轮恰好 1 成功 1 个 1062", roundsOk == 5, roundsOk + "/5");
-        String c2 = T.scalar("SELECT COUNT(*) FROM t_action_log WHERE card_id LIKE 'C01%' "
-                + "AND event_type='card_consumed'");
+        check("L3.C1 5 轮并发，每轮恰好 1 成功 1 幂等命中", roundsOk == 5, roundsOk + "/5");
+        String c2 = T.scalar("SELECT COUNT(*) FROM t_audit_log WHERE user_id='" + U
+                + "' AND session_id='" + S + "' AND trace_id LIKE '" + TR + "-p%' "
+                + "AND event_type='action.card_consumed'");
         check("L3.C2 5 张卡共 5 条消费记录（无重复）", "5".equals(c2), c2);
 
-        List<Map<String, Object>> rows = T.rows("SELECT event_type,outcome,actor FROM t_action_log "
-                + "WHERE card_id='C1' ORDER BY log_id");
+        List<Map<String, Object>> rows = T.rows("SELECT event_type FROM t_audit_log WHERE user_id='" + U
+                + "' AND session_id='" + S + "' AND trace_id='" + TR + "-t1' "
+                + "AND JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.cardId'))='C1' ORDER BY biz_seq");
         List<String> evs = new ArrayList<>();
         for (Map<String, Object> row : rows) evs.add(String.valueOf(row.get("event_type")));
-        check("L3.D1 C1 轨迹 = issue → consumed", evs.equals(List.of("card_issue", "card_consumed")), evs);
+        check("L3.D1 C1 轨迹 = action.card_issue → action.card_consumed",
+                evs.equals(List.of("action.card_issue", "action.card_consumed")), evs);
 
         assertLayerClean(fs);
     }
 
     // ================================================================ L4 端到端 26 项
 
+    /**
+     * 回写改造后 A-05 会真实推进业务库（t_project.first_state / t_event / t_voucher）。
+     * 用例前把目标项目恢复为「已签约、首付未建档」：清掉本类用例在这些项目上留下的首付事件/票据行
+     * （历史基线项目原本无 t_event/t_voucher），保证用例可重复执行。
+     */
+    private static void resetFirstFacts(int... ids) {
+        for (int id : ids) {
+            T.bsql("DELETE v FROM t_voucher v JOIN t_event e ON v.event_no=e.event_no AND v.project_id=e.project_id "
+                    + "WHERE e.project_id=" + id + " AND e.event_type='evt-first'");
+            T.bsql("DELETE FROM t_event WHERE project_id=" + id + " AND event_type='evt-first'");
+            T.bsql("UPDATE t_project SET first_state=NULL, first_amount=NULL, first_date=NULL WHERE id=" + id);
+        }
+    }
+
+    /** 用例结束后恢复三个目标项目的首付基线，避免测试回写污染业务库。 */
+    @AfterAll
+    static void cleanBizFacts() {
+        try {
+            resetFirstFacts(12, 13, 15);
+        } catch (Exception ignored) {
+        }
+    }
+
     @Test
     void l4E2e() throws Exception {
         int fs = FAILS.size();
-        // 复位：首付域外部事实（12/13/15），保证 A-05 可重复登记
-        T.sql("DELETE FROM t_ext_fact WHERE domain='first' AND project_id IN (12,13,15)");
+        // 本轮独占会话三元组：t_audit_log 只追加，历史运行与新运行天然隔离
+        resetFirstFacts(12, 13, 15);
 
         // E1 A-05 首付登记（role-C 两轮：确认卡 → 回填）
         String P = "12";
@@ -561,12 +591,12 @@ class OntoActionsTest {
         String P3 = "13";
         T.Res e3r1 = call("/onto/actions/A-05", body("operator", op("caiwu02"),
                 "params", body("projectId", P3, "stage", "first")));
-        check("L4.E3.1 缺 amount/date/voucherId → need_input fill",
+        check("L4.E3.1 缺 amount/date → need_input fill",
                 "need_input".equals(e3r1.str("status")) && "fill".equals(e3r1.str("mode")), e3r1.raw());
         Set<String> miss = new HashSet<>();
         for (JsonNode m : e3r1.body().path("missing")) miss.add(m.path("field").asText());
-        check("L4.E3.2 缺失清单含 amount/date/voucherId",
-                miss.containsAll(List.of("amount", "date", "voucherId")), miss);
+        check("L4.E3.2 缺失清单仅含 amount/date（登记无 voucherId）",
+                miss.containsAll(List.of("amount", "date")) && !miss.contains("voucherId"), miss);
         check("L4.E3.3 卡片带字段规格（供渲染）",
                 e3r1.body().path("fields").size() >= 4, e3r1.body().path("fields").size());
         T.Res e3r2 = call("/onto/actions/A-05/card", body("operator", op("caiwu02"),
@@ -587,21 +617,22 @@ class OntoActionsTest {
                 e4r2.status() == 403 && "prohibition".equals(e4r2.str("code")),
                 e4r2.status() + " " + e4r2.raw());
         int rej = 0;
-        for (Map<String, Object> row : T.rows("SELECT COUNT(*) c FROM t_action_log WHERE action_id='A-02' "
-                + "AND event_type='gate_reject'")) {
+        for (Map<String, Object> row : T.rows("SELECT COUNT(*) c FROM t_audit_log WHERE user_id='"
+                + T.TRACE_USER + "' AND session_id='" + SESSION + "' AND trace_id='" + TRACE
+                + "' AND event_type='action.gate_reject' "
+                + "AND JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.actionId'))='A-02'")) {
             rej = Integer.parseInt(String.valueOf(row.get("c")));
         }
         check("L4.E4.3 拒绝已留痕", rej >= 1, rej);
 
         // E5 A-03 duty（两人控制）
-        String p3 = T.scalar("SELECT id FROM t_project WHERE sign_state='state-sign-unsigned' LIMIT 1");
+        String p3 = T.bscalar("SELECT id FROM t_project WHERE sign_state='state-sign-unsigned' LIMIT 1");
         T.Res e5r1 = call("/onto/actions/A-03", body("operator", op("fzr01"),
                 "params", body("projectId", p3, "authCode", "NOT-ISSUED")));
         check("L4.E5.1 无有效授权码 → 403 duty_unmet",
                 e5r1.status() == 403 && "duty_unmet".equals(e5r1.str("code")),
                 e5r1.status() + " " + e5r1.raw());
-        T.sql("DELETE FROM t_action_log WHERE event_type='auth_code_issue' AND project_id=" + p3);
-        T.sql("DELETE FROM t_action_log WHERE event_type='auth_code_used' AND project_id=" + p3);
+        // 本轮会话独立，无历史授权码使用记录，无需清理
         T.Res e5r2 = call("/onto/actions/authcodes", body("operator", op("guanli01"),
                 "projectCode", p3, "code", "AC-E5-TEST"));
         check("L4.E5.2 role-B 签发授权码",
@@ -670,21 +701,30 @@ class OntoActionsTest {
         check("L4.E8.2 恰好一个被挡为 card_consumed", cons == 1, "out=" + out.size() + " cons=" + cons);
         check("L4.E8.3 另一个进入业务处理", other == 1, "out=" + out.size() + " other=" + other);
 
-        // E9 卡片过期（惰性判定）
-        T.Res e9r1 = call("/onto/actions/A-05", body("operator", op("caiwu04"),
-                "params", body("projectId", P3, "stage", "first", "amount", 1, "date", "2026-12-14",
-                        "voucherId", "INV-E9-001")));
-        String cid9 = e9r1.str("cardId");
-        if (cid9 != null) {
-            T.sql("UPDATE t_action_log SET payload=JSON_SET(payload,'$.expires_at','2026-01-01 00:00:00') "
-                    + "WHERE card_id='" + cid9 + "' AND event_type='card_issue'");
+        // E9 卡片过期（惰性判定）：直接追加一张 expires_at 已过期的 card_issue 事件
+        String cid9 = "C" + UUID.randomUUID().toString().replace("-", "").substring(0, 24);
+        Map<String, Object> expired = new LinkedHashMap<>();
+        expired.put("_idem", cid9);
+        expired.put("cardId", cid9);
+        expired.put("actor", "caiwu04");
+        expired.put("actionId", "A-05");
+        expired.put("project", P3);
+        expired.put("outcome", "pending");
+        expired.put("mode", "confirm");
+        expired.put("missing", new ArrayList<>());
+        expired.put("present", new ArrayList<>());
+        expired.put("present_map", new LinkedHashMap<>());
+        expired.put("expires_at", "2026-01-01 00:00:00");
+        try {
+            append(T.TRACE_USER, SESSION, TRACE, "action.card_issue",
+                    T.M.writeValueAsString(expired), cid9);
             T.Res e9 = call("/onto/actions/A-05/card", body("operator", op("caiwu04"),
                     "cardId", cid9, "fields", body("_confirm", true)));
             check("L4.E9.1 过期卡 → 409 card_expired",
                     e9.status() == 409 && "card_expired".equals(e9.str("code")),
                     e9.status() + " " + e9.raw());
-        } else {
-            check("L4.E9.1 过期卡 → 409 card_expired", false, "出卡失败 " + e9r1.raw());
+        } catch (Exception ex) {
+            check("L4.E9.1 过期卡 → 409 card_expired", false, "构造过期事件失败 " + ex);
         }
 
         // E10 卡片归属校验
@@ -703,12 +743,14 @@ class OntoActionsTest {
                 e11.status() == 401 && "unauthorized".equals(e11.str("code")),
                 e11.status() + " " + e11.raw());
         Set<String> types = new HashSet<>();
-        for (Map<String, Object> row : T.rows("SELECT DISTINCT event_type FROM t_action_log")) {
+        for (Map<String, Object> row : T.rows("SELECT DISTINCT event_type FROM t_audit_log WHERE user_id='"
+                + T.TRACE_USER + "' AND session_id='" + SESSION + "' AND trace_id='" + TRACE
+                + "' AND event_type LIKE 'action.%'")) {
             types.add(String.valueOf(row.get("event_type")));
         }
-        check("L4.E11.2 已记录 card_issue / card_consumed / gate_reject / forward_ok",
-                types.containsAll(List.of("card_issue", "card_consumed", "gate_reject", "forward_ok")),
-                types);
+        check("L4.E11.2 已记录 action.card_issue / card_consumed / gate_reject / forward_ok",
+                types.containsAll(List.of("action.card_issue", "action.card_consumed",
+                        "action.gate_reject", "action.forward_ok")), types);
 
         assertLayerClean(fs);
     }
@@ -740,9 +782,15 @@ class OntoActionsTest {
                 && f0.has("enum") && f0.has("value");
         check("L5.H1.4 字段规格可直接渲染（name/label/type/enum/value）", h14, f0);
 
-        String P = T.scalar("SELECT p.id FROM t_project p WHERE p.sign_state='state-sign-signed' "
-                + "AND NOT EXISTS (SELECT 1 FROM t_ext_fact f WHERE f.domain='first' "
-                + "AND f.project_id=p.id) ORDER BY p.id LIMIT 1");
+        // 跨库查询（业务表 pmg.t_project + 留痕表 onto.t_audit_log）：走平台库连接，业务表加库名前缀
+        String P = T.scalar("SELECT p.id FROM pmg.t_project p WHERE p.sign_state='state-sign-signed' "
+                + "AND p.first_state IS NULL AND p.milestone IS NOT NULL "
+                + "AND NOT EXISTS (SELECT 1 FROM t_audit_log f WHERE f.user_id='" + T.TRACE_USER
+                + "' AND f.session_id='" + SESSION + "' AND f.trace_id='" + TRACE + "' "
+                + "AND f.event_type='external.receipt' "
+                + "AND JSON_UNQUOTE(JSON_EXTRACT(f.payload_json,'$.domain'))='first' "
+                + "AND JSON_UNQUOTE(JSON_EXTRACT(f.payload_json,'$.projectId'))=CAST(p.id AS CHAR)) "
+                + "ORDER BY p.id LIMIT 1");
         String uid = "host01";
         T.Res card = call("/onto/actions/A-05", body("operator", op(uid),
                 "params", body("projectId", P, "stage", "first")));
@@ -767,7 +815,7 @@ class OntoActionsTest {
         T.Res v = get("/onto/cards/" + cid);
         check("L5.H2.6 单卡视图可重渲染",
                 v.status() == 200 && "open".equals(v.str("state")) && "need_input".equals(v.str("status"))
-                        && v.body().path("missing").size() == 3,
+                        && v.body().path("missing").size() == 2,
                 v.status() + " " + v.str("state") + " " + v.body().path("missing").size());
 
         // H3 取消

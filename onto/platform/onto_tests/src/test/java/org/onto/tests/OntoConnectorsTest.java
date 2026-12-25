@@ -1,5 +1,6 @@
 package org.onto.tests;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -12,17 +13,38 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * T4-1d onto_connectors 17 项（迁移自 graphdb/t3/tests/test_ext_services.py，C01–C17，1:1）。
- * 四真实实例 7311–7314（contract/first/acceptance/final），共享 t_ext_fact。
- * 用例按序执行（同一项目序号 9001 的状态机推进），@BeforeAll 清理 9001 上轮数据。
+ * T4-1d onto_connectors 21 项（迁移自 graphdb/t3/tests/test_ext_services.py，C01–C17，1:1；
+ * C18–C21 为完成动作续跑基线：无外部登记回执的迁移 / 历史项目按业务库现状放行或拒绝）。
+ * 四真实实例 7311–7314（contract/first/acceptance/final），回执记入 t_audit_log。
+ * 用例按序执行（同一项目序号 9001 的状态机推进），以独立会话三元组隔离每轮运行。
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class OntoConnectorsTest {
     private static final String C = "9001";
+    private static final String SESSION = "ext-c-" + java.util.UUID.randomUUID().toString().replace("-", "");
 
     @BeforeAll
     static void reset() {
-        T.sql("DELETE FROM t_ext_fact WHERE project_id = " + C);
+        // t_audit_log 只追加：以独立会话隔离，无需删除历史事件
+        // 回写改造后外部服务会把业务事实写回业务库 pmg：为合成项目 9001 准备业务库基线（t_project 行），
+        // 并清理历史运行留下的事件/凭证，保证状态机推进与用例可重复执行。
+        cleanBiz();
+        T.bsql("INSERT INTO t_project (id, project_name) VALUES (9001, '接口测试项目')");
+    }
+
+    @AfterAll
+    static void tearDown() {
+        cleanBiz();
+    }
+
+    private static void cleanBiz() {
+        for (int id : new int[]{9001, 9002, 9003, 9004, 9005}) {
+            T.bsql("DELETE FROM t_voucher WHERE project_id=" + id);
+            T.bsql("DELETE FROM t_event WHERE project_id=" + id);
+        }
+        T.bsql("DELETE FROM t_project WHERE id BETWEEN 9001 AND 9005");
+        // 合成项目使用显式 id，会顶高 AUTO_INCREMENT：清理后复位到 max(id)+1
+        T.bsql("ALTER TABLE t_project AUTO_INCREMENT = 1");
     }
 
     private static T.Res call(String domain, String path, Object body, String idem, Object ifMatch) {
@@ -34,6 +56,7 @@ class OntoConnectorsTest {
             default -> throw new IllegalArgumentException(domain);
         };
         Map<String, String> h = new LinkedHashMap<>();
+        h.put("X-Onto-Session-Id", SESSION);
         if (idem != null) h.put("Idempotency-Key", idem);
         if (ifMatch != null) h.put("If-Match", String.valueOf(ifMatch));
         return T.postH(base, path, body == null ? Map.of() : body, h);
@@ -47,7 +70,7 @@ class OntoConnectorsTest {
             case "final" -> T.EXT_FINAL;
             default -> throw new IllegalArgumentException(domain);
         };
-        return T.get(base, path);
+        return T.call(base, path, null, Map.of("X-Onto-Session-Id", SESSION), 30);
     }
 
     private static Map<String, Object> body(Object... kv) {
@@ -228,5 +251,77 @@ class OntoConnectorsTest {
     void c17_missingOrInvalidProject404() {
         assertEquals(404, get("final", "/facts/999999").status());
         assertEquals(404, get("first", "/facts/abc").status());
+    }
+
+    @Test
+    @Order(18)
+    void c18_legacyContractConfirmSeededFromBiz() {
+        // 迁移 / 历史项目：业务库已有签约登记（unsigned），但本会话无 draft 回执
+        T.bsql("INSERT INTO t_project (id, project_code, project_name, sign_state, sign_amount, sign_date) "
+                + "VALUES (9002, 'LEGACY-9002', '迁移项目9002', 'state-sign-unsigned', 50000, '2026-12-01')");
+        T.Res r = call("contract", "/contracts/9002/confirm",
+                body("amount", 50000, "date", "2026-12-02", "docNo", "HT-LEG-9002"), "l1", null);
+        assertEquals(200, r.status(), "body=" + r.raw());
+        assertEquals("effective", auth(r, "state"));
+        assertEquals("state-sign-signed", auth(r, "ontoState"));
+        assertEquals("LEGACY-9002", auth(r, "projectCode"), "缺省 projectCode 应取业务库既有编码");
+        assertEquals(1, ver(r), "补种基线 version=0 → 本次完成写 version=1");
+
+        assertEquals("state-sign-signed",
+                T.bscalar("SELECT IFNULL(sign_state,'') FROM t_project WHERE id=9002"));
+        assertEquals("1", T.bscalar("SELECT COUNT(*) FROM t_event WHERE project_id=9002 "
+                + "AND event_type='evt-sign' AND action_type='act-complete'"));
+        assertEquals("HT-LEG-9002", T.bscalar("SELECT voucher_no FROM t_voucher WHERE project_id=9002 "
+                + "AND voucher_type='vtype-contract'"));
+        assertEquals("LEGACY-9002-E001", T.bscalar("SELECT event_no FROM t_voucher WHERE project_id=9002 "
+                + "AND voucher_no='HT-LEG-9002'"), "凭证应挂在本次完成事件上");
+
+        T.Res again = call("contract", "/contracts/9002/confirm",
+                body("amount", 50000, "date", "2026-12-02", "docNo", "HT-LEG-9002"), "l2", null);
+        assertEquals(409, again.status(), "body=" + again.raw());
+        assertEquals("duplicate", again.str("code"));
+    }
+
+    @Test
+    @Order(19)
+    void c19_legacyFirstConfirmSeededFromBiz() {
+        T.bsql("INSERT INTO t_project (id, project_code, project_name, sign_state, first_state, "
+                + "first_amount, first_date) VALUES (9003, 'LEGACY-9003', '迁移项目9003', "
+                + "'state-sign-signed', 'state-first-unpaid', 3000, '2026-12-03')");
+        T.Res r = call("first", "/receipts/9003/confirm",
+                body("amount", 3000, "date", "2026-12-04", "bankRef", "BR-LEG-9003", "docNo", "FP-LEG-9003"),
+                "l3", null);
+        assertEquals(200, r.status(), "body=" + r.raw());
+        assertEquals("received", auth(r, "state"));
+        assertEquals("state-first-paid", auth(r, "ontoState"));
+        assertEquals(1, ver(r));
+        assertEquals("state-first-paid",
+                T.bscalar("SELECT IFNULL(first_state,'') FROM t_project WHERE id=9003"));
+        assertEquals("FP-LEG-9003", T.bscalar("SELECT voucher_no FROM t_voucher WHERE project_id=9003 "
+                + "AND voucher_type='vtype-first-invoice' AND belongs_stage='stage-first'"));
+    }
+
+    @Test
+    @Order(20)
+    void c20_legacyConfirmIneligibleState409() {
+        // 业务库已是签约完成态：无登记回执也不能重复完成
+        T.bsql("INSERT INTO t_project (id, project_code, project_name, sign_state, sign_amount, sign_date) "
+                + "VALUES (9004, 'LEGACY-9004', '迁移项目9004', 'state-sign-signed', 80000, '2026-12-05')");
+        T.Res r = call("contract", "/contracts/9004/confirm",
+                body("amount", 80000, "date", "2026-12-05", "docNo", "HT-LEG-9004"), "l4", null);
+        assertEquals(409, r.status(), "body=" + r.raw());
+        assertEquals("state_conflict", r.str("code"));
+        assertEquals("state-sign-signed",
+                T.bscalar("SELECT IFNULL(sign_state,'') FROM t_project WHERE id=9004"));
+        assertEquals("0", T.bscalar("SELECT COUNT(*) FROM t_event WHERE project_id=9004"));
+    }
+
+    @Test
+    @Order(21)
+    void c21_legacyConfirmMissingProject409() {
+        T.Res r = call("contract", "/contracts/9005/confirm",
+                body("amount", 1000, "date", "2026-12-06", "docNo", "HT-LEG-9005"), "l5", null);
+        assertEquals(409, r.status(), "body=" + r.raw());
+        assertEquals("state_conflict", r.str("code"));
     }
 }

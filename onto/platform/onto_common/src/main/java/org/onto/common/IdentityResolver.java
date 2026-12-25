@@ -17,7 +17,7 @@ import java.util.Map;
  * - 令牌与 operatorId 不一致 → 401 unauthorized（防冒名）；
  * - 治理库不可用 → 503 dependency_unavailable；
  * - 本模块只说「谁」，不说「能不能」（判权交 ODRL/A-14）。
- * 数据源 t_user_token（onto 单库，onto_gov_app 只读账号）。
+ * 数据源 t_user_token（onto 单库，onto_app 库级访问权）。
  */
 public class IdentityResolver implements AutoCloseable {
     private final HikariDataSource ds;
@@ -25,8 +25,8 @@ public class IdentityResolver implements AutoCloseable {
     public IdentityResolver(DbConfig cfg) {
         HikariConfig hc = new HikariConfig();
         hc.setJdbcUrl(cfg.govJdbcUrl());
-        hc.setUsername("onto_gov_app");
-        hc.setPassword(cfg.require("ONTO_GOV_APP_PASSWORD"));
+        hc.setUsername("onto_app");
+        hc.setPassword(cfg.require("ONTO_APP_PASSWORD"));
         hc.setDriverClassName("org.mariadb.jdbc.Driver");
         hc.setMaximumPoolSize(4);
         hc.setConnectionTimeout(5000);

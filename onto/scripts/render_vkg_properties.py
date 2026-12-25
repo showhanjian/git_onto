@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ontop vkg.properties 渲染（N2）：从 conf/db.env（+ 可选 --env-file 覆盖）读取连接参数与
-ONTO_RO_PASSWORD，替换 conf/vkg.properties 中占位符，输出 conf/vkg.properties.local。
+"""Ontop vkg.properties 渲染（N2）：从 conf/db.env 读取连接参数与
+PMG_APP_PASSWORD，替换 conf/vkg.properties 中占位符，输出 conf/vkg.properties.local。
 
-占位符：${DB_HOST} ${DB_PORT} ${DB_NAME} ${DB_SSL_MODE} ${ONTO_RO_PASSWORD}
-- 入库模板只含占位符，不含真实口令。
+占位符：${DB_HOST} ${DB_PORT} ${DB_NAME_BIZ} ${DB_SSL_MODE} ${PMG_APP_PASSWORD}
+- 入库模板只含占位符，不含真实口令；库名固定取 DB_NAME_BIZ（业务库 pmg，VKG 投影的权威源）。
 - 渲染结果 vkg.properties.local 不入库（.gitignore 排除）。
-- 支持测试 profile：--env-file onto/conf/db.test.env 只覆盖 DB_NAME_BIZ=onto_test（测试库单库合一）。
 用法：
   python onto/scripts/render_vkg_properties.py
-  python onto/scripts/render_vkg_properties.py --env-file onto/conf/db.test.env
   python onto/scripts/render_vkg_properties.py --out <path>
 """
 import os
@@ -21,7 +19,7 @@ CONF = os.path.join(ROOT, "conf")
 SRC = os.path.join(CONF, "vkg.properties")
 DST = os.path.join(CONF, "vkg.properties.local")
 ENV = os.path.join(CONF, "db.env")
-PLACEHOLDERS = ("DB_HOST", "DB_PORT", "DB_NAME_BIZ", "DB_SSL_MODE", "ONTO_RO_PASSWORD")
+PLACEHOLDERS = ("DB_HOST", "DB_PORT", "DB_NAME_BIZ", "DB_SSL_MODE", "PMG_APP_PASSWORD")
 
 
 def load_env(path: str) -> dict:
@@ -39,15 +37,11 @@ def load_env(path: str) -> dict:
 
 
 def main(argv) -> int:
-    overlay = None
     dst = DST
     i = 1
     while i < len(argv):
         a = argv[i]
-        if a == "--env-file" and i + 1 < len(argv):
-            overlay = argv[i + 1]
-            i += 2
-        elif a == "--out" and i + 1 < len(argv):
+        if a == "--out" and i + 1 < len(argv):
             dst = argv[i + 1]
             i += 2
         else:
@@ -57,12 +51,10 @@ def main(argv) -> int:
         print("ERROR: 缺少口令文件 %s（由 apply_grants.py 生成）" % ENV, file=sys.stderr)
         return 1
     vals = load_env(ENV)
-    if overlay:
-        vals.update(load_env(overlay))
     vals.setdefault("DB_SSL_MODE", "trust")
-    # 业务库名缺省回落 DB_NAME（未分库的单库形态）
+    # 业务库名：VKG 投影只读业务库（t_project/t_event/t_voucher 固定归属 pmg）
     if not vals.get("DB_NAME_BIZ"):
-        vals["DB_NAME_BIZ"] = vals.get("DB_NAME", "onto")
+        vals["DB_NAME_BIZ"] = "pmg"
     for key in PLACEHOLDERS:
         if not vals.get(key):
             print("ERROR: 缺少配置项 %s（conf/db.env 或覆盖文件）" % key, file=sys.stderr)

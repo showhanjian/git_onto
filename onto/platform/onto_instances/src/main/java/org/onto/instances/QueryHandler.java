@@ -45,11 +45,13 @@ class QueryHandler implements HttpHandler {
         String regNo = AuditWriter.newRequestId();
         String sparql = "";
         String user = "", role = "";
+        TraceContext ctx = null;
         try {
             if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
                 throw ApiException.noPermission("method not allowed");
             }
             JsonNode req = mapper.readTree(readBody(ex));
+            ctx = TraceContext.from(ex.getRequestHeaders(), req);
             sparql = req.has("sparql") ? req.get("sparql").asText() : "";
             String operatorId = req.has("operatorId") && !req.get("operatorId").isNull()
                     ? req.get("operatorId").asText() : null;
@@ -91,7 +93,7 @@ class QueryHandler implements HttpHandler {
             List<Map<String, Object>> rows = flatRows(result);
 
             // 5. 审计（result / allow）：sparql_final 记实际执行串（含自动 LIMIT 与改写）
-            audit.append("result", regNo, user, role, rewritten.query, "allow", "", 200,
+            audit.append(ctx, "result", regNo, user, role, rewritten.query, "allow", "", 200,
                     rows.size(), elapsed(t0), null);
 
             Map<String, Object> resp = new LinkedHashMap<>();
@@ -103,11 +105,13 @@ class QueryHandler implements HttpHandler {
         } catch (ApiException e) {
             // 拒绝也要留痕：单条 result 行（decision=deny，deny_reason="code:detail" 截断）
             String reason = e.error().code() + ":" + (e.detail() == null ? "" : e.detail());
-            try {
-                audit.append("result", regNo, user, role, sparql, "deny",
-                        reason, e.httpStatus(), 0, elapsed(t0), null);
-            } catch (Exception ignored) {
-                // 审计失败不改变拒绝响应
+            if (ctx != null) {
+                try {
+                    audit.append(ctx, "result", regNo, user, role, sparql, "deny",
+                            reason, e.httpStatus(), 0, elapsed(t0), null);
+                } catch (Exception ignored) {
+                    // 审计失败不改变拒绝响应
+                }
             }
             Map<String, Object> err = new LinkedHashMap<>(e.payload());
             err.put("regNo", regNo);

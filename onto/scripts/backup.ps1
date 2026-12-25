@@ -198,13 +198,13 @@ if ($Restore) {
 
     if ($DbDump) {
         Invoke-DbImportFromFile -SrcFile $DbDump
-        # 恢复会按 dump 重建过程（DROP/CREATE PROCEDURE），过程级授权随 DROP 丢失；重授 onto_audit_app 执行权
-        $g = Invoke-AdminSql -Sql "GRANT EXECUTE ON PROCEDURE ``$dbName``.sp_audit_append TO 'onto_audit_app'@'%'; FLUSH PRIVILEGES;"
-        if ($g.Code -ne 0) { Write-Error "恢复后重授 sp_audit_append EXECUTE 失败：$($g.Output)"; exit 1 }
-        $gv = Invoke-AdminSql -Sql "SHOW GRANTS FOR 'onto_audit_app'@'%';"
-        if ($gv.Output -notmatch 'EXECUTE ON PROCEDURE') { Write-Error '恢复后授权校验失败：onto_audit_app 缺少 sp_audit_append 的 EXECUTE'; exit 1 }
-        $cv = Invoke-AdminSql -Sql "SELECT CONCAT('t_project=',(SELECT COUNT(*) FROM t_project),' t_ext_fact=',(SELECT COUNT(*) FROM t_ext_fact),' t_user_token=',(SELECT COUNT(*) FROM t_user_token),' t_query_log=',(SELECT COUNT(*) FROM t_query_log),' t_audit_head=',(SELECT COUNT(*) FROM t_audit_head));" -Database $dbName
-        Write-Host ("[restore] 数据库已从 `"$DbDump`" 恢复；行数核对：{0}；过程授权已复核" -f ($cv.Output -replace "`r?`n", ' '))
+        # 平台库为库级访问权（EXECUTE 随库级授权持久化）：恢复后仅做授权与行数复核
+        $gv = Invoke-AdminSql -Sql "SHOW GRANTS FOR 'onto_app'@'%';"
+        if ($gv.Code -ne 0 -or $gv.Output -notmatch 'EXECUTE' -or $gv.Output -notmatch [Regex]::Escape($dbName + '`.*')) {
+            Write-Error "恢复后授权复核失败：onto_app 缺少 $dbName 库级访问权（含 EXECUTE）"; exit 1
+        }
+        $cv = Invoke-AdminSql -Sql "SELECT CONCAT('t_user_token=',(SELECT COUNT(*) FROM t_user_token),' t_gate_config=',(SELECT COUNT(*) FROM t_gate_config),' t_audit_log=',(SELECT COUNT(*) FROM t_audit_log),' pmg.t_project=',(SELECT COUNT(*) FROM pmg.t_project),' pmg.t_event=',(SELECT COUNT(*) FROM pmg.t_event),' pmg.t_voucher=',(SELECT COUNT(*) FROM pmg.t_voucher));" -Database $dbName
+        Write-Host ("[restore] 数据库已从 `"$DbDump`" 恢复；行数核对：{0}；库级授权已复核" -f ($cv.Output -replace "`r?`n", ' '))
     }
     if ($Tdb2Backup) {
         $target = Join-Path $script:OntoRoot 'data\fuseki-data\onto_def'

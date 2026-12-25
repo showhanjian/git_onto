@@ -1,8 +1,8 @@
 {
   "group": "svc-mcp-handshake",
-  "description": "MCP 能力声明（协议握手/工具清单/资源模板）",
+  "description": "MCP 能力声明（协议握手/工具清单/资源模板；2026-12-23 起工具入参含宿主三要素 userId/sessionId/traceId）",
   "endpoint": "stdio:onto_mcp.jar",
-  "capturedAt": "2026-12-19T21:42:13+0800",
+  "capturedAt": "2026-12-23T16:49:00+0800",
   "result": {
     "initialize": {
       "protocolVersion": "2024-11-05",
@@ -18,7 +18,7 @@
         "name": "onto_tools",
         "version": "2.0.0"
       },
-      "instructions": "先读 resources/list 取发现模板：resources/read 读 onto://queries/actions 取动作清单模板（读 action-fields 取字段模板），把模板原文作为 onto_context 的单条 sparql 入参执行，得到动作与字段清单；实例数据用 onto_instances 查；再 onto_actions 发起；返回 need_input 时把卡片交给用户，补入后用 onto_card_submit 提交，放弃用 onto_card_cancel。"
+      "instructions": "先读 resources/list 取发现模板：resources/read 读 onto://queries/actions 取动作清单模板（读 action-fields 取字段模板），把模板原文作为 onto_context 的单条 sparql 入参执行，得到动作与字段清单；实例数据用 onto_instances 查；再 onto_actions 发起；返回 need_input 时把卡片交给用户，补入后用 onto_card_submit 提交，放弃用 onto_card_cancel。调用 onto_instances/onto_actions/onto_card_* 须在入参顶层带宿主三要素 userId/sessionId/traceId（卡片查看/提交/取消沿用签发时的同一组）。"
     },
     "tools": [
       {
@@ -30,6 +30,18 @@
             "sparql": {
               "type": "string",
               "description": "单条只读 SPARQL SELECT；未写 LIMIT 由服务端补"
+            },
+            "userId": {
+              "type": "string",
+              "description": "宿主三要素（定义库查询不强制，建议统一携带）"
+            },
+            "sessionId": {
+              "type": "string",
+              "description": "宿主三要素（定义库查询不强制，建议统一携带）"
+            },
+            "traceId": {
+              "type": "string",
+              "description": "宿主三要素（定义库查询不强制，建议统一携带）"
             }
           },
           "required": [
@@ -40,7 +52,7 @@
       },
       {
         "name": "onto_instances",
-        "description": "查实例库（业务数据经 Ontop 投影出的虚拟图）：项目、合同、付款等对象。运行时先登记查询事件、再按令牌解析角色做本体准入、最后下推执行；被拒也会留痕并返回登记号。",
+        "description": "查实例库（业务数据经 Ontop 投影出的虚拟图）：项目、合同、付款等对象。运行时先登记查询事件、再按令牌解析角色做本体准入、最后下推执行；被拒也会留痕并返回登记号。调用须在顶层带宿主三要素 userId/sessionId/traceId。",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -55,19 +67,34 @@
             "tokenJti": {
               "type": "string",
               "description": "令牌标识；角色由服务端按令牌解析"
+            },
+            "userId": {
+              "type": "string",
+              "description": "宿主三要素：用户标识（非业务 params；卡片后续操作沿用签发时的三元组）"
+            },
+            "sessionId": {
+              "type": "string",
+              "description": "宿主三要素：会话标识（同一会话内稳定）"
+            },
+            "traceId": {
+              "type": "string",
+              "description": "宿主三要素：交易追踪号（一次交易内稳定；卡片后续操作须与签发时一致）"
             }
           },
           "required": [
             "sparql",
             "operatorId",
-            "tokenJti"
+            "tokenJti",
+            "userId",
+            "sessionId",
+            "traceId"
           ],
           "additionalProperties": false
         }
       },
       {
         "name": "onto_actions",
-        "description": "发起一个业务动作（onto_actions）。参数齐全且无需确认时直接执行并返回回执；缺字段或需人工确认时返回 status=need_input 的卡片（cardId/title/fields/actions），应把卡片交给用户补入或确认，再调 onto_card_submit。",
+        "description": "发起一个业务动作（onto_actions）。参数齐全且无需确认时直接执行并返回回执；缺字段或需人工确认时返回 status=need_input 的卡片（cardId/title/fields/actions），应把卡片交给用户补入或确认，再调 onto_card_submit。调用须在顶层带宿主三要素 userId/sessionId/traceId。",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -86,20 +113,35 @@
             "params": {
               "type": "object",
               "description": "业务参数，键名见 resources onto://queries/action-fields 的 field 列"
+            },
+            "userId": {
+              "type": "string",
+              "description": "宿主三要素：用户标识（非业务 params；卡片后续操作沿用签发时的三元组）"
+            },
+            "sessionId": {
+              "type": "string",
+              "description": "宿主三要素：会话标识（同一会话内稳定）"
+            },
+            "traceId": {
+              "type": "string",
+              "description": "宿主三要素：交易追踪号（一次交易内稳定；卡片后续操作须与签发时一致）"
             }
           },
           "required": [
             "actionId",
             "operatorId",
             "tokenJti",
-            "params"
+            "params",
+            "userId",
+            "sessionId",
+            "traceId"
           ],
           "additionalProperties": false
         }
       },
       {
         "name": "onto_card_view",
-        "description": "只读 HITL 卡片，按 op 二选一：op=list 列出某人当前仍开放的卡片（有签发、无消费/取消、未过期），宿主重启或换端后用 op=view 恢复未完成的交互；op=view 按 cardId 取单卡完整视图（state/title/fields 当前值/缺失项/过期剩余秒/可用操作）。本工具不写任何数据。",
+        "description": "只读 HITL 卡片，按 op 二选一：op=list 列出某人当前仍开放的卡片（有签发、无消费/取消、未过期），按 (userId,sessionId,traceId) 三元组定位，须与签发时一致；用 op=view 按 cardId 取单卡完整视图（state/title/fields 当前值/缺失项/过期剩余秒/可用操作）。本工具不写任何数据。调用须在顶层带宿主三要素。",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -124,17 +166,32 @@
               "minimum": 1,
               "maximum": 100,
               "description": "op=list 时可选，默认 20"
+            },
+            "userId": {
+              "type": "string",
+              "description": "宿主三要素：用户标识（非业务 params；卡片后续操作沿用签发时的三元组）"
+            },
+            "sessionId": {
+              "type": "string",
+              "description": "宿主三要素：会话标识（同一会话内稳定）"
+            },
+            "traceId": {
+              "type": "string",
+              "description": "宿主三要素：交易追踪号（一次交易内稳定；卡片后续操作须与签发时一致）"
             }
           },
           "required": [
-            "op"
+            "op",
+            "userId",
+            "sessionId",
+            "traceId"
           ],
           "additionalProperties": false
         }
       },
       {
         "name": "onto_card_submit",
-        "description": "提交卡片：把用户补入或确认的字段回填。确认卡需 fields 带 _confirm=true。提交后受控行动会重跑参数与前置闸门，通过才执行外部调用。",
+        "description": "提交卡片：把用户补入或确认的字段回填。确认卡需 fields 带 _confirm=true。提交后受控行动会重跑参数与前置闸门，通过才执行外部调用。调用须在顶层带与签发时一致的宿主三要素 userId/sessionId/traceId。",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -154,6 +211,18 @@
             "fields": {
               "type": "object",
               "description": "补入字段；确认卡用 {\"_confirm\": true}"
+            },
+            "userId": {
+              "type": "string",
+              "description": "宿主三要素：用户标识（非业务 params；卡片后续操作沿用签发时的三元组）"
+            },
+            "sessionId": {
+              "type": "string",
+              "description": "宿主三要素：会话标识（同一会话内稳定）"
+            },
+            "traceId": {
+              "type": "string",
+              "description": "宿主三要素：交易追踪号（一次交易内稳定；卡片后续操作须与签发时一致）"
             }
           },
           "required": [
@@ -161,14 +230,17 @@
             "cardId",
             "operatorId",
             "tokenJti",
-            "fields"
+            "fields",
+            "userId",
+            "sessionId",
+            "traceId"
           ],
           "additionalProperties": false
         }
       },
       {
         "name": "onto_card_cancel",
-        "description": "取消一张卡片（用户关闭/放弃）。只撤卡，不写业务数据、不调外部；归属人本人可撤，幂等。",
+        "description": "取消一张卡片（用户关闭/放弃）。只撤卡，不写业务数据、不调外部；归属人本人可撤，幂等。调用须在顶层带与签发时一致的宿主三要素 userId/sessionId/traceId。",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -187,13 +259,28 @@
             },
             "reason": {
               "type": "string"
+            },
+            "userId": {
+              "type": "string",
+              "description": "宿主三要素：用户标识（非业务 params；卡片后续操作沿用签发时的三元组）"
+            },
+            "sessionId": {
+              "type": "string",
+              "description": "宿主三要素：会话标识（同一会话内稳定）"
+            },
+            "traceId": {
+              "type": "string",
+              "description": "宿主三要素：交易追踪号（一次交易内稳定；卡片后续操作须与签发时一致）"
             }
           },
           "required": [
             "actionId",
             "cardId",
             "operatorId",
-            "tokenJti"
+            "tokenJti",
+            "userId",
+            "sessionId",
+            "traceId"
           ],
           "additionalProperties": false
         }

@@ -189,7 +189,10 @@
         <span class="chip ok">测试 116/116</span>
         <span class="chip ok">差分 12/12</span>
       </div>
-    </header>
+          <div class="note" style="border-left:6px solid #1d6fa5;background:#eaf4fb;padding:12px 16px;border-radius:10px;margin-top:14px">
+        <b>版本说明（2026-12-23，平台库 3 表收敛）：</b>本文成文于 N3 分库后（2026-12-22）。此后 <code>onto</code> 库由 10 张正式表收敛为 3 张——<code>t_user_token</code>、<code>t_gate_config</code>（运行依赖）与 <code>t_audit_log</code>（统一留痕）；原 <code>t_action_log</code> / <code>t_query_log</code> / <code>t_ext_fact</code> 合并进 <code>t_audit_log</code>，<code>t_audit_head</code> 与 <code>sp_audit_anchor</code> 删除，<code>t_audit_anchor</code> 退化为 <code>audit.anchor</code> 事件，<code>sp_audit_append</code> 更名为 <code>sp_event_append</code>（锁末行取 <code>prev_hash</code>、过程内生成 <code>biz_seq</code>），授权由表级改为库级（<code>onto_ro</code> 仅保留 <code>pmg</code> 三表只读）。文中涉及上列表名/过程名/表级授权的段落为当时口径，<b>现行口径以《操作本体详细设计》§3.3 为准</b>。<br><b>账号收拢（2026-12-25）：</b>数据库访问账号由四账号收拢为 <code>onto_app</code>（平台库 onto 库级访问权）与 <code>pmg_app</code>（业务库 pmg 三表读写），<code>onto_ro</code> / <code>onto_gov_app</code> / <code>onto_audit_app</code> 已 DROP，Ontop 投影改用 <code>pmg_app</code>；文中旧账号叙述为当时口径。
+      </div>
+</header>
 
     <!-- ============ 1 ============ -->
     <section id="s1">
@@ -215,7 +218,7 @@
       </div>
       <div class="card">
         <h4>原则二　业务 / 事实 / 规则 / 行动语义统一来源于本体，3 个规则引擎进行确定性约束行为</h4>
-        <p class="mini">本体即唯一权威源：权限（ODRL）、参数规格（6 参数族）、前置与跨字段约束（SHACL 22 形状）、状态迁移（8 条）、幂等模板（14 条）全部在 ttl 中声明。判据每请求实时从定义库读取（<code>Spec.load()</code> 4 查定义库 + 1 次实例存在性探测；<code>QueryHandler</code> 每请求读 A-14 许可），进程内不缓存副本，不存在「代码里还有一份规则」的漂移。三引擎以 G1/G2/G3 与 A-14 准入 / 语句安全做确定性裁定，任一不过即 fail-closed。</p>
+        <p class="mini">本体即唯一权威源：权限（ODRL）、参数规格（6 参数族）、前置与跨字段约束（SHACL 18 形状）、状态迁移（8 条）、幂等模板（14 条）全部在 ttl 中声明。判据每请求实时从定义库读取（<code>Spec.load()</code> 4 查定义库 + 1 次实例存在性探测；<code>QueryHandler</code> 每请求读 A-14 许可），进程内不缓存副本，不存在「代码里还有一份规则」的漂移。三引擎以 G1/G2/G3 与 A-14 准入 / 语句安全做确定性裁定，任一不过即 fail-closed。</p>
       </div>
       <div class="card">
         <h4>原则三　标准 MCP 能力发布，Agent 宿主平台无关性、轻量化 skill 引导能力发现</h4>
@@ -399,7 +402,7 @@
           <rect x="40" y="380" width="300" height="78" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
           <text x="190" y="405" text-anchor="middle" fill="#1e293b" font-size="13.2" font-weight="700">Fuseki 5.6.0 · :3030（onto_def）</text>
           <text x="190" y="425" text-anchor="middle" fill="#425466" font-size="11.3">TDB2 定义库 · /onto_def/sparql</text>
-          <text x="190" y="442" text-anchor="middle" fill="#425466" font-size="11.3">14 动作 / 22 形状 / 14 策略 · 1,356 triples</text>
+          <text x="190" y="442" text-anchor="middle" fill="#425466" font-size="11.3">14 动作 / 18 形状 / 14 策略 · 1,440 triples</text>
 
           <rect x="370" y="380" width="300" height="78" rx="12" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="1.4"/>
           <text x="520" y="405" text-anchor="middle" fill="#0b3d5c" font-size="13.2" font-weight="700">Ontop 5.1.0 · :8080（虚拟图 VKG）</text>
@@ -426,7 +429,7 @@
 
           <rect x="410" y="506" width="480" height="82" rx="10" fill="#eef8fb" stroke="#0f766e" stroke-width="1.4"/>
           <text x="650" y="530" text-anchor="middle" fill="#0b4f4a" font-size="13" font-weight="700">阿里云 MySQL 5.7.44 · 47.92.224.221:33067（TLS）</text>
-          <text x="650" y="551" text-anchor="middle" fill="#26565a" font-size="11.3">分库 pmg（业务）/ onto（平台）/ onto_test（测试合一） · 四账号表级授权 · 会话 UTC</text>
+          <text x="650" y="551" text-anchor="middle" fill="#26565a" font-size="11.3">分库 pmg（业务）/ onto（平台） · 四账号表级授权 · 会话 UTC</text>
           <text x="650" y="568" text-anchor="middle" fill="#26565a" font-size="11.3">连接池：DbConfig Hikari（应用） + Ontop 直连（onto_ro）</text>
 
           <text x="20" y="624" fill="#6b8094" font-size="11.3">图例：实线 = 主调用 / 数据访问；虚线 = 只读判据与治理访问（onto_instances 读 A-14 角色准入；onto_actions 读本体判据与 Ontop 形状取证）。</text>
@@ -444,7 +447,7 @@
           <tr><td>onto_instances</td><td><code>onto_instances.xml</code> → jar</td><td>7302</td><td>onto_actions</td><td>GET /health（queryRoles / ontologyVersion）；POST /onto/instances</td></tr>
           <tr><td>onto_context</td><td><code>onto_context.xml</code> → jar</td><td>7301</td><td>onto_instances</td><td>GET /health；POST /onto/context、/labels</td></tr>
           <tr><td>onto_mcp（按需）</td><td><code>onto_mcp.jar</code>（宿主启动）</td><td>无（stdio）</td><td>宿主保证 7301/7302/7303</td><td>initialize / ping / tools/list / resources/list</td></tr>
-          <tr><td>onto_admin（CLI）</td><td>不入服务、不常驻</td><td>—</td><td>—</td><td>health / load / reload / seed / db-ping / db-run / db-provision-test</td></tr>
+          <tr><td>onto_admin（CLI）</td><td>不入服务、不常驻</td><td>—</td><td>—</td><td>health / load / reload / seed / db-ping / db-run</td></tr>
         </tbody>
       </table></div>
       <p class="mini">存储层为同一 MySQL 实例（<code>47.92.224.221:33067</code>，TLS、会话 UTC）上的两个独立库，按 N3 拆分方案落地；下表与后两图分别给出平台库与业务库的表级构成、账号授权与访问路径。</p>
@@ -509,7 +512,7 @@
       </figure>
 
       <h4>2.2.2 业务库 pmg · 差异化业务事实</h4>
-      <p>业务库存「差异化事实」：项目、事件、凭证 3 张表（基线 51 / 0 / 0 行），通过 Ontop 虚拟图以 <code>onto_ro</code> 只读投影；写入仅 A-01 建档一处由 <code>bizDataSource()</code> 跨库写 <code>t_project</code>。2 外键 + 6 个 CHECK 补偿触发器保证完整性。</p>
+      <p>业务库存「差异化事实」：项目、事件、凭证 3 张表（基线 51 / 0 / 0 行），通过 Ontop 虚拟图以 <code>onto_ro</code> 只读投影；写入分两处：平台侧仅 A-01 建档一处由 <code>bizDataSource()</code> 跨库写 <code>t_project</code>；业务事实由外部四服务（onto_connectors，7311–7314）在动作成功后按本体写入声明（<code>pm:writesProperty</code> / <code>pm:producesEventType</code> / <code>pm:producesVoucherType</code>）于单个事务内回写 <code>t_project</code> / <code>t_event</code> / <code>t_voucher</code>（操作本体只做鉴权 / 确认 / 转发 / 审计）。2 外键 + 6 个 CHECK 补偿触发器保证完整性。</p>
       <figure class="fig">
         <svg viewBox="0 0 1040 470" role="img" aria-label="业务库 pmg 结构图" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -558,8 +561,8 @@
 
           <!-- 分库对照 -->
           <rect x="30" y="372" width="980" height="82" rx="12" fill="#f0f9f5" stroke="#2f9e75" stroke-width="1.3"/>
-          <text x="46" y="396" font-size="12.5" font-weight="700" fill="#085041">N3 分库对照（同一实例 · 两库独立 · 测试库单库合一）</text>
-          <text x="46" y="420" font-size="11" fill="#2f9e75">生产：pmg（3 表 · 业务事实）｜ onto（10 表/对象 · 治理审计底座）　·　测试：onto_test 单库含全部 13 表（DB_NAME_BIZ=onto_test）</text>
+          <text x="46" y="396" font-size="12.5" font-weight="700" fill="#085041">N3 分库对照（同一实例 · 两库独立）</text>
+          <text x="46" y="420" font-size="11" fill="#2f9e75">业务库：pmg（3 表 · 业务事实）｜ 平台库：onto（治理审计底座）</text>
           <text x="46" y="441" font-size="10.8" fill="#5c7185">A-01 跨库双写风险以 UNIQUE(card_id,event_type) 幂等 + 503 重试补写缓解；观测期 onto 三表保留不动。</text>
         </svg>
         <figcaption><span class="fig-no">图 4</span><b>业务库 pmg。</b>差异化业务事实的独立库：t_project / t_event / t_voucher 三表（组合外键 + 6 CHECK 补偿触发器）；onto_ro 供 Ontop 只读投影、onto_app 仅 A-01 建档跨库写。判据不在本库，始终实时读本体。</figcaption>
@@ -1114,7 +1117,7 @@
       </table></div>
 
       <h3>3.3 平台数据设计（onto 库）</h3>
-      <p>N3 已落地业务/平台分库：<strong>业务库 pmg</strong>（<code>t_project</code> / <code>t_event</code> / <code>t_voucher</code>，Ontop VKG 只读投影）+ <strong>平台库 onto</strong>（治理 4 表、审计 3 表、<code>t_action_log</code>、<code>t_ext_fact</code>、源宽表、视图与过程）。<code>DbConfig</code> 增 <code>DB_NAME_BIZ</code> 与 <code>bizDataSource()</code>，仅 A-01 建档跨库写业务库；测试库保持单库合一（<code>DB_NAME_BIZ=onto_test</code>）。</p>
+      <p>N3 已落地业务/平台分库：<strong>业务库 pmg</strong>（<code>t_project</code> / <code>t_event</code> / <code>t_voucher</code>，Ontop VKG 只读投影）+ <strong>平台库 onto</strong>（治理 4 表、审计 3 表、<code>t_action_log</code>、<code>t_ext_fact</code>、源宽表、视图与过程）。<code>DbConfig</code> 增 <code>DB_NAME_BIZ</code> 与 <code>bizDataSource()</code>，仅 A-01 建档跨库写业务库；测试与运行统一经 <code>conf/db.env</code> 连接两库。</p>
       <figure class="fig">
         <svg viewBox="0 0 1040 530" role="img" aria-label="业务事实层 ER 图" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -1152,7 +1155,7 @@
           <rect x="416" y="238" width="264" height="122" rx="10" fill="#ffffff" stroke="#f0d5b0" stroke-width="1.3"/>
           <rect x="416" y="238" width="264" height="30" rx="8" fill="#b45309"/>
           <text x="430" y="258" fill="#ffffff" font-size="13" font-weight="700">t_voucher · 凭证</text>
-          <text x="430" y="286" fill="#5a3a18" font-size="11.3">PK  voucher_no（{event_no}-{n:02d}）</text>
+          <text x="430" y="286" fill="#5a3a18" font-size="11.3">PK  voucher_no（入参 voucherId，全局唯一）</text>
           <text x="430" y="305" fill="#5a3a18" font-size="11.3">FK  (event_no, project_id) → t_event</text>
           <text x="430" y="324" fill="#5a3a18" font-size="11.3">voucher_type / file_url / mime_type</text>
           <text x="430" y="343" fill="#5a3a18" font-size="11.3">file_name / uploader_id / belongs_stage</text>
@@ -1312,7 +1315,7 @@
         <figcaption><span class="fig-no">图 12</span><b>治理表与审计哈希链。</b>审计链头 <code>t_audit_head(id=1)</code> 是唯一可变对象，仅在 <code>sp_audit_append</code> 事务内更新；<code>t_query_log</code> 上的触发器拒绝对历史行的 UPDATE/DELETE。每日锚点由 <code>sp_audit_anchor</code>（仅 root 可执行，应用账号无 EXECUTE）写入 <code>t_audit_anchor</code>。</figcaption>
       </figure>
       <div class="table-wrap"><table>
-        <thead><tr><th>账号</th><th>权限（库 onto / onto_test 相同）</th><th>使用方</th></tr></thead>
+        <thead><tr><th>账号</th><th>权限（平台库 onto）</th><th>使用方</th></tr></thead>
         <tbody>
           <tr><td><code>onto_app</code></td><td>6 张业务表 SELECT/INSERT/UPDATE/DELETE</td><td>onto_actions（CardStore / 建档）、onto_connectors（ExtStore）、种子</td></tr>
           <tr><td><code>onto_ro</code></td><td>6 张业务表 SELECT</td><td>Ontop 虚拟图（vkg.properties.local）</td></tr>
@@ -1375,7 +1378,7 @@
       <text x="176" y="220"><tspan font-weight="700">③ 术语 SKOS</tspan> — label / altLabel / notation</text>
       <rect x="450" y="196" width="270" height="38" rx="7" fill="#fff" stroke="#0f766e"/>
       <text x="460" y="220"><tspan font-weight="700">④ 校验 / 前置 / 迁移 SHACL</tspan></text>
-      <text x="176" y="260" font-size="11" fill="#5c7185">载体：SKOS（术语）+ SWRL（推导）+ SHACL（校验）· 22 形状 / 8 迁移 / 34 取值个体</text>
+      <text x="176" y="260" font-size="11" fill="#5c7185">载体：SKOS（术语）+ SWRL（推导）+ SHACL（校验）· 18 形状 / 8 迁移 / 38 取值个体</text>
     </g>
 
     <!-- 行动层 -->
@@ -1424,12 +1427,12 @@
           <tr><td rowspan="2">事实</td><td>① 业务资源 RDF</td><td>3 类对象（Project / Event / Voucher）/ 4 对象属性 / 22 数据属性</td><td><code>rdfs:subClassOf</code> 建三类；<code>rdfs:domain/range</code> 限定两端；凭证类型用个体表达，不建子类</td></tr>
           <tr><td>② 分层约定</td><td>按前缀分区，取值用个体</td><td>三层靠命名前缀与章节区分，不引入抽象层；不建派生字段（毛利额、可归档均不设）</td></tr>
           <tr><td rowspan="2">事理</td><td>③ 术语 SKOS</td><td>覆盖类 / 属性 / 取值个体</td><td><code>rdfs:label</code> 业务名、<code>skos:altLabel</code> 别名、<code>skos:notation</code> 物理表.列名、<code>skos:exactMatch</code> 指回本体类；中文只进标签</td></tr>
-          <tr><td>④ 校验 / 前置 / 迁移 SHACL</td><td>22 形状（6 业务规则 + 16 动作前置）/ 8 迁移 / 34 取值个体</td><td>业务形状管金额、收款日期、凭证、归属；前置形状按 <code>pm:guardedBy</code> 挂到动作；迁移用 <code>:appliesToProperty / :fromState / :toState / :onAction</code> 声明</td></tr>
+          <tr><td>④ 校验 / 前置 / 迁移 SHACL</td><td>18 形状（6 业务规则 + 12 动作前置）/ 8 迁移 / 38 取值个体</td><td>业务形状管金额、收款日期、凭证、归属；前置形状按 <code>pm:guardedBy</code> 挂到动作；迁移用 <code>:appliesToProperty / :fromState / :toState / :onAction</code> 声明</td></tr>
           <tr><td rowspan="2">行动</td><td>⑤ 权限 ODRL</td><td>14 策略 / 4 角色</td><td><code>odrl:Set</code> 装策略，Permission / Prohibition 分许可与禁止，Duty 装一次性授权码；assignee / action / target 三要素</td></tr>
           <tr><td>⑥ 操作 OWL-S</td><td>14 动作 / 6 参数族 / 14 幂等键</td><td>动作个体写 <code>:appliesTo / :guardedBy / :triggersTransition / :hasPolicy / :hasParameter / :idempotencyKey</code>；HITL 八参数以 <code>hitl:</code> 属性挂动作个体</td></tr>
         </tbody>
       </table></div>
-      <p class="mini">实测声明统计：<code>a owl:Class</code> 17 · <code>a sh:NodeShape</code> 22 · <code>a pm:ParameterSet</code> 6 · <code>a pm:Transition</code> 8 · <code>odrl:permission</code> 16 · <code>odrl:prohibition</code> 6 · <code>odrl:duty</code> 1 · <code>owl:oneOf</code> 11 · <code>pm:guardedBy</code> 14 · <code>pm:idempotencyKey</code> 14。22 个形状均带 <code>sh:targetClass</code>、约束体与 <code>sh:message</code>，拒绝理由只在 ttl 维护。</p>
+      <p class="mini">实测声明统计：<code>a owl:Class</code> 17 · <code>a sh:NodeShape</code> 18 · <code>a pm:ParameterSet</code> 6 · <code>a pm:Transition</code> 8 · <code>odrl:permission</code> 16 · <code>odrl:prohibition</code> 6 · <code>odrl:duty</code> 1 · <code>owl:oneOf</code> 11 · <code>pm:guardedBy</code> 14 · <code>pm:idempotencyKey</code> 14。18 个形状均带 <code>sh:targetClass</code>、约束体与 <code>sh:message</code>，拒绝理由只在 ttl 维护。</p>
 
       <h3>4.4 项目身份模型</h3>
       <p>口径：<strong>项目身份与业务编号解耦</strong>——内部序号是唯一稳定主键与实例 IRI 依据；业务编号 <code>pm:projectCode</code> 可空、签约完成（A-04）时确认；项目名称 <code>pm:projectName</code> 支持中文。</p>
@@ -1504,7 +1507,7 @@
 
       <h3>5.2 路由绑定与幂等 / CAS</h3>
       <p>路由不落本体（N3）：<code>conf/binding.json</code> 定义 13 个动作的 backend / method / path + <code>expect_onto</code> 期望状态；网关地址变更不动本体、不重导入。装配段由 <code>pm:idempotencyKey</code> 生成幂等键（只含业务键与入参，不含时间戳与金额），转发时必须带 <code>Idempotency-Key</code> 头；外部桩以 <code>If-Match</code> + ver 做 CAS 版本控制，同幂等键重放返回原回执。</p>
-      <div class="note"><b>回执校验：</b>外部回执带 state（外部词汇）与 ontoState（本体本地名）；T3 校验 <code>ontoState == expect_onto</code> 一致才返回 applied，否则拒绝。回执副本以双词表 + CAS 版本写入 <code>t_ext_fact</code>（归属复核后归平台库，非业务权威源）。</div>
+      <div class="note"><b>回执校验：</b>外部回执带 state（外部词汇）与 ontoState（本体本地名）；T3 校验 <code>ontoState == expect_onto</code> 一致才返回 applied，否则拒绝。回执副本以双词表 + CAS 版本写入 <code>t_ext_fact</code>（归属复核后归平台库，非业务权威源）。 2026-12-23 回写改造后：回执仍落 <code>t_audit_log</code>（external.receipt）；业务事实改由外部四服务按写入声明回写业务库 <code>pmg</code> 三表；项目不存在时返回 409 <code>project_not_found</code> 并拒绝回写。<br><b>完成续跑基线（迁移 / 历史项目）：</b>回执按 <code>(user_id, session_id, trace_id, domain, projectId)</code> 隔离；<code>confirm</code> 无外部回执时调用 <code>BizFactWriter.confirmSeed</code> 读取业务库现状，仅当项目存在且本域处于可完成态（<code>state-sign-unsigned</code> / <code>state-first-unpaid</code> / <code>state-accept-pending</code> / <code>state-final-unpaid</code>）时，以 <code>version=0</code> 基线（取业务库既有 project_code / 金额 / 日期）放行并写出 <code>version=1</code> 回执；其余状态仍返回 409 <code>state_conflict</code>。</div>
 
       <h3>5.3 业务数据表结构</h3>
       <p>业务库 pmg 三表（Ontop 只读投影为 RDF，权威事实在此）：<code>t_project</code>（项目主体，id 自增主键 / project_code 可空唯一 / project_name NOT NULL）、<code>t_event</code>（事件流水，按 project_id 关联）、<code>t_voucher</code>（凭证，按 project_id 关联）。平台库 onto 承载治理 / 审计 / 动作日志 / 外部回执 / 源宽表；两库经 <code>DbConfig.bizDataSource()</code> 路由，SQL 无库名前缀、由连接默认库决定目标。</p>
@@ -1523,11 +1526,11 @@
           <tr><td>依赖管理</td><td>Spring Boot BOM / 运行容器</td><td>3.3.13（仅 dependencyManagement）</td><td>不引入 Spring 容器；HTTP 用 JDK 内置 com.sun.net.httpserver.HttpServer；依赖仅 Jackson、HikariCP、JUnit 5、MariaDB 驱动</td></tr>
           <tr><td>语义定义库</td><td>Apache Jena Fuseki</td><td>5.6.0（TDB2）</td><td>数据集 onto_def，/onto_def/sparql；1,356 三元组，持久化于 data/fuseki-data/onto_def</td></tr>
           <tr><td>虚拟知识图</td><td>Ontop endpoint</td><td>5.1.0</td><td>/sparql；OBDA 8 条映射把 SPARQL 重写为 SQL 直查 MySQL；ASCII junction C:\ontowk 规避中文路径</td></tr>
-          <tr><td>业务数据库</td><td>阿里云 MySQL</td><td>5.7.44（47.92.224.221:33067）</td><td>库 pmg（业务）/ onto（平台）/ onto_test（测试）；utf8mb4；TLS sslMode=trust；会话 UTC</td></tr>
+          <tr><td>业务数据库</td><td>阿里云 MySQL</td><td>5.7.44（47.92.224.221:33067）</td><td>库 pmg（业务）/ onto（平台）；utf8mb4；TLS sslMode=trust；会话 UTC</td></tr>
           <tr><td>数据访问</td><td>MariaDB Connector/J · HikariCP</td><td>3.5.11 · BOM 管理</td><td>Java 侧 JDBC；DbConfig 统一拼装 URL 与连接池</td></tr>
           <tr><td>协议</td><td>MCP（JSON-RPC 2.0 over stdio）</td><td>2024-11-05 / 2025-03-26</td><td>serverInfo onto_tools / 2.0.0；6 工具 + 2 资源；stdout 仅协议帧，日志走 stderr</td></tr>
           <tr><td>服务托管</td><td>WinSW</td><td>v2.15.0</td><td>6 份 UTF-8 BOM + CRLF 的 &lt;Service&gt;.xml + exe 副本；SCM &lt;depend&gt; 依赖链</td></tr>
-          <tr><td>测试</td><td>JUnit 5 · Maven Surefire</td><td>Surefire 3.2.5</td><td>注入 ONTO_DB_ENV=conf/db.test.env 强制测试走 onto_test</td></tr>
+          <tr><td>测试</td><td>JUnit 5 · Maven Surefire</td><td>Surefire 3.2.5</td><td>连接参数取 conf/db.env（进程环境变量可覆盖）</td></tr>
           <tr><td>脚本</td><td>PowerShell · Python</td><td>PS 5.1 · Python 3</td><td>*.ps1（UTF-8 BOM）服务启停/健康/备份/重载；*.py 授权渲染/差分/校验</td></tr>
           <tr><td>语义语言</td><td>OWL 2 · RDFS · SKOS · SHACL · ODRL · SWRL · SPARQL 1.1</td><td>W3C 标准</td><td>六类语义载体；SPARQL 为访问语言；建模工具 Protégé + LLM 辅助</td></tr>
         </tbody>
@@ -1550,7 +1553,7 @@
 ├─ conf/                           onto_def.ttl · vkg.obda · pmg-ontology-v4.ttl · vkg.properties
 │  │                               vkg.properties.local（渲染，不入库）· binding.json
 │  ├─ queries/                     actions.rq · action-fields.rq（MCP 资源模板）
-│  └─ db.env / db.admin.env        主配置 / root 口令（不入库）；db.test.env（入库无口令）
+│  └─ db.env / db.admin.env        主配置 / root 口令（不入库）
 ├─ data/                           fuseki-data/onto_def（TDB2）· logs/&lt;Service&gt;/ · logs/run/*.pid
 ├─ db/
 │  ├─ schema/                      00-grants.sql · 00-grants-tables.sql · 01-business.sql
@@ -1568,15 +1571,15 @@
       <div class="table-wrap"><table>
         <thead><tr><th>脚本</th><th>职责</th><th>要点</th></tr></thead>
         <tbody>
-          <tr><td><code>start-all.ps1</code> / <code>stop-all.ps1</code></td><td>按依赖链启动 / 逆序停止</td><td>启动等待远端库（-DbTimeoutSec）、支持 -EnvFile；自动识别 WinSW / Console 回退；健康失败逆序回滚并 exit 1</td></tr>
+          <tr><td><code>start-all.ps1</code> / <code>stop-all.ps1</code></td><td>按依赖链启动 / 逆序停止</td><td>启动等待远端库（-DbTimeoutSec）；自动识别 WinSW / Console 回退；健康失败逆序回滚并 exit 1</td></tr>
           <tr><td><code>healthcheck.ps1</code></td><td>7 单元聚合健康（MySQL + Fuseki + Ontop + 4 服务）</td><td>全部 UP 返回 0；MySQL 用 TCP + db-ping；Fuseki 附 triples、Ontop 附 projects</td></tr>
           <tr><td><code>install-services.ps1</code></td><td>管理员安装 / 卸载 WinSW 服务（-Uninstall）</td><td>生成 exe 副本、校验前置（含 onto_admin.jar）与 junction；按依赖顺序 install、反序 uninstall</td></tr>
           <tr><td><code>backup.ps1</code></td><td>备份 / 恢复：MySQL dump + TDB2 目录 + manifest</td><td>一次性 mariadb:11.8 容器经 TLS；-Restore / -RestoreFrom / -Tdb2Backup；恢复后重授 EXECUTE 并校验</td></tr>
           <tr><td><code>reload.ps1</code></td><td>重载定义本体到 onto_def</td><td>调 onto_admin.jar reload（CLEAR DEFAULT + PUT），校验三元组数 &gt; 0；可选重启 onto_context 刷标签</td></tr>
           <tr><td><code>apply_grants.py</code></td><td>远端建库 / 四账号 / 表级授权 / 矩阵校验</td><td>经 onto_admin db-run 执行；模板占位符渲染；verify 检查无库级授权、1142 负向用例</td></tr>
-          <tr><td><code>render_vkg_properties.py</code></td><td>渲染 vkg.properties → vkg.properties.local</td><td>支持 --env-file（测试指向 onto_test）与 --out；不打印口令</td></tr>
+          <tr><td><code>render_vkg_properties.py</code></td><td>渲染 vkg.properties → vkg.properties.local</td><td>支持 --out；不打印口令</td></tr>
           <tr><td><code>diff_services.py</code> / <code>capture_golden*.py</code></td><td>服务层金标准抓取与差分</td><td>12 项差分含 MCP 握手；旧原型 vs Java 栈一致性校验</td></tr>
-          <tr><td><code>onto_admin.jar</code></td><td>运维 CLI</td><td>health / load / reload / seed / db-ping / db-run（DELIMITER 块切句）/ db-provision-test</td></tr>
+          <tr><td><code>onto_admin.jar</code></td><td>运维 CLI</td><td>health / load / reload / seed / db-ping / db-run（DELIMITER 块切句）</td></tr>
         </tbody>
       </table></div>
       <p class="mini">日常操作示例：</p>
@@ -1587,9 +1590,7 @@ powershell -ExecutionPolicy Bypass -File "onto\scripts\stop-all.ps1"
 powershell -ExecutionPolicy Bypass -File "onto\scripts\healthcheck.ps1"
 # 诊断远端库
 java -jar onto\app\onto_admin.jar db-ping
-# 重建测试库并跑测试
-java -jar onto\app\onto_admin.jar db-provision-test --source onto --target onto_test --schema-dir onto\db\schema
-python onto\scripts\apply_grants.py tables --schema onto_test
+# 运行全量测试（连接 conf/db.env 指定的当前栈）
 mvn -f onto\platform\pom.xml test</code></pre>
       <figure class="fig">
         <svg viewBox="0 0 1040 400" role="img" aria-label="N2 数据库迁移与兼容补偿" xmlns="http://www.w3.org/2000/svg">
@@ -1615,7 +1616,7 @@ mvn -f onto\platform\pom.xml test</code></pre>
           <!-- right -->
           <rect x="784" y="34" width="240" height="106" rx="12" fill="#e6f7f5" stroke="#0f766e" stroke-width="1.4"/>
           <text x="798" y="58" fill="#0b4f4a" font-size="12.5" font-weight="700">阿里云 MySQL 5.7.44 :33067</text>
-          <text x="798" y="78" fill="#245c58" font-size="10.8">库：onto（生产） / onto_test（测试）</text>
+          <text x="798" y="78" fill="#245c58" font-size="10.8">库：onto（N2 迁云时点单库）</text>
           <text x="798" y="96" fill="#245c58" font-size="10.8">13 表 + 1 视图 + 2 过程 + 13 触发器</text>
           <text x="798" y="114" fill="#245c58" font-size="10.8">TLS sslMode=trust · 会话 UTC</text>
           <text x="798" y="132" fill="#245c58" font-size="10.8">四账号表级授权 · validate_password</text>
@@ -1637,22 +1638,22 @@ mvn -f onto\platform\pom.xml test</code></pre>
           <text x="376" y="268" fill="#5e4a2a" font-size="10.6">（Java 服务 / Ontop / onto_admin 三侧口径一致，不改远端全局）。</text>
           <text x="712" y="215" fill="#6b4a22" font-size="11.2" font-weight="700">③ 测试去本地化与 SQL 兼容</text>
           <text x="712" y="234" fill="#5e4a2a" font-size="10.6">窗口函数（LAG OVER）→ 相关子查询；04-verify.sql 5.7 兼容；</text>
-          <text x="712" y="251" fill="#5e4a2a" font-size="10.6">db-provision-test → onto_test（拒绝覆盖非 *_test）；</text>
-          <text x="712" y="268" fill="#5e4a2a" font-size="10.6">surefire 注入 ONTO_DB_ENV；T.dbName() 守卫；断言 4025→1644。</text>
+          <text x="712" y="251" fill="#5e4a2a" font-size="10.6">建库授权 DDL；</text>
+          <text x="712" y="268" fill="#5e4a2a" font-size="10.6">surefire 继承进程环境；断言 4025→1644。</text>
 
           <rect x="16" y="328" width="1008" height="50" rx="10" fill="#eef8fb" stroke="#bfe3e6" stroke-width="1.2"/>
           <text x="34" y="348" fill="#245c58" font-size="11.2" font-weight="600">验收摘要：healthcheck 7/7 UP · diff_services 12/12 OK · mvn test 116/116 · 备份/恢复演练通过 · 生产库未被测试污染。</text>
           <text x="34" y="367" fill="#3c6068" font-size="10.8">回退素材：本地全库快照 pmg-mysql-full-20261220-212624.sql（sha256 d824de7c…46320）与 onto 单库快照 onto-local-pre-n2-20261220-205103.sql；本地容器已停止。</text>
         </svg>
-        <figcaption><span class="fig-no">图 14</span><b>N2 数据库迁移与兼容补偿。</b>迁移在停链窗口内以「快照 → 建库授权 DDL → 导入 → 逐表行数/CRC32 摘要 + 自增对齐 → 切换验证」流程完成；本地容器停止后保留全库快照作为回退素材。图中「库 onto / onto_test」为 N2 迁云时点（2026-12-20）的单库形态；N3（2026-12-22）已在此基础上拆分为业务库 pmg 与平台库 onto，当前形态见图 1 / 图 2。</figcaption>
+        <figcaption><span class="fig-no">图 14</span><b>N2 数据库迁移与兼容补偿。</b>迁移在停链窗口内以「快照 → 建库授权 DDL → 导入 → 逐表行数/CRC32 摘要 + 自增对齐 → 切换验证」流程完成；本地容器停止后保留全库快照作为回退素材。图中「库 onto」为 N2 迁云时点（2026-12-20）的单库形态；N3（2026-12-22）已在此基础上拆分为业务库 pmg 与平台库 onto，当前形态见图 1 / 图 2。</figcaption>
       </figure>
 
       <h3>6.4 测试与验证</h3>
-      <p>全量 JUnit 5 共 <strong>116/116 通过</strong>（模块单测 35 + 集成/E2E 81），在 onto_test 隔离环境复跑；测试进程强制 <code>ONTO_DB_ENV=conf/db.test.env</code>，<code>T.dbName()</code> 对非 *_test 库直接抛错。</p>
+      <p>全量 JUnit 5 共 <strong>116/116 通过</strong>（模块单测 35 + 集成/E2E 81）复跑；测试连接取 <code>conf/db.env</code>，可用进程环境变量覆盖。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>验证动作</th><th>口径 / 入口</th><th>最近结果</th></tr></thead>
         <tbody>
-          <tr><td>全量 JUnit 5</td><td>mvn -f onto/platform/pom.xml test</td><td>116/116 通过（连 onto_test）</td></tr>
+          <tr><td>全量 JUnit 5</td><td>mvn -f onto/platform/pom.xml test</td><td>116/116 通过（连 pmg / onto）</td></tr>
           <tr><td>聚合健康检查</td><td>healthcheck.ps1</td><td>7/7 UP（MySQL + Fuseki triples=1356 + Ontop projects=51 + 4 服务）</td></tr>
           <tr><td>服务层金标准差分</td><td>diff_services.py（12 项）</td><td>12/12 一致（含 MCP 握手 6 工具 / 2 资源）</td></tr>
           <tr><td>技能 smoke</td><td>onto-mcp-guide / smoke.py（7 项）</td><td>7/7 PASS</td></tr>
@@ -1669,7 +1670,6 @@ mvn -f onto\platform\pom.xml test</code></pre>
         <thead><tr><th>决策 / 事项</th><th>现状</th><th>约束 / 影响</th><th>后续建议</th></tr></thead>
         <tbody>
           <tr><td>MySQL 5.7.44</td><td>接受远端现有引擎</td><td>CHECK 不执行 → 11 触发器补偿；无窗口函数；时区/字符集显式设置</td><td>升级 8.0 后可迁回原生 CHECK 并移除 04 触发器（需走变更与回归）</td></tr>
-          <tr><td>测试完全去本地化</td><td>远端 onto_test + db-provision-test 从生产复制</td><td>物理分离、结构一致；需 root 凭据</td><td>将 db-provision-test 纳入测试前置或提供 run-tests.ps1 编排</td></tr>
           <tr><td>安全边界（公网可达）</td><td>47.92.224.221:33067，TLS trust；四账号表级最小权限；root 仅本地文件</td><td>存在扫描/爆破面；trust 不防证书伪造</td><td>收窄安全组白名单；轮换 root 口令；部署 CA 后升级 verify-ca；开启连接审计</td></tr>
           <tr><td>规则每请求实时加载</td><td>Spec.load 每请求 5 次查询（Fuseki 4 + Ontop 1）</td><td>判据即时生效、无缓存风险；代价是延迟与图库负载</td><td>规模上升后可加短 TTL 缓存 + 本体版本号失效（需评估）</td></tr>
           <tr><td>Ontop 能力限制</td><td>不支持 FILTER NOT EXISTS，由 QueryRewriter 改写</td><td>仅覆盖简单单层 body；复杂嵌套需人工重写</td><td>保持查询模板简单；新增判据先验证重写计划</td></tr>
@@ -1701,7 +1701,7 @@ mvn -f onto\platform\pom.xml test</code></pre>
       <h3>A.2 端口与关键文件速查</h3>
       <div class="grid2">
         <div class="card"><h4>端口</h4><p class="mini">3030 Fuseki（onto_def）<br>8080 Ontop VKG（/sparql）<br>7301 / 7302 / 7303 onto_context / onto_instances / onto_actions<br>7311–7314 onto_connectors（合同 / 首付 / 验收 / 尾款）<br>33067 阿里云 MySQL 5.7.44（TLS）<br>stdio onto_mcp（宿主按需启动，不监听端口）</p></div>
-        <div class="card"><h4>关键文件</h4><p class="mini"><code>conf/db.env</code> 主配置（不入库）<br><code>conf/db.admin.env</code> root 口令（不入库）<br><code>conf/db.test.env</code> 测试覆盖（入库无口令）<br><code>conf/binding.json</code> 13 动作 → 外部桩路由<br><code>conf/pmg-ontology-v4.ttl</code> 权威本体源（703 行）<br><code>conf/queries/*.rq</code> MCP 资源模板<br><code>conf/vkg.obda</code> 8 条 OBDA 映射</p></div>
+        <div class="card"><h4>关键文件</h4><p class="mini"><code>conf/db.env</code> 主配置（不入库）<br><code>conf/db.admin.env</code> root 口令（不入库）<br><code>conf/binding.json</code> 13 动作 → 外部桩路由<br><code>conf/pmg-ontology-v4.ttl</code> 权威本体源（703 行）<br><code>conf/queries/*.rq</code> MCP 资源模板<br><code>conf/vkg.obda</code> 8 条 OBDA 映射</p></div>
       </div>
       <h3>A.3 文档来源与口径说明</h3>
       <p class="mini">本文依据当前工作区源码与配置整理，主要核对对象：<code>onto/platform/pom.xml</code> 与 8 个模块源码；<code>onto/db/schema/00~04*.sql</code>、<code>db/seed/04-verify.sql</code>；<code>onto/conf/{pmg-ontology-v4.ttl, vkg.obda, binding.json, queries/*.rq, onto_def.ttl, db.*.env}</code>；<code>onto/app/*.xml</code>；<code>onto/scripts/*</code>；<code>onto/docs/*</code> 与 <code>design/</code>、<code>ontology/</code>、<code>migration/</code>；宿主引导薄技能 <code>onto-mcp-guide</code>。结构依据《操作本体技术方案》一/二/三/五章与语义层、《业务本体平台·详细技术设计 v1.2》及《数据库拆分方案》。运行期数据（t_query_log / t_action_log 行数）随审计追加增长，文中基线为迁移时点值。</p>

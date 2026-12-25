@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""T1-3 回灌后逐字段字节级比对。
+"""历史数据回灌（T1-3 口径）逐字段字节级比对 — 平台库治理 2 表。
 
-用 docker exec + mariadb --raw -N -B 将源库与 onto 库各表按主键排序导出，
-对字节流做 md5 比对，规避 MariaDB EXCEPT 在 utf8mb4_bin LONGTEXT 列上的 1271 collation 冲突。
+业务事实 3 表（t_project/t_event/t_voucher）归属业务库 pmg，不再复制到 onto，故不在此比对；
+t_audit_log 为统一留痕表：由 sp_event_append 追加并计算哈希链，校验请改用 db/seed/04-verify.sql
+（bad_rowhash=0 / chain_broken=0 / first_prev_zero=1 / seq_gap=0）。
 用法：python onto/scripts/verify_seed.py
 """
 import hashlib
@@ -13,21 +14,10 @@ import sys
 CONTAINER = "pmg-mysql"
 MYSQL = ["mariadb", "-uroot", "-ppmg123", "-N", "-B", "--raw"]
 
-# (源库.表, onto.表, ORDER BY 子句)
+# (源库.表, onto.表, ORDER BY 子句)：仅平台库运行依赖 2 表（业务事实 3 表在 pmg，不比对）
 TABLES = [
-    ("pmg.t_project", "onto.t_project", "id"),
-    ("pmg.t_event", "onto.t_event", "occurred_at, event_no"),
-    ("pmg.t_voucher", "onto.t_voucher", "voucher_no"),
-    ("pmg.t_ext_fact", "onto.t_ext_fact", "domain, project_id"),
-    ("pmg.t_action_log", "onto.t_action_log", "log_id"),
-    ("pmg.bkn_project_test", "onto.bkn_project_test", "id"),
     ("pmg_gov.t_user_token", "onto.t_user_token", "user_id"),
-    ("pmg_gov.t_query_role", "onto.t_query_role", "role"),
     ("pmg_gov.t_gate_config", "onto.t_gate_config", "cfg_key"),
-    ("pmg_gov.t_authz_scope", "onto.t_authz_scope", "principal_type, principal_id, project_code"),
-    ("pmg_audit.t_query_log", "onto.t_query_log", "seq"),
-    ("pmg_audit.t_audit_head", "onto.t_audit_head", "id"),
-    ("pmg_audit.t_audit_anchor", "onto.t_audit_anchor", "anchor_day"),
 ]
 
 

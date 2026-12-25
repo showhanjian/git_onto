@@ -89,10 +89,8 @@
           <artifactId>maven-surefire-plugin</artifactId>
           <version>3.2.5</version>
           <configuration>
-            <!-- N2：测试 profile 固定叠加 conf/db.test.env（DB_NAME=onto_test），禁止测试误连生产库 onto -->
-            <environmentVariables>
-              <ONTO_DB_ENV>${project.basedir}/../../conf/db.test.env</ONTO_DB_ENV>
-            </environmentVariables>
+            <!-- 测试直接连 conf/db.env 指定的库（平台库 onto + 业务库 pmg）；可用环境变量覆盖 -->
+            <argLine>-Dfile.encoding=UTF-8</argLine>
           </configuration>
         </plugin>
       </plugins>

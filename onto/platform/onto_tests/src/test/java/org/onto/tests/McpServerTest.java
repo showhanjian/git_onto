@@ -37,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class McpServerTest {
+    private static final String SESSION = "mcp-test-" + java.util.UUID.randomUUID().toString().replace("-", "");
     private static final ObjectMapper M = new ObjectMapper();
     private static Mcp mcp;
     private static JsonNode golden;
@@ -141,7 +142,11 @@ class McpServerTest {
         }
 
         JsonNode callTool(String name, Map<String, Object> arguments) {
-            return request("tools/call", Map.of("name", name, "arguments", arguments));
+            Map<String, Object> args = new java.util.LinkedHashMap<>(arguments);
+            args.put("userId", T.TRACE_USER);
+            args.put("sessionId", SESSION);
+            args.put("traceId", T.TRACE_ID);
+            return request("tools/call", Map.of("name", name, "arguments", args));
         }
 
         ToolRes tool(String name, Map<String, Object> arguments) {
@@ -188,14 +193,20 @@ class McpServerTest {
     }
 
     private static String freshProject() {
-        return T.scalar("SELECT p.id FROM t_project p WHERE p.sign_state='state-sign-signed' "
-                + "AND NOT EXISTS (SELECT 1 FROM t_ext_fact f WHERE f.domain='first' "
-                + "AND f.project_id=p.id) ORDER BY p.id LIMIT 1");
+        // 跨库查询（业务表 pmg.t_project + 留痕表 onto.t_audit_log）：走平台库连接，业务表加库名前缀
+        return T.scalar("SELECT p.id FROM pmg.t_project p WHERE p.sign_state='state-sign-signed' "
+                + "AND p.first_state IS NULL AND p.milestone IS NOT NULL "
+                + "AND NOT EXISTS (SELECT 1 FROM t_audit_log f WHERE f.user_id='" + T.TRACE_USER + "' "
+                + "AND f.session_id='" + SESSION + "' AND f.trace_id='" + T.TRACE_ID + "' "
+                + "AND f.event_type='external.receipt' "
+                + "AND JSON_UNQUOTE(JSON_EXTRACT(f.payload_json,'$.domain'))='first' "
+                + "AND JSON_UNQUOTE(JSON_EXTRACT(f.payload_json,'$.projectId'))=CAST(p.id AS CHAR)) "
+                + "ORDER BY p.id LIMIT 1");
     }
 
     @BeforeAll
     static void setUp() throws Exception {
-        T.sql("DELETE FROM t_ext_fact WHERE domain='first' AND project_id IN (16,17)");
+        // t_audit_log 只追加：以独立会话隔离
         Path gp = Path.of("docs", "migration", "baseline", "svc-mcp-handshake.json");
         if (!java.nio.file.Files.exists(gp)) {
             gp = Path.of("..", "..", "docs", "migration", "baseline", "svc-mcp-handshake.json");
@@ -206,11 +217,19 @@ class McpServerTest {
 
     @AfterAll
     static void tearDown() {
-        if (mcp != null) mcp.close();
-        try {
-            T.sql("DELETE FROM t_ext_fact WHERE domain='first' AND project_id IN (16,17)");
-        } catch (Exception ignored) {
+        // 回写改造后 t10 的 A-05 会把 P1 推进为「首付未收款」：清理本轮用例在 P1 上产生的首付事实，
+        // 恢复为「首付未建档」，保证用例可重复执行（t_audit_log 只追加，不清理）。
+        if (P1 != null) {
+            try {
+                T.bsql("DELETE v FROM t_voucher v JOIN t_event e ON v.event_no=e.event_no AND v.project_id=e.project_id "
+                        + "WHERE e.project_id=" + P1 + " AND e.event_type='evt-first'");
+                T.bsql("DELETE FROM t_event WHERE project_id=" + P1 + " AND event_type='evt-first'");
+                T.bsql("UPDATE t_project SET first_state=NULL, first_amount=NULL, first_date=NULL WHERE id=" + P1);
+            } catch (Exception ignored) {
+            }
         }
+        if (mcp != null) mcp.close();
+
     }
 
     // ---------------------------------------------------------------- 15 项
@@ -289,7 +308,7 @@ class McpServerTest {
         assertFalse(tr.isError, tr.text);
         String regNo = tr.body.path("regNo").asText("");
         assertFalse(regNo.isEmpty(), "应返回登记号: " + tr.text);
-        String expect = T.scalar("SELECT COUNT(*) FROM t_project");
+        String expect = T.bscalar("SELECT COUNT(*) FROM t_project");
         assertEquals(expect, tr.body.path("rows").path(0).path("c").asText(),
                 "role-A 查询行数应与 t_project 一致: " + tr.text);
     }
@@ -316,7 +335,7 @@ class McpServerTest {
         cid = tr.body.path("cardId").asText("");
         assertFalse(cid.isEmpty(), tr.text);
         assertEquals("首付登记", tr.body.path("title").asText());
-        assertTrue(tr.body.path("missing").size() >= 3, "缺失项应列出 amount/date/voucherId: " + tr.text);
+        assertEquals(2, tr.body.path("missing").size(), "缺失项应列出 amount/date（登记无 voucherId）: " + tr.text);
     }
 
     @Test
@@ -341,7 +360,7 @@ class McpServerTest {
     void t10OntoCardSubmitApplied() {
         ToolRes tr = mcp.tool("onto_card_submit", map("actionId", "A-05", "cardId", cid,
                 "operatorId", "hostmcp", "tokenJti", "jti-hostmcp-test",
-                "fields", map("amount", 1000, "date", LocalDate.now().toString(), "voucherId", "V-MCP")));
+                "fields", map("amount", 1000, "date", LocalDate.now().toString())));
         assertFalse(tr.isError, tr.text);
         assertEquals("applied", tr.body.path("status").asText(), tr.text);
         String onto = tr.body.path("receipt").path("authoritative").path("ontoState").asText("");

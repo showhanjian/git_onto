@@ -2,6 +2,7 @@ package org.onto.mcp;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.onto.common.TraceContext;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -18,6 +19,10 @@ import java.util.Map;
 final class Backend {
     static final ObjectMapper M = new ObjectMapper();
     private static final int TIMEOUT_MS = 30000;
+    private static final ThreadLocal<TraceContext> TRACE = new ThreadLocal<>();
+
+    static void setTrace(TraceContext ctx) { TRACE.set(ctx); }
+    static void clearTrace() { TRACE.remove(); }
 
     private Backend() {}
 
@@ -51,6 +56,12 @@ final class Backend {
             conn.setConnectTimeout(TIMEOUT_MS);
             conn.setReadTimeout(TIMEOUT_MS);
             conn.setRequestProperty("Accept", "application/json");
+            TraceContext ctx = TRACE.get();
+            if (ctx != null) {
+                conn.setRequestProperty(TraceContext.H_USER, ctx.userId);
+                conn.setRequestProperty(TraceContext.H_SESSION, ctx.sessionId);
+                conn.setRequestProperty(TraceContext.H_TRACE, ctx.traceId);
+            }
             if (body != null) {
                 byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
                 conn.setDoOutput(true);

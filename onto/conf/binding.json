@@ -10,13 +10,11 @@
   "required_extra": {
     "register": [
       "amount",
-      "date",
-      "voucherId"
+      "date"
     ],
     "sign-register": [
       "amount",
-      "date",
-      "voucherId"
+      "date"
     ],
     "A-04": [
       "projectCode"
@@ -115,5 +113,5 @@
       "verb": "confirm"
     }
   },
-  "_note_required_extra": "本体 params-register 中 amount/date/voucherId 均 minCount 0（注释写“人工路径必填”），外部四类登记契约均要求凭证号，故在配置层补齐（CR-T3-11）"
+  "_note_required_extra": "本体 params-register / params-sign-register 中 amount/date 均 minCount 0（注释写“人工路径必填”），登记动作出卡与校验需金额与日期，故在配置层补齐（CR-T3-11）。凭证号 voucherId 不属于登记/变更参数（登记时无凭证），仅完成动作（params-complete）必填并挂票。"
 }

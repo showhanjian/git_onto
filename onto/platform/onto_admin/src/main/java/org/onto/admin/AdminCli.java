@@ -59,8 +59,6 @@ public class AdminCli {
                     return DbAdmin.ping(opts);
                 case "db-run":
                     return DbAdmin.runSql(opts);
-                case "db-provision-test":
-                    return DbAdmin.provisionTest(opts);
                 default:
                     OUT.println("未知子命令: " + cmd);
                     usage(OUT);
@@ -77,12 +75,10 @@ public class AdminCli {
         out.println("  health [--strict]                 健康检查（Fuseki/Ontop 必检；--strict 追加三个应用服务）");
         out.println("  load   [--file <ttl>] [--dataset] 装载本体到 Fuseki（PUT 替换 default graph）");
         out.println("  reload [--file <ttl>] [--dataset] 重载本体（CLEAR DEFAULT 后 PUT）");
-        out.println("  seed   [--dir <seed目录>]         造数：幂等回灌 onto/db/seed/01~03（需 DB_ROOT_PASSWORD）");
-        out.println("  db-ping [--user u] [--password-env K]  数据库认证探测（默认 onto_gov_app，读 conf/db.env）");
+        out.println("  seed   [--dir <seed目录>]         造数：幂等回灌 onto/db/seed/02-governance（平台库；需 DB_ROOT_PASSWORD）");
+        out.println("  db-ping [--user u] [--password-env K]  数据库认证探测（默认 onto_app，读 conf/db.env）");
         out.println("  db-run --file <sql>|--sql <sql> [--database db] [--user u] [--password-env K]");
-        out.println("                                     执行 SQL 脚本（结果集按 TSV 输出；root 口令用 DB_ROOT_PASSWORD）");
-        out.println("  db-provision-test [--source onto] [--target onto_test]");
-        out.println("                                     由生产库 schema+数据重建测试库（目标必须 *_test）");
+        out.println("                                     执行 SQL 脚本（结果集按 TSV 输出；root 口令用 DB_ROOT_PASSWORD；业务库用 --database pmg）");
         out.println("  help                              本帮助");
     }
 
@@ -194,7 +190,7 @@ public class AdminCli {
         String url = DbConfig.load().jdbcUrl();
         Map<String, Long> before = new LinkedHashMap<>();
         Map<String, Long> after = new LinkedHashMap<>();
-        String[] files = {"01-business.sql", "02-governance.sql", "03-audit.sql"};
+        String[] files = {"02-governance.sql"};
         try (Connection conn = DriverManager.getConnection(url, user, pwd)) {
             before = counts(conn);
             for (String fname : files) {
@@ -218,9 +214,7 @@ public class AdminCli {
 
     private static Map<String, Long> counts(Connection conn) throws Exception {
         Map<String, Long> m = new LinkedHashMap<>();
-        String[] tables = {"t_project", "t_event", "t_voucher", "t_ext_fact", "t_action_log",
-                "bkn_project_test", "t_user_token", "t_query_role", "t_gate_config", "t_authz_scope",
-                "t_query_log", "t_audit_head", "t_audit_anchor"};
+        String[] tables = {"t_user_token", "t_gate_config", "t_audit_log"};
         try (Statement st = conn.createStatement()) {
             for (String t : tables) {
                 try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM " + t)) {

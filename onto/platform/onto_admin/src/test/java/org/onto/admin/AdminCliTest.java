@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** T3-7：onto_admin 子命令（help/splitSql/health/load/reload）冒烟。 */
 class AdminCliTest {
 
-    private static final Path SEED_FILE = Path.of("..", "..", "db", "seed", "01-business.sql");
+    private static final Path SEED_FILE = Path.of("..", "..", "db", "seed", "02-governance.sql");
     private static final Path ONTOLOGY = Path.of("..", "..", "conf", "pmg-ontology-v4.ttl");
 
     @Test
@@ -27,10 +27,10 @@ class AdminCliTest {
         assertTrue(Files.isRegularFile(SEED_FILE), "seed file missing: " + SEED_FILE.toAbsolutePath());
         String raw = Files.readString(SEED_FILE, StandardCharsets.UTF_8);
         List<String> stmts = AdminCli.splitSql(raw);
-        assertEquals(7, stmts.size(), "1 USE + 6 INSERT");
+        assertEquals(3, stmts.size(), "1 USE + 2 INSERT");
         assertEquals("USE onto", stmts.get(0));
-        assertTrue(stmts.get(1).startsWith("INSERT INTO onto.t_project"));
-        assertTrue(stmts.get(6).startsWith("INSERT INTO onto.bkn_project_test"));
+        assertTrue(stmts.get(1).startsWith("INSERT INTO onto.t_user_token"));
+        assertTrue(stmts.get(2).startsWith("INSERT INTO onto.t_gate_config"));
         // 注释行不得混入语句
         for (String s : stmts) assertFalse(s.contains("--"), "comment leaked into statement");
     }
@@ -46,9 +46,9 @@ class AdminCliTest {
         assertTrue(Files.isRegularFile(ONTOLOGY), "ontology missing: " + ONTOLOGY.toAbsolutePath());
         assertEquals(0, AdminCli.run(new String[]{"load", "--file", ONTOLOGY.toString()}));
         assertEquals(0, AdminCli.run(new String[]{"reload", "--file", ONTOLOGY.toString()}));
-        // 重载后为旧栈显式三元组基线 1356
+        // 重载后为当前本体（18 形状版）显式三元组基线 1440
         long triples = countOntoDef();
-        assertEquals(1356, triples);
+        assertEquals(1440, triples);
     }
 
     private static long countOntoDef() throws Exception {

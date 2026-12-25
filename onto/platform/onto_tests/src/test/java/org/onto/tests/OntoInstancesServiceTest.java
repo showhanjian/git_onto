@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * T4-1b onto_instances 服务 7 项（迁移自 graphdb/t2/test_t2_service.py，1:1）。
- * 连真实端点：onto_instances :7302 → Ontop :8080 / Fuseki :3030，审计落 t_query_log。
+ * 连真实端点：onto_instances :7302 → Ontop :8080 / Fuseki :3030，审计落 t_audit_log。
  */
 class OntoInstancesServiceTest {
 
@@ -17,8 +17,8 @@ class OntoInstancesServiceTest {
     private static final String TOKEN_SYS = "jti-system01-test";  // role-system：A-14 未许可
 
     private static long auditCount(String userId) {
-        String v = T.scalar("SELECT COUNT(*) FROM t_query_log WHERE user_id='" + userId
-                + "' AND event_type='result'");
+        String v = T.scalar("SELECT COUNT(*) FROM t_audit_log WHERE event_type='query.result' "
+                + "AND JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.user'))='" + userId + "'");
         return Long.parseLong(v);
     }
 
@@ -36,7 +36,7 @@ class OntoInstancesServiceTest {
 
     @Test
     void t2_2_authorizedRoleReturnsRowsWithRegNo() {
-        String expect = T.scalar("SELECT COUNT(*) FROM t_project");
+        String expect = T.bscalar("SELECT COUNT(*) FROM t_project");
         String q = "SELECT (COUNT(*) AS ?c) WHERE { ?s a <http://example.org/pmg#Project> }";
         T.Res r = T.post(T.T2, "/onto/instances",
                 Map.of("sparql", q, "operatorId", "u-owner01", "tokenJti", TOKEN_A));
@@ -87,10 +87,13 @@ class OntoInstancesServiceTest {
         assertEquals(502, r.status(), "body=" + r.raw());
         assertEquals("rewrite_unavailable", r.str("code"));
         String regNo = r.str("regNo");
-        List<Map<String, Object>> rows = T.rows("SELECT event_type, decision, http_status FROM t_query_log "
-                + "WHERE request_id='" + regNo + "' ORDER BY seq");
+        List<Map<String, Object>> rows = T.rows("SELECT event_type, "
+                + "JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.decision')) AS decision, "
+                + "CAST(JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.httpStatus')) AS UNSIGNED) AS http_status "
+                + "FROM t_audit_log WHERE event_type='query.result' "
+                + "AND JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.regNo'))='" + regNo + "' ORDER BY biz_seq");
         assertEquals(1, rows.size(), "审计跟踪应为单条 result 行: " + rows);
-        assertEquals("result", rows.get(0).get("event_type"));
+        assertEquals("query.result", rows.get(0).get("event_type"));
         assertEquals("deny", rows.get(0).get("decision"));
         assertEquals(502, ((Number) rows.get(0).get("http_status")).intValue());
     }

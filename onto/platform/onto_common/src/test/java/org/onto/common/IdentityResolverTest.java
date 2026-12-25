@@ -17,8 +17,8 @@ class IdentityResolverTest {
         DbConfig cfg = DbConfig.load();
         HikariConfig hc = new HikariConfig();
         hc.setJdbcUrl(cfg.govJdbcUrl());
-        hc.setUsername("onto_gov_app");
-        hc.setPassword(cfg.require("ONTO_GOV_APP_PASSWORD"));
+        hc.setUsername("onto_app");
+        hc.setPassword(cfg.require("ONTO_APP_PASSWORD"));
         hc.setDriverClassName("org.mariadb.jdbc.Driver");
         hc.setMaximumPoolSize(2);
         return new HikariDataSource(hc);

@@ -56,6 +56,9 @@ class OntoInstancesTest {
         c.setRequestMethod("POST");
         c.setDoOutput(true);
         c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        c.setRequestProperty("X-Onto-User-Id", "fzr01");
+        c.setRequestProperty("X-Onto-Session-Id", "instances-unit-session");
+        c.setRequestProperty("X-Onto-Trace-Id", "instances-unit-trace");
         try (OutputStream os = c.getOutputStream()) {
             os.write(json.getBytes(StandardCharsets.UTF_8));
         }
@@ -89,7 +92,8 @@ class OntoInstancesTest {
         assertEquals(26, r.path("regNo").asText().length());
         assertEquals(1, r.path("rowCount").asInt());
         // 响应 rows 为扁平化行 {var:value}（与 svc-t2-instances 金标准一致）
-        assertEquals("51", r.path("rows").get(0).path("c").asText());
+        // 金标准取业务库 t_project 当前行数（含验证遗留行）
+        assertEquals("53", r.path("rows").get(0).path("c").asText());
     }
 
     @Test
@@ -101,6 +105,9 @@ class OntoInstancesTest {
         c.setRequestMethod("POST");
         c.setDoOutput(true);
         c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        c.setRequestProperty("X-Onto-User-Id", "fzr01");
+        c.setRequestProperty("X-Onto-Session-Id", "instances-unit-session");
+        c.setRequestProperty("X-Onto-Trace-Id", "instances-unit-trace");
         try (OutputStream os = c.getOutputStream()) {
             os.write(body.getBytes(StandardCharsets.UTF_8));
         }

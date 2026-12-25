@@ -7,6 +7,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import org.onto.common.ApiException;
 import org.onto.common.IdentityResolver;
+import org.onto.common.TraceContext;
 import org.onto.common.JsonEnvelope;
 import org.onto.common.SparqlHttpClient;
 
@@ -100,10 +101,10 @@ class ActionHandler implements HttpHandler {
     }
 
     /** 身份失败时的留痕：依赖库同时不可用时不得覆盖原始 401/503 错误信封。 */
-    private void logQuiet(String trace, String cardId, String actor, String actionId, String project,
+    private void logQuiet(TraceContext ctx, String trace, String cardId, String actor, String actionId, String project,
                           String event, String outcome, Map<String, Object> payload) {
         try {
-            cards.log(trace, cardId, actor, actionId, project, event, outcome, payload);
+            cards.log(ctx, trace, cardId, actor, actionId, project, event, outcome, payload);
         } catch (RuntimeException ignored) {
             // fail-closed：返回身份解析的原始错误码（401/503）
         }
@@ -146,16 +147,25 @@ class ActionHandler implements HttpHandler {
     private void routeGet(HttpExchange ex, Spec spec) throws IOException {
         String path = ex.getRequestURI().getPath();
         Map<String, String> qs = parseQuery(ex.getRequestURI().getRawQuery());
+        TraceContext ctx = null;
+        try {
+            ctx = TraceContext.from(ex.getRequestHeaders());
+        } catch (ApiException ignored) {
+            // /health 豁免三要素；其余 GET 端点在下方强制校验
+        }
 
         if (path.equals("/health")) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("ok", true);
             m.put("actions", spec.actionIds().size());
             m.put("logRows", cards.countLogRows());
-            m.put("openCards", cards.listCards(null, "open", 100, spec).size());
+            m.put("openCards", ctx == null ? 0 : cards.listCards(ctx, null, "open", 100, spec).size());
             m.put("base", binding.base());
             send(ex, 200, m);
             return;
+        }
+        if (ctx == null) {
+            throw ApiException.queryInvalid("缺少宿主三要素（userId / sessionId / traceId）");
         }
         if (path.equals("/onto/actions")) {
             Map<String, Object> m = new LinkedHashMap<>();
@@ -183,7 +193,7 @@ class ActionHandler implements HttpHandler {
                 return;
             }
             String actor = operator == null || operator.isEmpty() ? null : operator;
-            List<Map<String, Object>> list = cards.listCards(actor, state, limit, spec);
+            List<Map<String, Object>> list = cards.listCards(ctx, actor, state, limit, spec);
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("count", list.size());
             m.put("state", state);
@@ -193,7 +203,7 @@ class ActionHandler implements HttpHandler {
         }
         Matcher cm = RE_CARD_VIEW.matcher(path);
         if (cm.matches()) {
-            Map<String, Object> v = cards.cardView(cm.group(1), spec);
+            Map<String, Object> v = cards.cardView(ctx, cm.group(1), spec);
             if (v == null) {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("status", "rejected");
@@ -208,7 +218,7 @@ class ActionHandler implements HttpHandler {
         if (lm.matches()) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("cardId", lm.group(1));
-            m.put("events", cards.logEvents(lm.group(1)));
+            m.put("events", cards.logEvents(ctx, lm.group(1)));
             send(ex, 200, m);
             return;
         }
@@ -265,21 +275,22 @@ class ActionHandler implements HttpHandler {
     }
 
     private void routePost(HttpExchange ex, String path, JsonNode body, Spec spec) throws IOException {
+        TraceContext ctx = TraceContext.from(ex.getRequestHeaders(), body);
         Matcher m = RE_CANCEL.matcher(path);
         if (m.matches()) {
-            Resp out = handleCardCancel(m.group(1), body, spec);
+            Resp out = handleCardCancel(ctx, m.group(1), body, spec);
             send(ex, out.status, out.body);
             return;
         }
         m = RE_CARD.matcher(path);
         if (m.matches()) {
-            Resp out = handleCard(m.group(1), body, spec, authCode(body));
+            Resp out = handleCard(ctx, m.group(1), body, spec, authCode(body));
             send(ex, out.status, out.body);
             return;
         }
         m = RE_ACTION.matcher(path);
         if (m.matches()) {
-            Resp out = handleCall(m.group(1), body, spec, authCode(body));
+            Resp out = handleCall(ctx, m.group(1), body, spec, authCode(body));
             send(ex, out.status, out.body);
             return;
         }
@@ -300,10 +311,11 @@ class ActionHandler implements HttpHandler {
             send(ex, p.err.httpStatus(), out);
             return;
         }
-        String trace = traceId();
+        TraceContext ctx = TraceContext.from(ex.getRequestHeaders(), body);
+        String trace = ctx.traceId;
         String project = text(body, "projectCode");
         String code = text(body, "code");
-        CardStore.AuthIssue r = cards.issueAuthCode(trace, List.of(p.role), project, code, p.actor);
+        CardStore.AuthIssue r = cards.issueAuthCode(ctx, trace, List.of(p.role), project, code, p.actor);
         Map<String, Object> out = new LinkedHashMap<>();
         if (!r.ok) {
             out.put("status", "rejected");
@@ -319,8 +331,8 @@ class ActionHandler implements HttpHandler {
 
     // ---------------- 首发 ----------------
 
-    private Resp handleCall(String actionId, JsonNode body, Spec spec, String authCode) {
-        String trace = traceId();
+    private Resp handleCall(TraceContext ctx, String actionId, JsonNode body, Spec spec, String authCode) {
+        String trace = ctx.traceId;
         JsonNode operator = body.get("operator");
         Principal p = principal(operator);
         Map<String, Object> params = objectMap(body.get("params"));
@@ -331,7 +343,7 @@ class ActionHandler implements HttpHandler {
             pl.put("stage", "identity");
             pl.put("code", p.err.error().code());
             pl.put("detail", clip(p.err.detail(), 160));
-            logQuiet(trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
+            logQuiet(ctx, trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
             Map<String, Object> out = new LinkedHashMap<>(p.err.payload());
             out.put("stage", "identity");
             out.put("traceId", trace);
@@ -349,7 +361,7 @@ class ActionHandler implements HttpHandler {
             pl.put("stage", "param");
             pl.put("code", "param_invalid");
             pl.put("invalid", inv);
-            cards.log(trace, null, p.actor, actionId, "", "gate_reject", "reject", pl);
+            cards.log(ctx, trace, null, p.actor, actionId, "", "gate_reject", "reject", pl);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("status", "rejected");
             out.put("stage", "param");
@@ -360,14 +372,14 @@ class ActionHandler implements HttpHandler {
         }
 
         Boolean dutyOk = true;
-        if ("A-03".equals(actionId)) dutyOk = cards.authCodeValid(authCode, project);
+        if ("A-03".equals(actionId)) dutyOk = cards.authCodeValid(ctx, authCode, project);
         Gate.Result r = Gate.authorize(spec, actionId, List.of(p.role), dutyOk);
         if (!r.ok) {
             Map<String, Object> pl = new LinkedHashMap<>();
             pl.put("stage", "auth");
             pl.put("code", r.code);
             pl.put("reason", r.reason);
-            cards.log(trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
+            cards.log(ctx, trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("status", "rejected");
             out.put("stage", "auth");
@@ -384,7 +396,7 @@ class ActionHandler implements HttpHandler {
             pl.put("stage", "param");
             pl.put("code", v.code);
             pl.put("invalid", v.invalid);
-            cards.log(trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
+            cards.log(ctx, trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("status", "rejected");
             out.put("stage", "param");
@@ -415,7 +427,7 @@ class ActionHandler implements HttpHandler {
                     pl.put("stage", "project_create");
                     pl.put("code", cr.code);
                     pl.put("detail", cr.why);
-                    cards.log(trace, null, p.actor, actionId, "", "gate_reject", "reject", pl);
+                    cards.log(ctx, trace, null, p.actor, actionId, "", "gate_reject", "reject", pl);
                     Map<String, Object> out = new LinkedHashMap<>();
                     out.put("status", "rejected");
                     out.put("stage", "project");
@@ -433,9 +445,9 @@ class ActionHandler implements HttpHandler {
         }
 
         if ("param_missing".equals(v.code)) {
-            CardStore.OpenCard oc = cards.cardOpen(trace, p.actor, actionId, project, "fill",
+            CardStore.OpenCard oc = cards.cardOpen(ctx, trace, p.actor, actionId, project, "fill",
                     v.missing, v.params);
-            Map<String, Object> view = cards.cardView(oc.cardId, spec);
+            Map<String, Object> view = cards.cardView(ctx, oc.cardId, spec);
             if (view == null) view = new LinkedHashMap<>();
             view.put("traceId", trace);
             return res(200, view);
@@ -444,20 +456,20 @@ class ActionHandler implements HttpHandler {
         Spec.Action a = spec.actions.get(actionId);
         String req = a == null ? "false" : a.hitlRequired;
         if ("true".equals(req) || "conditional".equals(req)) {
-            CardStore.OpenCard oc = cards.cardOpen(trace, p.actor, actionId, project, "confirm",
+            CardStore.OpenCard oc = cards.cardOpen(ctx, trace, p.actor, actionId, project, "confirm",
                     new ArrayList<>(), v.params);
-            Map<String, Object> view = cards.cardView(oc.cardId, spec);
+            Map<String, Object> view = cards.cardView(ctx, oc.cardId, spec);
             if (view == null) view = new LinkedHashMap<>();
             view.put("traceId", trace);
             return res(200, view);
         }
-        return judgeAndForward(spec, trace, p.actor, actionId, project, v.params);
+        return judgeAndForward(spec, ctx, trace, p.actor, actionId, project, v.params);
     }
 
     // ---------------- 回填 ----------------
 
-    private Resp handleCard(String actionId, JsonNode body, Spec spec, String authCode) {
-        String trace = traceId();
+    private Resp handleCard(TraceContext ctx, String actionId, JsonNode body, Spec spec, String authCode) {
+        String trace = ctx.traceId;
         JsonNode operator = body.get("operator");
         Principal p = principal(operator);
         String cardId = text(body, "cardId");
@@ -469,14 +481,14 @@ class ActionHandler implements HttpHandler {
             pl.put("stage", "identity");
             pl.put("code", p.err.error().code());
             pl.put("detail", clip(p.err.detail(), 160));
-            logQuiet(trace, cardId, actor, actionId, null, "gate_reject", "reject", pl);
+            logQuiet(ctx, trace, cardId, actor, actionId, null, "gate_reject", "reject", pl);
             Map<String, Object> out = new LinkedHashMap<>(p.err.payload());
             out.put("stage", "identity");
             out.put("traceId", trace);
             return res(p.err.httpStatus(), out);
         }
 
-        CardStore.CardInfo info = cards.cardInfo(cardId);
+        CardStore.CardInfo info = cards.cardInfo(ctx, cardId);
         if (info == null) {
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("status", "rejected");
@@ -501,7 +513,7 @@ class ActionHandler implements HttpHandler {
             out.put("why", "卡片属于他人");
             return res(409, out);
         }
-        String st = cards.cardEventState(cardId);
+        String st = cards.cardEventState(ctx, cardId);
         if ("consumed".equals(st)) return cardErr(409, "card_consumed", trace);
         if ("cancelled".equals(st)) return cardErr(409, "card_cancelled", trace);
         if (!"open".equals(st)) return cardErr(404, "card_not_found", trace);
@@ -515,7 +527,7 @@ class ActionHandler implements HttpHandler {
                     pl.put("stage", "card");
                     pl.put("code", "card_expired");
                     pl.put("cardId", cardId);
-                    cards.log(trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
+                    cards.log(ctx, trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
                     Map<String, Object> out = new LinkedHashMap<>();
                     out.put("status", "rejected");
                     out.put("code", "card_expired");
@@ -528,7 +540,7 @@ class ActionHandler implements HttpHandler {
         }
 
         Boolean dutyOk = true;
-        if ("A-03".equals(actionId)) dutyOk = cards.authCodeValid(authCode, project);
+        if ("A-03".equals(actionId)) dutyOk = cards.authCodeValid(ctx, authCode, project);
         Gate.Result r = Gate.authorize(spec, actionId, List.of(p.role), dutyOk);
         if (!r.ok) {
             Map<String, Object> out = new LinkedHashMap<>();
@@ -571,7 +583,7 @@ class ActionHandler implements HttpHandler {
             pl.put("stage", "param");
             pl.put("code", "card_incomplete");
             pl.put("missing", missNames);
-            cards.log(trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
+            cards.log(ctx, trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("status", "rejected");
             out.put("code", "card_incomplete");
@@ -585,7 +597,7 @@ class ActionHandler implements HttpHandler {
             pl.put("stage", "param");
             pl.put("code", "param_invalid");
             pl.put("invalid", v.invalid);
-            cards.log(trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
+            cards.log(ctx, trace, null, p.actor, actionId, project, "gate_reject", "reject", pl);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("status", "rejected");
             out.put("code", "param_invalid");
@@ -614,7 +626,7 @@ class ActionHandler implements HttpHandler {
                 pl.put("stage", "project_create");
                 pl.put("code", cr.code);
                 pl.put("detail", cr.why);
-                cards.log(trace, cardId, p.actor, actionId, "", "gate_reject", "reject", pl);
+                cards.log(ctx, trace, cardId, p.actor, actionId, "", "gate_reject", "reject", pl);
                 Map<String, Object> out = new LinkedHashMap<>();
                 out.put("status", "rejected");
                 out.put("stage", "project");
@@ -633,13 +645,13 @@ class ActionHandler implements HttpHandler {
         Map<String, Object> claim = new LinkedHashMap<>();
         claim.put("fields", fields);
         claim.put("mode", mode);
-        boolean won = cards.logTry(trace, cardId, p.actor, actionId, project, "card_consumed", "pass", claim);
+        boolean won = cards.logTry(ctx, trace, cardId, p.actor, actionId, project, "card_consumed", "pass", claim);
         if (!won) return cardErr(409, "card_consumed", trace);
 
-        return judgeAndForward(spec, trace, p.actor, actionId, project, v.params);
+        return judgeAndForward(spec, ctx, trace, p.actor, actionId, project, v.params);
     }
 
-    private Resp judgeAndForward(Spec spec, String trace, String actor, String actionId,
+    private Resp judgeAndForward(Spec spec, TraceContext ctx, String trace, String actor, String actionId,
                                        String project, Map<String, Object> params) {
         Gate.Result g = Gate.precondition(spec, actionId, project, Gate.askOf(vkg), false);
         if (!g.ok) {
@@ -647,7 +659,7 @@ class ActionHandler implements HttpHandler {
             pl.put("stage", "precond");
             pl.put("code", g.code);
             pl.put("failures", g.failures);
-            cards.log(trace, null, actor, actionId, project, "gate_reject", "reject", pl);
+            cards.log(ctx, trace, null, actor, actionId, project, "gate_reject", "reject", pl);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("status", "rejected");
             out.put("stage", "precond");
@@ -658,7 +670,7 @@ class ActionHandler implements HttpHandler {
             return res(g.http, out);
         }
 
-        Binding.Forward fw = binding.forward(spec, actionId, project, params, trace);
+        Binding.Forward fw = binding.forward(spec, actionId, project, params, ctx, trace, actor);
         if (fw == null) {
             fw = new Binding.Forward(null, M.createObjectNode().put("code", "binding_missing").put("detail", actionId));
         }
@@ -670,7 +682,7 @@ class ActionHandler implements HttpHandler {
             pl.put("why", check.why);
             pl.put("upstream", fw.http);
             pl.put("receipt", receipt);
-            cards.log(trace, null, actor, actionId, project, "forward_fail", "error", pl);
+            cards.log(ctx, trace, null, actor, actionId, project, "forward_fail", "error", pl);
             boolean is4xx = fw.http != null && fw.http >= 400 && fw.http < 500;
             int status = (check.outCode == 409 || is4xx) ? 409 : 502;
             Map<String, Object> out = new LinkedHashMap<>();
@@ -685,11 +697,11 @@ class ActionHandler implements HttpHandler {
 
         Map<String, Object> okPayload = new LinkedHashMap<>();
         okPayload.put("receipt", receipt);
-        cards.log(trace, null, actor, actionId, project, "forward_ok", "pass", okPayload);
+        cards.log(ctx, trace, null, actor, actionId, project, "forward_ok", "pass", okPayload);
         if ("A-03".equals(actionId)) {
             Map<String, Object> used = new LinkedHashMap<>();
             used.put("code", params.get("authCode"));
-            cards.log(trace, null, actor, actionId, project, "auth_code_used", "pass", used);
+            cards.log(ctx, trace, null, actor, actionId, project, "auth_code_used", "pass", used);
         }
         List<String> skipped = new ArrayList<>();
         for (Map<String, Object> s : g.skipped) skipped.add(String.valueOf(s.get("shape")));
@@ -705,8 +717,8 @@ class ActionHandler implements HttpHandler {
 
     // ---------------- 取消（卡片归属人撤卡，不产生业务后果） ----------------
 
-    private Resp handleCardCancel(String actionId, JsonNode body, Spec spec) {
-        String trace = traceId();
+    private Resp handleCardCancel(TraceContext ctx, String actionId, JsonNode body, Spec spec) {
+        String trace = ctx.traceId;
         JsonNode operator = body.get("operator");
         Principal p = principal(operator);
         String cardId = text(body, "cardId");
@@ -717,7 +729,7 @@ class ActionHandler implements HttpHandler {
             out.put("traceId", trace);
             return res(p.err.httpStatus(), out);
         }
-        CardStore.CardInfo info = cards.cardInfo(cardId);
+        CardStore.CardInfo info = cards.cardInfo(ctx, cardId);
         if (info == null) {
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("status", "rejected");
@@ -741,7 +753,7 @@ class ActionHandler implements HttpHandler {
             out.put("why", "卡片属于他人");
             return res(409, out);
         }
-        String st = cards.cardEventState(cardId);
+        String st = cards.cardEventState(ctx, cardId);
         if ("consumed".equals(st)) return cardErr(409, "card_consumed", trace);
         if ("cancelled".equals(st)) {
             Map<String, Object> out = new LinkedHashMap<>();
@@ -769,7 +781,7 @@ class ActionHandler implements HttpHandler {
         }
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("reason", text(body, "reason"));
-        boolean ok = cards.logTry(trace, cardId, p.actor, actionId, info.project,
+        boolean ok = cards.logTry(ctx, trace, cardId, p.actor, actionId, info.project,
                 "card_cancelled", "pass", payload);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("status", "cancelled");
@@ -826,10 +838,6 @@ class ActionHandler implements HttpHandler {
     private static String clip(String s, int n) {
         if (s == null) return null;
         return s.length() > n ? s.substring(0, n) : s;
-    }
-
-    private static String traceId() {
-        return UUID.randomUUID().toString().replace("-", "");
     }
 
     /** authCode 优先从 params 取（params-void 的声明参数），顶层保留兼容。 */

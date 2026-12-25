@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 闸门运行参数（on t_gate_config，经 onto_gov_app 只读；与原型 gate_config 口径一致）。
+ * 闸门运行参数（on t_gate_config，经 onto_app 库级访问权；与原型 gate_config 口径一致）。
  * 读取失败时回退默认值（scope_mode=off / max_rows=200），不因配置表抖动改变默认放行策略。
  */
 public class GateConfig {
@@ -20,7 +20,7 @@ public class GateConfig {
 
     public GateConfig(DbConfig cfg) {
         this.cfg = cfg;
-        this.ds = cfg.dataSource("onto_gov_app", "ONTO_GOV_APP_PASSWORD", 2);
+        this.ds = cfg.dataSource("onto_app", "ONTO_APP_PASSWORD", 2);
     }
 
     public Map<String, String> all() {

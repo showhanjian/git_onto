@@ -20,7 +20,6 @@ import java.util.Map;
  * N2 数据库运维子命令（把原先 docker exec mariadb 的能力迁到 JDBC，不依赖本地容器）：
  *   db-ping            以业务账号做 TCP+TLS+认证+SELECT 1 探测（脚本就绪门禁/健康检查用）
  *   db-run             执行 SQL 文件或语句（支持 DELIMITER 存储过程块、引号/注释感知切分），输出结果集 TSV
- *   db-provision-test  从生产库复制 schema+数据到测试库（用于 mvn test 隔离，ji 拒绝覆盖生产库）
  * 口令一律来自环境变量 / conf/db.env，不写死、不打印。
  */
 final class DbAdmin {
@@ -28,8 +27,8 @@ final class DbAdmin {
 
     static int ping(Map<String, String> opts) {
         DbConfig cfg = DbConfig.load();
-        String user = opts.getOrDefault("user", "onto_gov_app");
-        String pwdKey = opts.getOrDefault("password-env", "ONTO_GOV_APP_PASSWORD");
+        String user = opts.getOrDefault("user", "onto_app");
+        String pwdKey = opts.getOrDefault("password-env", "ONTO_APP_PASSWORD");
         String pwd = resolvePassword(opts, user, pwdKey, cfg);
         if (pwd == null) {
             System.out.println("FAIL 缺少口令（" + pwdKey + "）");
@@ -124,102 +123,9 @@ final class DbAdmin {
         }
     }
 
-    static int provisionTest(Map<String, String> opts) {
-        String source = opts.getOrDefault("source", "onto");
-        String target = opts.getOrDefault("target", "onto_test");
-        if (!source.matches("[A-Za-z0-9_]+") || !target.matches("[A-Za-z0-9_]+")) {
-            System.out.println("ERROR 非法库名");
-            return 2;
-        }
-        if (source.equals(target) || !target.endsWith("_test") || source.endsWith("_test")) {
-            System.out.println("ERROR 仅允许 源非 _test库 → 目标 *_test 库（拒绝覆盖生产库）");
-            return 2;
-        }
-        Path schemaDir = findSchemaDir(opts.get("schema-dir"));
-        if (schemaDir == null) {
-            System.out.println("ERROR 未找到 schema 目录（可用 --schema-dir 指定）");
-            return 2;
-        }
-        String[] schemaFiles = {"01-business.sql", "02-governance.sql", "03-audit.sql", "04-check-triggers.sql"};
-        for (String f : schemaFiles) {
-            if (!Files.isRegularFile(schemaDir.resolve(f))) {
-                System.out.println("ERROR 缺少 schema 文件: " + schemaDir.resolve(f));
-                return 2;
-            }
-        }
-        String user = opts.getOrDefault("user", "root");
-        DbConfig cfg = DbConfig.load();
-        String pwd = resolvePassword(opts, user, opts.get("password-env"), cfg);
-        if (pwd == null) {
-            System.out.println("ERROR 缺少口令（DB_ROOT_PASSWORD）");
-            return 2;
-        }
-        String[] tables = {"t_project", "t_event", "t_voucher", "t_ext_fact", "t_action_log",
-                "bkn_project_test", "t_user_token", "t_query_role", "t_gate_config", "t_authz_scope",
-                "t_query_log", "t_audit_head", "t_audit_anchor"};
-        try (Connection c = DriverManager.getConnection(cfg.serverJdbcUrl(), user, pwd)) {
-            exec(c, "DROP DATABASE IF EXISTS `" + target + "`");
-            exec(c, "CREATE DATABASE `" + target + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
-            exec(c, "USE `" + target + "`");
-            for (String f : schemaFiles) {
-                List<String> stmts = new SqlScript().split(Files.readString(schemaDir.resolve(f), StandardCharsets.UTF_8));
-                for (String s : stmts) exec(c, s);
-                System.out.println("[schema] " + f + " statements=" + stmts.size());
-            }
-            // 数据复制（单服务器内 INSERT ... SELECT；遵循 FK 顺序）
-            for (String t : tables) {
-                exec(c, "INSERT INTO `" + target + "`.`" + t + "` SELECT * FROM `" + source + "`.`" + t + "`");
-                long sc = count(c, source, t), tc = count(c, target, t);
-                System.out.println("[data] " + t + " source=" + sc + " target=" + tc);
-                if (sc != tc) {
-                    System.out.println("ERROR 数据行数不一致: " + t);
-                    return 1;
-                }
-            }
-            // 自增计数与源库对齐
-            Map<String, Long> ai = new LinkedHashMap<>();
-            try (Statement st = c.createStatement();
-                 ResultSet rs = st.executeQuery("SELECT TABLE_NAME, AUTO_INCREMENT FROM information_schema.TABLES "
-                         + "WHERE TABLE_SCHEMA='" + source + "' AND AUTO_INCREMENT IS NOT NULL")) {
-                while (rs.next()) ai.put(rs.getString(1), rs.getLong(2));
-            }
-            for (Map.Entry<String, Long> e : ai.entrySet()) {
-                if (!e.getKey().matches("[A-Za-z0-9_]+")) continue;
-                exec(c, "ALTER TABLE `" + target + "`.`" + e.getKey() + "` AUTO_INCREMENT = " + e.getValue());
-            }
-            System.out.println("PROVISION OK source=" + source + " target=" + target
-                    + " schemaDir=" + schemaDir.toAbsolutePath().normalize());
-            return 0;
-        } catch (Exception e) {
-            System.out.println("ERROR " + e.getClass().getSimpleName() + ": " + e.getMessage());
-            return 1;
-        }
-    }
-
-    private static Path findSchemaDir(String explicit) {
-        List<Path> cands = new ArrayList<>();
-        if (explicit != null && !explicit.isBlank()) cands.add(Path.of(explicit));
-        cands.add(Path.of("onto", "db", "schema"));
-        cands.add(Path.of("db", "schema"));
-        cands.add(Path.of("..", "db", "schema"));
-        cands.add(Path.of("..", "..", "db", "schema"));
-        for (Path p : cands) {
-            if (Files.isDirectory(p) && Files.isRegularFile(p.resolve("01-business.sql"))) return p;
-        }
-        return null;
-    }
-
     private static void exec(Connection c, String sql) throws SQLException {
         try (Statement st = c.createStatement()) {
             st.execute(sql);
-        }
-    }
-
-    private static long count(Connection c, String db, String table) throws SQLException {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM `" + db + "`.`" + table + "`")) {
-            rs.next();
-            return rs.getLong(1);
         }
     }
 

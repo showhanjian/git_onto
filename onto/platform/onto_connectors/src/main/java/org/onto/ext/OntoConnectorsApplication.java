@@ -9,13 +9,15 @@ import java.util.concurrent.Executors;
 
 /**
  * onto_connectors（T3-5a/b）：单进程四端口 7311-7314，对应 contract/first/acceptance/final。
- * 四域共享 t_ext_fact（onto 库），只绑 127.0.0.1。
+ * 四域回执统一落 t_audit_log（external.receipt 事件），只绑 127.0.0.1。
  */
 public class OntoConnectorsApplication {
     private static final List<HttpServer> SERVERS = new ArrayList<>();
 
     public static void main(String[] args) throws Exception {
-        ExtStore store = new ExtStore(DbConfig.load());
+        DbConfig db = DbConfig.load();
+        ExtStore store = new ExtStore(db);
+        BizFactWriter facts = new BizFactWriter(db);
 
         // domain → (port, system, stateMap, finalState, routes)
         Map<String, Object[]> cfg = new LinkedHashMap<>();
@@ -46,7 +48,7 @@ public class OntoConnectorsApplication {
                 default -> "expecting";
             };
             HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
-            s.createContext("/", new ExtHandler(domain, system, stateMap, finalState, start, routes, store));
+            s.createContext("/", new ExtHandler(domain, system, stateMap, finalState, start, routes, store, facts));
             s.setExecutor(Executors.newFixedThreadPool(4));
             s.start();
             SERVERS.add(s);

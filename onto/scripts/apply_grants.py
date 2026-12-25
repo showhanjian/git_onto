@@ -1,19 +1,28 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""单库 onto 建库授权执行器（幂等；N2：目标为远端 MySQL 5.7，不再依赖本地 docker 容器）。
+"""双账号建库授权执行器（幂等；目标为远端 MySQL 5.7，不依赖本地 docker 容器）。
+
+账号收敛为两个（见 db/schema/00-grants.sql 与 00-grants-tables.sql）：
+  onto_app  平台库 onto：库级访问权（SELECT/INSERT/UPDATE/DELETE/EXECUTE），无业务库授权
+  pmg_app   业务库 pmg ：t_project / t_event / t_voucher 三表读写，无平台库授权
+旧账号 onto_ro / onto_gov_app / onto_audit_app 已退役，accounts 阶段 DROP。
 
 执行通道：统一经 onto_admin.jar 的 db-run 子命令走 JDBC（MariaDB Connector/J，TLS + 会话 UTC），
           root 口令只来自环境变量 DB_ROOT_PASSWORD 或本地不入库文件 onto/conf/db.admin.env。
 
 阶段：
-  accounts [--schema onto]   建库 + 建四账号（随机口令注入，USAGE 级）
-  tables   [--schema onto]   表级授权（需 13 表 + 1 视图 + 2 过程已建成；可对 onto_test 复用）
-  verify   [--schema onto]   验证：SHOW GRANTS 无库级/通配/ALL/DDL；四账号可连；1142 负向
+  accounts [--schema onto]   建库 + 建两账号（随机口令注入，USAGE 级）；重置授权并 DROP 旧账号
+  tables   [--schema onto] [--schema-biz pmg]
+                             授权：onto_app 平台库库级访问权；pmg_app 业务库三表读写
+                             （业务库默认取 db.env 的 DB_NAME_BIZ）
+  verify   [--schema onto] [--schema-biz pmg]
+                             验证：授权面（onto_app 仅平台库库级 / pmg_app 仅业务三表）、
+                             两账号可连、跨库访问被拒、各自正向访问通过
   show-env                   打印脱敏连接信息（不打印口令）
 
 用法：
   python onto/scripts/apply_grants.py accounts
-  python onto/scripts/apply_grants.py tables --schema onto_test
+  python onto/scripts/apply_grants.py tables
   python onto/scripts/apply_grants.py verify
 """
 import os
@@ -33,22 +42,16 @@ SQL_ACCOUNTS = os.path.join(ROOT, "db", "schema", "00-grants.sql")
 SQL_TABLES = os.path.join(ROOT, "db", "schema", "00-grants-tables.sql")
 APP_JAR = os.path.join(ROOT, "app", "onto_admin.jar")
 TARGET_JAR = os.path.join(ROOT, "platform", "onto_admin", "target", "onto_admin-1.0.0.jar")
-ACCOUNTS = ["onto_app", "onto_ro", "onto_gov_app", "onto_audit_app"]
+ACCOUNTS = ["onto_app", "pmg_app"]
 ENV_KEYS = {
     "onto_app": "ONTO_APP_PASSWORD",
-    "onto_ro": "ONTO_RO_PASSWORD",
-    "onto_gov_app": "ONTO_GOV_APP_PASSWORD",
-    "onto_audit_app": "ONTO_AUDIT_APP_PASSWORD",
+    "pmg_app": "PMG_APP_PASSWORD",
 }
 
-# 分库后：业务库只放 VKG 投影的 3 张事实表；其余留平台库。
-# t_ext_fact 为动力层外部桩回执（归平台库），bkn_project_test 为历史宽表（用户决定不纳入业务库）。
+# 平台库 onto 收敛为 3 表：运行依赖 2 表 + 统一留痕 t_audit_log；业务库 pmg 为 VKG 投影 3 表（权威源）
 BIZ_TABLES = ["t_project", "t_event", "t_voucher"]
-PLAT_DRIVE_TABLES = ["t_ext_fact", "t_action_log", "bkn_project_test"]
-GOV_TABLES = ["t_user_token", "t_query_role", "t_gate_config", "t_authz_scope"]
-AUDIT_TABLES = ["t_query_log", "t_audit_head", "t_audit_anchor"]
-PLAT_TABLES = PLAT_DRIVE_TABLES + GOV_TABLES + AUDIT_TABLES
-ALL_TABLES = BIZ_TABLES + PLAT_TABLES  # 兼容：单库(测试)形态仍含全部 13 表
+PLAT_TABLES = ["t_user_token", "t_gate_config", "t_audit_log"]
+ALL_TABLES = BIZ_TABLES + PLAT_TABLES
 
 
 def load_kv(path):
@@ -76,6 +79,7 @@ def ensure_env():
         host = os.environ.get("DB_HOST") or values.get("DB_HOST") or "47.92.224.221"
         port = os.environ.get("DB_PORT") or values.get("DB_PORT") or "33067"
         name = os.environ.get("DB_NAME") or values.get("DB_NAME") or "onto"
+        biz = os.environ.get("DB_NAME_BIZ") or values.get("DB_NAME_BIZ") or "pmg"
         lines = [
             "# 本地生成，勿入库；由 apply_grants.py 维护。",
             "# 首次生成时间见文件修改时间；口令仅存本文件与远端 MySQL mysql.user。",
@@ -88,6 +92,7 @@ def ensure_env():
             "DB_HOST=%s" % host,
             "DB_PORT=%s" % port,
             "DB_NAME=%s" % name,
+            "DB_NAME_BIZ=%s" % biz,
             "DB_SSL_MODE=trust",
         ]
         with open(CONF, "w", encoding="utf-8", newline="\n") as f:
@@ -174,7 +179,7 @@ def render_accounts(env, schema):
 
 
 def render_tables(schema, schema_biz=None):
-    """渲染表级授权模板。分库前单库形态：两占位符同指向 schema；分库后分别指向平台库/业务库。"""
+    """渲染授权模板：onto_app 平台库库级访问权 + pmg_app 业务库三表读写。"""
     sql = open(SQL_TABLES, encoding="utf-8").read()
     biz = schema_biz or schema
     sql = sql.replace("{{PLAT_SCHEMA}}", schema).replace("{{BIZ_SCHEMA}}", biz)
@@ -202,7 +207,7 @@ def _tables_present(schema):
 
 
 def phase_tables(schema, schema_biz=None):
-    """分库授权：schema=平台库，schema_biz=业务库（缺省同库=单库形态）。"""
+    """分库授权：schema=平台库 onto，schema_biz=业务库 pmg。"""
     split = bool(schema_biz) and schema_biz != schema
     checks = [(schema, PLAT_TABLES)]
     if split:
@@ -219,9 +224,9 @@ def phase_tables(schema, schema_biz=None):
             return 1
     rc2, out2, raw2 = db_query(
         "SELECT ROUTINE_NAME FROM information_schema.ROUTINES "
-        "WHERE ROUTINE_SCHEMA='%s' AND ROUTINE_NAME='sp_audit_append';" % schema)
-    if rc2 != 0 or "sp_audit_append" not in "\n".join(out2):
-        print("[tables] 前置不满足：过程 %s.sp_audit_append 不存在。未执行任何授权。" % schema)
+        "WHERE ROUTINE_SCHEMA='%s' AND ROUTINE_NAME='sp_event_append';" % schema)
+    if rc2 != 0 or "sp_event_append" not in "\n".join(out2):
+        print("[tables] 前置不满足：过程 %s.sp_event_append 不存在。未执行任何授权。" % schema)
         return 1
     sql = render_tables(schema, schema_biz)
     rc3, out3 = db_run(sql)
@@ -235,54 +240,122 @@ def _grants_of(acct):
     return db_query("SHOW GRANTS FOR '%s'@'%%';" % acct)
 
 
-def phase_verify(schema):
+def _grants_parsed(acct):
+    """返回 [(privs_upper, target_without_backticks)]；失败返回 (None, raw)。"""
+    rc, lines, raw = _grants_of(acct)
+    if rc != 0:
+        return None, raw
+    out = []
+    for line in lines:
+        m = re.search(r"^GRANT\s+(.+?)\s+ON\s+(\S+)\s+TO\s", line, re.I)
+        if m:
+            out.append((m.group(1).upper(), m.group(2).replace("`", "")))
+    return out, ""
+
+
+def phase_verify(schema, schema_biz=None):
     env = ensure_env()
+    biz = schema_biz or load_kv(CONF).get("DB_NAME_BIZ") or "pmg"
     ok = True
-    print("[verify] schema=%s ===" % schema)
-    print("[verify] === A. SHOW GRANTS 无库级通配/ALL/DDL ===")
+    print("[verify] platform=%s biz=%s ===" % (schema, biz))
+
+    print("[verify] === A. 授权面：onto_app 仅 %s 库级访问权；pmg_app 仅 %s 三表 ===" % (schema, biz))
     for acct in ACCOUNTS:
-        rc, lines, raw = _grants_of(acct)
-        if rc != 0:
-            print("  %-16s 取授权失败: %s" % (acct, raw.strip()[:120]))
+        grants, raw = _grants_parsed(acct)
+        if grants is None:
+            print("  %-10s 取授权失败: %s" % (acct, raw.strip()[:120]))
             ok = False
             continue
         bad = []
-        for line in lines:
-            m = re.search(r"^GRANT\s+(.+?)\s+ON\s+(\S+)\s+TO\s", line, re.I)
-            if not m:
+        has_db = False
+        biz_hits = set()
+        for privs, target in grants:
+            if "ALL" in privs or any(p in privs for p in ("CREATE", "ALTER", "DROP", "TRIGGER", "REFERENCES", "INDEX")):
+                bad.append("ALL/DDL")
+            if target == "*.*":
                 continue
-            privs = m.group(1).upper()
-            target = m.group(2).replace("`", "")
-            if target.endswith(".*") and target != "*.*":
-                bad.append("ON %s" % target)
-            if "ALL" in privs:
-                bad.append("ALL")
-            if any(p in privs for p in ("CREATE", "ALTER", "DROP", "TRIGGER", "REFERENCES", "INDEX")):
-                bad.append("DDL")
+            if acct == "onto_app":
+                if target == schema + ".*":
+                    if "EXECUTE" in privs:
+                        has_db = True
+                    else:
+                        bad.append("缺 EXECUTE")
+                else:
+                    bad.append("越界 " + target)
+            else:  # pmg_app
+                if target.endswith(".*"):
+                    bad.append("库级授权 " + target)
+                elif target.startswith(biz + ".") and target.split(".", 1)[1] in BIZ_TABLES:
+                    biz_hits.add(target.split(".", 1)[1])
+                else:
+                    bad.append("越界 " + target)
+        if acct == "onto_app" and not has_db:
+            bad.append("missing ON %s.*" % schema)
+        if acct != "onto_app" and biz_hits != set(BIZ_TABLES):
+            bad.append("业务表授权不全 %s" % sorted(set(BIZ_TABLES) - biz_hits))
         flag = "OK" if not bad else "FAIL(" + ",".join(sorted(set(bad))) + ")"
-        print("  %-16s %s" % (acct, flag))
+        print("  %-10s %s" % (acct, flag))
         if bad:
             ok = False
 
-    print("[verify] === B. 四账号认证可连 ===")
+    print("[verify] === B. 两账号认证可连 ===")
     for acct in ACCOUNTS:
         key = ENV_KEYS[acct]
-        rc, lines, raw = db_query("SELECT 1;", user=acct, password_env=key,
-                                  sub_env={key: env[key]})
+        rc, lines, raw = db_query("SELECT 1;", user=acct, password_env=key, sub_env={key: env[key]})
         good = rc == 0 and any(l.strip() == "1" for l in lines)
-        print("  %-16s %s" % (acct, "OK" if good else "FAIL(%s)" % raw.strip()[:80]))
+        print("  %-10s %s" % (acct, "OK" if good else "FAIL(%s)" % raw.strip()[:80]))
         if not good:
             ok = False
 
-    print("[verify] === C. onto_ro 查 t_user_token 期望 1142 ===")
+    onto_env = {"ONTO_APP_PASSWORD": env["ONTO_APP_PASSWORD"]}
+    pmg_env = {"PMG_APP_PASSWORD": env["PMG_APP_PASSWORD"]}
+
+    print("[verify] === C. 边界：onto_app 访问业务库被拒；pmg_app 访问平台库被拒 ===")
     rc, lines, raw = db_query(
-        "SELECT token_jti FROM `%s`.t_user_token LIMIT 1;" % schema,
-        user="onto_ro", password_env="ONTO_RO_PASSWORD",
-        sub_env={"ONTO_RO_PASSWORD": env["ONTO_RO_PASSWORD"]})
-    if rc != 0 and "1142" in raw:
-        print("  OK  (ERROR 1142 权限不足)")
+        ("SELECT COUNT(*) FROM `%s`.t_project;") % biz,
+        user="onto_app", password_env="ONTO_APP_PASSWORD", sub_env=onto_env)
+    if rc != 0 and any(c in raw for c in ("1142", "1044")):
+        print("  OK  onto_app 访问 %s.t_project 被拒" % biz)
     else:
-        print("  FAIL rc=%d out=%s" % (rc, raw.strip()[:160]))
+        print("  FAIL onto_app 可访问业务库 rc=%d out=%s" % (rc, raw.strip()[:160]))
+        ok = False
+    rc, lines, raw = db_query(
+        ("SELECT COUNT(*) FROM `%s`.t_audit_log;") % schema,
+        user="pmg_app", password_env="PMG_APP_PASSWORD", sub_env=pmg_env)
+    if rc != 0 and any(c in raw for c in ("1142", "1044")):
+        print("  OK  pmg_app 访问 %s.t_audit_log 被拒" % schema)
+    else:
+        print("  FAIL pmg_app 可访问平台库 rc=%d out=%s" % (rc, raw.strip()[:160]))
+        ok = False
+
+    print("[verify] === D. onto_app 平台库正向：读留痕/令牌/闸门配置 ===")
+    rc, lines, raw = db_query(
+        "SELECT (SELECT COUNT(*) FROM t_audit_log), (SELECT COUNT(*) FROM t_user_token), "
+        "(SELECT COUNT(*) FROM t_gate_config);",
+        database=schema, user="onto_app", password_env="ONTO_APP_PASSWORD", sub_env=onto_env)
+    if rc == 0 and lines:
+        print("  OK  t_audit_log/t_user_token/t_gate_config 可读（%s）" % lines[0])
+    else:
+        print("  FAIL 读平台库 rc=%d out=%s" % (rc, raw.strip()[:160]))
+        ok = False
+
+    print("[verify] === E. pmg_app 业务库正向：三表可读、可写（no-op UPDATE）===")
+    rc, lines, raw = db_query(
+        ("SELECT (SELECT COUNT(*) FROM `%s`.t_project), (SELECT COUNT(*) FROM `%s`.t_event), "
+         "(SELECT COUNT(*) FROM `%s`.t_voucher);") % (biz, biz, biz),
+        user="pmg_app", password_env="PMG_APP_PASSWORD", sub_env=pmg_env)
+    if rc == 0 and lines:
+        print("  OK  可读 %s.t_project/t_event/t_voucher（t_project=%s）" % (biz, lines[0].split("\t")[0]))
+    else:
+        print("  FAIL 读业务表 rc=%d out=%s" % (rc, raw.strip()[:160]))
+        ok = False
+    rc, lines, raw = db_query(
+        "UPDATE `%s`.t_project SET project_name=project_name WHERE 1=0;" % biz,
+        user="pmg_app", password_env="PMG_APP_PASSWORD", sub_env=pmg_env)
+    if rc == 0:
+        print("  OK  可写业务表（no-op UPDATE 通过）")
+    else:
+        print("  FAIL 写业务表 rc=%d out=%s" % (rc, raw.strip()[:160]))
         ok = False
     print("[verify] 结论: %s" % ("通过" if ok else "存在未通过项"))
     return 0 if ok else 1
@@ -317,6 +390,8 @@ def main():
         else:
             print("未知参数: %s" % args[i])
             return 2
+    if not schema_biz:
+        schema_biz = load_kv(CONF).get("DB_NAME_BIZ") or "pmg"
     if not re.match(r"^[A-Za-z0-9_]+$", schema) or (schema_biz and not re.match(r"^[A-Za-z0-9_]+$", schema_biz)):
         print("非法 schema 名: %s / %s" % (schema, schema_biz))
         return 2
@@ -325,7 +400,7 @@ def main():
     if phase == "tables":
         return phase_tables(schema, schema_biz)
     if phase == "verify":
-        return phase_verify(schema)
+        return phase_verify(schema, schema_biz)
     if phase == "show-env":
         phase_show_env()
         return 0

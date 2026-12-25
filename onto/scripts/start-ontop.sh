@@ -26,5 +26,5 @@ exec java -Xmx768m -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -Dserver.
   -cp "$CP" it.unibz.inf.ontop.cli.Ontop endpoint \
   --properties "file:///C:/ontowk/conf/vkg.properties.local" \
   --mapping "file:///C:/ontowk/conf/vkg.obda" \
-  --ontology "file:///C:/ontowk/conf/vkg-onto.ttl" \
+  --ontology "file:///C:/ontowk/conf/pmg-ontology-v4.ttl" \
   --port 8080 --disable-portal-page

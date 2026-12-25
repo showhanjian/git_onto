@@ -2,6 +2,7 @@ package org.onto.mcp;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.onto.common.TraceContext;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -107,6 +108,13 @@ final class McpProtocol {
     }
 
     private ObjectNode callTool(String name, JsonNode args) {
+        if (args != null && args.hasNonNull("userId") && args.hasNonNull("sessionId") && args.hasNonNull("traceId")) {
+            Backend.setTrace(TraceContext.from(args));
+        } else {
+            // 防止上一次调用的三要素在 ThreadLocal 残留、被无三要素调用误用
+            Backend.clearTrace();
+        }
+        try {
         switch (name) {
             case "onto_context": {
                 Map<String, Object> body = new LinkedHashMap<>();
@@ -190,6 +198,9 @@ final class McpProtocol {
             }
             default:
                 throw new RpcError(-32601, "unknown tool: " + name);
+        }
+        } finally {
+            Backend.clearTrace();
         }
     }
 

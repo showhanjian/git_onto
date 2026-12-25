@@ -34,16 +34,17 @@ import java.util.Map;
  */
 final class T {
     static final ObjectMapper M = new ObjectMapper();
-    /** N2：统一经 DbConfig 读取 conf/db.env + ONTO_DB_ENV（surefire 注入 db.test.env → onto_test）。 */
+    /** 统一经 DbConfig 读取 conf/db.env：平台库 DB_NAME=onto（3 表），业务库 DB_NAME_BIZ=pmg（3 业务表）。 */
     static final DbConfig CFG = DbConfig.load();
 
+    /** 平台库名（onto：t_user_token / t_gate_config / t_audit_log）。 */
     static String dbName() {
-        String db = CFG.get("DB_NAME", "onto_test");
-        if (!db.endsWith("_test")) {
-            throw new IllegalStateException("测试必须连接 *_test 库（当前 DB_NAME=" + db
-                    + "）；请经 mvn test（surefire 注入 ONTO_DB_ENV）或 run-tests.ps1 运行");
-        }
-        return db;
+        return CFG.get("DB_NAME", "onto");
+    }
+
+    /** 业务库名（pmg：t_project / t_event / t_voucher）。 */
+    static String bizDbName() {
+        return CFG.bizDbName();
     }
 
     static final String T1 = env("T1_BASE", "http://127.0.0.1:7301");
@@ -55,6 +56,19 @@ final class T {
     static final String EXT_FINAL = env("EXT_FINAL", "http://127.0.0.1:7314");
     static final String FUSEKI = env("FUSEKI", "http://127.0.0.1:3030");
     static final String ONTOP = env("ONTOP", "http://127.0.0.1:8080");
+
+    /** 测试宿主默认三要素：用户 + 会话 + 交易流水（默认共享同一交易，保证卡片/回执可串联）。 */
+    static final String TRACE_USER = "test-user";
+    static final String TRACE_SESSION = "test-session";
+    static final String TRACE_ID = "0123456789abcdef0123456789abcdef";
+
+    static Map<String, String> traceHeaders() {
+        Map<String, String> h = new LinkedHashMap<>();
+        h.put("X-Onto-User-Id", TRACE_USER);
+        h.put("X-Onto-Session-Id", TRACE_SESSION);
+        h.put("X-Onto-Trace-Id", TRACE_ID);
+        return h;
+    }
 
     private T() {}
 
@@ -92,7 +106,8 @@ final class T {
             HttpRequest.Builder rb = HttpRequest.newBuilder(java.net.URI.create(base + path))
                     .timeout(java.time.Duration.ofSeconds(timeoutSeconds))
                     .header("Accept", "application/json");
-            if (headers != null) headers.forEach(rb::header);
+            traceHeaders().forEach(rb::setHeader);
+            if (headers != null) headers.forEach(rb::setHeader);
             if (payload == null) {
                 rb.GET();
             } else {
@@ -189,7 +204,7 @@ final class T {
         return false;
     }
 
-    // ---------------- root JDBC（测试专用；口令仅环境变量注入；库名必须 *_test） ----------------
+    // ---------------- root JDBC（测试专用；口令仅环境变量注入；平台库 onto / 业务库 pmg 分离） ----------------
     /**
      * root 口令来源：环境变量 DB_ROOT_PASSWORD 优先，其次仓库本地不入库文件 onto/conf/db.admin.env
      * （与 apply_grants.py / 运维脚本一致；测试进程不打印口令）。
@@ -216,8 +231,13 @@ final class T {
 
     static Connection rootConn() throws SQLException {
         String pwd = rootPassword();
-        dbName(); // 守卫：拒绝连生产库
         return DriverManager.getConnection(CFG.jdbcUrl(), env("DB_ROOT_USER", "root"), pwd);
+    }
+
+    /** 业务库（pmg）root 连接：t_project / t_event / t_voucher 专用。 */
+    static Connection bizRootConn() throws SQLException {
+        String pwd = rootPassword();
+        return DriverManager.getConnection(CFG.bizJdbcUrl(), env("DB_ROOT_USER", "root"), pwd);
     }
 
     static int sql(String statement) {
@@ -250,7 +270,7 @@ final class T {
         return v == null ? null : String.valueOf(v);
     }
 
-    /** 测试运行期读取配置键（环境变量 > db.test.env 覆盖 > db.env；不打印口令）。 */
+    /** 测试运行期读取配置键（环境变量 > db.env；不打印口令）。 */
     static String dbEnv(String key) {
         String v = System.getenv(key);
         if (v != null && !v.isEmpty()) return v;
@@ -259,10 +279,46 @@ final class T {
         throw new IllegalStateException("配置缺少键: " + key);
     }
 
-    /** 以指定应用账号连接测试库（口令取自 db.env 对应键；库名 = DB_NAME 且必须 *_test）。 */
+    /** 以指定应用账号连接平台库（口令取自 db.env 对应键；库名 = DB_NAME）。 */
     static Connection connAs(String user, String pwdKey) throws SQLException {
-        dbName();
         return DriverManager.getConnection(CFG.jdbcUrl(), user, dbEnv(pwdKey));
+    }
+
+    /** 以指定应用账号连接业务库（库名 = DB_NAME_BIZ，如 pmg_app 读写 pmg 三业务表）。 */
+    static Connection connAsBiz(String user, String pwdKey) throws SQLException {
+        return DriverManager.getConnection(CFG.bizJdbcUrl(), user, dbEnv(pwdKey));
+    }
+
+    // ---------------- 业务库（pmg）SQL 辅助：t_project / t_event / t_voucher ----------------
+
+    static int bsql(String statement) {
+        try (Connection c = bizRootConn(); Statement st = c.createStatement()) {
+            return st.executeUpdate(statement);
+        } catch (SQLException e) {
+            throw new IllegalStateException("BIZ SQL failed: " + e.getMessage() + " :: " + statement, e);
+        }
+    }
+
+    static List<Map<String, Object>> brows(String query) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        try (Connection c = bizRootConn(); Statement st = c.createStatement(); ResultSet rs = st.executeQuery(query)) {
+            ResultSetMetaData md = rs.getMetaData();
+            while (rs.next()) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                for (int i = 1; i <= md.getColumnCount(); i++) m.put(md.getColumnLabel(i), rs.getObject(i));
+                out.add(m);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("BIZ SQL query failed: " + e.getMessage() + " :: " + query, e);
+        }
+        return out;
+    }
+
+    static String bscalar(String query) {
+        List<Map<String, Object>> rs = brows(query);
+        if (rs.isEmpty() || rs.get(0).isEmpty()) return null;
+        Object v = rs.get(0).values().iterator().next();
+        return v == null ? null : String.valueOf(v);
     }
 
     /** 期望 SQL 报错时返回错误消息（含 errno），成功则返回 null。 */
@@ -281,16 +337,15 @@ final class T {
         if (!Files.isRegularFile(jar)) throw new IllegalStateException("jar not found: " + jar);
         List<String> cmd = List.of("java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
                 "-Dstderr.encoding=UTF-8", "-Duser.timezone=Asia/Shanghai", "-Xmx384m", "-jar", jar.toString());
-        dbName();
         ProcessBuilder pb = new ProcessBuilder(cmd);
         pb.directory(repoRoot().toFile());
         pb.redirectErrorStream(true);
         pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
-        // 子进程显式继承测试 profile（DB_HOST/DB_PORT/DB_NAME 与 ONTO_DB_ENV 均指向测试库）
-        pb.environment().put("ONTO_DB_ENV", repoRoot().resolve("onto").resolve("conf").resolve("db.test.env").toAbsolutePath().normalize().toString());
+        // 子进程显式继承连接参数（平台库 DB_NAME / 业务库 DB_NAME_BIZ）
         pb.environment().put("DB_HOST", CFG.get("DB_HOST", "127.0.0.1"));
         pb.environment().put("DB_PORT", CFG.get("DB_PORT", "3306"));
         pb.environment().put("DB_NAME", dbName());
+        pb.environment().put("DB_NAME_BIZ", bizDbName());
         pb.environment().put("DB_SSL_MODE", CFG.get("DB_SSL_MODE", "trust"));
         if (extraEnv != null) pb.environment().putAll(extraEnv);
         return pb.start();

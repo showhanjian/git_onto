@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
+import org.onto.common.TraceContext;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,7 +24,9 @@ import java.util.regex.Pattern;
  * GET  /health        → 健康检查
  * GET  /facts/{id}    → 权威回执（200 / 404）
  * POST /{path}/{verb} → 登记/变更/完成/作废（Idempotency-Key 幂等、If-Match CAS、状态机与账实校验）
- * 每域一个实例；主键 (domain, project_id)。
+ * 完成（confirm）在无外部登记回执时，按业务库项目现状（本域可完成态）补种 version=0 基线放行，
+ * 以支持迁移 / 历史项目续跑；其余状态仍按 409 state_conflict 拒绝。
+ * 每域一个实例；主键 (domain, project_id) 与 (user, session, trace, domain, project_id) 回执隔离。
  */
 class ExtHandler implements HttpHandler {
     private static final Pattern ID_RE = Pattern.compile("^\\d{1,20}$");
@@ -39,10 +42,11 @@ class ExtHandler implements HttpHandler {
     private final String startState;
     private final Map<String, String> routes;   // path regex → verb
     private final ExtStore store;
+    private final BizFactWriter facts;
     private final ObjectMapper M = new ObjectMapper();
 
     ExtHandler(String domain, String system, Map<String, String> stateMap, String finalState,
-               String startState, Map<String, String> routes, ExtStore store) {
+               String startState, Map<String, String> routes, ExtStore store, BizFactWriter facts) {
         this.domain = domain;
         this.system = system;
         this.stateMap = stateMap;
@@ -50,6 +54,7 @@ class ExtHandler implements HttpHandler {
         this.startState = startState;
         this.routes = routes;
         this.store = store;
+        this.facts = facts;
     }
 
     /** 业务拒绝（映射为 {status:"rejected", code, message, detail}）。 */
@@ -132,7 +137,8 @@ class ExtHandler implements HttpHandler {
             return;
         }
         String pid = fm.group(1);
-        Map<String, Object> row = store.fetch(domain, pid);
+        TraceContext ctx = TraceContext.from(ex.getRequestHeaders());
+        Map<String, Object> row = store.fetch(ctx, domain, pid);
         if (row == null) {
             send(ex, 404, mapOf("status", "rejected", "code", "not_found", "detail", mapOf("projectId", pid)));
             return;
@@ -151,7 +157,8 @@ class ExtHandler implements HttpHandler {
             throw new Reject(400, "param_invalid", "缺少 Idempotency-Key", Map.of());
         }
         idem = idem.trim();
-        Map<String, Object> row = store.fetch(domain, pid);
+        TraceContext ctx = TraceContext.from(headers);
+        Map<String, Object> row = store.fetch(ctx, domain, pid);
         boolean hasAmt = hasVal(body, "amount");
         BigDecimal amount = hasAmt ? amountOf(get(body, "amount")) : null;
         String codeIn = projectCode(get(body, "projectCode"));
@@ -168,6 +175,9 @@ class ExtHandler implements HttpHandler {
             throw new Reject(409, "version_conflict", "版本不一致",
                     mapOf("expectedVersion", row.get("version"), "ifMatch", ifMatch.trim()));
         }
+
+        // 完成动作续跑：无外部回执（迁移 / 历史项目）时按业务库现有状态补种 version=0 基线
+        if ("confirm".equals(verb) && row == null) row = seedConfirmRow(pid);
 
         String curCode = row == null ? null : (String) row.get("projectCode");
         BigDecimal curAmt = row == null || row.get("amount") == null
@@ -186,7 +196,8 @@ class ExtHandler implements HttpHandler {
             vState = startState;
             vAmount = amount;
             vDate = hasVal(body, "date") ? dateOf(get(body, "date")) : null;
-            vDocNo = docOf(get(body, "docNo"), "docNo");
+            // 登记时无凭证：docNo 可空（仅外部回执留痕，不挂凭证）
+            vDocNo = hasText(body, "docNo") ? docOf(get(body, "docNo"), "docNo") : null;
             vCode = codeIn;
         } else if ("amend".equals(verb)) {
             if (row == null) {
@@ -198,7 +209,7 @@ class ExtHandler implements HttpHandler {
             vState = (String) row.get("state");
             vAmount = amount != null ? amount : (curAmt != null ? curAmt : BigDecimal.ZERO);
             vDate = hasVal(body, "date") ? dateOf(get(body, "date")) : (String) row.get("date");
-            vDocNo = docOf(hasText(body, "docNo") ? get(body, "docNo") : row.get("docNo"), "docNo");
+            vDocNo = hasText(body, "docNo") ? docOf(get(body, "docNo"), "docNo") : (String) row.get("docNo");
             vBankRef = (String) row.get("bankRef");
             vConclusion = (String) row.get("conclusion");
             vCode = codeIn != null ? codeIn : curCode;
@@ -275,10 +286,55 @@ class ExtHandler implements HttpHandler {
                 + "-" + UUID.randomUUID().toString().replace("-", "").substring(0, 6);
         String onto = stateMap.get(vState);
         if (onto == null) onto = stateMap.getOrDefault("effective", "");
-        store.write(domain, Long.parseLong(pid), vCode, vState, onto, vAmount, vDate, vDocNo,
+        // 业务事实回写（权威业务服务职责）：先写业务库（单事务），再写平台审计
+        Map<String, String> rf = new LinkedHashMap<>();
+        rf.put("amount", vAmount == null ? null : vAmount.toPlainString());
+        rf.put("date", vDate);
+        rf.put("docNo", vDocNo);
+        rf.put("conclusion", vConclusion);
+        String op = header(headers, "X-Onto-Operator");
+        rf.put("operator", op == null || op.isEmpty() ? ctx.userId : op);
+        rf.put("trackingInfo", get(body, "trackingInfo"));
+        rf.put("actualMeeting", get(body, "actualMeeting"));
+        rf.put("demandDept", get(body, "demandDept"));
+        rf.put("workload", get(body, "workload"));
+        rf.put("projectType", get(body, "projectType"));
+        rf.put("projectName", get(body, "projectName"));
+        rf.put("projectCode", vCode);
+        if (facts != null) facts.apply(domain, verb, Long.parseLong(pid), rf);
+        store.write(ctx, domain, Long.parseLong(pid), vCode, vState, onto, vAmount, vDate, vDocNo,
                 vBankRef, vConclusion, ver, idem, receiptNo);
-        Map<String, Object> fresh = store.fetch(domain, pid);
+        Map<String, Object> fresh = store.fetch(ctx, domain, pid);
         return ExtStore.receipt(domain, system, pid, fresh, false);
+    }
+
+    /**
+     * 完成动作续跑基线：外部回执按 (user, session, trace, domain, projectId) 隔离，
+     * 迁移 / 历史项目在本平台无登记留痕，confirm 时 row 为空。此时读取业务库现状，
+     * 仅当项目存在且处于本域可完成态（签约待签 / 首付待收 / 验收待验 / 尾款待收）时，
+     * 以 version=0 的合成基线放行，使本次完成动作写出 version=1 回执；其他状态仍按 409 拒绝。
+     */
+    private Map<String, Object> seedConfirmRow(String pid) {
+        if (facts == null) return null;
+        Map<String, Object> snap = facts.confirmSeed(domain, Long.parseLong(pid));
+        if (snap == null) return null;
+        String expected = stateMap.get(startState);
+        if (expected == null || !expected.equals(snap.get("bizState"))) return null;
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("state", startState);
+        row.put("ontoState", expected);
+        row.put("projectCode", snap.get("projectCode"));
+        row.put("amount", snap.get("amount"));
+        row.put("date", snap.get("date"));
+        row.put("bizDate", snap.get("date"));
+        row.put("docNo", null);
+        row.put("bankRef", null);
+        row.put("conclusion", null);
+        row.put("version", 0);
+        row.put("ver", 0);
+        row.put("idemKey", null);
+        row.put("receiptNo", null);
+        return row;
     }
 
     // ---------------------------------------------------------------- 入参校验（对齐原型）

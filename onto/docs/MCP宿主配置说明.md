@@ -114,12 +114,19 @@
 
 | 工具 | 必填参数 | 可选参数 | 后端 | 说明 |
 |---|---|---|---|---|
-| `onto_context` | `sparql` | — | 7301 `/onto/context` | 单条只读 SPARQL SELECT 查定义库（本体自身）；未写 LIMIT 由服务端补 |
-| `onto_instances` | `sparql`、`operatorId`、`tokenJti` | — | 7302 `/onto/instances` | 查实例虚拟图；服务端按令牌解析角色并做本体准入；被拒也留痕并返回登记号 |
-| `onto_actions` | `actionId`、`operatorId`、`tokenJti`、`params` | — | 7303 `/onto/actions/{A-nn}` | 发起动作（A-01..A-13）；参数齐全无需确认直接执行并回执；否则返回 `need_input` 卡片 |
-| `onto_card_view` | `op`（`list` 或 `view`） | `operatorId`（list 必填）、`cardId`（view 必填）、`limit`（1–100，默认 20） | 7303 `/onto/cards*` | 只读查询开放卡片/单卡视图；不写数据 |
-| `onto_card_submit` | `actionId`、`cardId`、`operatorId`、`tokenJti`、`fields` | `fields._confirm=true`（确认卡） | 7303 卡片提交 | 回填/确认卡片；重跑参数与前置闸门，通过才执行外部调用 |
-| `onto_card_cancel` | `actionId`、`cardId`、`operatorId`、`tokenJti` | `reason` | 7303 卡片取消 | 只撤卡，不写业务数据、不调外部；归属人可撤，幂等 |
+| `onto_context` | `sparql` | `userId`、`sessionId`、`traceId` | 7301 `/onto/context` | 单条只读 SPARQL SELECT 查定义库（本体自身）；未写 LIMIT 由服务端补；**不强制**三要素，建议统一携带 |
+| `onto_instances` | `sparql`、`operatorId`、`tokenJti`、`userId`、`sessionId`、`traceId` | — | 7302 `/onto/instances` | 查实例虚拟图；服务端按令牌解析角色并做本体准入；被拒也留痕并返回登记号 |
+| `onto_actions` | `actionId`、`operatorId`、`tokenJti`、`params`、`userId`、`sessionId`、`traceId` | — | 7303 `/onto/actions/{A-nn}` | 发起动作（A-01..A-13）；参数齐全无需确认直接执行并回执；否则返回 `need_input` 卡片 |
+| `onto_card_view` | `op`（`list` 或 `view`）、`userId`、`sessionId`、`traceId` | `operatorId`（list 必填）、`cardId`（view 必填）、`limit`（1–100，默认 20） | 7303 `/onto/cards*` | 只读查询开放卡片/单卡视图；不写数据；按三元组定位，**只返回签发时同一组三要素的卡片** |
+| `onto_card_submit` | `actionId`、`cardId`、`operatorId`、`tokenJti`、`fields`、`userId`、`sessionId`、`traceId` | `fields._confirm=true`（确认卡） | 7303 卡片提交 | 回填/确认卡片；重跑参数与前置闸门，通过才执行外部调用 |
+| `onto_card_cancel` | `actionId`、`cardId`、`operatorId`、`tokenJti`、`userId`、`sessionId`、`traceId` | `reason` | 7303 卡片取消 | 只撤卡，不写业务数据、不调外部；归属人可撤，幂等 |
+
+**宿主三要素（强制，2026-12-23 起）**：`userId` / `sessionId` / `traceId` 是宿主带入的跟踪线索（用户 + 会话 + 会话下交易流水），在 `onto_instances`、`onto_actions`、`onto_card_view`、`onto_card_submit`、`onto_card_cancel` 的**顶层入参**（与 `sparql`/`params` 同级，不是 `params` 内部字段）中必填且非空：
+
+- MCP 层：缺任一要素 → JSON-RPC 错误 `-32602`，消息形如 `missing argument(s) for onto_instances: userId, sessionId, traceId`；MCP 进程会把三者透传为 HTTP 头 `X-Onto-User-Id` / `X-Onto-Session-Id` / `X-Onto-Trace-Id` 给后端。
+- 直连 HTTP（不经 MCP）：缺失 → `400 query_invalid`，detail `缺少宿主三要素（userId / sessionId / traceId）`。
+- 卡片生命周期按三元组隔离：`onto_card_view` / `onto_card_submit` / `onto_card_cancel` 必须沿用 `onto_actions` **签发卡片时同一组** `userId/sessionId/traceId`，否则查不到卡（`card_not_found`）。`op=list` 只能恢复同一三元组下仍开放的卡片；换端/重启若换了 `sessionId` 或 `traceId`，旧卡不可见。
+- `onto_context` 不强制三要素（声明为可选字段，便于宿主统一传递）。
 
 资源（模板原文，`mimeType=application/sparql-query`）：
 
@@ -128,7 +135,7 @@
 | `onto://queries/actions` | `actions.rq` | 动作清单模板（编号/中文名/允许与禁止角色/参数族/前置形状/HITL 要求），作为 `onto_context` 的 `sparql` 执行 |
 | `onto://queries/action-fields` | `action-fields.rq` | 字段规格模板；将 FILTER 中 `A-05` 替换为目标动作编号后作为 `onto_context` 的 `sparql` 执行 |
 
-**推荐调用顺序**：`resources/list` → `resources/read(onto://queries/actions)` → `onto_context`（取动作与字段规格）→ `onto_instances`（查实例）→ `onto_actions` 发起 → 若 `need_input`，将卡片交用户补入/确认后 `onto_card_submit`；放弃则 `onto_card_cancel`；宿主重启后用 `onto_card_view(op=list/view)` 恢复未完成交互。
+**推荐调用顺序**：`resources/list` → `resources/read(onto://queries/actions)` → `onto_context`（取动作与字段规格）→ `onto_instances`（查实例，带三要素）→ `onto_actions` 发起（带三要素）→ 若 `need_input`，将卡片交用户补入/确认后 `onto_card_submit`（**沿用同一组三要素**）；放弃则 `onto_card_cancel`；同一三元组下可用 `onto_card_view(op=list/view)` 恢复未完成交互（换了 `sessionId`/`traceId` 的旧卡不可见）。
 
 ---
 
@@ -186,7 +193,7 @@
 2. 将宿主配置中该 server 条目的 `command/args/env` 替换为 §3.1 内容（保留或重建 server 名称键，如 `onto_tools`）；
 3. 重启宿主（或重载 MCP 配置）；
 4. 握手验证：`initialize` 协议版本与 `serverInfo` → `tools/list`（6）→ `resources/list`（2）→ `resources/read` 两模板 → `ping`；
-5. 业务冒烟：`onto_context`（定义库查询）、`onto_instances`（带有效 `operatorId`/`tokenJti`）、`onto_card_view(op=list)`；
+5. 业务冒烟：`onto_context`（定义库查询）、`onto_instances`（带有效 `operatorId`/`tokenJti` **及三要素** `userId`/`sessionId`/`traceId`）、`onto_card_view(op=list)`（同样带三要素）；
 6. 确认宿主日志无 `[mcp]` 异常、stdout 仅协议帧。
 
 ### 8.3 回退口径
@@ -196,7 +203,7 @@
 - **步骤**（与 `运行手册.md` §9 整体回退同步，总窗口 ≤30 分钟）：
   1. 停新栈 MCP 宿主会话与业务服务；
   2. 按切换前备份恢复宿主配置（旧栈入口及其后端配置），旧栈只读窗口内保留的旧栈服务重新开放写入口；
-  3. 按 `t_query_log.seq` 升序原文回灌切换窗口新增数据（不重算哈希）；
+  3. 按 `t_query_log.seq` 升序原文回灌切换窗口新增数据（不重算哈希；旧栈口径；现行 `onto` 只有 `t_audit_log`，回灌走 `sp_event_append`）；
   4. 启动旧栈服务与旧 MCP 入口，执行握手与冒烟；
   5. 核对数据不丢（行数、审计链 `bad_rowhash=0`、`chain_broken=0`）并归档 `docs/migration/演练记录.md` 与 `onto/backup/rollback/`。
 - **回退验证**：旧栈 `initialize` 握手成功、6 工具可列、`onto_context` 冒烟返回 `isError=false`；业务数据行数与切换前基线一致。本手册不复述旧入口命令，回退按切换包中的旧栈配置备份执行。
@@ -218,6 +225,12 @@
 
 ```json
 {"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"onto_context","arguments":{"sparql":"SELECT ?s WHERE { ?s ?p ?o } LIMIT 1"}}}
+```
+
+`onto_instances` 调用示例（带宿主三要素；`onto_actions` / `onto_card_*` 同理）：
+
+```json
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"onto_instances","arguments":{"sparql":"PREFIX pm: <http://example.org/pmg#> SELECT ?id WHERE { ?p a pm:Project ; pm:serialId ?id } LIMIT 1","operatorId":"fzr01","tokenJti":"jti-fzr01-test","userId":"fzr01","sessionId":"sess-001","traceId":"0123456789abcdef0123456789abcdef"}}}
 ```
 
 ---
@@ -248,3 +261,5 @@ MCP 版本：`onto_tools 2.0.0`；支持的协议版本：`2024-11-05`（默认�
 | 引导技能 | 用户级薄技能 `~/.workbuddy/skills/onto-mcp-guide/`（`SKILL.md` + `references/query-templates.md` + `scripts/smoke.py`）：只放路由与纪律（发现顺序、身份、卡片循环、拒因速查），动作/字段仍取 MCP 资源模板与定义库。旧技能 `pmg-ontology-guide`（用户级与项目级）已于 2026-12-20 22:42 删除，其参考模板与冒烟脚本迁入本技能；`settings.json` 的失效 `skillOverrides` 项已清理；备份见 `onto/backup/skills/pmg-ontology-guide-20261220-2242/` |
 
 > **N3 更新（2026-12-23）**：按 `变更-N3-标识命名统一为下划线.md`，jar 名统一为 `onto_mcp.jar`（模块 `onto_mcp`），`~/.workbuddy/mcp.json` 路径已同步；重新打包产物 7,707,175 B、SHA-256 `9388c9d58a319459ea803e94560fed6aa3f394b85647519897546024964b294b`，MCP 握手 `onto_tools 2.0.0` / 6 工具验证通过。上表其余字段为 2026-12-20 当时记录。
+
+> **宿主三要素补丁（2026-12-23 16:49）**：`ToolCatalog` 的 6 个 `inputSchema` 补齐 `userId`/`sessionId`/`traceId`（5 个需三要素的工具列为 `required`，`onto_context` 为可选），`McpProtocol` 在无三要素时清理 ThreadLocal；`initialize.instructions` 与金标准 `docs/migration/baseline/svc-mcp-handshake.json` 同步更新。重新打包 `onto_mcp.jar`：7,714,205 B、SHA-256 `2296fac422d9c30472cbead602a0af0be4209102d9cf46bd63fe4f56402f1332`（见 `onto/app/onto_mcp.jar.sha256`）；单测 14/14 通过；探针：缺三要素 → `-32602 missing argument(s) ... userId, sessionId, traceId`，带三要素 → `onto_instances` / `onto_card_view` 正常。**宿主旧会话缓存的是旧 `inputSchema`，需重载 MCP 连接（连接器管理重新信任或新开会话）后生效。** 此补丁对应 `操作本体详细设计.html` 的宿主契约（三要素在 MCP 工具入参、HTTP 头与连接器回调统一透传、强制非空）。

@@ -9,7 +9,7 @@
     MCP（onto_mcp.jar）不在此链，由宿主按需启动。
     每个环节在进入下一环前等待健康检查通过；任一环节失败立即停止并告警，
     反序回滚本次已启动的服务后退出非零。
-    若 6 个 WinSW 服务已安装，通过 WinSW 命令控制（Windows 服务模式；-EnvFile 仅控制台模式生效）；
+    若 6 个 WinSW 服务已安装，通过 WinSW 命令控制（Windows 服务模式）；
     若均未安装（非管理员会话），按 onto/app/<Service>.xml 以控制台子进程运行（同一依赖链与健康门禁）。
 .PARAMETER Stop
     逆序停止链上服务（onto_context → ... → Fuseki）并校验端口释放；不影响远端数据库。
@@ -17,9 +17,6 @@
     单个环节健康检查等待秒数，默认 90。
 .PARAMETER DbTimeoutSec
     远端数据库就绪等待秒数，默认 60（兼容旧参数名 -ContainerTimeoutSec）。
-.PARAMETER EnvFile
-    可选：数据库覆盖配置文件（如 conf\db.test.env，仅覆盖 DB_NAME=onto_test）；
-    仅控制台模式生效，供 run-tests.ps1 测试编排使用。
 .EXAMPLE
     start-all.ps1
     start-all.ps1 -Stop
@@ -30,18 +27,15 @@
 param(
     [switch]$Stop,
     [int]$TimeoutSec = 90,
-    [Alias('ContainerTimeoutSec')][int]$DbTimeoutSec = 60,
-    [string]$EnvFile = ''
+    [Alias('ContainerTimeoutSec')][int]$DbTimeoutSec = 60
 )
 
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = [System.Text.Encoding]::UTF8
 . (Join-Path $PSScriptRoot 'onto_services.ps1')
 
-if ($EnvFile) { Set-OntoEnvFile $EnvFile }
 $mode = Get-ServiceRunMode
 Write-OntoLog 'INFO' "start-all 运行模式=$mode"
-if ($EnvFile) { Write-OntoLog 'INFO' "数据库覆盖配置=$EnvFile（仅控制台模式注入子进程 ONTO_DB_ENV）" }
 
 if ($Stop) {
     $failed = $false

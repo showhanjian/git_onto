@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.onto.common.DbConfig;
 import org.onto.common.SparqlHttpClient;
+import org.onto.common.TraceContext;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,8 +22,8 @@ class OntoActionsTest {
     private static Spec spec;
     private static CardStore cards;
     private static final Map<String, List<String>> EXTRA = Map.of(
-            "register", List.of("amount", "date", "voucherId"),
-            "sign-register", List.of("amount", "date", "voucherId"),
+            "register", List.of("amount", "date"),
+            "sign-register", List.of("amount", "date"),
             "A-04", List.of("projectCode"));
 
     @BeforeAll
@@ -103,15 +104,16 @@ class OntoActionsTest {
         assertEquals("param_missing", miss.code);
         Set<String> fields = new HashSet<>();
         for (Map<String, Object> m : miss.missing) fields.add(String.valueOf(m.get("field")));
-        assertTrue(fields.containsAll(List.of("projectName", "stage", "amount", "date", "voucherId")));
+        // 签约登记族参数（18 形状版）不含 voucherId：凭证号仅属于完成族参数
+        assertTrue(fields.containsAll(List.of("projectName", "stage", "amount", "date")));
         assertFalse(fields.contains("projectId"));
+        assertFalse(fields.contains("voucherId"));
 
         Map<String, Object> good = new LinkedHashMap<>();
         good.put("projectName", "测试项目");
         good.put("stage", "sign");
         good.put("amount", "1234.56");
         good.put("date", "2026-06-01");
-        good.put("voucherId", "V-001");
         Gate.Result ok = Gate.validate(spec, "A-01", good, EXTRA);
         assertTrue(ok.ok);
         assertEquals(1234.56, ((Number) ok.params.get("amount")).doubleValue(), 0.001);
@@ -135,25 +137,26 @@ class OntoActionsTest {
         m.put("required", true);
         missing.add(m);
         String trace = UUID.randomUUID().toString().replace("-", "");
-        CardStore.OpenCard oc = cards.cardOpen(trace, "u-owner01", "A-01", "", "fill",
+        TraceContext ctx = new TraceContext("u-owner01", "card-sm-" + trace, trace);
+        CardStore.OpenCard oc = cards.cardOpen(ctx, trace, "u-owner01", "A-01", "", "fill",
                 missing, Map.of("projectName", "测试"));
         String cardId = oc.cardId;
         assertEquals(26, cardId.length());
         assertTrue(cardId.startsWith("C"));
-        assertEquals("open", cards.cardEventState(cardId));
-        Map<String, Object> view = cards.cardView(cardId, spec);
+        assertEquals("open", cards.cardEventState(ctx, cardId));
+        Map<String, Object> view = cards.cardView(ctx, cardId, spec);
         assertNotNull(view);
         assertEquals("need_input", view.get("status"));
         assertEquals("open", view.get("state"));
         assertEquals("签约登记", view.get("title"));
         // 消费一次成功
-        assertTrue(cards.logTry(UUID.randomUUID().toString().replace("-", ""), cardId,
+        assertTrue(cards.logTry(ctx, trace, cardId,
                 "u-owner01", "A-01", "", "card_consumed", "pass", Map.of()));
-        assertEquals("consumed", cards.cardEventState(cardId));
-        // 重复消费 1062 幂等失败
-        assertFalse(cards.logTry(UUID.randomUUID().toString().replace("-", ""), cardId,
+        assertEquals("consumed", cards.cardEventState(ctx, cardId));
+        // 重复消费幂等失败
+        assertFalse(cards.logTry(ctx, trace, cardId,
                 "u-owner01", "A-01", "", "card_consumed", "pass", Map.of()));
-        assertEquals("consumed", cards.cardView(cardId, spec).get("state"));
+        assertEquals("consumed", cards.cardView(ctx, cardId, spec).get("state"));
     }
 
     @Test

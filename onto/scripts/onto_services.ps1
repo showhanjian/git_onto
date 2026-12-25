@@ -15,7 +15,6 @@ $script:OntoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $script:AppDir = Join-Path $script:OntoRoot 'app'
 $script:LogsDir = Join-Path $script:OntoRoot 'data\logs'
 $script:RunDir = Join-Path $script:LogsDir 'run'
-$script:DbEnvOverlay = ''
 $script:ServiceChain = @('Fuseki', 'Ontop', 'onto_connectors', 'onto_actions', 'onto_instances', 'onto_context')
 $script:ServicePorts = @{
     'Fuseki'          = @(3030)
@@ -102,24 +101,13 @@ function Get-EnvFileValues {
     return $map
 }
 
-function Set-OntoEnvFile {
-    param([string]$Path)
-    if (-not $Path) { $script:DbEnvOverlay = ''; return }
-    if (-not (Test-Path -LiteralPath $Path)) { throw "数据库覆盖配置文件不存在：`"$Path`"" }
-    $script:DbEnvOverlay = (Resolve-Path -LiteralPath $Path).Path
-}
-
 function Get-OntoDbConfig {
-    # 优先级：进程环境变量 > 覆盖文件（如 conf/db.test.env）> conf/db.env
+    # 优先级：进程环境变量 > conf/db.env
     $map = @{}
     $base = Join-Path $script:OntoRoot 'conf\db.env'
     foreach ($k in (Get-EnvFileValues $base).Keys) { $map[$k] = (Get-EnvFileValues $base)[$k] }
-    if ($script:DbEnvOverlay) {
-        $ov = Get-EnvFileValues $script:DbEnvOverlay
-        foreach ($k in $ov.Keys) { $map[$k] = $ov[$k] }
-    }
     foreach ($k in @('DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_SSL_MODE', 'DB_CONNECT_TIMEOUT', 'DB_SOCKET_TIMEOUT',
-                     'ONTO_APP_PASSWORD', 'ONTO_RO_PASSWORD', 'ONTO_GOV_APP_PASSWORD', 'ONTO_AUDIT_APP_PASSWORD')) {
+                     'ONTO_APP_PASSWORD', 'PMG_APP_PASSWORD')) {
         $v = [Environment]::GetEnvironmentVariable($k, 'Process')
         if ($v) { $map[$k] = $v }
     }
@@ -155,18 +143,16 @@ function Get-RootDbCredentials {
 }
 
 function Test-DbAuth {
-    # 经 onto_admin db-ping 做 TLS+认证+SELECT 1 探测（默认 onto_gov_app 账号；不打印口令）
+    # 经 onto_admin db-ping 做 TLS+认证+SELECT 1 探测（默认 onto_app 账号；不打印口令）
     # 注意：java 的 SLF4J 警告走 stderr，在 ErrorActionPreference=Stop 下会被当成终止性错误；
     # 因此临时改为 Continue 并丢弃 stderr，工作目录固定为 onto 根以便读取 conf/db.env。
     $jar = Join-Path $script:AppDir 'onto_admin.jar'
     if (-not (Test-Path -LiteralPath $jar)) { return $false }
     $java = Get-JavaExe
-    $prevOverlay = [Environment]::GetEnvironmentVariable('ONTO_DB_ENV', 'Process')
     $prevEap = $ErrorActionPreference
     $prevLoc = Get-Location
     try {
         $ErrorActionPreference = 'Continue'
-        if ($script:DbEnvOverlay) { [Environment]::SetEnvironmentVariable('ONTO_DB_ENV', $script:DbEnvOverlay, 'Process') }
         Set-Location -LiteralPath $script:OntoRoot
         $out = (& $java '-Dfile.encoding=UTF-8' -jar $jar 'db-ping' 2>$null | Out-String)
         $code = $LASTEXITCODE
@@ -176,7 +162,6 @@ function Test-DbAuth {
     } finally {
         Set-Location -LiteralPath $prevLoc
         $ErrorActionPreference = $prevEap
-        [Environment]::SetEnvironmentVariable('ONTO_DB_ENV', $prevOverlay, 'Process')
     }
 }
 
@@ -293,10 +278,6 @@ function Start-ConsoleService {
     $errLog = Join-Path $logDir 'console.err.log'
 
     $saved = @{}
-    if ($script:DbEnvOverlay) {
-        $saved['ONTO_DB_ENV'] = [Environment]::GetEnvironmentVariable('ONTO_DB_ENV', 'Process')
-        [Environment]::SetEnvironmentVariable('ONTO_DB_ENV', $script:DbEnvOverlay, 'Process')
-    }
     $envNodes = @($svc.env)
     foreach ($e in $envNodes) {
         if ($null -eq $e -or -not $e.name) { continue }

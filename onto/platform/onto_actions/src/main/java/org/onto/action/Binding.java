@@ -2,6 +2,7 @@ package org.onto.action;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.onto.common.TraceContext;
 
 import java.net.URI;
 import java.net.URLEncoder;
@@ -102,14 +103,18 @@ public class Binding {
         return acts.get(actionId);
     }
 
-    /** 幂等键模板替换 {var} → params[var]（缺省 {projectId}）。 */
-    public String idemKey(Spec spec, String actionId, Map<String, Object> params) {
+    /**
+     * 幂等键模板替换 {var} → params[var]。
+     * 缺省：{projectId} 未出现在活动参数里（如 A-01 建档后才生成）时取路径中的 project。
+     */
+    public String idemKey(Spec spec, String actionId, Map<String, Object> params, String project) {
         Spec.Action a = spec.actions.get(actionId);
         String tpl = a == null || a.idemKey == null || a.idemKey.isEmpty() ? "{projectId}" : a.idemKey;
         Matcher m = Pattern.compile("\\{(\\w+)\\}").matcher(tpl);
         StringBuffer sb = new StringBuffer();
         while (m.find()) {
             Object v = params == null ? null : params.get(m.group(1));
+            if (v == null && "projectId".equals(m.group(1))) v = project;
             m.appendReplacement(sb, Matcher.quoteReplacement(v == null ? "" : String.valueOf(v)));
         }
         m.appendTail(sb);
@@ -117,16 +122,18 @@ public class Binding {
     }
 
     /** 转发到外部桩，返回 (HTTP 状态, 回执 JSON)。 */
-    public Forward forward(Spec spec, String actionId, String project, Map<String, Object> params, String trace) {
+    public Forward forward(Spec spec, String actionId, String project, Map<String, Object> params, TraceContext ctx, String trace, String actor) {
         Act b = acts.get(actionId);
         if (b == null) return null;
         String url = base.get(b.backend) + b.path.replace("{id}", encodePath(project == null ? "" : project));
         Map<String, Object> body = new LinkedHashMap<>();
         Map<String, Object> p = params == null ? Collections.emptyMap() : params;
-        if (p.get("projectName") != null && !"".equals(p.get("projectName"))) body.put("projectName", p.get("projectName"));
-        if (p.get("projectCode") != null && !"".equals(p.get("projectCode"))) body.put("projectCode", p.get("projectCode"));
-        if (p.get("amount") != null) body.put("amount", p.get("amount"));
-        if (p.get("date") != null && !"".equals(p.get("date"))) body.put("date", p.get("date"));
+        // 业务字段白名单透传：业务服务是事实权威源，按自身域取用（签/首付/验收/尾款共用）
+        for (String k : new String[]{"projectName", "projectCode", "amount", "date", "trackingInfo",
+                "demandDept", "workload", "projectType", "actualMeeting", "stage", "changes"}) {
+            Object v = p.get(k);
+            if (v != null && !"".equals(v)) body.put(k, v);
+        }
         if (p.get("voucherId") != null && !"".equals(p.get("voucherId"))) body.put("docNo", p.get("voucherId"));
         if (p.get("bankRef") != null && !"".equals(p.get("bankRef"))) body.put("bankRef", p.get("bankRef"));
         if ("A-10".equals(actionId)) {
@@ -142,8 +149,12 @@ public class Binding {
             HttpRequest req = HttpRequest.newBuilder(URI.create(url))
                     .timeout(Duration.ofSeconds(10))
                     .header("Content-Type", "application/json")
-                    .header("Idempotency-Key", quote(idemKey(spec, actionId, p)))
+                    .header("Idempotency-Key", quote(idemKey(spec, actionId, p, project)))
                     .header("X-Audit-Ref", trace == null ? "" : trace)
+                    .header("X-Onto-User-Id", ctx.userId)
+                    .header("X-Onto-Session-Id", ctx.sessionId)
+                    .header("X-Onto-Trace-Id", ctx.traceId)
+                    .header("X-Onto-Operator", actor == null ? "" : actor)
                     .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
                     .build();
             HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));

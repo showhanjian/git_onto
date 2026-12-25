@@ -2,6 +2,7 @@ package org.onto.tests;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.onto.common.ErrorCode;
 
@@ -38,8 +39,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   t02 上游超时（慢响应桩 + 短超时）→ 504 timeout（T1 /context、T2 /instances）
  *   t03 不支持构造（SERVICE / 嵌套 NOT EXISTS）→ 502 rewrite_unavailable + 审计 deny；简单 NOT EXISTS 可改写 200
  *   t04 并发双击同一确认卡 → 唯一约束 1062：恰好一方 applied，另一方 409 card_consumed
- *   t05 审计表直接改 → 触发器 SIGNAL 45000（errno 1644，AUDIT_APPEND_ONLY）；应用账号无直写权
- *   t06 sp_audit_anchor 不授任何应用账号（SHOW GRANTS + 调用拒绝 1370）
+ *   t05 留痕表直接改/删 → 触发器 SIGNAL 45000（errno 1644，AUDIT_APPEND_ONLY）；pmg_app 不可越界访问平台库
+ *   t06 统一写入口 sp_event_append：pmg_app 不可越界调用，三元组缺失/非法 JSON 被拒（45000）
  *   t07 容器停（DB 不可达，备选实例指向关闭端口）→ 503（身份解析 fail-closed，日志静默不覆盖）
  * 故障矩阵逐条命中约定错误码，无裸 500；并发仅一方成功。
  */
@@ -262,7 +263,12 @@ class FaultInjectionTest {
         assertNotNull(reg1, r1.raw());
 
         List<Map<String, Object>> audit = T.rows(
-                "SELECT decision, http_status, deny_reason FROM t_query_log WHERE request_id='" + reg1 + "'");
+                "SELECT JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.decision')) AS decision, "
+                + "CAST(JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.httpStatus')) AS UNSIGNED) AS http_status, "
+                + "JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.denyReason')) AS deny_reason "
+                + "FROM t_audit_log WHERE user_id='" + T.TRACE_USER + "' AND session_id='" + T.TRACE_SESSION
+                + "' AND trace_id='" + T.TRACE_ID + "' AND event_type='query.result' "
+                + "AND JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.regNo'))='" + reg1 + "'");
         assertEquals(1, audit.size(), "审计 deny 行数: " + audit);
         Map<String, Object> row = audit.get(0);
         assertEquals("deny", String.valueOf(row.get("decision")));
@@ -288,10 +294,30 @@ class FaultInjectionTest {
 
     // ================================================================ t04 并发双击 → 1062
 
+    /** 回写改造后 A-05 会真实推进业务库：用例前把项目 15 恢复为「首付未建档」（清本用例留下的首付事实）。 */
+    private static void resetFirstFacts(int pid) {
+        T.bsql("DELETE v FROM t_voucher v JOIN t_event e ON v.event_no=e.event_no AND v.project_id=e.project_id "
+                + "WHERE e.project_id=" + pid + " AND e.event_type='evt-first'");
+        T.bsql("DELETE FROM t_event WHERE project_id=" + pid + " AND event_type='evt-first'");
+        T.bsql("UPDATE t_project SET first_state=NULL, first_amount=NULL, first_date=NULL WHERE id=" + pid);
+    }
+
+    @AfterAll
+    static void cleanBizFacts() {
+        try {
+            resetFirstFacts(15);
+        } catch (Exception ignored) {
+        }
+    }
+
     @Test
     void t04DoubleClickOnlyOneWins() throws Exception {
-        T.sql("DELETE FROM t_ext_fact WHERE domain='first' AND project_id=15");
+        // 回写改造后 A-05 成功会真实推进 t_project.first_state / t_event / t_voucher，用例前恢复基线以保证可重复执行
+        resetFirstFacts(15);
+        // t_audit_log 只追加：以随机卡号 + 本轮 trace 三元组隔离，无需清理历史
         String cid = null;
+        // 本轮基线：forward_ok 的 payload 无 cardId，仅能按三元组统计，故以基线 event_id 限定"本轮"
+        long baseEvent = Long.parseLong(T.scalar("SELECT COALESCE(MAX(event_id),0) FROM t_audit_log"));
         Set<String> traces = ConcurrentHashMap.newKeySet();
         try {
             T.Res init = T.call(T.T3, "/onto/actions/A-05",
@@ -333,24 +359,23 @@ class FaultInjectionTest {
             assertEquals(1, consumed, "card_consumed 数: " + describe(out));
             assertEquals(0, broken, "异常结果: " + describe(out));
 
-            // 唯一约束 1062 落库语义：同卡仅 1 条 card_consumed、仅 1 条 forward_ok（按胜方 trace）
-            assertEquals("1", T.scalar("SELECT COUNT(*) FROM t_action_log WHERE card_id='" + cid
-                    + "' AND event_type='card_consumed'"));
-            // 胜方 trace 必为 applied 的 traceId
+            // 业务幂等（payload._idem + 过程内去重）语义：同卡仅 1 条 card_consumed、仅 1 条 forward_ok
+            String scope = "user_id='" + T.TRACE_USER + "' AND session_id='" + T.TRACE_SESSION
+                    + "' AND trace_id='" + T.TRACE_ID + "' ";
+            assertEquals("1", T.scalar("SELECT COUNT(*) FROM t_audit_log WHERE " + scope
+                    + "AND event_type='action.card_consumed' "
+                    + "AND JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.cardId'))='" + cid + "'"));
             String winTrace = null;
             for (T.Res x : out) if (x.status() == 200) winTrace = x.str("traceId");
             assertNotNull(winTrace);
-            assertEquals("1", T.scalar("SELECT COUNT(*) FROM t_action_log WHERE trace_id='"
-                    + winTrace + "' AND event_type='forward_ok'"));
-            assertEquals("1", T.scalar("SELECT COUNT(*) FROM t_action_log WHERE card_id='" + cid
-                    + "' AND event_type='card_issue'"));
+            assertEquals("1", T.scalar("SELECT COUNT(*) FROM t_audit_log WHERE " + scope
+                    + "AND event_type='action.forward_ok' AND event_id > " + baseEvent + " "
+                    + "AND JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.traceId'))='" + winTrace + "'"));
+            assertEquals("1", T.scalar("SELECT COUNT(*) FROM t_audit_log WHERE " + scope
+                    + "AND event_type='action.card_issue' "
+                    + "AND JSON_UNQUOTE(JSON_EXTRACT(payload_json,'$.cardId'))='" + cid + "'"));
         } finally {
-            try {
-                if (cid != null) T.sql("DELETE FROM t_action_log WHERE card_id='" + cid + "'");
-                for (String t : traces) T.sql("DELETE FROM t_action_log WHERE trace_id='" + t + "'");
-                T.sql("DELETE FROM t_ext_fact WHERE domain='first' AND project_id=15");
-            } catch (Exception ignored) {
-            }
+            // t_audit_log 只追加，无清理动作
         }
     }
 
@@ -364,37 +389,33 @@ class FaultInjectionTest {
 
     @Test
     void t05AuditDirectModifyRejected45000() throws Exception {
-        String up = T.sqlError("UPDATE t_query_log SET decision='allow' WHERE seq > 0 LIMIT 1");
-        assertNotNull(up, "t_query_log UPDATE 应被触发器拒绝");
+        String up = T.sqlError("UPDATE t_audit_log SET payload_json='{}' WHERE event_id > 0 LIMIT 1");
+        assertNotNull(up, "t_audit_log UPDATE 应被触发器拒绝");
         assertTrue(up.contains("1644"), up);
         assertTrue(up.contains("AUDIT_APPEND_ONLY"), up);
         assertTrue(up.contains("forbids UPDATE"), up);
 
-        String del = T.sqlError("DELETE FROM t_query_log WHERE seq > 0 LIMIT 1");
-        assertNotNull(del, "t_query_log DELETE 应被触发器拒绝");
+        String del = T.sqlError("DELETE FROM t_audit_log WHERE event_id > 0 LIMIT 1");
+        assertNotNull(del, "t_audit_log DELETE 应被触发器拒绝");
         assertTrue(del.contains("1644"), del);
         assertTrue(del.contains("AUDIT_APPEND_ONLY"), del);
         assertTrue(del.contains("forbids DELETE"), del);
 
-        // 应用账号无直写权（onto_audit_app 仅 SELECT + EXECUTE sp_audit_append）
+        // 业务库账号（pmg_app）无平台库授权：不可越界读平台留痕表 → 1044/1142 拒绝
         SQLException ex1 = assertThrows(SQLException.class, () -> {
-            try (Connection c = T.connAs("onto_audit_app", "ONTO_AUDIT_APP_PASSWORD");
+            try (Connection c = T.connAs("pmg_app", "PMG_APP_PASSWORD");
                  Statement st = c.createStatement()) {
-                st.executeUpdate("UPDATE t_query_log SET decision='allow' WHERE seq > 0 LIMIT 1");
+                st.executeQuery("SELECT COUNT(*) FROM t_audit_log");
             }
         });
-        assertTrue(ex1.getErrorCode() == 1142 || ex1.getMessage().toLowerCase().contains("denied"),
-                "onto_audit_app UPDATE 应被拒: " + ex1.getErrorCode() + " " + ex1.getMessage());
+        assertTrue(ex1.getErrorCode() == 1142 || ex1.getErrorCode() == 1044,
+                "pmg_app 不应可读留痕表（1044/1142 拒绝）: " + ex1.getErrorCode() + " " + ex1.getMessage());
 
-        SQLException ex2 = assertThrows(SQLException.class, () -> {
-            try (Connection c = T.connAs("onto_app", "ONTO_APP_PASSWORD");
-                 Statement st = c.createStatement()) {
-                st.executeUpdate("INSERT INTO t_query_log (event_type,request_id,user_id,role,"
-                        + "created_at,prev_hash,row_hash) VALUES ('result','X','u','r',NOW(),'x','y')");
-            }
-        });
-        assertTrue(ex2.getErrorCode() == 1142 || ex2.getMessage().toLowerCase().contains("denied"),
-                "onto_app INSERT 应被拒: " + ex2.getErrorCode() + " " + ex2.getMessage());
+        // 平台库级访问权账号：过程 sp_event_append 在库内，可 SELECT 留痕
+        try (Connection c = T.connAs("onto_app", "ONTO_APP_PASSWORD");
+             Statement st = c.createStatement()) {
+            st.executeQuery("SELECT COUNT(*) FROM t_audit_log").close();
+        }
 
         // SQL 1644 → 409 audit_rejected 映射
         assertEquals(ErrorCode.AUDIT_REJECTED, ErrorCode.fromSqlError(1644));
@@ -406,38 +427,26 @@ class FaultInjectionTest {
 
     @Test
     void t06AuditAnchorNotGrantedToApps() throws Exception {
-        String[] users = {"onto_app", "onto_gov_app", "onto_audit_app"};
-        for (String u : users) {
-            List<Map<String, Object>> grants = T.rows("SHOW GRANTS FOR '" + u + "'@'%'");
-            StringBuilder all = new StringBuilder();
-            for (Map<String, Object> g : grants) {
-                for (Object v : g.values()) all.append(String.valueOf(v)).append("\n");
-            }
-            String text = all.toString();
-            assertFalse(text.contains("sp_audit_anchor"), u + " 不应被授予 sp_audit_anchor:\n" + text);
-            if ("onto_audit_app".equals(u)) {
-                assertTrue(text.contains("sp_audit_append"), "onto_audit_app 应可 EXECUTE sp_audit_append:\n" + text);
-            }
-        }
-
-        // 应用账号调用锚点过程被拒（errno 1370 execute command denied）
+        // 业务库账号（pmg_app）无平台库授权：不可越界调用平台库过程 sp_event_append（1044/1142/1370）
         SQLException ex = assertThrows(SQLException.class, () -> {
-            try (Connection c = T.connAs("onto_audit_app", "ONTO_AUDIT_APP_PASSWORD");
+            try (Connection c = T.connAs("pmg_app", "PMG_APP_PASSWORD");
                  Statement st = c.createStatement()) {
-                st.execute("CALL sp_audit_anchor()");
+                st.execute("CALL sp_event_append('u','s','t','query.result','{}',NULL)");
             }
         });
-        assertEquals(1370, ex.getErrorCode(), ex.getMessage());
-        assertTrue(ex.getMessage().toLowerCase().contains("denied"), ex.getMessage());
+        assertTrue(ex.getErrorCode() == 1142 || ex.getErrorCode() == 1044 || ex.getErrorCode() == 1370
+                        || ex.getMessage().toLowerCase().contains("denied"),
+                ex.getErrorCode() + " " + ex.getMessage());
 
-        SQLException ex2 = assertThrows(SQLException.class, () -> {
-            try (Connection c = T.connAs("onto_app", "ONTO_APP_PASSWORD");
-                 Statement st = c.createStatement()) {
-                st.execute("CALL sp_audit_anchor()");
-            }
-        });
-        assertTrue(ex2.getErrorCode() == 1370 || ex2.getMessage().toLowerCase().contains("denied"),
-                ex2.getErrorCode() + " " + ex2.getMessage());
+        // 过程内强制宿主三要素非空：缺失即 SIGNAL 45000（契约 fail-closed）
+        String err = T.sqlError("CALL sp_event_append('', 's', 't', 'query.result', '{}', NULL)");
+        assertNotNull(err, "缺少 user_id 应被过程拒绝");
+        assertTrue(err.contains("TRACE_CONTEXT_REQUIRED") || err.contains("45000"), err);
+
+        // payload 非法 JSON 被过程拒绝（MySQL 5.7 CHECK 不执行的补偿）
+        String err2 = T.sqlError("CALL sp_event_append('u', 's', 't', 'query.result', 'not-json', NULL)");
+        assertNotNull(err2, "非法 payload 应被过程拒绝");
+        assertTrue(err2.contains("CHECK_FAILED") || err2.contains("45000"), err2);
     }
 
     // ================================================================ t07 容器停（DB 不可达）→ 503
