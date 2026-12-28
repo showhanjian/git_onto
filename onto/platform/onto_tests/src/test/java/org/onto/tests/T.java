@@ -176,11 +176,11 @@ final class T {
         }
     }
 
-    /** 仓库根：从当前工作目录向上找到同时含 onto/ 与 graphdb/ 的目录。 */
+    /** 仓库根：从当前工作目录向上找到含 onto/ 且为唯一工程目录的根。 */
     static Path repoRoot() {
         Path p = Path.of("").toAbsolutePath().normalize();
         for (int i = 0; i < 6 && p != null; i++) {
-            if (Files.isDirectory(p.resolve("onto")) && Files.exists(p.resolve("graphdb"))) return p;
+            if (Files.isRegularFile(p.resolve("onto/platform/pom.xml"))) return p;
             p = p.getParent();
         }
         throw new IllegalStateException("repo root not found from " + Path.of("").toAbsolutePath());

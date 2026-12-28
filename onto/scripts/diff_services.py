@@ -35,7 +35,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(ROOT)
-OUT = os.path.join(ROOT, "docs", "migration", "baseline")
+OUT = os.path.join(ROOT, "tests", "baseline")
 JAR = os.path.join(ROOT, "app", "onto_mcp.jar")
 
 NAMES = [

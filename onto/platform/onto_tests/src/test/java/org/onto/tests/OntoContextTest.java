@@ -27,7 +27,7 @@ class OntoContextTest {
 
     @Test
     void t1_2_signFlowReturns4Rows() {
-        String q = T.readRepo("graphdb/queries/t1-sign-flow-full.rq");
+        String q = T.readRepo("onto/tests/queries/t1-sign-flow-full.rq");
         T.Res r = T.post(T.T1, "/onto/context", Map.of("sparql", q));
         assertEquals(200, r.status(), "body=" + r.raw());
         assertEquals(4, r.integer("rowCount"));

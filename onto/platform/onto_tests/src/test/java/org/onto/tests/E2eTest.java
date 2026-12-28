@@ -351,7 +351,7 @@ class E2eTest {
     static void setUp() throws Exception {
         cleanup();
         golden = M.readTree(Files.readAllBytes(
-                T.repoRoot().resolve("onto/docs/migration/baseline/svc-mcp-handshake.json"))).path("result");
+                T.repoRoot().resolve("onto/tests/baseline/svc-mcp-handshake.json"))).path("result");
         host = new Host();
     }
 

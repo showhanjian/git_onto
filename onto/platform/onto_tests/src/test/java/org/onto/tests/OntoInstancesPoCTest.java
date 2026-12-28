@@ -29,7 +29,7 @@ class OntoInstancesPoCTest {
 
     private static JsonNode templates() {
         try {
-            return T.M.readTree(T.readRepo("graphdb/t2/templates.json")).path("examples");
+            return T.M.readTree(T.readRepo("onto/tests/queries/templates.json")).path("examples");
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }

@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "docs", "migration", "baseline")
+OUT = os.path.join(ROOT, "tests", "baseline")
 DEF_NEW = "http://127.0.0.1:3030/onto_def/sparql"
 VKG_NEW = "http://127.0.0.1:8080/sparql"
 HEADERS = {"Accept": "application/sparql-results+json"}
