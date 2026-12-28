@@ -1,9 +1,9 @@
 {
   "group": "q2-flow-overview",
-  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "endpoint": "http://127.0.0.1:3030/onto_def/sparql",
   "description": "SPARQL 语料 q2_flow_overview.rq",
-  "capturedAt": "2026-12-19T20:57:36+0800",
-  "elapsedMs": 38,
+  "capturedAt": "2026-12-28T23:06:43+0800",
+  "elapsedMs": 29,
   "query": "# Q2 验收流程总览（Protégé / Sesame 兼容版）\n# 用途：看清「动作 -> 前置条件 -> 状态迁移 -> 确认人 -> 幂等键」\n# 兼容性：Protégé 的 SPARQL 视图内置 Sesame 引擎，不支持 CONCAT / REPLACE / GROUP_CONCAT，\n#         故本版不用任何函数；代价是多值列不再合并，同一动作会占多行（前置形状 x 状态迁移）。\n#         行数：A-08 两行、A-09 一行、A-10 四行，共 7 行，按动作排序后相邻。\nPREFIX pm:   <http://example.org/pmg#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX hitl: <http://example.org/pmg/hitl#>\n\nSELECT ?action ?actionLabel ?guardLabel ?transition ?approverLabel ?idemKey\nWHERE {\n  ?action a pm:Action ;\n          rdfs:label ?actionLabel .\n  FILTER (?action = pm:A-08 || ?action = pm:A-09 || ?action = pm:A-10)\n\n  # 前置条件：动作级形状，由 :guardedBy 挂载（A-09 变更没有迁移，只剩这一列）\n  OPTIONAL { ?action pm:guardedBy ?guard . ?guard rdfs:label ?guardLabel }\n\n  # 触发的状态迁移（T2 / T7 / T3），?transition 显示为 pm:T2 形式\n  OPTIONAL { ?action pm:triggersTransition ?transition }\n\n  # HITL 确认人：只确认不审批，异人性由角色差自然产生\n  OPTIONAL { ?action hitl:actor ?approver . ?approver rdfs:label ?approverLabel }\n\n  OPTIONAL { ?action pm:idempotencyKey ?idemKey }\n}\nORDER BY ?action ?guardLabel\n",
   "result": {
     "head": {
@@ -25,26 +25,26 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收登记",
-            "xml:lang": "zh"
-          },
-          "approverLabel": {
-            "type": "literal",
-            "value": "项目负责人",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收登记"
           },
           "guardLabel": {
             "type": "literal",
-            "value": "里程碑为首付",
-            "xml:lang": "zh"
-          },
-          "idemKey": {
-            "type": "literal",
-            "value": "{projectId}:accept"
+            "xml:lang": "zh",
+            "value": "里程碑为首付"
           },
           "transition": {
             "type": "uri",
             "value": "http://example.org/pmg#T2"
+          },
+          "approverLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "项目负责人"
+          },
+          "idemKey": {
+            "type": "literal",
+            "value": "{projectId}:accept"
           }
         },
         {
@@ -54,26 +54,26 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收登记",
-            "xml:lang": "zh"
-          },
-          "approverLabel": {
-            "type": "literal",
-            "value": "项目负责人",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收登记"
           },
           "guardLabel": {
             "type": "literal",
-            "value": "验收信息未建档",
-            "xml:lang": "zh"
-          },
-          "idemKey": {
-            "type": "literal",
-            "value": "{projectId}:accept"
+            "xml:lang": "zh",
+            "value": "验收信息未建档"
           },
           "transition": {
             "type": "uri",
             "value": "http://example.org/pmg#T2"
+          },
+          "approverLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "项目负责人"
+          },
+          "idemKey": {
+            "type": "literal",
+            "value": "{projectId}:accept"
           }
         },
         {
@@ -83,18 +83,18 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收变更",
-            "xml:lang": "zh"
-          },
-          "approverLabel": {
-            "type": "literal",
-            "value": "项目负责人",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收变更"
           },
           "guardLabel": {
             "type": "literal",
-            "value": "验收状态为未验收",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收状态为未验收"
+          },
+          "approverLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "项目负责人"
           },
           "idemKey": {
             "type": "literal",
@@ -108,26 +108,26 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
-          },
-          "approverLabel": {
-            "type": "literal",
-            "value": "管理者",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收完成"
           },
           "guardLabel": {
             "type": "literal",
-            "value": "验收报告已挂且唯一",
-            "xml:lang": "zh"
-          },
-          "idemKey": {
-            "type": "literal",
-            "value": "{projectId}:accept:complete"
+            "xml:lang": "zh",
+            "value": "验收状态为未验收"
           },
           "transition": {
             "type": "uri",
             "value": "http://example.org/pmg#T3"
+          },
+          "approverLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "管理者"
+          },
+          "idemKey": {
+            "type": "literal",
+            "value": "{projectId}:accept:complete"
           }
         },
         {
@@ -137,84 +137,26 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
-          },
-          "approverLabel": {
-            "type": "literal",
-            "value": "管理者",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收完成"
           },
           "guardLabel": {
             "type": "literal",
-            "value": "验收报告已挂且唯一",
-            "xml:lang": "zh"
-          },
-          "idemKey": {
-            "type": "literal",
-            "value": "{projectId}:accept:complete"
+            "xml:lang": "zh",
+            "value": "验收状态为未验收"
           },
           "transition": {
             "type": "uri",
             "value": "http://example.org/pmg#T7"
-          }
-        },
-        {
-          "action": {
-            "type": "uri",
-            "value": "http://example.org/pmg#A-10"
-          },
-          "actionLabel": {
-            "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
           },
           "approverLabel": {
             "type": "literal",
-            "value": "管理者",
-            "xml:lang": "zh"
-          },
-          "guardLabel": {
-            "type": "literal",
-            "value": "验收状态为未验收",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "管理者"
           },
           "idemKey": {
             "type": "literal",
             "value": "{projectId}:accept:complete"
-          },
-          "transition": {
-            "type": "uri",
-            "value": "http://example.org/pmg#T3"
-          }
-        },
-        {
-          "action": {
-            "type": "uri",
-            "value": "http://example.org/pmg#A-10"
-          },
-          "actionLabel": {
-            "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
-          },
-          "approverLabel": {
-            "type": "literal",
-            "value": "管理者",
-            "xml:lang": "zh"
-          },
-          "guardLabel": {
-            "type": "literal",
-            "value": "验收状态为未验收",
-            "xml:lang": "zh"
-          },
-          "idemKey": {
-            "type": "literal",
-            "value": "{projectId}:accept:complete"
-          },
-          "transition": {
-            "type": "uri",
-            "value": "http://example.org/pmg#T7"
           }
         }
       ]

@@ -1,9 +1,9 @@
 {
   "group": "vkg-project-count",
-  "endpoint": "http://127.0.0.1:7200/repositories/pmg-vkg",
+  "endpoint": "http://127.0.0.1:7302/sparql",
   "description": "项目实例数",
-  "capturedAt": "2026-12-19T20:57:37+0800",
-  "elapsedMs": 36,
+  "capturedAt": "2026-12-28T23:06:43+0800",
+  "elapsedMs": 60,
   "query": "SELECT (COUNT(*) AS ?c) WHERE { ?s a <http://example.org/pmg#Project> }",
   "result": {
     "head": {
@@ -15,9 +15,9 @@
       "bindings": [
         {
           "c": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "type": "literal",
-            "value": "51"
+            "value": "53",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer"
           }
         }
       ]

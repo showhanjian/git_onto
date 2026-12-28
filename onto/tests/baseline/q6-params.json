@@ -1,9 +1,9 @@
 {
   "group": "q6-params",
-  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "endpoint": "http://127.0.0.1:3030/onto_def/sparql",
   "description": "SPARQL 语料 q6_params.rq",
-  "capturedAt": "2026-12-19T20:57:36+0800",
-  "elapsedMs": 55,
+  "capturedAt": "2026-12-28T23:06:43+0800",
+  "elapsedMs": 29,
   "query": "# Q6 验收动作的入参清单（Protégé / Sesame 兼容版，无函数）\n# 用途：给接口文档 / JSON Schema 对账\n# 必填判断：?minCount = 1 即必填；为空即可选（原版用 IF 转文字，Sesame 不支持 IF，故直接看数）\n# 说明：pm:param-* 在 TTL 里只声明为 rdf:Property，没有 rdfs:label，\n#       故 ?param 显示为 pm:param-amount 形式，中文含义看 ?description\nPREFIX pm:   <http://example.org/pmg#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\n\nSELECT ?action ?actionLabel ?paramSetLabel ?order ?param ?minCount ?description\nWHERE {\n  ?action a pm:Action ;\n          rdfs:label ?actionLabel ;\n          pm:hasParameter ?ps .\n  FILTER (?action = pm:A-08 || ?action = pm:A-09 || ?action = pm:A-10)\n  ?ps rdfs:label ?paramSetLabel ;\n      sh:property ?prop .\n  ?prop sh:path ?param .\n  OPTIONAL { ?prop sh:order ?order }\n  OPTIONAL { ?prop sh:minCount ?minCount }\n  OPTIONAL { ?prop sh:description ?description }\n}\nORDER BY ?action ?order\n",
   "result": {
     "head": {
@@ -26,32 +26,102 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收登记",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收登记"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "登记族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "1"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-projectId"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "1"
           },
           "description": {
             "type": "literal",
-            "value": "人工路径必填",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "项目内部序号（或实例 IRI）"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-08"
           },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+          "actionLabel": {
             "type": "literal",
-            "value": "0"
+            "xml:lang": "zh",
+            "value": "验收登记"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "登记族参数"
           },
           "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "2"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-stage"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "1"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "阶段"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-08"
+          },
+          "actionLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收登记"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "登记族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "value": "3"
           },
           "param": {
             "type": "uri",
             "value": "http://example.org/pmg#param-amount"
           },
-          "paramSetLabel": {
+          "minCount": {
             "type": "literal",
-            "value": "登记族参数",
-            "xml:lang": "zh"
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "0"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "人工路径必填"
           }
         },
         {
@@ -61,32 +131,32 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收登记",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收登记"
           },
-          "description": {
+          "paramSetLabel": {
             "type": "literal",
-            "value": "人工路径必填",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "0"
+            "xml:lang": "zh",
+            "value": "登记族参数"
           },
           "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "value": "4"
           },
           "param": {
             "type": "uri",
             "value": "http://example.org/pmg#param-date"
           },
-          "paramSetLabel": {
+          "minCount": {
             "type": "literal",
-            "value": "登记族参数",
-            "xml:lang": "zh"
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "0"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "人工路径必填"
           }
         },
         {
@@ -96,67 +166,32 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收登记",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收登记"
           },
-          "description": {
+          "paramSetLabel": {
             "type": "literal",
-            "value": "仅签约/验收有属性",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "0"
+            "xml:lang": "zh",
+            "value": "登记族参数"
           },
           "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "value": "5"
           },
           "param": {
             "type": "uri",
             "value": "http://example.org/pmg#param-trackingInfo"
           },
-          "paramSetLabel": {
-            "type": "literal",
-            "value": "登记族参数",
-            "xml:lang": "zh"
-          }
-        },
-        {
-          "action": {
-            "type": "uri",
-            "value": "http://example.org/pmg#A-08"
-          },
-          "actionLabel": {
-            "type": "literal",
-            "value": "验收登记",
-            "xml:lang": "zh"
-          },
-          "description": {
-            "type": "literal",
-            "value": "凭证 IRI",
-            "xml:lang": "zh"
-          },
           "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "value": "0"
           },
-          "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+          "description": {
             "type": "literal",
-            "value": "6"
-          },
-          "param": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-voucherId"
-          },
-          "paramSetLabel": {
-            "type": "literal",
-            "value": "登记族参数",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "仅签约/验收有属性"
           }
         },
         {
@@ -166,67 +201,32 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收登记",
-            "xml:lang": "zh"
-          },
-          "description": {
-            "type": "literal",
-            "value": "阶段",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "1"
-          },
-          "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "2"
-          },
-          "param": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-stage"
+            "xml:lang": "zh",
+            "value": "验收登记"
           },
           "paramSetLabel": {
             "type": "literal",
-            "value": "登记族参数",
-            "xml:lang": "zh"
-          }
-        },
-        {
-          "action": {
-            "type": "uri",
-            "value": "http://example.org/pmg#A-08"
-          },
-          "actionLabel": {
-            "type": "literal",
-            "value": "验收登记",
-            "xml:lang": "zh"
-          },
-          "description": {
-            "type": "literal",
-            "value": "项目内部序号（或实例 IRI）",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "1"
+            "xml:lang": "zh",
+            "value": "登记族参数"
           },
           "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "type": "literal",
-            "value": "1"
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "7"
           },
           "param": {
             "type": "uri",
-            "value": "http://example.org/pmg#param-projectId"
+            "value": "http://example.org/pmg#param-actualMeeting"
           },
-          "paramSetLabel": {
+          "minCount": {
             "type": "literal",
-            "value": "登记族参数",
-            "xml:lang": "zh"
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "0"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "实际上会日期（仅验收登记/变更使用，可空）"
           }
         },
         {
@@ -236,137 +236,32 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收变更",
-            "xml:lang": "zh"
-          },
-          "description": {
-            "type": "literal",
-            "value": "字段→新值；TODO 结构化 object 待定",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "1"
-          },
-          "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "4"
-          },
-          "param": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-changes"
+            "xml:lang": "zh",
+            "value": "验收变更"
           },
           "paramSetLabel": {
             "type": "literal",
-            "value": "变更族参数",
-            "xml:lang": "zh"
-          }
-        },
-        {
-          "action": {
-            "type": "uri",
-            "value": "http://example.org/pmg#A-09"
-          },
-          "actionLabel": {
-            "type": "literal",
-            "value": "验收变更",
-            "xml:lang": "zh"
-          },
-          "description": {
-            "type": "literal",
-            "value": "幂等键",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "1"
+            "xml:lang": "zh",
+            "value": "变更族参数"
           },
           "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "value": "1"
           },
           "param": {
             "type": "uri",
             "value": "http://example.org/pmg#param-requestId"
           },
-          "paramSetLabel": {
-            "type": "literal",
-            "value": "变更族参数",
-            "xml:lang": "zh"
-          }
-        },
-        {
-          "action": {
-            "type": "uri",
-            "value": "http://example.org/pmg#A-09"
-          },
-          "actionLabel": {
-            "type": "literal",
-            "value": "验收变更",
-            "xml:lang": "zh"
-          },
-          "description": {
-            "type": "literal",
-            "value": "替换凭证",
-            "xml:lang": "zh"
-          },
           "minCount": {
+            "type": "literal",
             "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "0"
-          },
-          "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "5"
-          },
-          "param": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-voucherId"
-          },
-          "paramSetLabel": {
-            "type": "literal",
-            "value": "变更族参数",
-            "xml:lang": "zh"
-          }
-        },
-        {
-          "action": {
-            "type": "uri",
-            "value": "http://example.org/pmg#A-09"
-          },
-          "actionLabel": {
-            "type": "literal",
-            "value": "验收变更",
-            "xml:lang": "zh"
-          },
-          "description": {
-            "type": "literal",
-            "value": "阶段",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
             "value": "1"
           },
-          "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+          "description": {
             "type": "literal",
-            "value": "3"
-          },
-          "param": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-stage"
-          },
-          "paramSetLabel": {
-            "type": "literal",
-            "value": "变更族参数",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "幂等键"
           }
         },
         {
@@ -376,137 +271,242 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收变更",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收变更"
           },
-          "description": {
+          "paramSetLabel": {
             "type": "literal",
-            "value": "项目内部序号（或实例 IRI）",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "1"
+            "xml:lang": "zh",
+            "value": "变更族参数"
           },
           "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "value": "2"
           },
           "param": {
             "type": "uri",
             "value": "http://example.org/pmg#param-projectId"
           },
-          "paramSetLabel": {
-            "type": "literal",
-            "value": "变更族参数",
-            "xml:lang": "zh"
-          }
-        },
-        {
-          "action": {
-            "type": "uri",
-            "value": "http://example.org/pmg#A-10"
-          },
-          "actionLabel": {
-            "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
-          },
-          "description": {
-            "type": "literal",
-            "value": "hitl:required=true 时必填且≠operator",
-            "xml:lang": "zh"
-          },
           "minCount": {
+            "type": "literal",
             "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "0"
-          },
-          "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "8"
-          },
-          "param": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-approver"
-          },
-          "paramSetLabel": {
-            "type": "literal",
-            "value": "完成族参数",
-            "xml:lang": "zh"
-          }
-        },
-        {
-          "action": {
-            "type": "uri",
-            "value": "http://example.org/pmg#A-10"
-          },
-          "actionLabel": {
-            "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
-          },
-          "description": {
-            "type": "literal",
-            "value": "到账流水，仅回执",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "0"
-          },
-          "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "7"
-          },
-          "param": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-bankRef"
-          },
-          "paramSetLabel": {
-            "type": "literal",
-            "value": "完成族参数",
-            "xml:lang": "zh"
-          }
-        },
-        {
-          "action": {
-            "type": "uri",
-            "value": "http://example.org/pmg#A-10"
-          },
-          "actionLabel": {
-            "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
-          },
-          "description": {
-            "type": "literal",
-            "value": "完成日期",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
             "value": "1"
           },
-          "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+          "description": {
             "type": "literal",
+            "xml:lang": "zh",
+            "value": "项目内部序号（或实例 IRI）"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-09"
+          },
+          "actionLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收变更"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "变更族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "3"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-stage"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "1"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "阶段"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-09"
+          },
+          "actionLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收变更"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "变更族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "value": "4"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-changes"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "1"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "字段→新值；TODO 结构化 object 待定"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-09"
+          },
+          "actionLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收变更"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "变更族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "6"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-amount"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "0"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "变更后金额（与 changes 二选一，结构化后以此为准）"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-09"
+          },
+          "actionLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收变更"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "变更族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "7"
           },
           "param": {
             "type": "uri",
             "value": "http://example.org/pmg#param-date"
           },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "0"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "变更后日期"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-09"
+          },
+          "actionLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收变更"
+          },
           "paramSetLabel": {
             "type": "literal",
-            "value": "完成族参数",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "变更族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "8"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-trackingInfo"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "0"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "变更后跟踪信息（仅签约/验收）"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-09"
+          },
+          "actionLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收变更"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "变更族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "9"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-actualMeeting"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "0"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "变更后实际上会日期（仅验收）"
           }
         },
         {
@@ -516,32 +516,102 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收完成"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "完成族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "1"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-projectId"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "1"
           },
           "description": {
             "type": "literal",
-            "value": "完成金额",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "项目内部序号（或实例 IRI）"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-10"
           },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+          "actionLabel": {
             "type": "literal",
-            "value": "1"
+            "xml:lang": "zh",
+            "value": "验收完成"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "完成族参数"
           },
           "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "2"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-stage"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "1"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "阶段"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-10"
+          },
+          "actionLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收完成"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "完成族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "value": "3"
           },
           "param": {
             "type": "uri",
             "value": "http://example.org/pmg#param-amount"
           },
-          "paramSetLabel": {
+          "minCount": {
             "type": "literal",
-            "value": "完成族参数",
-            "xml:lang": "zh"
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "1"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "完成金额"
           }
         },
         {
@@ -551,32 +621,67 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收完成"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "完成族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "4"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-date"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "1"
           },
           "description": {
             "type": "literal",
-            "value": "必备凭证",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "完成日期"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-10"
           },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+          "actionLabel": {
             "type": "literal",
-            "value": "1"
+            "xml:lang": "zh",
+            "value": "验收完成"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "完成族参数"
           },
           "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "value": "5"
           },
           "param": {
             "type": "uri",
             "value": "http://example.org/pmg#param-voucherId"
           },
-          "paramSetLabel": {
+          "minCount": {
             "type": "literal",
-            "value": "完成族参数",
-            "xml:lang": "zh"
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "1"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "完成凭证号（写入 t_voucher.voucher_no，全局唯一；仅完成动作必填）"
           }
         },
         {
@@ -586,32 +691,32 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收完成"
           },
-          "description": {
+          "paramSetLabel": {
             "type": "literal",
-            "value": "签约完成必填；其他阶段忽略",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "0"
+            "xml:lang": "zh",
+            "value": "完成族参数"
           },
           "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
             "value": "6"
           },
           "param": {
             "type": "uri",
             "value": "http://example.org/pmg#param-projectCode"
           },
-          "paramSetLabel": {
+          "minCount": {
             "type": "literal",
-            "value": "完成族参数",
-            "xml:lang": "zh"
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "0"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "签约完成必填；其他阶段忽略"
           }
         },
         {
@@ -621,32 +726,32 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
-          },
-          "description": {
-            "type": "literal",
-            "value": "阶段",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "1"
-          },
-          "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "2"
-          },
-          "param": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-stage"
+            "xml:lang": "zh",
+            "value": "验收完成"
           },
           "paramSetLabel": {
             "type": "literal",
-            "value": "完成族参数",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "完成族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "7"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-bankRef"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "0"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "到账流水，仅回执"
           }
         },
         {
@@ -656,32 +761,67 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
-          },
-          "description": {
-            "type": "literal",
-            "value": "项目内部序号（或实例 IRI）",
-            "xml:lang": "zh"
-          },
-          "minCount": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "1"
-          },
-          "order": {
-            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
-            "type": "literal",
-            "value": "1"
-          },
-          "param": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-projectId"
+            "xml:lang": "zh",
+            "value": "验收完成"
           },
           "paramSetLabel": {
             "type": "literal",
-            "value": "完成族参数",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "完成族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "8"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-approver"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "0"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "hitl:required=true 时必填且≠operator"
+          }
+        },
+        {
+          "action": {
+            "type": "uri",
+            "value": "http://example.org/pmg#A-10"
+          },
+          "actionLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收完成"
+          },
+          "paramSetLabel": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "完成族参数"
+          },
+          "order": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "9"
+          },
+          "param": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-conclusion"
+          },
+          "minCount": {
+            "type": "literal",
+            "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+            "value": "0"
+          },
+          "description": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收结论 pass|fail（仅验收完成 A-10 使用，缺省 pass）"
           }
         }
       ]

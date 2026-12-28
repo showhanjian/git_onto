@@ -1,9 +1,9 @@
 {
   "group": "q4-guard-shapes",
-  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "endpoint": "http://127.0.0.1:3030/onto_def/sparql",
   "description": "SPARQL 语料 q4_guard_shapes.rq",
-  "capturedAt": "2026-12-19T20:57:36+0800",
-  "elapsedMs": 31,
+  "capturedAt": "2026-12-28T23:06:43+0800",
+  "elapsedMs": 26,
   "query": "# Q4 验收动作的前置条件及其失败提示（Protégé / Sesame 兼容版，无函数）\n# 用途：读出「什么条件不满足就不能做这个动作」，?message 即中文失败原因\n# 行粒度：一条约束一行（原版用 GROUP_CONCAT 合并，Sesame 不支持，故拆行）\n# 注意：sh:select 里的 $this 是 SHACL 语法，只能在 SHACL 引擎执行；\n#       要看判定逻辑原文用 q4b\nPREFIX pm:   <http://example.org/pmg#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\n\nSELECT ?action ?actionLabel ?shapeLabel ?message\nWHERE {\n  ?action a pm:Action ;\n          rdfs:label ?actionLabel ;\n          pm:guardedBy ?shape .\n  FILTER (?action = pm:A-08 || ?action = pm:A-09 || ?action = pm:A-10)\n  ?shape rdfs:label ?shapeLabel .\n  {\n    ?shape sh:property ?ps .\n    ?ps sh:message ?message\n  }\n  UNION\n  {\n    ?shape sh:sparql ?sp .\n    ?sp sh:message ?message\n  }\n}\nORDER BY ?action ?shapeLabel\n",
   "result": {
     "head": {
@@ -23,18 +23,18 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收登记",
-            "xml:lang": "zh"
-          },
-          "message": {
-            "type": "literal",
-            "value": "里程碑不是首付",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收登记"
           },
           "shapeLabel": {
             "type": "literal",
-            "value": "里程碑为首付",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "里程碑为首付"
+          },
+          "message": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "里程碑不是首付"
           }
         },
         {
@@ -44,18 +44,18 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收登记",
-            "xml:lang": "zh"
-          },
-          "message": {
-            "type": "literal",
-            "value": "验收信息已存在，不能重复登记",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收登记"
           },
           "shapeLabel": {
             "type": "literal",
-            "value": "验收信息未建档",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收信息未建档"
+          },
+          "message": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收信息已存在，不能重复登记"
           }
         },
         {
@@ -65,18 +65,18 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收变更",
-            "xml:lang": "zh"
-          },
-          "message": {
-            "type": "literal",
-            "value": "验收状态不是未验收",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收变更"
           },
           "shapeLabel": {
             "type": "literal",
-            "value": "验收状态为未验收",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收状态为未验收"
+          },
+          "message": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收状态不是未验收"
           }
         },
         {
@@ -86,60 +86,18 @@
           },
           "actionLabel": {
             "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
-          },
-          "message": {
-            "type": "literal",
-            "value": "验收报告多于 1 份",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收完成"
           },
           "shapeLabel": {
             "type": "literal",
-            "value": "验收报告已挂且唯一",
-            "xml:lang": "zh"
-          }
-        },
-        {
-          "action": {
-            "type": "uri",
-            "value": "http://example.org/pmg#A-10"
-          },
-          "actionLabel": {
-            "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收状态为未验收"
           },
           "message": {
             "type": "literal",
-            "value": "验收报告缺失",
-            "xml:lang": "zh"
-          },
-          "shapeLabel": {
-            "type": "literal",
-            "value": "验收报告已挂且唯一",
-            "xml:lang": "zh"
-          }
-        },
-        {
-          "action": {
-            "type": "uri",
-            "value": "http://example.org/pmg#A-10"
-          },
-          "actionLabel": {
-            "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
-          },
-          "message": {
-            "type": "literal",
-            "value": "验收状态不是未验收",
-            "xml:lang": "zh"
-          },
-          "shapeLabel": {
-            "type": "literal",
-            "value": "验收状态为未验收",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "验收状态不是未验收"
           }
         }
       ]

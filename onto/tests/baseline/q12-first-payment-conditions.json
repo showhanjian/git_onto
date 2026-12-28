@@ -1,9 +1,9 @@
 {
   "group": "q12-first-payment-conditions",
-  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "endpoint": "http://127.0.0.1:3030/onto_def/sparql",
   "description": "SPARQL 语料 q12_first_payment_conditions.rq",
-  "capturedAt": "2026-12-19T20:57:37+0800",
-  "elapsedMs": 94,
+  "capturedAt": "2026-12-28T23:06:43+0800",
+  "elapsedMs": 32,
   "query": "# Q12 做「首付收款」（A-07 首付完成）需要满足什么条件\n# 用途：把 A-07 的条件一次性拉成清单——前置形状 / 可发起角色 / HITL 确认 / 必填入参 / 完成后状态 / 幂等键\n# 读法：?kind 为条件类别，?item 为对象，?detail 为约束或说明\n# 兼容：不使用任何函数（Protégé 内置 Sesame 引擎可跑）\nPREFIX pm:   <http://example.org/pmg#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX sh:   <http://www.w3.org/ns/shacl#>\nPREFIX odrl: <http://www.w3.org/ns/odrl/2/>\nPREFIX hitl: <http://example.org/pmg/hitl#>\n\nSELECT ?kind ?item ?detail\nWHERE {\n  # 1 前置形状（动作级：由 :guardedBy 挂载，不满足则提交失败）\n  {\n    pm:A-07 pm:guardedBy ?shape .\n    ?shape rdfs:label ?shapeLabel ;\n           sh:property ?ps .\n    ?ps sh:message ?message .\n    BIND(\"1 前置形状\" AS ?kind)\n    BIND(?shapeLabel AS ?item)\n    BIND(?message AS ?detail)\n  }\n  UNION\n  {\n    pm:A-07 pm:guardedBy ?shape .\n    ?shape rdfs:label ?shapeLabel ;\n           sh:sparql ?sp .\n    ?sp sh:message ?message .\n    BIND(\"1 前置形状\" AS ?kind)\n    BIND(?shapeLabel AS ?item)\n    BIND(?message AS ?detail)\n  }\n  UNION\n\n  # 2 可发起角色（ODRL：permission / prohibition）\n  {\n    pm:A-07 pm:hasPolicy ?policy .\n    ?policy odrl:permission ?rule .\n    ?rule odrl:assignee ?role .\n    ?role rdfs:label ?roleLabel .\n    BIND(\"2 可发起角色\" AS ?kind)\n    BIND(?roleLabel AS ?item)\n    BIND(\"permission 允许\" AS ?detail)\n  }\n  UNION\n  {\n    pm:A-07 pm:hasPolicy ?policy .\n    ?policy odrl:prohibition ?rule .\n    ?rule odrl:assignee ?role .\n    ?role rdfs:label ?roleLabel .\n    BIND(\"2 可发起角色\" AS ?kind)\n    BIND(?roleLabel AS ?item)\n    BIND(\"prohibition 禁止\" AS ?detail)\n  }\n  UNION\n\n  # 3 HITL 确认（只确认，不审批）\n  {\n    pm:A-07 hitl:actor ?role .\n    ?role rdfs:label ?roleLabel .\n    BIND(\"3 HITL 确认\" AS ?kind)\n    BIND(\"确认人 (hitl:actor)\" AS ?item)\n    BIND(?roleLabel AS ?detail)\n  }\n  UNION\n  {\n    pm:A-07 hitl:point ?v .\n    BIND(\"3 HITL 确认\" AS ?kind)\n    BIND(\"确认时点 (hitl:point)\" AS ?item)\n    BIND(?v AS ?detail)\n  }\n  UNION\n  {\n    pm:A-07 hitl:decision ?v .\n    BIND(\"3 HITL 确认\" AS ?kind)\n    BIND(\"可选决定 (hitl:decision)\" AS ?item)\n    BIND(?v AS ?detail)\n  }\n  UNION\n  {\n    pm:A-07 hitl:required ?v .\n    BIND(\"3 HITL 确认\" AS ?kind)\n    BIND(\"是否必须 (hitl:required)\" AS ?item)\n    BIND(?v AS ?detail)\n  }\n  UNION\n\n  # 4 必填入参（sh:minCount 1）\n  {\n    pm:A-07 pm:hasParameter ?paramSet .\n    ?paramSet sh:property ?prop .\n    ?prop sh:path ?param ;\n          sh:minCount 1 .\n    OPTIONAL { ?prop sh:description ?description }\n    BIND(\"4 必填入参\" AS ?kind)\n    BIND(?param AS ?item)\n    BIND(?description AS ?detail)\n  }\n  UNION\n\n  # 5 完成后状态（触发迁移 T6）\n  {\n    pm:A-07 pm:triggersTransition ?transition .\n    ?transition pm:appliesToProperty ?prop ;\n                pm:toState ?toState .\n    ?prop rdfs:label ?propLabel .\n    ?toState rdfs:label ?toStateLabel .\n    BIND(\"5 完成后状态\" AS ?kind)\n    BIND(?propLabel AS ?item)\n    BIND(?toStateLabel AS ?detail)\n  }\n  UNION\n\n  # 6 幂等键\n  {\n    pm:A-07 pm:idempotencyKey ?key .\n    BIND(\"6 幂等键\" AS ?kind)\n    BIND(\"幂等键模板\" AS ?item)\n    BIND(?key AS ?detail)\n  }\n}\nORDER BY ?kind ?item\n",
   "result": {
     "head": {
@@ -16,227 +16,211 @@
     "results": {
       "bindings": [
         {
+          "kind": {
+            "type": "literal",
+            "value": "1 前置形状"
+          },
+          "item": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "首付状态为未收款"
+          },
           "detail": {
             "type": "literal",
-            "value": "approve|reject"
+            "xml:lang": "zh",
+            "value": "首付状态不是未收款"
+          }
+        },
+        {
+          "kind": {
+            "type": "literal",
+            "value": "2 可发起角色"
+          },
+          "item": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "出纳"
+          },
+          "detail": {
+            "type": "literal",
+            "value": "permission 允许"
+          }
+        },
+        {
+          "kind": {
+            "type": "literal",
+            "value": "2 可发起角色"
+          },
+          "item": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "项目负责人"
+          },
+          "detail": {
+            "type": "literal",
+            "value": "prohibition 禁止"
+          }
+        },
+        {
+          "kind": {
+            "type": "literal",
+            "value": "3 HITL 确认"
           },
           "item": {
             "type": "literal",
             "value": "可选决定 (hitl:decision)"
           },
+          "detail": {
+            "type": "literal",
+            "value": "approve|reject"
+          }
+        },
+        {
           "kind": {
             "type": "literal",
             "value": "3 HITL 确认"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "before_commit"
-          },
-          "item": {
-            "type": "literal",
-            "value": "确认时点 (hitl:point)"
-          },
-          "kind": {
-            "type": "literal",
-            "value": "3 HITL 确认"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "permission 允许"
-          },
-          "item": {
-            "type": "literal",
-            "value": "出纳",
-            "xml:lang": "zh"
-          },
-          "kind": {
-            "type": "literal",
-            "value": "2 可发起角色"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "prohibition 禁止"
-          },
-          "item": {
-            "type": "literal",
-            "value": "项目负责人",
-            "xml:lang": "zh"
-          },
-          "kind": {
-            "type": "literal",
-            "value": "2 可发起角色"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "true"
           },
           "item": {
             "type": "literal",
             "value": "是否必须 (hitl:required)"
           },
+          "detail": {
+            "type": "literal",
+            "value": "true"
+          }
+        },
+        {
           "kind": {
             "type": "literal",
             "value": "3 HITL 确认"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "{projectId}:first:complete"
-          },
-          "item": {
-            "type": "literal",
-            "value": "幂等键模板"
-          },
-          "kind": {
-            "type": "literal",
-            "value": "6 幂等键"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "完成日期",
-            "xml:lang": "zh"
-          },
-          "item": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-date"
-          },
-          "kind": {
-            "type": "literal",
-            "value": "4 必填入参"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "完成金额",
-            "xml:lang": "zh"
-          },
-          "item": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-amount"
-          },
-          "kind": {
-            "type": "literal",
-            "value": "4 必填入参"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "已收款",
-            "xml:lang": "zh"
-          },
-          "item": {
-            "type": "literal",
-            "value": "首付状态",
-            "xml:lang": "zh"
-          },
-          "kind": {
-            "type": "literal",
-            "value": "5 完成后状态"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "必备凭证",
-            "xml:lang": "zh"
-          },
-          "item": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-voucherId"
-          },
-          "kind": {
-            "type": "literal",
-            "value": "4 必填入参"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "阶段",
-            "xml:lang": "zh"
-          },
-          "item": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-stage"
-          },
-          "kind": {
-            "type": "literal",
-            "value": "4 必填入参"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "项目内部序号（或实例 IRI）",
-            "xml:lang": "zh"
-          },
-          "item": {
-            "type": "uri",
-            "value": "http://example.org/pmg#param-projectId"
-          },
-          "kind": {
-            "type": "literal",
-            "value": "4 必填入参"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "项目负责人",
-            "xml:lang": "zh"
           },
           "item": {
             "type": "literal",
             "value": "确认人 (hitl:actor)"
           },
+          "detail": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "项目负责人"
+          }
+        },
+        {
           "kind": {
             "type": "literal",
             "value": "3 HITL 确认"
-          }
-        },
-        {
-          "detail": {
-            "type": "literal",
-            "value": "首付发票缺失或未挂到该项目",
-            "xml:lang": "zh"
           },
           "item": {
             "type": "literal",
-            "value": "首付发票已挂",
-            "xml:lang": "zh"
+            "value": "确认时点 (hitl:point)"
           },
-          "kind": {
+          "detail": {
             "type": "literal",
-            "value": "1 前置形状"
+            "value": "before_commit"
           }
         },
         {
+          "kind": {
+            "type": "literal",
+            "value": "4 必填入参"
+          },
+          "item": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-amount"
+          },
           "detail": {
             "type": "literal",
-            "value": "首付状态不是未收款",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "完成金额"
+          }
+        },
+        {
+          "kind": {
+            "type": "literal",
+            "value": "4 必填入参"
+          },
+          "item": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-date"
+          },
+          "detail": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "完成日期"
+          }
+        },
+        {
+          "kind": {
+            "type": "literal",
+            "value": "4 必填入参"
+          },
+          "item": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-projectId"
+          },
+          "detail": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "项目内部序号（或实例 IRI）"
+          }
+        },
+        {
+          "kind": {
+            "type": "literal",
+            "value": "4 必填入参"
+          },
+          "item": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-stage"
+          },
+          "detail": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "阶段"
+          }
+        },
+        {
+          "kind": {
+            "type": "literal",
+            "value": "4 必填入参"
+          },
+          "item": {
+            "type": "uri",
+            "value": "http://example.org/pmg#param-voucherId"
+          },
+          "detail": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "完成凭证号（写入 t_voucher.voucher_no，全局唯一；仅完成动作必填）"
+          }
+        },
+        {
+          "kind": {
+            "type": "literal",
+            "value": "5 完成后状态"
           },
           "item": {
             "type": "literal",
-            "value": "首付状态为未收款",
-            "xml:lang": "zh"
+            "xml:lang": "zh",
+            "value": "首付状态"
           },
+          "detail": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "已收款"
+          }
+        },
+        {
           "kind": {
             "type": "literal",
-            "value": "1 前置形状"
+            "value": "6 幂等键"
+          },
+          "item": {
+            "type": "literal",
+            "value": "幂等键模板"
+          },
+          "detail": {
+            "type": "literal",
+            "value": "{projectId}:first:complete"
           }
         }
       ]

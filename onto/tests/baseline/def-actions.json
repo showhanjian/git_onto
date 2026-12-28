@@ -1,9 +1,9 @@
 {
   "group": "def-actions",
-  "endpoint": "http://127.0.0.1:7200/repositories/pmg-def",
+  "endpoint": "http://127.0.0.1:3030/onto_def/sparql",
   "description": "动作清单（MCP resources 模板）",
-  "capturedAt": "2026-12-19T20:57:36+0800",
-  "elapsedMs": 129,
+  "capturedAt": "2026-12-28T23:06:43+0800",
+  "elapsedMs": 6,
   "query": "PREFIX pm:   <http://example.org/pmg#>\nPREFIX odrl: <http://www.w3.org/ns/odrl/2/>\nPREFIX hitl: <http://example.org/pmg/hitl#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\n# T1 动作发现 · 清单（本方案约定的具名查询模板，非入参）\n# 用途：规划阶段一次取回全部可执行动作及其调用要点，一行一动作。\n# 执行方式：Agent 读本模板原文，作为 pmg_context 的单条 sparql 入参执行。\n# 列名已语义化，Agent 直接可读：\n#   actionId      动作编号（A-01..A-14，已去 IRI 前缀）\n#   title         动作中文名（rdfs:label）\n#   rolesAllowed  允许角色（ODRL permission.assignee，逗号分隔）\n#   rolesDenied   禁止角色（ODRL prohibition.assignee，逗号分隔；命中即 DENY）\n#   paramFamily   参数族名（已去 params- 前缀），对应 action-fields.rq 的入参\n#   guards        前置形状名（已去 IRI 前缀）\n#   hitlRequired  HITL 要求原值（true / conditional / false；conditional 时执行中可能出卡）\n# 同源声明：本模板判据与 T3 闸门共用同一份 pmg-def 定义库，无需改 T1 代码。\nSELECT ?actionId ?title\n       (GROUP_CONCAT(DISTINCT ?allow; separator=\",\") AS ?rolesAllowed)\n       (GROUP_CONCAT(DISTINCT ?deny;  separator=\",\") AS ?rolesDenied)\n       (GROUP_CONCAT(DISTINCT ?fam;   separator=\",\") AS ?paramFamily)\n       (GROUP_CONCAT(DISTINCT ?guard; separator=\",\") AS ?guards)\n       (GROUP_CONCAT(DISTINCT ?hr;    separator=\",\") AS ?hitlRequired)\nWHERE {\n  ?a a pm:Action ; rdfs:label ?title ; pm:hasPolicy ?pol .\n  BIND(REPLACE(STR(?a), \"^.*#\", \"\") AS ?actionId)\n  OPTIONAL { ?pol odrl:permission  [ odrl:assignee ?p ] . BIND(REPLACE(STR(?p), \"^.*#\", \"\") AS ?allow) }\n  OPTIONAL { ?pol odrl:prohibition [ odrl:assignee ?q ] . BIND(REPLACE(STR(?q), \"^.*#\", \"\") AS ?deny) }\n  OPTIONAL { ?a pm:hasParameter ?ps . BIND(REPLACE(STR(?ps), \"^.*params-\", \"\") AS ?fam) }\n  OPTIONAL { ?a pm:guardedBy ?g . BIND(REPLACE(STR(?g), \"^.*#\", \"\") AS ?guard) }\n  OPTIONAL { ?a hitl:required ?h . BIND(STR(?h) AS ?hr) }\n}\nGROUP BY ?actionId ?title\nORDER BY ?actionId\n",
   "result": {
     "head": {
@@ -24,6 +24,19 @@
             "type": "literal",
             "value": "A-01"
           },
+          "title": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "签约登记"
+          },
+          "rolesAllowed": {
+            "type": "literal",
+            "value": "role-A"
+          },
+          "paramFamily": {
+            "type": "literal",
+            "value": "sign-register"
+          },
           "guards": {
             "type": "literal",
             "value": "shape-code-unique"
@@ -31,10 +44,17 @@
           "hitlRequired": {
             "type": "literal",
             "value": "true"
-          },
-          "paramFamily": {
+          }
+        },
+        {
+          "actionId": {
             "type": "literal",
-            "value": "sign-register"
+            "value": "A-02"
+          },
+          "title": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "签约变更"
           },
           "rolesAllowed": {
             "type": "literal",
@@ -42,18 +62,11 @@
           },
           "rolesDenied": {
             "type": "literal",
-            "value": ""
+            "value": "role-B"
           },
-          "title": {
+          "paramFamily": {
             "type": "literal",
-            "value": "签约登记",
-            "xml:lang": "zh"
-          }
-        },
-        {
-          "actionId": {
-            "type": "literal",
-            "value": "A-02"
+            "value": "change"
           },
           "guards": {
             "type": "literal",
@@ -62,10 +75,17 @@
           "hitlRequired": {
             "type": "literal",
             "value": "conditional"
-          },
-          "paramFamily": {
+          }
+        },
+        {
+          "actionId": {
             "type": "literal",
-            "value": "change"
+            "value": "A-03"
+          },
+          "title": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "签约作废"
           },
           "rolesAllowed": {
             "type": "literal",
@@ -75,16 +95,9 @@
             "type": "literal",
             "value": "role-B"
           },
-          "title": {
+          "paramFamily": {
             "type": "literal",
-            "value": "签约变更",
-            "xml:lang": "zh"
-          }
-        },
-        {
-          "actionId": {
-            "type": "literal",
-            "value": "A-03"
+            "value": "void"
           },
           "guards": {
             "type": "literal",
@@ -93,23 +106,6 @@
           "hitlRequired": {
             "type": "literal",
             "value": "true"
-          },
-          "paramFamily": {
-            "type": "literal",
-            "value": "void"
-          },
-          "rolesAllowed": {
-            "type": "literal",
-            "value": "role-A"
-          },
-          "rolesDenied": {
-            "type": "literal",
-            "value": "role-B"
-          },
-          "title": {
-            "type": "literal",
-            "value": "签约作废",
-            "xml:lang": "zh"
           }
         },
         {
@@ -117,17 +113,10 @@
             "type": "literal",
             "value": "A-04"
           },
-          "guards": {
+          "title": {
             "type": "literal",
-            "value": "shape-sign-unsigned,shape-voucher-contract"
-          },
-          "hitlRequired": {
-            "type": "literal",
-            "value": "true"
-          },
-          "paramFamily": {
-            "type": "literal",
-            "value": "complete"
+            "xml:lang": "zh",
+            "value": "签约完成"
           },
           "rolesAllowed": {
             "type": "literal",
@@ -137,16 +126,36 @@
             "type": "literal",
             "value": "role-B"
           },
-          "title": {
+          "paramFamily": {
             "type": "literal",
-            "value": "签约完成",
-            "xml:lang": "zh"
+            "value": "complete"
+          },
+          "guards": {
+            "type": "literal",
+            "value": "shape-sign-unsigned"
+          },
+          "hitlRequired": {
+            "type": "literal",
+            "value": "true"
           }
         },
         {
           "actionId": {
             "type": "literal",
             "value": "A-05"
+          },
+          "title": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "首付登记"
+          },
+          "rolesAllowed": {
+            "type": "literal",
+            "value": "role-C"
+          },
+          "paramFamily": {
+            "type": "literal",
+            "value": "register"
           },
           "guards": {
             "type": "literal",
@@ -155,29 +164,25 @@
           "hitlRequired": {
             "type": "literal",
             "value": "conditional"
-          },
-          "paramFamily": {
-            "type": "literal",
-            "value": "register"
-          },
-          "rolesAllowed": {
-            "type": "literal",
-            "value": "role-C"
-          },
-          "rolesDenied": {
-            "type": "literal",
-            "value": ""
-          },
-          "title": {
-            "type": "literal",
-            "value": "首付登记",
-            "xml:lang": "zh"
           }
         },
         {
           "actionId": {
             "type": "literal",
             "value": "A-06"
+          },
+          "title": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "首付变更"
+          },
+          "rolesAllowed": {
+            "type": "literal",
+            "value": "role-C"
+          },
+          "paramFamily": {
+            "type": "literal",
+            "value": "change"
           },
           "guards": {
             "type": "literal",
@@ -186,23 +191,6 @@
           "hitlRequired": {
             "type": "literal",
             "value": "true"
-          },
-          "paramFamily": {
-            "type": "literal",
-            "value": "change"
-          },
-          "rolesAllowed": {
-            "type": "literal",
-            "value": "role-C"
-          },
-          "rolesDenied": {
-            "type": "literal",
-            "value": ""
-          },
-          "title": {
-            "type": "literal",
-            "value": "首付变更",
-            "xml:lang": "zh"
           }
         },
         {
@@ -210,17 +198,10 @@
             "type": "literal",
             "value": "A-07"
           },
-          "guards": {
+          "title": {
             "type": "literal",
-            "value": "shape-first-unpaid,shape-voucher-first-invoice"
-          },
-          "hitlRequired": {
-            "type": "literal",
-            "value": "true"
-          },
-          "paramFamily": {
-            "type": "literal",
-            "value": "complete"
+            "xml:lang": "zh",
+            "value": "首付完成"
           },
           "rolesAllowed": {
             "type": "literal",
@@ -230,16 +211,36 @@
             "type": "literal",
             "value": "role-A"
           },
-          "title": {
+          "paramFamily": {
             "type": "literal",
-            "value": "首付完成",
-            "xml:lang": "zh"
+            "value": "complete"
+          },
+          "guards": {
+            "type": "literal",
+            "value": "shape-first-unpaid"
+          },
+          "hitlRequired": {
+            "type": "literal",
+            "value": "true"
           }
         },
         {
           "actionId": {
             "type": "literal",
             "value": "A-08"
+          },
+          "title": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收登记"
+          },
+          "rolesAllowed": {
+            "type": "literal",
+            "value": "role-A"
+          },
+          "paramFamily": {
+            "type": "literal",
+            "value": "register"
           },
           "guards": {
             "type": "literal",
@@ -248,29 +249,25 @@
           "hitlRequired": {
             "type": "literal",
             "value": "true"
-          },
-          "paramFamily": {
-            "type": "literal",
-            "value": "register"
-          },
-          "rolesAllowed": {
-            "type": "literal",
-            "value": "role-A"
-          },
-          "rolesDenied": {
-            "type": "literal",
-            "value": ""
-          },
-          "title": {
-            "type": "literal",
-            "value": "验收登记",
-            "xml:lang": "zh"
           }
         },
         {
           "actionId": {
             "type": "literal",
             "value": "A-09"
+          },
+          "title": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "验收变更"
+          },
+          "rolesAllowed": {
+            "type": "literal",
+            "value": "role-A"
+          },
+          "paramFamily": {
+            "type": "literal",
+            "value": "change"
           },
           "guards": {
             "type": "literal",
@@ -279,23 +276,6 @@
           "hitlRequired": {
             "type": "literal",
             "value": "true"
-          },
-          "paramFamily": {
-            "type": "literal",
-            "value": "change"
-          },
-          "rolesAllowed": {
-            "type": "literal",
-            "value": "role-A"
-          },
-          "rolesDenied": {
-            "type": "literal",
-            "value": ""
-          },
-          "title": {
-            "type": "literal",
-            "value": "验收变更",
-            "xml:lang": "zh"
           }
         },
         {
@@ -303,17 +283,10 @@
             "type": "literal",
             "value": "A-10"
           },
-          "guards": {
+          "title": {
             "type": "literal",
-            "value": "shape-accept-pending,shape-voucher-acceptance"
-          },
-          "hitlRequired": {
-            "type": "literal",
-            "value": "true"
-          },
-          "paramFamily": {
-            "type": "literal",
-            "value": "complete"
+            "xml:lang": "zh",
+            "value": "验收完成"
           },
           "rolesAllowed": {
             "type": "literal",
@@ -323,16 +296,36 @@
             "type": "literal",
             "value": "role-B"
           },
-          "title": {
+          "paramFamily": {
             "type": "literal",
-            "value": "验收完成",
-            "xml:lang": "zh"
+            "value": "complete"
+          },
+          "guards": {
+            "type": "literal",
+            "value": "shape-accept-pending"
+          },
+          "hitlRequired": {
+            "type": "literal",
+            "value": "true"
           }
         },
         {
           "actionId": {
             "type": "literal",
             "value": "A-11"
+          },
+          "title": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "尾款登记"
+          },
+          "rolesAllowed": {
+            "type": "literal",
+            "value": "role-C"
+          },
+          "paramFamily": {
+            "type": "literal",
+            "value": "register"
           },
           "guards": {
             "type": "literal",
@@ -341,29 +334,25 @@
           "hitlRequired": {
             "type": "literal",
             "value": "conditional"
-          },
-          "paramFamily": {
-            "type": "literal",
-            "value": "register"
-          },
-          "rolesAllowed": {
-            "type": "literal",
-            "value": "role-C"
-          },
-          "rolesDenied": {
-            "type": "literal",
-            "value": ""
-          },
-          "title": {
-            "type": "literal",
-            "value": "尾款登记",
-            "xml:lang": "zh"
           }
         },
         {
           "actionId": {
             "type": "literal",
             "value": "A-12"
+          },
+          "title": {
+            "type": "literal",
+            "xml:lang": "zh",
+            "value": "尾款变更"
+          },
+          "rolesAllowed": {
+            "type": "literal",
+            "value": "role-C"
+          },
+          "paramFamily": {
+            "type": "literal",
+            "value": "change"
           },
           "guards": {
             "type": "literal",
@@ -372,23 +361,6 @@
           "hitlRequired": {
             "type": "literal",
             "value": "true"
-          },
-          "paramFamily": {
-            "type": "literal",
-            "value": "change"
-          },
-          "rolesAllowed": {
-            "type": "literal",
-            "value": "role-C"
-          },
-          "rolesDenied": {
-            "type": "literal",
-            "value": ""
-          },
-          "title": {
-            "type": "literal",
-            "value": "尾款变更",
-            "xml:lang": "zh"
           }
         },
         {
@@ -396,17 +368,10 @@
             "type": "literal",
             "value": "A-13"
           },
-          "guards": {
+          "title": {
             "type": "literal",
-            "value": "shape-final-unpaid,shape-voucher-final-invoice"
-          },
-          "hitlRequired": {
-            "type": "literal",
-            "value": "true"
-          },
-          "paramFamily": {
-            "type": "literal",
-            "value": "complete"
+            "xml:lang": "zh",
+            "value": "尾款完成"
           },
           "rolesAllowed": {
             "type": "literal",
@@ -416,10 +381,17 @@
             "type": "literal",
             "value": "role-A"
           },
-          "title": {
+          "paramFamily": {
             "type": "literal",
-            "value": "尾款完成",
-            "xml:lang": "zh"
+            "value": "complete"
+          },
+          "guards": {
+            "type": "literal",
+            "value": "shape-final-unpaid"
+          },
+          "hitlRequired": {
+            "type": "literal",
+            "value": "true"
           }
         },
         {
@@ -427,30 +399,22 @@
             "type": "literal",
             "value": "A-14"
           },
-          "guards": {
+          "title": {
             "type": "literal",
-            "value": ""
-          },
-          "hitlRequired": {
-            "type": "literal",
-            "value": "false"
-          },
-          "paramFamily": {
-            "type": "literal",
-            "value": "query"
+            "xml:lang": "zh",
+            "value": "SPARQL 查询"
           },
           "rolesAllowed": {
             "type": "literal",
             "value": "role-A,role-B,role-C"
           },
-          "rolesDenied": {
+          "paramFamily": {
             "type": "literal",
-            "value": ""
+            "value": "query"
           },
-          "title": {
+          "hitlRequired": {
             "type": "literal",
-            "value": "SPARQL 查询",
-            "xml:lang": "zh"
+            "value": "false"
           }
         }
       ]

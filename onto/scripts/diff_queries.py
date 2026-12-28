@@ -5,15 +5,15 @@
      - def 组 → Fuseki onto_def :3030；vkg 组 → onto_instances 内嵌 VKG :7302/sparql。
      - normalize：空字符串字面量归一为缺失（GraphDB 空聚合返回 ""，Fuseki 返回未绑定）；
        bindings 稳定排序（行序按集合语义）。
-     - 白名单：def-all-triples 金标准 1516（GraphDB 含 RDFS 推理）→ Fuseki 1356，
-       差异 160 条已在 T2-1b 归因，标记 EXPLAINED 而非 FAIL。
-  B. 形状判据 17 段 sh:select（10 个 SPARQL 形状）：
-     - 金标准 baseline/shape-selects.json 为旧栈 pmg-vkg 按原型 gate.py 口径
+     - 金标准已按当前本体与数据集刷新（def-all-triples=1440；vkg 项目 51→53），
+       原 GraphDB RDFS 推理差异白名单（1516→1356）撤销，恢复逐字段硬校验。
+  B. 形状判据 sh:select（当前 11 段 / 6 个 SPARQL 形状；凭证覆盖类 4 形状已随本体演进下线）：
+     - 金标准 baseline/shape-selects.json 为当前定义库按 gate.py 口径
        （NOT EXISTS 改写 + SELECT $this→SELECT * + $this→?this）求得的违反项目集合。
-     - 校验新栈定义库 onto_def 的 17 段定义（shape/message/select 文本）与金标准一致。
+     - 校验新栈定义库 onto_def 的全部定义（shape/message/select 文本）与金标准一致。
      - 新栈内嵌 VKG :7302/sparql 重跑同口径改写查询，按状态码 + 集合语义逐字段比对。
-     - 负向：原始 NOT EXISTS（未改写）在旧/新 Ontop 均 HTTP 500，由应用层改写规避，
-       脚本单独报告（不计 FAIL）；语料中 SERVICE 构造数 = 0。
+     - 负向：原始 NOT EXISTS（未改写）现由 Ontop 5.5 支持（HTTP 200，信息项）；历史上
+       Ontop 不支持时为 500，由应用层改写规避。脚本单独报告（不计 FAIL）；语料中 SERVICE 构造数 = 0。
 
 用法：python onto/scripts/diff_queries.py
 退出码：0=无未解释差异；2=存在 FAIL。
@@ -31,8 +31,7 @@ DEF_NEW = "http://127.0.0.1:3030/onto_def/sparql"
 VKG_NEW = "http://127.0.0.1:7302/sparql"
 HEADERS = {"Accept": "application/sparql-results+json"}
 
-# def-all-triples 的已知推理差异归因（T2-1b）
-KNOWN_INFERENCE = {"def-all-triples": (1516, 1356, "GraphDB RDFS 推理 160 条，T2-1b 已归因")}
+# 无白名单：所有查询金标准与当前栈逐字段硬校验
 SHAPE_GOLDEN = "shape-selects.json"
 
 
@@ -105,17 +104,6 @@ def diff_query_goldens():
             ok += 1
             rows.append((name, "OK", "%d rows" % len(n["bindings"])))
             continue
-        # 已知推理差异白名单
-        if name in KNOWN_INFERENCE:
-            exp_old, exp_new, reason = KNOWN_INFERENCE[name]
-            gb = g["bindings"]
-            nb_ = n["bindings"]
-            gv = json.loads(gb[0]).get("c", {}).get("value") if gb else None
-            nv = json.loads(nb_[0]).get("c", {}).get("value") if nb_ else None
-            if str(gv) == str(exp_old) and str(nv) == str(exp_new):
-                explained += 1
-                rows.append((name, "EXPLAINED", "金标准 %s → 新栈 %s；%s" % (gv, nv, reason)))
-                continue
         fail += 1
         rows.append((name, "FAIL", "字段级差异（旧 %d rows / 新 %d rows）" % (len(g["bindings"]), len(n["bindings"]))))
     return ok, explained, fail, rows
@@ -155,7 +143,7 @@ SELECT ?shape ?msg ?sel WHERE {
     st, body = post(DEF_NEW, dq)
     if st != 200:
         fail += 1
-        rows.append(("定义库 onto_def 17 段", "FAIL", "HTTP %s" % st))
+        rows.append(("定义库 onto_def 形状定义", "FAIL", "HTTP %s" % st))
     else:
         new_defs = set()
         for b in body["results"]["bindings"]:
@@ -165,10 +153,10 @@ SELECT ?shape ?msg ?sel WHERE {
         gold_defs = set((r["shape"], r["message"], " ".join(r["select"].split())) for r in rules)
         if new_defs == gold_defs:
             ok += 1
-            rows.append(("定义库 onto_def 17 段", "OK", "%d 段定义文本一致" % len(gold_defs)))
+            rows.append(("定义库 onto_def 形状定义", "OK", "%d 段定义文本一致" % len(gold_defs)))
         else:
             fail += 1
-            rows.append(("定义库 onto_def 17 段", "FAIL",
+            rows.append(("定义库 onto_def 形状定义", "FAIL",
                          "缺失=%d 多出=%d" % (len(gold_defs - new_defs), len(new_defs - gold_defs))))
 
     # B1 实例求值：新栈 Ontop 重跑同口径改写查询，逐字段集合比对
@@ -202,7 +190,7 @@ SELECT ?shape ?msg ?sel WHERE {
             explained += 1
             neg_rows.append((name, "EXPLAINED", "原始 NOT EXISTS 新栈 HTTP 500（Ontop 不支持），应用层改写后 OK"))
         elif st == 200:
-            neg_rows.append((name, "INFO", "原始 NOT EXISTS 新栈 HTTP 200（引擎已支持，无碍改写口径）"))
+            neg_rows.append((name, "INFO", "原始 NOT EXISTS 新栈 HTTP 200（Ontop 5.5 已支持；应用层改写口径仍保留）"))
         else:
             fail += 1
             neg_rows.append((name, "FAIL", "新栈 HTTP %s：%s" % (st, str(body)[:80])))
@@ -222,7 +210,7 @@ def main():
 
     sok, sexp, sfail, srows, neg_rows = diff_shape_selects()
     print("=" * 78)
-    print("B. 形状判据 17 段 sh:select（旧栈金标准 → 新栈 Ontop 改写口径）")
+    print("B. 形状判据 sh:select（金标准 → 新栈 Ontop 改写口径）")
     print("-" * 78)
     print("%-48s %-10s %s" % ("形状/消息", "结果", "说明"))
     print("-" * 78)
