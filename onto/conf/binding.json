@@ -1,11 +1,11 @@
 {
-  "_comment": "T3 动作 → 外部后端绑定。本体 v4 中 operationId/httpMethod/pathTemplate/Grounding 均为 0 条，故此文件是唯一路由来源（CR-T3-01）。改网关地址不需要动本体。 2026-12-15：项目身份改内部序号，路径占位改 {id}；A-01 用 sign-register 参数族，A-04 必填 projectCode。",
+  "_comment": "T3 动作 → 外部后端绑定。本体 v4 中 operationId/httpMethod/pathTemplate/Grounding 均为 0 条，故此文件是唯一路由来源（CR-T3-01）。改网关地址不需要动本体。 2026-12-15：项目身份改内部序号，路径占位改 {id}；A-01 用 sign-register 参数族，A-04 必填 projectCode。 2026-12-28（P4）：连接器收敛为单端口 7311，base 以 /{domain} 前缀区分四域。",
   "version": 1,
   "base": {
-    "contract": "http://127.0.0.1:7311",
-    "first": "http://127.0.0.1:7312",
-    "acceptance": "http://127.0.0.1:7313",
-    "final": "http://127.0.0.1:7314"
+    "contract": "http://127.0.0.1:7311/contract",
+    "first": "http://127.0.0.1:7311/first",
+    "acceptance": "http://127.0.0.1:7311/acceptance",
+    "final": "http://127.0.0.1:7311/final"
   },
   "required_extra": {
     "register": [

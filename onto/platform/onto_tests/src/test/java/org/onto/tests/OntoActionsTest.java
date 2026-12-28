@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * L1 判据层 17 项（本体 ODRL 真值表，进程内）
  * L2 闸门层 32 项（G1 39 格 / G2 参数 / G3 形状 / NOT EXISTS 改写）
  * L3 日志层 10 项（事件约束 / 状态推导 / 并发 1062 / 轨迹还原）
- * L4 端到端 26 项（真实 :7303 + :7311-7314 外部桩 + MariaDB）
+ * L4 端到端 26 项（真实 :7303 + :7311/{domain} 外部桩 + MariaDB）
  * L5 宿主协同 19 项（目录 / 列表 / 单卡 / 取消 / 归属）
  * X  契约错误路径 8 项（bad_state/404/bad_json/unknown_route/too_large/503/unknown_action）
  * 合计 112 项；无逐字段比对 UUID/时间戳。

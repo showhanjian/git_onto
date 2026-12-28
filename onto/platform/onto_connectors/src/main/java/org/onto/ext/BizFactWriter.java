@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * 权威业务事实回写（原则：操作本体只做鉴权 / 确认 / 转发 / 审计，业务事实由权威业务系统回写）。
  *
- * <p>本类由外部四服务（contract / first / acceptance / final，端口 7311–7314）在动作通过自身校验后调用，
+ * <p>本类由外部四域（contract / first / acceptance / final，统一经单端口 :7311/{domain}/ 暴露）在动作通过自身校验后调用，
  * 按本体写入声明（pm:writesProperty / pm:producesEventType / pm:producesVoucherType）在<b>单个事务</b>内
  * 写入业务库 pmg 三表：
  * <ul>

@@ -2,12 +2,11 @@
 <service>
   <id>onto_connectors</id>
   <name>Onto Connectors</name>
-  <description>Onto 业务连接器（onto_connectors，非标）：四域连接器 contract/first/acceptance/final，单进程四端口 7311-7314。</description>
+  <description>Onto 业务连接器（onto_connectors，非标）：四域连接器 contract/first/acceptance/final，单进程单端口 7311（/{domain}/ 路径前缀）。</description>
   <executable>C:\Program Files\Java\jdk-17\bin\java.exe</executable>
   <arguments>-Xmx512m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar "%BASE%\onto_connectors.jar"</arguments>
   <workingdirectory>%BASE%\..</workingdirectory>
   <startmode>Automatic</startmode>
-  <depend>Ontop</depend>
   <logpath>%BASE%\..\data\logs\onto_connectors</logpath>
   <log mode="roll-by-size">
     <sizeThreshold>10240</sizeThreshold>

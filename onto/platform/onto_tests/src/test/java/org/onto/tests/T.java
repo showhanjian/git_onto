@@ -50,10 +50,11 @@ final class T {
     static final String T1 = env("T1_BASE", "http://127.0.0.1:7301");
     static final String T2 = env("T2_BASE", "http://127.0.0.1:7302");
     static final String T3 = env("T3_BASE", "http://127.0.0.1:7303");
-    static final String EXT_CONTRACT = env("EXT_CONTRACT", "http://127.0.0.1:7311");
-    static final String EXT_FIRST = env("EXT_FIRST", "http://127.0.0.1:7312");
-    static final String EXT_ACCEPTANCE = env("EXT_ACCEPTANCE", "http://127.0.0.1:7313");
-    static final String EXT_FINAL = env("EXT_FINAL", "http://127.0.0.1:7314");
+    static final String EXT_BASE = env("EXT_BASE", "http://127.0.0.1:7311");
+    static final String EXT_CONTRACT = env("EXT_CONTRACT", EXT_BASE + "/contract");
+    static final String EXT_FIRST = env("EXT_FIRST", EXT_BASE + "/first");
+    static final String EXT_ACCEPTANCE = env("EXT_ACCEPTANCE", EXT_BASE + "/acceptance");
+    static final String EXT_FINAL = env("EXT_FINAL", EXT_BASE + "/final");
     static final String FUSEKI = env("FUSEKI", "http://127.0.0.1:3030");
     static final String ONTOP = env("ONTOP", "http://127.0.0.1:7302");
 

@@ -6,7 +6,7 @@
   - T1 :7301 /health、/context
   - T2 :7302 /health、/instances
   - T3 :7303 /health、/onto/actions、/onto/cards?operator&state
-  - 外部桩 :7311-7314 /facts/8
+  - 外部桩 :7311 /{domain}/facts/8（contract/first/acceptance/final）
   - MCP 握手（stdio：java -jar onto/app/onto_mcp.jar，initialize/tools/list/resources/list）
 
 动态字段处置（书面口径，见 差分报告.md）：

@@ -4,7 +4,7 @@
 .DESCRIPTION
     按依赖链启动（N2：数据库为远端阿里云 MySQL，先做 TCP+TLS+认证探测）：
       远端 DB 就绪（conf/db.env 的 DB_HOST:DB_PORT，TCP + onto_admin db-ping）
-        → Fuseki(:3030) → onto_connectors(:7311-7314)
+        → Fuseki(:3030) → onto_connectors(:7311，/{domain}/ 路径前缀)
         → onto_instances(:7302，内嵌 VKG) → onto_actions(:7303) → onto_context(:7301)
     MCP（onto_mcp.jar）不在此链，由宿主按需启动。
     每个环节在进入下一环前等待健康检查通过；任一环节失败立即停止并告警，

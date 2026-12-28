@@ -18,7 +18,7 @@ $script:RunDir = Join-Path $script:LogsDir 'run'
 $script:ServiceChain = @('Fuseki', 'onto_connectors', 'onto_instances', 'onto_actions', 'onto_context')
 $script:ServicePorts = @{
     'Fuseki'          = @(3030)
-    'onto_connectors'     = @(7311, 7312, 7313, 7314)
+    'onto_connectors'     = @(7311)
     'onto_actions'   = @(7303)
     'onto_instances'  = @(7302)
     'onto_context' = @(7301)
@@ -196,11 +196,15 @@ function Test-Health {
                 return ($r.StatusCode -eq 200 -and $txt -match '\d{4}-\d{2}-\d{2}T')
             }
             'onto_connectors' {
-                foreach ($p in 7311..7314) {
-                    $r = Invoke-WebRequest -UseBasicParsing -Uri ("http://127.0.0.1:$p/health") -TimeoutSec 3
-                    if ($r.StatusCode -ne 200) { return $false }
-                    $j = (Get-ResponseText $r) | ConvertFrom-Json
-                    if (-not $j.ok) { return $false }
+                $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:7311/health' -TimeoutSec 3
+                if ($r.StatusCode -ne 200) { return $false }
+                $j = (Get-ResponseText $r) | ConvertFrom-Json
+                if (-not $j.ok) { return $false }
+                foreach ($d in @('contract', 'first', 'acceptance', 'final')) {
+                    $dr = Invoke-WebRequest -UseBasicParsing -Uri ("http://127.0.0.1:7311/$d/health") -TimeoutSec 3
+                    if ($dr.StatusCode -ne 200) { return $false }
+                    $dj = (Get-ResponseText $dr) | ConvertFrom-Json
+                    if (-not $dj.ok -or $dj.domain -ne $d) { return $false }
                 }
                 return $true
             }

@@ -10,7 +10,7 @@
          （robocopy 复制，排除运行时锁文件 tdb.lock；恢复后自动重建）
       3) 生成清单 onto/backup/manifest-<ts>.json 与 latest.txt（含字节数、SHA-256）
     恢复（-Restore）：
-      要求 6 个服务已停止（端口 3030/8080/7301-7303/7311-7314 全部释放，先运行 stop-all.ps1）；
+      要求 5 个常驻服务已停止（端口 3030/7301-7303/7311 全部释放，先运行 stop-all.ps1）；
       -DbDump <sql> 恢复远端库（一次性 Docker 客户端容器导入）；
       -Tdb2Backup <dir> 替换 TDB2 目录并校验 Data-0001 SHA-256；
       -RestoreFrom <manifest.json> 可从备份清单直接取路径。恢复后需 start-all.ps1 并核验。
@@ -188,7 +188,7 @@ if ($Restore) {
 
     # 恢复前必须停服务：检查全部服务端口释放
     $open = @()
-    foreach ($port in @(3030, 7311, 7312, 7313, 7314, 7303, 7302, 7301)) {
+    foreach ($port in @(3030, 7311, 7303, 7302, 7301)) {
         if (Test-TcpPort -Port $port -TimeoutMs 500) { $open += $port }
     }
     if ($open.Count -gt 0) {

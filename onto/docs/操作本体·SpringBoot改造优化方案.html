@@ -94,10 +94,10 @@
 
 <section id="s1">
 <h3>1. 定案口径与边界</h3>
-<div class="lead"><b>改造性质：</b>从「纯 Java SE 自研 HTTP + 双外置 VKG 进程 + 四端口连接器」迁移到「Spring Boot 3.5.16 统一应用框架 + Spring AI MCP Server + T2 内嵌 Ontop + 单端口连接器（P4）」。业务判定逻辑、不变量 I1–I3、双库技术栈与宿主接入方式均保持不变。</div>
+<div class="lead"><b>改造性质：</b>从「纯 Java SE 自研 HTTP + 双外置 VKG 进程 + 四端口连接器」迁移到「Spring Boot 3.5.16 统一应用框架 + Spring AI MCP Server + T2 内嵌 Ontop + 单端口连接器」。业务判定逻辑、不变量 I1–I3、双库技术栈与宿主接入方式均保持不变。</div>
 <table>
 <tr><th style="width:24%">维度</th><th style="width:34%">现网（实测）</th><th>目标口径</th></tr>
-<tr><td>应用框架</td><td><code>spring-boot-dependencies:3.3.13</code> 仅 BOM，零 Spring 运行时；26 处 <code>com.sun.net.httpserver</code></td><td>6 个自研应用全量 Spring Boot 3.5.16；4 个常驻服务与 MCP 已迁 Spring MVC / Spring AI；连接器端口收敛待 P4</td></tr>
+<tr><td>应用框架</td><td><code>spring-boot-dependencies:3.3.13</code> 仅 BOM，零 Spring 运行时；26 处 <code>com.sun.net.httpserver</code></td><td>6 个自研应用全量 Spring Boot 3.5.16；4 个常驻服务已迁 Spring MVC、MCP 已迁 Spring AI；连接器已收敛单端口 7311</td></tr>
 <tr><td>MCP 能力发布</td><td>手写 stdio JSON-RPC 2.0，6 工具 + 2 资源</td><td><code>spring-ai-starter-mcp-server</code>（STDIO，<code>spring.ai.mcp.server.stdio=true</code>），契约逐字段等价</td></tr>
 <tr><td>T1 定义库</td><td>Fuseki 5.6.0 独立进程 <code>:3030</code>，TDB2，1356 triples</td><td>Jena / Fuseki <b>5.3.0 降级为独立服务</b>，仍承载本体运行层 <code>:3030/onto_def/sparql</code>（Java 17 兼容，5.6.0 起要求 JDK 21）</td></tr>
 <tr><td>T2 虚拟图</td><td>Ontop 5.1.0 CLI 独立进程 <code>:8080</code></td><td><code>ontop-rdf4j 5.5.0</code> 以库形式<b>并入 T2（onto_instances）</b>，取消 8080 独立服务；对外不再暴露 HTTP VKG 端点</td></tr>
@@ -251,11 +251,11 @@
 <tr><td><code>onto_common</code></td><td>共享库：DbConfig / SparqlHttpClient / TraceContext / EventLogWriter</td><td>① <code>DbConfig</code> 由 Hikari 迁 Druid <code>DruidDataSource</code>，<code>sessionVariables</code> / <code>sslMode</code> 经 <code>connectionProperties</code> 透传；② 新增 <code>Rdf4jQueryExecutor</code> 封装 RDF4J <code>RepositoryConnection.prepareTupleQuery</code> 与 400/406/500 → <code>rewrite_unavailable</code> 错误语义；③ <code>SparqlHttpClient</code> 保留供 T1/T3 查询 <code>:3030</code></td></tr>
 <tr><td><code>onto_context</code></td><td>:7301 自研 HTTP，T1 受控入口</td><td>Spring Boot Web（<code>server.port=${CD_PORT:7301}</code>）；经 <code>OntoExchange</code>/<code>OntoHandler</code> 适配层与兜底 <code>@RestController</code> 桥接原 <code>ContextHandler</code>/<code>HealthHandler</code>/<code>LabelHandler</code>，业务逻辑零改动；保留 <code>SparqlGuard</code> 单条只读 SELECT 守卫</td></tr>
 <tr><td><code>onto_instances</code></td><td>:7302 自研 HTTP，HTTP 调 Ontop :8080</td><td><b>已完成</b>：Spring Boot Web；<code>EmbeddedVkg</code> 内嵌 <code>ontop-rdf4j 5.5.0</code> + <code>VkgSparqlHandler</code> 在 <code>:7302/sparql</code> 承接 VKG 查询；<code>QueryHandler</code> 走本地查询并保留 <code>SparqlGuard</code> 与错误归一化；增加 LIMIT 形状绕行与 10s 锁等待 / 20s 执行超时护栏</td></tr>
-<tr><td><code>onto_actions</code></td><td>:7303 自研 HTTP，T3 判定与卡片</td><td>Spring Boot Web（<code>${AC_PORT:7303}</code>）；<code>ActionHandler</code>/<code>CardStore</code>/<code>Gate</code>/<code>Binding</code> 逻辑不动，仅 HTTP 适配层替换；连接器四域基址暂保持 7311–7314，P4 统一收敛</td></tr>
-<tr><td><code>onto_connectors</code></td><td>单进程四 HttpServer :7311–7314</td><td>Spring Boot Web；四域各自子 Tomcat 上下文仍监听 7311–7314（P3 已完成 MVC 化）；P4 收敛为 <code>:7311</code> + <code>/{domain}/</code> 前缀；<code>ExtStore</code>/<code>BizFactWriter</code>/幂等/CAS 逻辑不变</td></tr>
+<tr><td><code>onto_actions</code></td><td>:7303 自研 HTTP，T3 判定与卡片</td><td>Spring Boot Web（<code>${AC_PORT:7303}</code>）；<code>ActionHandler</code>/<code>CardStore</code>/<code>Gate</code>/<code>Binding</code> 逻辑不动，仅 HTTP 适配层替换；<code>binding.json</code> 四域基址收敛为 <code>http://127.0.0.1:7311/{domain}</code></td></tr>
+<tr><td><code>onto_connectors</code></td><td>单进程四 HttpServer :7311–7314</td><td>Spring Boot Web 单进程单端口 <code>:7311</code>；兜底控制器按路径首段 <code>/{domain}/</code> 分派到四组 <code>ExtHandler</code>；<code>GET /health</code> 全局健康（ok/service/domains/port）+ <code>GET /{domain}/health</code> 分域健康；<code>ExtStore</code>/<code>BizFactWriter</code>/幂等/CAS 逻辑不变</td></tr>
 <tr><td><code>onto_mcp</code></td><td>手写 stdio JSON-RPC + ToolCatalog</td><td><code>spring-ai-starter-mcp-server</code> 1.1.8（传递 MCP Java SDK 0.18.3）STDIO；<code>McpServer.sync(StdioServerTransportProvider)</code> 程序化注册 6 工具 + 2 资源（ToolCatalog 生成 <code>SyncToolSpecification</code>，业务回调复用薄转发）；<code>initialize</code> 与 <code>tools/list</code> 逐字段对齐金标准；<code>logback-stderr.xml</code> 全量日志指向 stderr、关闭 banner；协议错误码对齐 SDK（未知资源 -32002、未知工具 -32602）</td></tr>
 <tr><td><code>onto_admin</code></td><td>shade CLI：health/load/reload/db-run/db-init</td><td>Spring Boot 可执行 jar 封装，入口仍为 <code>AdminCli</code>（不启动 Spring 容器），子命令签名不变；保留 <code>FUSEKI_BASE</code> 指向 <code>:3030</code>，继续承担配置渲染与口令管理</td></tr>
-<tr><td><code>onto_tests</code></td><td>JUnit 5，17 类 / 119 用例</td><td>单元 34 + 集成 85；<code>T.java</code> 的 <code>EXT_*</code> 四常量与 <code>svc-ext-7311..7314.json</code> 待 P4 收敛为单端口域路径；MCP 金标准已按 SDK 资源升序更新</td></tr>
+<tr><td><code>onto_tests</code></td><td>JUnit 5，17 类 / 119 用例</td><td>单元 34 + 集成 85；<code>T.java</code> 的 <code>EXT_*</code> 常量已改为 <code>EXT_BASE + /{domain}</code>（单端口 7311）；<code>svc-t3-health.json</code> 的 <code>base</code> 与 <code>svc-ext-731*.json</code> 端点已同步域前缀；MCP 金标准已按 SDK 资源升序更新</td></tr>
 </table>
 </section>
 
@@ -266,7 +266,7 @@
 <div class="card"><b>② TraceContext 跨线程风险（已消除）</b><br>采用 <code>McpServer.sync</code> 同步服务端，工具回调与 <code>Backend.setTrace()/clearTrace()</code> 在同一工作线程内执行，Host 三要素透传在集成测试 t06–t12 中已通过验证。</div>
 <div class="card"><b>③ T2 内嵌 Ontop 的语义等价</b><br>改用 RDF4J Repository 后必须显式保留 <code>SparqlGuard</code> 前置守卫与 <code>400/406/500 → 502 rewrite_unavailable</code> 错误映射；金标准 <code>SERVICE &lt;:3030/onto_def/sparql&gt;</code> 联邦查询依赖定义库 HTTP 端点，保持不变。</div>
 <div class="card"><b>④ Druid 边界与会话时区</b><br>Druid starter 覆盖 4 个常驻自研服务与 <code>onto_admin</code>；Ontop 5.5.0 内部按 OBDA 配置自建 JDBC 池，不强行注入外部 DataSource。<code>DbConfig.java:122</code> 的 <code>sessionVariables=time_zone='+00:00'</code> 与 <code>sslMode=trust</code> 须经 Druid <code>connectionProperties</code> 原样透传，消除 8 小时审计时间漂移风险。</div>
-<div class="card"><b>⑤ 连接器单端口域前缀</b><br><code>first</code> 与 <code>final</code> 的路由正则与 <code>system</code>（<code>fund</code>）完全相同，合并单端口必须加 <code>/{domain}/</code> 前缀；域隔离主键与 <code>ExtStore</code> 不变。同步更新金标准 5 个文件、<code>T.java</code> 及 6 个运维脚本。</div>
+<div class="card"><b>⑤ 连接器单端口域前缀（已完成）</b><br><code>onto_connectors</code> 已收敛为 <code>:7311</code>，全局 <code>/health</code> + <code>/{domain}/health</code> 分域健康；<code>binding.json</code> 四域基址改 <code>http://127.0.0.1:7311/{domain}</code>，动作路径不变；<code>first</code> 与 <code>final</code> 共用 <code>/receipts/...</code> 路由但由路径首段域隔离；域隔离主键与 <code>ExtStore</code> 不变；<code>T.java</code>、5 份金标准、启停/健康检查/备份脚本同步更新，旧端口 7312–7314 已释放。</div>
 <div class="card"><b>⑥ Fuseki 5.3.0 降级配套</b><br>沿用 <code>conf/onto_def.ttl</code> 的 <code>tdb2:location</code>（中文路径 UTF-8 引号写法）；TDB2 数据目录 <code>data/fuseki-data/onto_def</code> 先备份再切换；降级后需重跑 36 份金标准 SPARQL 与 14 个 <code>.rq</code> 差分验证。</div>
 </div>
 <div class="ok"><b>不变量保护：</b>I1 单一判据源（Jena 5.3.0 仍独占定义库与 SPARQL 端点）、I2 判定不下沉（T1/T2/T3 三层规则引擎与 SparqlGuard 不变）、I3 本体不落业务权威（业务事实仍以 <code>pmg</code> 为唯一权威，双账号隔离不变），均不受本次框架迁移影响。</div>
@@ -280,7 +280,7 @@
 <tr><td><span class="tag t-blue">P1</span></td><td>Jena 5.3.0 降级（已完成）</td><td>备份 TDB2 数据目录；切换 Fuseki 5.3.0 发行包；定义库重载 1440 triples；锁定 <code>:3030/onto_def/sparql</code> 语义等价</td></tr>
 <tr><td><span class="tag t-teal">P2</span></td><td>T2 内嵌 ontop-rdf4j 5.5.0（已完成）</td><td>新增 <code>EmbeddedVkg</code> / <code>VkgSparqlHandler</code>，<code>:7302/sparql</code> 承接内嵌 VKG；全量清理 <code>:8080</code> 并删除 <code>app/Ontop.xml</code>；启动链调整为 Fuseki → connectors → instances → actions → context；增加 LIMIT 形状绕行与锁/执行超时护栏；健康检查 6/6、测试 119/119</td></tr>
 <tr><td><span class="tag t-purple">P3</span></td><td>四服务 + MCP Spring Boot 化（已完成）</td><td>新增 <code>OntoExchange</code>/<code>OntoHandler</code> 适配层，四个常驻服务由 <code>HttpServer</code> 迁至 Spring Boot Web + <code>@RestController</code> 桥接（路径/响应/审计契约不变）；<code>onto_mcp</code> 迁 Spring AI MCP Server STDIO，6 工具 2 资源与金标准逐字段一致，stdout 仅协议帧；<code>svc-mcp-handshake</code> 比对、MCP 15 项与全量 119/119 通过，健康检查 6/6</td></tr>
-<tr><td><span class="tag t-amber">P4</span></td><td>连接器单端口与运维同步（待实施）</td><td><code>:7311</code> + <code>/{domain}/</code> 前缀；更新 <code>binding.json</code>、金标准 5 文件、WinSW 5 定义、启停与健康检查脚本；全量 119 用例 + <code>healthcheck 6/6</code> + <code>diff_services 12/12</code> + MCP smoke 7/7 + 审计链校验</td></tr>
+<tr><td><span class="tag t-amber">P4</span></td><td>连接器单端口与运维同步（已完成）</td><td><code>onto_connectors</code> 收敛为单进程单端口 <code>:7311</code>，以 <code>/{domain}/</code> 前缀分派四域，提供全局 <code>/health</code> + 分域 <code>/{domain}/health</code>；<code>binding.json</code> 四域 base 改域前缀；<code>binding</code> 路径保持 <code>/contracts|receipts|acceptances/...</code> 不变；<code>T.java</code> 常量、<code>svc-t3-health</code> 与 4 份 <code>svc-ext-*</code> 金标准端点同步；<code>healthcheck/onto_services/start-all/backup/diff_services</code> 脚本与 WinSW 定义同步（移除残留 Ontop 依赖）；实测 5 个监听端口、<code>healthcheck 6/6</code>、全量 119/119、MCP 契约 15/15</td></tr>
 </table>
 <p class="foot-note">建议按 P0 → P1 → P2 → P3 → P4 顺序推进，每阶段以金标准差分与真库集成为硬门禁，避免多变量同时引入导致定位困难。</p>
 </section>
@@ -292,7 +292,7 @@
 <tr><td>L1</td><td><code>onto_mcp</code></td><td>Spring Boot STDIO</td><td>stdio（宿主按需拉起）</td><td>不安装为 Windows 服务</td><td>4 个常驻自研服务</td></tr>
 <tr><td>L2</td><td><code>onto_actions</code></td><td>Spring Boot Web</td><td><code>:7303</code></td><td><code>app/onto_actions.xml</code></td><td>Fuseki, onto_instances, onto_connectors</td></tr>
 <tr><td>L2</td><td><code>onto_instances</code>（含 ontop-rdf4j）</td><td>Spring Boot Web</td><td><code>:7302</code></td><td><code>app/onto_instances.xml</code></td><td>Fuseki, MySQL</td></tr>
-<tr><td>L2</td><td><code>onto_connectors</code></td><td>Spring Boot Web</td><td><code>:7311</code>（四域路径前缀，P4 收敛；当前 7311–7314）</td><td><code>app/onto_connectors.xml</code></td><td>无</td></tr>
+<tr><td>L2</td><td><code>onto_connectors</code></td><td>Spring Boot Web</td><td><code>:7311</code>（四域 <code>/{domain}/</code> 路径前缀）</td><td><code>app/onto_connectors.xml</code></td><td>无</td></tr>
 <tr><td>L2</td><td><code>onto_context</code></td><td>Spring Boot Web</td><td><code>:7301</code></td><td><code>app/onto_context.xml</code></td><td>Fuseki</td></tr>
 <tr><td>L3</td><td><code>Fuseki</code>（Jena 5.3.0）</td><td>第三方独立服务 · TDB2 定义库</td><td><code>:3030/onto_def/sparql</code></td><td><code>app/Fuseki.xml</code></td><td>无（链首）</td></tr>
 <tr><td>L3</td><td>MySQL 5.7.44（<code>onto</code> + <code>pmg</code>）</td><td>外部数据库</td><td><code>47.92.224.221:33067</code></td><td>不归本机托管</td><td>链前置就绪探测</td></tr>

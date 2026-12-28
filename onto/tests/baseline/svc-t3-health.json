@@ -12,10 +12,10 @@
     "logRows": 97,
     "openCards": 0,
     "base": {
-      "contract": "http://127.0.0.1:7311",
-      "first": "http://127.0.0.1:7312",
-      "acceptance": "http://127.0.0.1:7313",
-      "final": "http://127.0.0.1:7314"
+      "contract": "http://127.0.0.1:7311/contract",
+      "first": "http://127.0.0.1:7311/first",
+      "acceptance": "http://127.0.0.1:7311/acceptance",
+      "final": "http://127.0.0.1:7311/final"
     }
   }
 }

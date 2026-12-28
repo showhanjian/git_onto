@@ -5,7 +5,7 @@
     聚合检查 6 个常驻运行单元：
       MySQL 远端数据库（DB_HOST:DB_PORT TCP + onto_admin db-ping 认证探测）
       Fuseki（/$/ping 200 + onto_def 三元组计数）
-      onto_connectors（7311–7314 /health 200 且 ok=true）
+      onto_connectors（7311 /health 及 /{domain}/health 200 且 ok=true）
       onto_actions（7303 /health 200 且 ok=true）
       onto_instances（7302 /health 200 且内嵌 VKG Project 计数）
       onto_context（7301 /health 200 且 ok=true）
@@ -68,7 +68,7 @@ foreach ($svc in $script:ServiceChain) {
                 $detail = "ping=200 triples=$c"
             }
             'onto_connectors' {
-                $detail = 'health[7311-7314]=200 ok=true'
+                $detail = 'health[7311]=200 ok=true domains=4'
             }
             'onto_actions' { $detail = 'health[7303]=200 ok=true' }
             'onto_instances' {

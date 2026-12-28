@@ -1,7 +1,7 @@
 {
   "group": "svc-ext-7314",
-  "description": "外部桩 fund 事实查询(project_id=8)",
-  "endpoint": "http://127.0.0.1:7314/facts/8",
+  "description": "外部桩 final 事实查询(project_id=8，单端口 /final 前缀)",
+  "endpoint": "http://127.0.0.1:7311/final/facts/8",
   "capturedAt": "2026-12-19T21:42:12+0800",
   "elapsedMs": 158,
   "status": 200,

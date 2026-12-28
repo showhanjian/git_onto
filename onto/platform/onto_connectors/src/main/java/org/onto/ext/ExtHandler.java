@@ -20,7 +20,8 @@ import java.util.regex.Pattern;
 
 /**
  * 外部桩端点（T3-5a/b，1:1 对齐原型 graphdb/t3/ext_services.py）：
- * GET  /health        → 健康检查
+ * 单端口 7311 按路径首段 {@code /{domain}/} 分派后，本 Handler 看到的是去掉域前缀后的路径：
+ * GET  /health        → 健康检查（域信息由本 Handler 返回）
  * GET  /facts/{id}    → 权威回执（200 / 404）
  * POST /{path}/{verb} → 登记/变更/完成/作废（Idempotency-Key 幂等、If-Match CAS、状态机与账实校验）
  * 完成（confirm）在无外部登记回执时，按业务库项目现状（本域可完成态）补种 version=0 基线放行，

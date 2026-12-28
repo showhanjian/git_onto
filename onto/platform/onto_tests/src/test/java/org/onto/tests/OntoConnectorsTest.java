@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * T4-1d onto_connectors 21 项（迁移自 graphdb/t3/tests/test_ext_services.py，C01–C17，1:1；
  * C18–C21 为完成动作续跑基线：无外部登记回执的迁移 / 历史项目按业务库现状放行或拒绝）。
- * 四真实实例 7311–7314（contract/first/acceptance/final），回执记入 t_audit_log。
+ * 四域（contract/first/acceptance/final）统一经单端口 :7311/{domain}/ 访问，回执记入 t_audit_log。
  * 用例按序执行（同一项目序号 9001 的状态机推进），以独立会话三元组隔离每轮运行。
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)

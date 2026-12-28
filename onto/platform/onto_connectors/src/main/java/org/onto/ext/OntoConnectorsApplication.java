@@ -1,22 +1,17 @@
 package org.onto.ext;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
-import org.apache.catalina.Context;
-import org.apache.catalina.LifecycleException;
-import org.apache.catalina.startup.Tomcat;
 import org.onto.common.DbConfig;
 import org.onto.common.OntoExchange;
-import org.onto.extbridge.DomainBridge;
-import org.onto.extbridge.DomainMvcConfig;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.context.annotation.AnnotatedBeanDefinitionReader;
-import org.springframework.web.context.support.GenericWebApplicationContext;
-import org.springframework.web.servlet.DispatcherServlet;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -25,47 +20,25 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * onto_connectors（T3-5a/b）：Spring Boot Web 单进程四端口 7311-7314，
- * 对应 contract/first/acceptance/final 四域回执，统一落 t_audit_log（external.receipt 事件）。
+ * onto_connectors（T3-5a/b）：Spring Boot Web 单进程单端口 7311，
+ * 以路径首段 {@code /{domain}/} 区分 contract / first / acceptance / final 四域回执，
+ * 统一落 t_audit_log（external.receipt 事件）。
  *
- * <p>7311 由 Spring Boot 主上下文托管；7312-7314 由同 JVM 内三个独立 Spring MVC
- * 子上下文（DispatcherServlet + Tomcat）托管，保持 P3 端口契约不变（P4 再收敛为单端口）。
+ * <p>单端口路由约定（P4 收敛）：
+ * <ul>
+ *   <li>{@code GET /health}：全局健康（ok/service/domains）</li>
+ *   <li>{@code GET /{domain}/health}：分域健康（ok/service/domain/system）</li>
+ *   <li>{@code GET /{domain}/facts/{id}}：分域权威回执</li>
+ *   <li>{@code POST /{domain}/contracts|receipts|acceptances/{id}/{verb}}：分域写动作</li>
+ * </ul>
  * 四域回执统一只绑 127.0.0.1。
  */
 @SpringBootApplication
 public class OntoConnectorsApplication {
-    private static final List<DomainTomcat> EXTRA = new ArrayList<>();
+    private static final ObjectMapper M = new ObjectMapper();
 
-    public static void main(String[] args) throws Exception {
-        org.springframework.context.ConfigurableApplicationContext ctx =
-                SpringApplication.run(OntoConnectorsApplication.class, args);
-
-        ExtStore store = ctx.getBean(ExtStore.class);
-        BizFactWriter facts = ctx.getBean(BizFactWriter.class);
-        Map<String, Object[]> cfg = domainConfig();
-
-        for (Map.Entry<String, Object[]> e : cfg.entrySet()) {
-            String domain = e.getKey();
-            Object[] c = e.getValue();
-            int port = (int) c[0];
-            if (port == 7311) continue; // 主上下文已托管 contract 域
-            String system = (String) c[1];
-            @SuppressWarnings("unchecked") Map<String, String> stateMap = (Map<String, String>) c[2];
-            String finalState = (String) c[3];
-            @SuppressWarnings("unchecked") Map<String, String> routes = (Map<String, String>) c[4];
-            String start = switch (domain) {
-                case "contract" -> "draft";
-                case "acceptance" -> "pending";
-                default -> "expecting";
-            };
-            ExtHandler handler = new ExtHandler(domain, system, stateMap, finalState, start, routes, store, facts);
-            EXTRA.add(new DomainTomcat(port, handler));
-            System.out.println("ext-service " + domain + " started: 127.0.0.1:" + port);
-        }
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            for (DomainTomcat t : EXTRA) t.stop();
-            EXTRA.clear();
-        }));
+    public static void main(String[] args) {
+        SpringApplication.run(OntoConnectorsApplication.class, args);
     }
 
     @Bean
@@ -83,90 +56,81 @@ public class OntoConnectorsApplication {
         return new BizFactWriter(db);
     }
 
-    @Bean
-    ExtHandler contractHandler(ExtStore store, BizFactWriter facts) {
-        Object[] c = domainConfig().get("contract");
-        @SuppressWarnings("unchecked") Map<String, String> stateMap = (Map<String, String>) c[2];
-        @SuppressWarnings("unchecked") Map<String, String> routes = (Map<String, String>) c[4];
-        return new ExtHandler("contract", (String) c[1], stateMap, (String) c[3], "draft",
-                routes, store, facts);
-    }
-
     @RestController
     static class Bridge {
-        private final ExtHandler handler;
+        private final Map<String, ExtHandler> handlers;
+        private final int port;
 
-        Bridge(ExtHandler handler) {
-            this.handler = handler;
+        Bridge(ExtStore store, BizFactWriter facts, @Value("${server.port:7311}") int port) {
+            this.handlers = domainHandlers(store, facts);
+            this.port = port;
         }
 
         @RequestMapping("/**")
         public void dispatch(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-            handler.handle(OntoExchange.of(req, resp));
+            String path = req.getRequestURI();
+            if ("/health".equals(path)) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("ok", true);
+                m.put("service", "onto_connectors");
+                m.put("domains", new ArrayList<>(handlers.keySet()));
+                m.put("port", port);
+                resp.setStatus(200);
+                resp.setContentType("application/json; charset=utf-8");
+                resp.getWriter().write(M.writeValueAsString(m));
+                return;
+            }
+            for (Map.Entry<String, ExtHandler> e : handlers.entrySet()) {
+                String prefix = "/" + e.getKey();
+                if (!path.equals(prefix) && !path.startsWith(prefix + "/")) continue;
+                String rest = path.substring(prefix.length());
+                final String inner = rest.isEmpty() ? "/" : rest;
+                HttpServletRequest wrapped = new HttpServletRequestWrapper(req) {
+                    @Override
+                    public String getRequestURI() {
+                        return inner;
+                    }
+                };
+                e.getValue().handle(OntoExchange.of(wrapped, resp));
+                return;
+            }
+            resp.setStatus(404);
+            resp.setContentType("application/json; charset=utf-8");
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("status", "rejected");
+            m.put("code", "not_found");
+            m.put("detail", Map.of("path", path));
+            resp.getWriter().write(M.writeValueAsString(m));
         }
     }
 
-    /** 在同 JVM 内以独立 Spring MVC 子上下文 + 嵌入式 Tomcat 承载额外端口。 */
-    private static final class DomainTomcat {
-        private final Tomcat tomcat;
-
-        DomainTomcat(int port, ExtHandler handler) {
-            tomcat = new Tomcat();
-            tomcat.setBaseDir(System.getProperty("java.io.tmpdir") + "/onto-ext-" + port);
-            tomcat.setHostname("127.0.0.1");
-            tomcat.setPort(port);
-            tomcat.getConnector(); // Tomcat 10 需显式创建 Connector，否则 start() 不监听端口
-            Context context = tomcat.addContext("", null);
-            GenericWebApplicationContext child = new GenericWebApplicationContext();
-            child.setServletContext(context.getServletContext());
-            child.registerBean(ExtHandler.class, () -> handler);
-            new AnnotatedBeanDefinitionReader(child).register(DomainMvcConfig.class, DomainBridge.class);
-            child.refresh();
-            Tomcat.addServlet(context, "dispatcher", new DispatcherServlet(child)).setLoadOnStartup(1);
-            context.addServletMappingDecoded("/*", "dispatcher");
-            try {
-                tomcat.start();
-            } catch (LifecycleException e) {
-                throw new IllegalStateException("ext-service 端口 " + port + " 启动失败", e);
-            }
-        }
-
-        void stop() {
-            try {
-                tomcat.stop();
-                tomcat.destroy();
-            } catch (LifecycleException ignored) {
-            }
-        }
-    }
-
-    /** domain → (port, system, stateMap, finalState, routes) */
-    private static Map<String, Object[]> domainConfig() {
-        Map<String, Object[]> cfg = new LinkedHashMap<>();
-        cfg.put("contract", new Object[]{7311, "contract",
+    /** 域 → ExtHandler（port 已收敛为单端口，不再按域拆分监听）。 */
+    private static Map<String, ExtHandler> domainHandlers(ExtStore store, BizFactWriter facts) {
+        Map<String, ExtHandler> m = new LinkedHashMap<>();
+        m.put("contract", new ExtHandler("contract", "contract",
                 Map.of("draft", "state-sign-unsigned", "effective", "state-sign-signed", "void", "state-sign-void"),
-                "effective", routes("^/contracts/([^/]+)/(draft|amend|confirm|void)$")});
-        cfg.put("first", new Object[]{7312, "fund",
+                "effective", "draft", routes("contracts"), store, facts));
+        m.put("first", new ExtHandler("first", "fund",
                 Map.of("expecting", "state-first-unpaid", "received", "state-first-paid"),
-                "received", routes("^/receipts/([^/]+)/(expect|amend|confirm)$")});
-        cfg.put("acceptance", new Object[]{7313, "acceptance",
+                "received", "expecting", routes("receipts"), store, facts));
+        m.put("acceptance", new ExtHandler("acceptance", "acceptance",
                 Map.of("pending", "state-accept-pending", "passed", "state-accept-passed"),
-                "passed", routes("^/acceptances/([^/]+)/(create|amend|confirm)$")});
-        cfg.put("final", new Object[]{7314, "fund",
+                "passed", "pending", routes("acceptances"), store, facts));
+        m.put("final", new ExtHandler("final", "fund",
                 Map.of("expecting", "state-final-unpaid", "received", "state-final-paid"),
-                "received", routes("^/receipts/([^/]+)/(expect|amend|confirm)$")});
-        return cfg;
+                "received", "expecting", routes("receipts"), store, facts));
+        return m;
     }
 
     /** 把原型的多路由正则拆成 Map<regex, verb>（ExtHandler 逐条匹配）。 */
-    private static Map<String, String> routes(String combined) {
+    private static Map<String, String> routes(String kind) {
         Map<String, String> m = new LinkedHashMap<>();
-        if (combined.contains("contracts")) {
+        if ("contracts".equals(kind)) {
             m.put("^/contracts/([^/]+)/draft$", "register");
             m.put("^/contracts/([^/]+)/amend$", "amend");
             m.put("^/contracts/([^/]+)/confirm$", "confirm");
             m.put("^/contracts/([^/]+)/void$", "void");
-        } else if (combined.contains("acceptances")) {
+        } else if ("acceptances".equals(kind)) {
             m.put("^/acceptances/([^/]+)/create$", "register");
             m.put("^/acceptances/([^/]+)/amend$", "amend");
             m.put("^/acceptances/([^/]+)/confirm$", "confirm");
