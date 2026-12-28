@@ -1,5 +1,5 @@
 # T2-1a Fuseki 定义库数据集配置（onto_def，TDB2 持久化）
-# 由 Fuseki 5.6.0 内置模板 config-tdb2-dir 改写（原样语法，仅填服务名与路径）
+# 由 Fuseki 5.3.0 内置模板 config-tdb2-dir 改写（原样语法，仅填服务名与路径）
 # 端点：http://127.0.0.1:3030/onto_def/sparql
 # 数据目录中文路径：UTF-8 全链路，tdb2:location 字符串加引号（design §10/R5）
 PREFIX :        <#>

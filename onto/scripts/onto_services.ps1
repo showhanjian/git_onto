@@ -2,8 +2,8 @@
 .SYNOPSIS
     Onto 本体平台服务控制公共函数（T5-1b，供 start-all.ps1 / 后续 stop-all.ps1 / healthcheck.ps1 复用）。
 .DESCRIPTION
-    服务目录与依赖链以 onto/app/<Service>.xml 为准（6 个 WinSW 定义）；
-    - 若 6 个 WinSW 服务均已安装（status != NonExistent）：使用 WinSW 命令 start/stopwait，即 Windows 服务模式；
+    服务目录与依赖链以 onto/app/<Service>.xml 为准（5 个 WinSW 定义）；
+    - 若 5 个 WinSW 服务均已安装（status != NonExistent）：使用 WinSW 命令 start/stopwait，即 Windows 服务模式；
     - 若均未安装（非管理员开发/演练会话）：按定义 XML 的 executable/arguments/workingdirectory/env 以控制台子进程方式启动，
       PID 记录在 onto/data/logs/run/<Service>.pid，日志重定向到 onto/data/logs/<Service>/console.*.log；
     - 部分安装：视为异常，要求先运行 install-services.ps1（或 -Uninstall）。
@@ -15,10 +15,9 @@ $script:OntoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $script:AppDir = Join-Path $script:OntoRoot 'app'
 $script:LogsDir = Join-Path $script:OntoRoot 'data\logs'
 $script:RunDir = Join-Path $script:LogsDir 'run'
-$script:ServiceChain = @('Fuseki', 'Ontop', 'onto_connectors', 'onto_actions', 'onto_instances', 'onto_context')
+$script:ServiceChain = @('Fuseki', 'onto_connectors', 'onto_instances', 'onto_actions', 'onto_context')
 $script:ServicePorts = @{
     'Fuseki'          = @(3030)
-    'Ontop'           = @(8080)
     'onto_connectors'     = @(7311, 7312, 7313, 7314)
     'onto_actions'   = @(7303)
     'onto_instances'  = @(7302)
@@ -196,12 +195,6 @@ function Test-Health {
                 $txt = Get-ResponseText $r
                 return ($r.StatusCode -eq 200 -and $txt -match '\d{4}-\d{2}-\d{2}T')
             }
-            'Ontop' {
-                $q = [uri]::EscapeDataString('SELECT (COUNT(*) AS ?c) WHERE { ?s ?p ?o }')
-                $r = Invoke-WebRequest -UseBasicParsing -Uri ("http://127.0.0.1:8080/sparql?query=" + $q) -Headers @{ Accept = 'application/sparql-results+json' } -TimeoutSec 6
-                $txt = Get-ResponseText $r
-                return ($r.StatusCode -eq 200 -and $txt -match '"head"')
-            }
             'onto_connectors' {
                 foreach ($p in 7311..7314) {
                     $r = Invoke-WebRequest -UseBasicParsing -Uri ("http://127.0.0.1:$p/health") -TimeoutSec 3
@@ -221,7 +214,10 @@ function Test-Health {
                 $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:7302/health' -TimeoutSec 4
                 if ($r.StatusCode -ne 200) { return $false }
                 $j = (Get-ResponseText $r) | ConvertFrom-Json
-                return [bool]$j.ok
+                if (-not $j.ok) { return $false }
+                $q = [uri]::EscapeDataString('PREFIX pm: <http://example.org/pmg#> SELECT (COUNT(*) AS ?c) WHERE { ?s a pm:Project }')
+                $v = Invoke-WebRequest -UseBasicParsing -Uri ("http://127.0.0.1:7302/sparql?query=" + $q) -Headers @{ Accept = 'application/sparql-results+json' } -TimeoutSec 6
+                return ($v.StatusCode -eq 200 -and (Get-ResponseText $v) -match '"head"')
             }
             'onto_context' {
                 $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:7301/health' -TimeoutSec 4

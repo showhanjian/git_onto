@@ -5,8 +5,8 @@
     分享包仅含自有资产（源代码、配置模板、SQL、脚本、文档、测试资产），不含第三方发行包、
     编译产物与本地口令。本脚本在解压后的 onto/ 目录内运行，依次完成：
       1) 前置检查：JDK 17、Maven 3.9+、Python 3、PowerShell 5.1+；
-      2) 依赖下载与 SHA-256 校验：Fuseki 5.6.0、Ontop CLI 5.1.0、MariaDB Connector/J 3.5.11、WinSW v2.15.0；
-      3) 环境适配：TDB2 数据目录、JDK 路径、ASCII junction 别名（ Ontop 中文路径规避 ）；
+      2) 依赖下载与 SHA-256 校验：Fuseki 5.3.0、WinSW v2.15.0（Ontop 5.5.0 已内嵌 T2，无需独立发行包）；
+      3) 环境适配：TDB2 数据目录、JDK 路径、ASCII junction 别名；
       4) 编译落盘：mvn clean package（默认 -DskipTests），7 个 jar 以稳定名拷入 onto/app/ 并生成 onto_mcp.jar.sha256；
          仅当显式指定 -RunTestsAfterDbInit 且数据库已初始化完毕时，才执行真库测试；
       5) 配置初始化：从 db.env.example 生成 db.env（首次），按需渲染 vkg.properties.local；
@@ -56,21 +56,13 @@ $OntoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $CacheDir = Join-Path $OntoRoot '.cache\deps'
 $Modules = @('onto_common', 'onto_context', 'onto_instances', 'onto_actions',
              'onto_connectors', 'onto_mcp', 'onto_admin')
-$WinSwServices = @('Fuseki', 'Ontop', 'onto_connectors', 'onto_actions', 'onto_instances', 'onto_context')
+$WinSwServices = @('Fuseki', 'onto_connectors', 'onto_instances', 'onto_actions', 'onto_context')
 
 $Deps = @(
-    @{ Name = 'Fuseki 5.6.0'; Url = 'https://archive.apache.org/dist/jena/binaries/apache-jena-fuseki-5.6.0.tar.gz';
-       Sha = '5833260ae40a4f0dadc92f11510ad836f00ef63f61ea25aabe16d02d697e818d';
-       File = 'apache-jena-fuseki-5.6.0.tar.gz';
-       Dest = 'runtime\fuseki-5.6.0\apache-jena-fuseki-5.6.0.tar.gz' },
-    @{ Name = 'Ontop CLI 5.1.0'; Url = 'https://github.com/ontop/ontop/releases/download/ontop-5.1.0/ontop-cli-5.1.0.zip';
-       Sha = 'c4452b45925a9466740d72bce1925d2d0f674cad16032d243691a4235d4a89d6';
-       File = 'ontop-cli-5.1.0.zip';
-       Dest = 'runtime\ontop-5.1.0\ontop-cli-5.1.0.zip' },
-    @{ Name = 'MariaDB Connector/J 3.5.11'; Url = 'https://repo1.maven.org/maven2/org/mariadb/jdbc/mariadb-java-client/3.5.11/mariadb-java-client-3.5.11.jar';
-       Sha = '42604178b9e57ec08ee0035079961516f086e455d0141f0b22c6eff29fb2fff4';
-       File = 'mariadb-java-client-3.5.11.jar';
-       Dest = 'runtime\ontop-5.1.0\jdbc\mariadb-java-client-3.5.11.jar' },
+    @{ Name = 'Fuseki 5.3.0'; Url = 'https://maven.aliyun.com/repository/public/org/apache/jena/jena-fuseki-server/5.3.0/jena-fuseki-server-5.3.0.jar';
+       Sha = '44436492816b7e50100322b79aa547a55c4210157a453a83bbd91e16f97de71d';
+       File = 'jena-fuseki-server-5.3.0.jar';
+       Dest = 'runtime\fuseki-5.3.0\apache-jena-fuseki-5.3.0\fuseki-server.jar' },
     @{ Name = 'WinSW v2.15.0'; Url = 'https://github.com/winsw/winsw/releases/download/v2.15.0/WinSW-x64.exe';
        Sha = '224bc2a25e9a7897cd465fa77e1e042d8fe317e48ab45c6f8ae1f15452f8f99a';
        File = 'WinSW-x64.exe';
@@ -210,22 +202,11 @@ try {
     } else {
         foreach ($d in $Deps) { Download-Dep $d }
 
-        $fusekiArchive = Join-Path $OntoRoot 'runtime\fuseki-5.6.0\apache-jena-fuseki-5.6.0.tar.gz'
-        $fusekiHome = Join-Path $OntoRoot 'runtime\fuseki-5.6.0\apache-jena-fuseki-5.6.0'
-        if (-not (Test-Path -LiteralPath (Join-Path $fusekiHome 'fuseki-server.jar'))) {
-            Write-Host '  解包 Fuseki 5.6.0 ...'
-            & $PyExe -c "import tarfile,sys; t=tarfile.open(sys.argv[1],'r:gz'); t.extractall(sys.argv[2]); t.close()" `
-                $fusekiArchive (Join-Path $OntoRoot 'runtime\fuseki-5.6.0')
-            if ($LASTEXITCODE -ne 0) { throw 'Fuseki tar.gz 解包失败' }
-        }
-        if (-not (Test-Path -LiteralPath $fusekiHome)) { throw "Fuseki 解包目录缺失：$fusekiHome" }
+        $fusekiJar = Join-Path $OntoRoot 'runtime\fuseki-5.3.0\apache-jena-fuseki-5.3.0\fuseki-server.jar'
+        if (-not (Test-Path -LiteralPath $fusekiJar)) { throw "Fuseki 5.3.0 jar 缺失：$fusekiJar" }
+        $fusekiRun = Join-Path $OntoRoot 'runtime\fuseki-5.3.0\run'
+        if (-not (Test-Path -LiteralPath $fusekiRun)) { New-Item -ItemType Directory -Path $fusekiRun -Force | Out-Null }
 
-        $ontopArchive = Join-Path $OntoRoot 'runtime\ontop-5.1.0\ontop-cli-5.1.0.zip'
-        $ontopHome = Join-Path $OntoRoot 'runtime\ontop-5.1.0'
-        if (-not (Test-Path -LiteralPath (Join-Path $ontopHome 'lib\ontop-endpoint-5.1.0.jar'))) {
-            Write-Host '  解包 Ontop CLI 5.1.0 ...'
-            Expand-Archive -LiteralPath $ontopArchive -DestinationPath $ontopHome -Force
-        }
         $winSw = Join-Path $OntoRoot 'app\WinSW-x64.exe'
         foreach ($svc in $WinSwServices) {
             Copy-Item -LiteralPath $winSw -Destination (Join-Path $OntoRoot "app\$svc.exe") -Force
@@ -253,13 +234,6 @@ try {
         $xml = Join-Path $OntoRoot "app\$svc.xml"
         $null = Replace-RegexInFile -Path $xml -Pattern '<executable>[^<]*</executable>' -New ("<executable>{0}</executable>" -f $JavaExe)
     }
-    $ontopXml = Join-Path $OntoRoot 'app\Ontop.xml'
-    $null = Replace-InFile -Path $ontopXml -Old 'file:///C:/ontowk/' -New ("file:///{0}/" -f $AliasUri)
-    $null = Replace-InFile -Path $ontopXml -Old 'C:/ontowk' -New $AliasUri
-    $startOntop = Join-Path $OntoRoot 'scripts\start-ontop.sh'
-    $null = Replace-InFile -Path $startOntop -Old 'ALIAS="/c/ontowk"' -New ("ALIAS=`"{0}`"" -f $AliasBash)
-    $null = Replace-InFile -Path $startOntop -Old 'file:///C:/ontowk/' -New ("file:///{0}/" -f $AliasUri)
-    $null = Replace-InFile -Path $startOntop -Old 'C:\ontowk' -New $Alias
     $installSvc = Join-Path $OntoRoot 'scripts\install-services.ps1'
     $null = Replace-InFile -Path $installSvc -Old "`$Alias = 'C:\ontowk'" -New ("`$Alias = '{0}'" -f $Alias)
     $null = Replace-InFile -Path $installSvc -Old 'New-Item -ItemType Junction -Path C:\ontowk' -New ("New-Item -ItemType Junction -Path '{0}'" -f $Alias)
@@ -267,7 +241,7 @@ try {
     $null = Replace-RegexInFile -Path $reload -Pattern '\$java = ''[^'']+''' -New ("`$java = '{0}'" -f $JavaExe)
     $grants = Join-Path $OntoRoot 'scripts\apply_grants.py'
     $null = Replace-RegexInFile -Path $grants -Pattern 'default = r"[^"]+"' -New ("default = r`"{0}`"" -f $JavaExe)
-    Write-Host ("  JDK : {0}（6 份 WinSW XML + reload.ps1 + apply_grants.py）" -f $JavaExe)
+    Write-Host ("  JDK : {0}（5 份 WinSW XML + reload.ps1 + apply_grants.py）" -f $JavaExe)
     Write-Host ("  Alias: {0}（Bash={1}）" -f $Alias, $AliasBash)
 
     if (-not (Test-Path -LiteralPath (Join-Path $Alias 'conf'))) {
@@ -317,7 +291,8 @@ try {
         } finally { $ErrorActionPreference = $prev }
         if ($code -ne 0) { throw "mvn package 失败（exit=$code）" }
         foreach ($m in $Modules) {
-            $src = Join-Path $OntoRoot "platform\$m\target\$m-1.0.0.jar"
+            $suffix = if ($m -eq 'onto_common') { '.jar' } else { '-exec.jar' }
+            $src = Join-Path $OntoRoot "platform\$m\target\$m-1.0.0$suffix"
             if (-not (Test-Path -LiteralPath $src)) { throw "缺少编译产物：$src" }
             Copy-Item -LiteralPath $src -Destination (Join-Path $OntoRoot "app\$m.jar") -Force
         }
@@ -353,17 +328,14 @@ try {
     foreach ($svc in $WinSwServices) {
         if (-not (Test-Path -LiteralPath (Join-Path $OntoRoot "app\$svc.exe"))) { $missing += "app\$svc.exe" }
     }
-    if (-not (Test-Path -LiteralPath (Join-Path $OntoRoot 'runtime\fuseki-5.6.0\apache-jena-fuseki-5.6.0\fuseki-server.jar'))) {
-        $missing += 'runtime/fuseki-5.6.0'
-    }
-    if (-not (Test-Path -LiteralPath (Join-Path $OntoRoot 'runtime\ontop-5.1.0\lib\ontop-endpoint-5.1.0.jar'))) {
-        $missing += 'runtime/ontop-5.1.0'
+    if (-not (Test-Path -LiteralPath (Join-Path $OntoRoot 'runtime\fuseki-5.3.0\apache-jena-fuseki-5.3.0\fuseki-server.jar'))) {
+        $missing += 'runtime/fuseki-5.3.0'
     }
     if (([System.IO.File]::ReadAllText($defTtl, [System.Text.Encoding]::UTF8)).Contains('${ONTO_DATA_DIR}')) {
         $missing += 'conf/onto_def.ttl 占位符未渲染'
     }
     if ($missing.Count -gt 0) { throw ("自检失败，缺失：{0}" -f ($missing -join ', ')) }
-    Write-Host '  自检通过：7 jar + 6 exe + Fuseki/Ontop 依赖 + 配置模板均已就绪。'
+    Write-Host '  自检通过：7 jar + 5 exe + Fuseki 5.3.0 依赖 + 配置模板均已就绪。'
     Write-Host ''
     Write-Host '后续部署步骤（详见《操作本体详细设计》§6.4.2-6.4.3）：' -ForegroundColor Green
     Write-Host '  1) 填写 conf/db.env（DB_HOST/DB_PORT/DB_NAME/DB_NAME_BIZ）与 conf/db.admin.env（DB_ROOT_PASSWORD）'

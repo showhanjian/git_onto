@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * T4-4 E2E 与 MCP 宿主联调（商机建档 → 签约 → 首付 → 验收 → 尾款 全链）：
  * 宿主以 `java -Dfile.encoding=UTF-8 -jar onto/app/onto_mcp.jar` 启动并走 stdio JSON-RPC，
  * 全部业务调用只经 MCP 6 工具（onto_context/onto_instances/onto_actions/onto_card_view/onto_card_submit/onto_card_cancel）
- * 与 2 资源（onto://queries/actions、onto://queries/action-field）完成；真实连 7301/7302/7303/7311-7314/3030/8080/MariaDB。
+ * 与 2 资源（onto://queries/actions、onto://queries/action-field）完成；真实连 7301/7302/7303/7311-7314/3030/MariaDB（T2 内嵌 VKG，取消 8080）。
  *
  * 说明：外部回执与动作/查询留痕统一落 t_audit_log（external.receipt / action.* / query.result）；业务事实由外部四服务成功后回写业务库 pmg（t_project/t_event/t_voucher），平台不写业务事实。
  * E2E 在阶段间以 root 更新本用例自建项目（固定 project_code=E2E-CHAIN-001）的状态列并渐进挂凭证，

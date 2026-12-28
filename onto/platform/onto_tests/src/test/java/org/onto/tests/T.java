@@ -55,7 +55,7 @@ final class T {
     static final String EXT_ACCEPTANCE = env("EXT_ACCEPTANCE", "http://127.0.0.1:7313");
     static final String EXT_FINAL = env("EXT_FINAL", "http://127.0.0.1:7314");
     static final String FUSEKI = env("FUSEKI", "http://127.0.0.1:3030");
-    static final String ONTOP = env("ONTOP", "http://127.0.0.1:8080");
+    static final String ONTOP = env("ONTOP", "http://127.0.0.1:7302");
 
     /** 测试宿主默认三要素：用户 + 会话 + 交易流水（默认共享同一交易，保证卡片/回执可串联）。 */
     static final String TRACE_USER = "test-user";

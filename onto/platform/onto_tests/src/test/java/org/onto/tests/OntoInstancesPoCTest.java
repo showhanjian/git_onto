@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * T4-1c onto_instances PoC 15 项（迁移自 graphdb/t2/run_cases.py：C1–C14 + C9b，1:1 语义）。
- * 连真实 onto_instances :7302 → Ontop :8080 / Fuseki :3030，审计落 t_audit_log。
+ * 连真实 onto_instances :7302（内嵌 ontop-rdf4j 5.5.0）→ Fuseki :3030，审计落 t_audit_log。
  */
 class OntoInstancesPoCTest {
 
@@ -281,7 +281,7 @@ class OntoInstancesPoCTest {
     void c14_directEndpointBypass() throws Exception {
         String query = "SELECT (COUNT(*) AS ?n) WHERE { ?s a <http://example.org/pmg#Project> }";
         String encoded = URLEncoder.encode(query, StandardCharsets.UTF_8);
-        // 新架构虚拟图由 Ontop :8080/sparql 提供：匿名直连即可取业务实例数，不经任何闸门
+        // 新架构虚拟图由 T2 内嵌 VKG 在 :7302/sparql 提供：匿名直连即可取业务实例数，不经任何闸门
         T.Res r = T.get(T.ONTOP, "/sparql?query=" + encoded);
         assertEquals(200, r.status(), "body=" + r.raw());
         String n = r.body().path("results").path("bindings").path(0).path("n").path("value").asText();

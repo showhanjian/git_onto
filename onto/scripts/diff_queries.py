@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """T2-3 / T4-2a 查询层差分：
   A. 查询语料金标准 23 组（def 七组 + q1–q13 共 21 组、vkg 2 组），逐字段比对。
-     - def 组 → Fuseki onto_def :3030；vkg 组 → Ontop :8080。
+     - def 组 → Fuseki onto_def :3030；vkg 组 → onto_instances 内嵌 VKG :7302/sparql。
      - normalize：空字符串字面量归一为缺失（GraphDB 空聚合返回 ""，Fuseki 返回未绑定）；
        bindings 稳定排序（行序按集合语义）。
      - 白名单：def-all-triples 金标准 1516（GraphDB 含 RDFS 推理）→ Fuseki 1356，
@@ -11,7 +11,7 @@
      - 金标准 baseline/shape-selects.json 为旧栈 pmg-vkg 按原型 gate.py 口径
        （NOT EXISTS 改写 + SELECT $this→SELECT * + $this→?this）求得的违反项目集合。
      - 校验新栈定义库 onto_def 的 17 段定义（shape/message/select 文本）与金标准一致。
-     - 新栈 Ontop :8080 重跑同口径改写查询，按状态码 + 集合语义逐字段比对。
+     - 新栈内嵌 VKG :7302/sparql 重跑同口径改写查询，按状态码 + 集合语义逐字段比对。
      - 负向：原始 NOT EXISTS（未改写）在旧/新 Ontop 均 HTTP 500，由应用层改写规避，
        脚本单独报告（不计 FAIL）；语料中 SERVICE 构造数 = 0。
 
@@ -28,7 +28,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tests", "baseline")
 DEF_NEW = "http://127.0.0.1:3030/onto_def/sparql"
-VKG_NEW = "http://127.0.0.1:8080/sparql"
+VKG_NEW = "http://127.0.0.1:7302/sparql"
 HEADERS = {"Accept": "application/sparql-results+json"}
 
 # def-all-triples 的已知推理差异归因（T2-1b）

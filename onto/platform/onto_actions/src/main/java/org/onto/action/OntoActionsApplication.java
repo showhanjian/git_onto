@@ -18,7 +18,7 @@ import java.util.concurrent.Executors;
 public class OntoActionsApplication {
     public static final String SERVICE = "onto_actions";
     public static final String DEF_URL = "http://127.0.0.1:3030/onto_def/sparql";
-    public static final String VKG_URL = "http://127.0.0.1:8080/sparql";
+    public static final String VKG_URL = "http://127.0.0.1:7302/sparql";
     private static final int DEFAULT_PORT = 7303;
 
     public static void main(String[] args) throws Exception {

@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * T4-1b onto_instances 服务 7 项（迁移自 graphdb/t2/test_t2_service.py，1:1）。
- * 连真实端点：onto_instances :7302 → Ontop :8080 / Fuseki :3030，审计落 t_audit_log。
+ * 连真实端点：onto_instances :7302（内嵌 VKG）→ Fuseki :3030，审计落 t_audit_log。
  */
 class OntoInstancesServiceTest {
 

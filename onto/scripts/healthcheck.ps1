@@ -2,13 +2,12 @@
 .SYNOPSIS
     Onto 本体平台健康检查聚合脚本（T5-2 / N2）。
 .DESCRIPTION
-    聚合检查 7 个常驻运行单元：
+    聚合检查 6 个常驻运行单元：
       MySQL 远端数据库（DB_HOST:DB_PORT TCP + onto_admin db-ping 认证探测）
       Fuseki（/$/ping 200 + onto_def 三元组计数）
-      Ontop（/sparql 查询 200 + Project 计数）
       onto_connectors（7311–7314 /health 200 且 ok=true）
       onto_actions（7303 /health 200 且 ok=true）
-      onto_instances（7302 /health 200 且 ok=true）
+      onto_instances（7302 /health 200 且内嵌 VKG Project 计数）
       onto_context（7301 /health 200 且 ok=true）
     全部 UP 返回 0；任一 DOWN 返回 1。MCP（stdio）为按需单元不在此检查。
 .EXAMPLE
@@ -58,7 +57,7 @@ if ($dbTcp -and $dbPing) {
     $failed += 'MySQL'
 }
 
-# 2-7. 6 个常驻服务
+# 2-6. 5 个常驻服务
 foreach ($svc in $script:ServiceChain) {
     $ok = Test-Health -Name $svc
     $detail = ''
@@ -68,15 +67,14 @@ foreach ($svc in $script:ServiceChain) {
                 $c = Get-SparqlCount -Url 'http://127.0.0.1:3030/onto_def/sparql' -Query 'SELECT (COUNT(*) AS ?c) WHERE { ?s ?p ?o }'
                 $detail = "ping=200 triples=$c"
             }
-            'Ontop' {
-                $c = Get-SparqlCount -Url 'http://127.0.0.1:8080/sparql' -Query 'PREFIX pm: <http://example.org/pmg#> SELECT (COUNT(*) AS ?c) WHERE { ?s a pm:Project }'
-                $detail = "sparql=200 projects=$c"
-            }
             'onto_connectors' {
                 $detail = 'health[7311-7314]=200 ok=true'
             }
             'onto_actions' { $detail = 'health[7303]=200 ok=true' }
-            'onto_instances' { $detail = 'health[7302]=200 ok=true' }
+            'onto_instances' {
+                $c = Get-SparqlCount -Url 'http://127.0.0.1:7302/sparql' -Query 'PREFIX pm: <http://example.org/pmg#> SELECT (COUNT(*) AS ?c) WHERE { ?s a pm:Project }'
+                $detail = "health[7302]=200 embedded-vkg projects=$c"
+            }
             'onto_context' { $detail = 'health[7301]=200 ok=true' }
         }
         $rows += [pscustomobject]@{ Unit = $svc; Status = 'UP'; Detail = $detail }

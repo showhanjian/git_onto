@@ -29,7 +29,7 @@ import org.onto.common.DbConfig;
  */
 public class AdminCli {
     static final String FUSEKI_BASE = env("ADMIN_FUSEKI_BASE", "http://127.0.0.1:3030");
-    static final String ONTOP_BASE = env("ADMIN_ONTOP_BASE", "http://127.0.0.1:8080");
+    static final String ONTOP_BASE = env("ADMIN_ONTOP_BASE", "http://127.0.0.1:7302");
     static final String DEFAULT_DATASET = env("ADMIN_DATASET", "onto_def");
     static final PrintStream OUT = utf8(System.out);
 

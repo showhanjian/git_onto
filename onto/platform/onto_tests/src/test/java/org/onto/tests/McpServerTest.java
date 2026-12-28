@@ -207,9 +207,9 @@ class McpServerTest {
     @BeforeAll
     static void setUp() throws Exception {
         // t_audit_log 只追加：以独立会话隔离
-        Path gp = Path.of("docs", "migration", "baseline", "svc-mcp-handshake.json");
+        Path gp = Path.of("tests", "baseline", "svc-mcp-handshake.json");
         if (!java.nio.file.Files.exists(gp)) {
-            gp = Path.of("..", "..", "docs", "migration", "baseline", "svc-mcp-handshake.json");
+            gp = Path.of("..", "..", "tests", "baseline", "svc-mcp-handshake.json");
         }
         golden = M.readTree(java.nio.file.Files.readAllBytes(gp)).path("result");
         mcp = new Mcp();

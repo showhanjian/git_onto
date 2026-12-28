@@ -8,7 +8,7 @@
   <workingdirectory>%BASE%\..</workingdirectory>
   <startmode>Automatic</startmode>
   <depend>onto_actions</depend>
-  <env name="IQ_VKG" value="http://127.0.0.1:8080/sparql"/>
+  <env name="IQ_VKG" value="http://127.0.0.1:7302/sparql"/>
   <env name="IQ_DEF" value="http://127.0.0.1:3030/onto_def/sparql"/>
   <env name="IQ_PORT" value="7302"/>
   <env name="IQ_TIMEOUT_MS" value="15000"/>

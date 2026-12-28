@@ -221,7 +221,7 @@
 
 <text class="layer" x="40" y="670">L4 构建与托管 · JDK 17 + Maven 3.8.6 + JUnit 5 + WinSW</text>
 <rect x="40" y="678" width="1040" height="42" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="0.8"/>
-<text class="sub" x="56" y="704">spring-boot-maven-plugin 构建 6 个 fat jar（4 常驻 Web + onto-mcp + onto-admin CLI） · WinSW 托管 5 个常驻服务（L2 四个 + L3 的 Fuseki） · start-all.ps1 依赖链：MySQL → Fuseki → onto_actions → onto_instances → onto_connectors → onto_context</text>
+<text class="sub" x="56" y="704">spring-boot-maven-plugin 构建 6 个 fat jar（4 常驻 Web + onto-mcp + onto-admin CLI） · WinSW 托管 5 个常驻服务（L2 四个 + L3 的 Fuseki） · start-all.ps1 依赖链：MySQL → Fuseki → onto_connectors → onto_instances → onto_actions → onto_context</text>
 </svg>
 </div>
 <p class="foot-note">图中箭头表示主调用方向；Fuseki 作为 TDB2 三元组数据库归入 L3 数据层，其承载的本体定义仍是 T1 本体运行层（L2 的 <code>onto_context</code> 等）的唯一判据源。<code>onto_instances</code> 内嵌 Ontop 后不再有 <code>:8080</code> 监听，T2 与业务库之间由 OBDA 配置生成的 JDBC 连接直连 <code>pmg</code>。</p>
@@ -290,15 +290,15 @@
 <table>
 <tr><th>归属层</th><th>运行单元</th><th>类型</th><th>端口 / 方式</th><th>WinSW 定义</th><th>依赖</th></tr>
 <tr><td>L1</td><td><code>onto_mcp</code></td><td>Spring Boot STDIO</td><td>stdio（宿主按需拉起）</td><td>不安装为 Windows 服务</td><td>4 个常驻自研服务</td></tr>
-<tr><td>L2</td><td><code>onto_actions</code></td><td>Spring Boot Web</td><td><code>:7303</code></td><td><code>app/onto_actions.xml</code></td><td>Fuseki, onto_connectors</td></tr>
-<tr><td>L2</td><td><code>onto_instances</code>（含 ontop-rdf4j）</td><td>Spring Boot Web</td><td><code>:7302</code></td><td><code>app/onto_instances.xml</code></td><td>Fuseki, onto_actions</td></tr>
+<tr><td>L2</td><td><code>onto_actions</code></td><td>Spring Boot Web</td><td><code>:7303</code></td><td><code>app/onto_actions.xml</code></td><td>Fuseki, onto_instances, onto_connectors</td></tr>
+<tr><td>L2</td><td><code>onto_instances</code>（含 ontop-rdf4j）</td><td>Spring Boot Web</td><td><code>:7302</code></td><td><code>app/onto_instances.xml</code></td><td>Fuseki, MySQL</td></tr>
 <tr><td>L2</td><td><code>onto_connectors</code></td><td>Spring Boot Web</td><td><code>:7311</code>（四域路径前缀）</td><td><code>app/onto_connectors.xml</code></td><td>无</td></tr>
 <tr><td>L2</td><td><code>onto_context</code></td><td>Spring Boot Web</td><td><code>:7301</code></td><td><code>app/onto_context.xml</code></td><td>Fuseki</td></tr>
 <tr><td>L3</td><td><code>Fuseki</code>（Jena 5.3.0）</td><td>第三方独立服务 · TDB2 定义库</td><td><code>:3030/onto_def/sparql</code></td><td><code>app/Fuseki.xml</code></td><td>无（链首）</td></tr>
 <tr><td>L3</td><td>MySQL 5.7.44（<code>onto</code> + <code>pmg</code>）</td><td>外部数据库</td><td><code>47.92.224.221:33067</code></td><td>不归本机托管</td><td>链前置就绪探测</td></tr>
 <tr><td>L4</td><td><code>onto_admin</code></td><td>Spring Boot CLI</td><td>无监听</td><td>不安装为 Windows 服务</td><td>按需执行</td></tr>
 </table>
-<div class="lead"><b>端口与检查口径：</b>物理监听端口由现网 8 个（3030 / 7301–7303 / 7311–7314）<b>收敛为 5 个</b>（3030 / 7301 / 7302 / 7303 / 7311）；<code>healthcheck.ps1</code> 由 <code>7/7</code> 调整为 <code>6/6</code>（5 个常驻服务 + 远端 MySQL，按需 MCP 不计入）；<code>start-all.ps1</code> 依赖链移除 Ontop 环。</div>
+<div class="lead"><b>端口与检查口径：</b>物理监听端口由现网 8 个（3030 / 7301–7303 / 7311–7314）<b>收敛为 5 个</b>（3030 / 7301 / 7302 / 7303 / 7311）；<code>healthcheck.ps1</code> 由 <code>7/7</code> 调整为 <code>6/6</code>（5 个常驻服务 + 远端 MySQL，按需 MCP 不计入）；<code>start-all.ps1</code> 依赖链移除 Ontop 环，且 <code>onto_instances</code> 置于 <code>onto_actions</code> 之前（后者的 /health 需实时加载含 VKG 形状取证的本体规格）。</div>
 </section>
 </main>
 </div>

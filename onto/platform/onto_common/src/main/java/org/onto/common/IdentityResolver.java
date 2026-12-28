@@ -1,7 +1,6 @@
 package org.onto.common;
 
-import com.zaxxer.hikari.HikariConfig;
-import com.zaxxer.hikari.HikariDataSource;
+import com.alibaba.druid.pool.DruidDataSource;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -20,24 +19,25 @@ import java.util.Map;
  * 数据源 t_user_token（onto 单库，onto_app 库级访问权）。
  */
 public class IdentityResolver implements AutoCloseable {
-    private final HikariDataSource ds;
+    private final DruidDataSource ds;
 
     public IdentityResolver(DbConfig cfg) {
-        HikariConfig hc = new HikariConfig();
-        hc.setJdbcUrl(cfg.govJdbcUrl());
-        hc.setUsername("onto_app");
-        hc.setPassword(cfg.require("ONTO_APP_PASSWORD"));
-        hc.setDriverClassName("org.mariadb.jdbc.Driver");
-        hc.setMaximumPoolSize(4);
-        hc.setConnectionTimeout(5000);
+        DruidDataSource d = new DruidDataSource();
+        d.setDriverClassName("org.mariadb.jdbc.Driver");
+        d.setUrl(cfg.govJdbcUrl());
+        d.setUsername("onto_app");
+        d.setPassword(cfg.require("ONTO_APP_PASSWORD"));
+        d.setMaxActive(4);
+        d.setMinIdle(1);
+        d.setInitialSize(0);
+        d.setMaxWait(5000);
         // 启动不因治理库暂不可达而崩溃：请求期连接失败统一映射 503 dependency_unavailable（T4-3 故障注入）
-        hc.setInitializationFailTimeout(-1);
-        hc.setPoolName("identity-pool");
-        this.ds = new HikariDataSource(hc);
+        d.setName("identity-pool");
+        this.ds = d;
     }
 
     /** 仅用于单测注入数据源。 */
-    IdentityResolver(HikariDataSource ds) {
+    IdentityResolver(DruidDataSource ds) {
         this.ds = ds;
     }
 

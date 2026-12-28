@@ -33,12 +33,12 @@ class OntoInstancesTest {
     @BeforeAll
     static void start() throws Exception {
         SparqlHttpClient vkg = new SparqlHttpClient(
-                "http://127.0.0.1:8080/sparql", SparqlHttpClient.EndpointKind.ONTOP, 15000);
+                "http://127.0.0.1:7302/sparql", SparqlHttpClient.EndpointKind.ONTOP, 15000);
         SparqlHttpClient def = new SparqlHttpClient(
                 "http://127.0.0.1:3030/onto_def/sparql", SparqlHttpClient.EndpointKind.FUSEKI, 15000);
         DbConfig cfg = DbConfig.load();
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
-        server.createContext("/health", new HealthHandler(def, "http://127.0.0.1:8080/sparql",
+        server.createContext("/health", new HealthHandler(def, "http://127.0.0.1:7302/sparql",
                 "http://127.0.0.1:3030/onto_def/sparql"));
         server.createContext("/onto/instances", new QueryHandler(vkg, def,
                 new IdentityResolver(cfg), new AuditWriter(cfg), new GateConfig(cfg)));

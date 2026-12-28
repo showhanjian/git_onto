@@ -37,7 +37,7 @@ class AdminCliTest {
 
     @Test
     void healthCoreOk() {
-        // 前置：Fuseki :3030 与 Ontop :8080 在跑（与其它模块测试同前置）
+        // 前置：Fuseki :3030 与 onto_instances :7302（内嵌 VKG）在跑（与其它模块测试同前置）
         assertEquals(0, AdminCli.run(new String[]{"health"}));
     }
 

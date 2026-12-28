@@ -1,6 +1,6 @@
 package org.onto.ext;
 
-import com.zaxxer.hikari.HikariDataSource;
+import com.alibaba.druid.pool.DruidDataSource;
 import org.onto.common.DbConfig;
 
 import java.math.BigDecimal;
@@ -33,7 +33,7 @@ import java.util.Map;
  */
 public class BizFactWriter {
 
-    private final HikariDataSource ds;
+    private final DruidDataSource ds;
 
     public BizFactWriter(DbConfig cfg) {
         this.ds = cfg.bizDataSource("pmg_app", "PMG_APP_PASSWORD", 2);

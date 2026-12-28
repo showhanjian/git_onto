@@ -1,7 +1,6 @@
 package org.onto.common;
 
-import com.zaxxer.hikari.HikariConfig;
-import com.zaxxer.hikari.HikariDataSource;
+import com.alibaba.druid.pool.DruidDataSource;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
@@ -13,21 +12,22 @@ import static org.junit.jupiter.api.Assertions.*;
 /** T3-1b：身份解析（真库）+ SQL 异常映射（1062/1142/1644）。 */
 class IdentityResolverTest {
 
-    private HikariDataSource ds() {
+    private DruidDataSource ds() {
         DbConfig cfg = DbConfig.load();
-        HikariConfig hc = new HikariConfig();
-        hc.setJdbcUrl(cfg.govJdbcUrl());
-        hc.setUsername("onto_app");
-        hc.setPassword(cfg.require("ONTO_APP_PASSWORD"));
-        hc.setDriverClassName("org.mariadb.jdbc.Driver");
-        hc.setMaximumPoolSize(2);
-        return new HikariDataSource(hc);
+        DruidDataSource ds = new DruidDataSource();
+        ds.setDriverClassName("org.mariadb.jdbc.Driver");
+        ds.setUrl(cfg.govJdbcUrl());
+        ds.setUsername("onto_app");
+        ds.setPassword(cfg.require("ONTO_APP_PASSWORD"));
+        ds.setMaxActive(2);
+        ds.setInitialSize(0);
+        return ds;
     }
 
     @Test
     void resolveByRealToken() {
         // 取一个 active 令牌对应的 user_id 与 role，验证解析一致
-        HikariDataSource ds = ds();
+        DruidDataSource ds = ds();
         try (Connection c = ds.getConnection();
              Statement st = c.createStatement();
              java.sql.ResultSet rs = st.executeQuery(
@@ -49,7 +49,7 @@ class IdentityResolverTest {
 
     @Test
     void resolveRejectsMismatchOperator() {
-        HikariDataSource ds = ds();
+        DruidDataSource ds = ds();
         try (Connection c = ds.getConnection();
              Statement st = c.createStatement();
              java.sql.ResultSet rs = st.executeQuery(
@@ -69,7 +69,7 @@ class IdentityResolverTest {
 
     @Test
     void resolveRejectsMissingToken() {
-        HikariDataSource ds = ds();
+        DruidDataSource ds = ds();
         try (IdentityResolver r = new IdentityResolver(ds)) {
             ApiException e = assertThrows(ApiException.class, () -> r.resolve(null, null));
             assertEquals(ErrorCode.UNAUTHORIZED, e.error());

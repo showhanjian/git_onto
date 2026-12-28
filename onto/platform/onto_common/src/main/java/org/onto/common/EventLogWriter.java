@@ -1,7 +1,7 @@
 package org.onto.common;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zaxxer.hikari.HikariDataSource;
+import com.alibaba.druid.pool.DruidDataSource;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -17,7 +17,7 @@ import java.util.Map;
  */
 public final class EventLogWriter {
     private static final ObjectMapper M = new ObjectMapper();
-    private final HikariDataSource ds;
+    private final DruidDataSource ds;
 
     public EventLogWriter(DbConfig cfg) {
         this.ds = cfg.dataSource("onto_app", "ONTO_APP_PASSWORD", 8);

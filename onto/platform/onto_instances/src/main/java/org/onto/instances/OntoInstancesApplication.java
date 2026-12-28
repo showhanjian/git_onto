@@ -15,7 +15,7 @@ import java.util.concurrent.Executors;
  */
 public class OntoInstancesApplication {
     public static final String SERVICE = "onto_instances";
-    public static final String VKG_URL = "http://127.0.0.1:8080/sparql";
+    public static final String VKG_URL = "http://127.0.0.1:7302/sparql";
     public static final String DEF_URL = "http://127.0.0.1:3030/onto_def/sparql";
     private static final int DEFAULT_PORT = 7302;
 
@@ -32,6 +32,7 @@ public class OntoInstancesApplication {
 
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
         server.createContext("/health", new HealthHandler(def, vkgUrl, defUrl));
+        server.createContext("/sparql", new VkgSparqlHandler());
         server.createContext("/onto/instances", new QueryHandler(vkg, def, identity, audit, new GateConfig(cfg)));
         server.setExecutor(Executors.newFixedThreadPool(8));
         server.start();

@@ -30,18 +30,35 @@
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
     <java.version>17</java.version>
-    <spring.boot.version>3.3.13</spring.boot.version>
+    <spring.boot.version>3.5.16</spring.boot.version>
+    <spring.ai.version>1.1.8</spring.ai.version>
+    <druid.version>1.2.17</druid.version>
     <!-- design §10/R5：中文路径 UTF-8 全链路 -->
     <argLine>-Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai</argLine>
   </properties>
 
-  <!-- Spring Boot BOM 统一管理依赖版本（T0-2 V3 冻结 3.3.13） -->
+  <!-- Spring Boot 3.5.16 + Spring AI 1.1.8 BOM 统一管理依赖版本 -->
   <dependencyManagement>
     <dependencies>
       <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-dependencies</artifactId>
         <version>${spring.boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-bom</artifactId>
+        <version>${spring.ai.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!-- 统一 RDF4J 5.1.4（Ontop 5.5.0 基线），避免 commons-rdf-rdf4j 0.5.0 混入 2.2.2 旧链 -->
+      <dependency>
+        <groupId>org.eclipse.rdf4j</groupId>
+        <artifactId>rdf4j-bom</artifactId>
+        <version>5.1.4</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -54,10 +71,11 @@
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
     </dependency>
-    <!-- HikariCP：连接池（design S-7） -->
+    <!-- Druid starter 1.2.17：统一连接池（保留 MariaDB Connector/J 3.5.11 与 URL 参数透传） -->
     <dependency>
-      <groupId>com.zaxxer</groupId>
-      <artifactId>HikariCP</artifactId>
+      <groupId>com.alibaba</groupId>
+      <artifactId>druid-spring-boot-starter</artifactId>
+      <version>${druid.version}</version>
     </dependency>
     <!-- JUnit 5：测试（design S-10） -->
     <dependency>

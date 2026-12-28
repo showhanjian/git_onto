@@ -30,7 +30,7 @@ class OntoActionsTest {
     static void setUp() {
         def = new SparqlHttpClient("http://127.0.0.1:3030/onto_def/sparql",
                 SparqlHttpClient.EndpointKind.FUSEKI, 10000);
-        vkg = new SparqlHttpClient("http://127.0.0.1:8080/sparql",
+        vkg = new SparqlHttpClient("http://127.0.0.1:7302/sparql",
                 SparqlHttpClient.EndpointKind.ONTOP, 15000);
         spec = Spec.load(def, vkg);
         cards = new CardStore(DbConfig.load());
@@ -54,9 +54,9 @@ class OntoActionsTest {
 
     @Test
     void catalogMatchesGolden() throws Exception {
-        Path goldenPath = Path.of("docs", "migration", "baseline", "svc-t3-actions.json");
+        Path goldenPath = Path.of("tests", "baseline", "svc-t3-actions.json");
         if (!Files.exists(goldenPath)) {
-            goldenPath = Path.of("..", "..", "docs", "migration", "baseline", "svc-t3-actions.json");
+            goldenPath = Path.of("..", "..", "tests", "baseline", "svc-t3-actions.json");
         }
         JsonNode golden = M.readTree(Files.readAllBytes(goldenPath));
         int goldenCount = golden.path("response").path("actions").size();

@@ -9,7 +9,7 @@
   <startmode>Automatic</startmode>
   <depend>onto_connectors</depend>
   <env name="AC_DEF" value="http://127.0.0.1:3030/onto_def/sparql"/>
-  <env name="AC_VKG" value="http://127.0.0.1:8080/sparql"/>
+  <env name="AC_VKG" value="http://127.0.0.1:7302/sparql"/>
   <env name="AC_PORT" value="7303"/>
   <env name="AC_TIMEOUT_MS" value="15000"/>
   <logpath>%BASE%\..\data\logs\onto_actions</logpath>

@@ -1,7 +1,6 @@
 package org.onto.common;
 
-import com.zaxxer.hikari.HikariConfig;
-import com.zaxxer.hikari.HikariDataSource;
+import com.alibaba.druid.pool.DruidDataSource;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -41,7 +40,7 @@ public final class DbConfig {
     };
 
     /** 进程内连接池缓存（key = jdbcUrl|user），避免每次 DbConfig.load() 重复建池。 */
-    private static final Map<String, HikariDataSource> POOLS = new ConcurrentHashMap<>();
+    private static final Map<String, DruidDataSource> POOLS = new ConcurrentHashMap<>();
 
     private final Map<String, String> values;
 
@@ -153,35 +152,34 @@ public final class DbConfig {
     }
 
     /**
-     * 获取业务账号的 Hikari 连接池（进程内按 URL+账号复用）。
-     * 启动不因数据库暂不可达而崩溃（initializationFailTimeout=-1），请求期失败统一映射 503。
+     * 获取业务账号的 Druid 连接池（进程内按 URL+账号复用）。
+     * initialSize=0 惰性初始化，启动不因数据库暂不可达而崩溃；请求期失败统一映射 503。
      */
-    public HikariDataSource dataSource(String user, String pwdKey, int maxPoolSize) {
+    public DruidDataSource dataSource(String user, String pwdKey, int maxPoolSize) {
         return pool(jdbcUrl(), user, pwdKey, maxPoolSize);
     }
 
     /** 业务库连接池（写 t_project/t_event/t_voucher，固定连业务库 pmg）。 */
-    public HikariDataSource bizDataSource(String user, String pwdKey, int maxPoolSize) {
+    public DruidDataSource bizDataSource(String user, String pwdKey, int maxPoolSize) {
         return pool(bizJdbcUrl(), user, pwdKey, maxPoolSize);
     }
 
-    private HikariDataSource pool(String url, String user, String pwdKey, int maxPoolSize) {
+    private DruidDataSource pool(String url, String user, String pwdKey, int maxPoolSize) {
         String key = url + "|" + user;
         return POOLS.computeIfAbsent(key, k -> {
-            HikariConfig hc = new HikariConfig();
-            hc.setJdbcUrl(url);
-            hc.setUsername(user);
-            hc.setPassword(require(pwdKey));
-            hc.setDriverClassName("org.mariadb.jdbc.Driver");
-            hc.setMaximumPoolSize(Math.max(1, maxPoolSize));
-            hc.setMinimumIdle(1);
-            hc.setConnectionTimeout(5000);
-            hc.setValidationTimeout(3000);
-            hc.setIdleTimeout(60000);
-            hc.setMaxLifetime(600000);
-            hc.setInitializationFailTimeout(-1);
-            hc.setPoolName("onto-" + user + "-pool");
-            return new HikariDataSource(hc);
+            DruidDataSource ds = new DruidDataSource();
+            ds.setDriverClassName("org.mariadb.jdbc.Driver");
+            ds.setUrl(url);
+            ds.setUsername(user);
+            ds.setPassword(require(pwdKey));
+            ds.setMaxActive(Math.max(1, maxPoolSize));
+            ds.setMinIdle(1);
+            ds.setInitialSize(0);
+            ds.setMaxWait(5000);
+            ds.setValidationQuery("SELECT 1");
+            ds.setTestOnBorrow(true);
+            ds.setName("onto-" + user + "-pool");
+            return ds;
         });
     }
 }

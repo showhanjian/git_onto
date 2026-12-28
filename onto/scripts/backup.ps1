@@ -188,7 +188,7 @@ if ($Restore) {
 
     # 恢复前必须停服务：检查全部服务端口释放
     $open = @()
-    foreach ($port in @(3030, 8080, 7311, 7312, 7313, 7314, 7303, 7302, 7301)) {
+    foreach ($port in @(3030, 7311, 7312, 7313, 7314, 7303, 7302, 7301)) {
         if (Test-TcpPort -Port $port -TimeoutMs 500) { $open += $port }
     }
     if ($open.Count -gt 0) {

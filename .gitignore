@@ -16,6 +16,7 @@ __pycache__/
 **/target/
 
 # 第三方运行时（原样解压，可从官方包重建；二进制不入库）
+onto/runtime/fuseki-5.3.0/
 onto/runtime/fuseki-5.6.0/
 onto/runtime/ontop-5.1.0/
 onto/runtime/**/*.jar

@@ -2,7 +2,7 @@ package org.onto.action;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zaxxer.hikari.HikariDataSource;
+import com.alibaba.druid.pool.DruidDataSource;
 import org.onto.common.DbConfig;
 import org.onto.common.EventLogWriter;
 import org.onto.common.TraceContext;
@@ -28,7 +28,7 @@ public class CardStore {
     public static final int TTL_SEC = 15 * 60;
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private final EventLogWriter log;
-    private final HikariDataSource bizDs;    // 业务库 pmg（pmg_app）：t_project（A-01 建档）
+    private final DruidDataSource bizDs;    // 业务库 pmg（pmg_app）：t_project（A-01 建档）
     private final ObjectMapper M = new ObjectMapper();
 
     public CardStore(DbConfig cfg) {

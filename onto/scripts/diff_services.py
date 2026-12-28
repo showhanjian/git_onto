@@ -49,7 +49,7 @@ DROP_KEYS = {"elapsedMs", "capturedAt", "ts", "timestamp", "requestId"}
 REGNO_RE = re.compile(r"^[0-9A-F]{26}$")
 URL_MASKS = [
     (re.compile(r"^http://127\.0\.0\.1:(7200/repositories/pmg-def|3030/onto_def/sparql)$"), "<DEF_ENDPOINT>"),
-    (re.compile(r"^http://127\.0\.0\.1:(7200/repositories/pmg-vkg|8080/sparql)$"), "<VKG_ENDPOINT>"),
+    (re.compile(r"^http://127\.0\.0\.1:(7200/repositories/pmg-vkg|8080/sparql|7302/sparql)$"), "<VKG_ENDPOINT>"),
 ]
 
 

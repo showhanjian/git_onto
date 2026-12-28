@@ -1,6 +1,6 @@
 package org.onto.instances;
 
-import com.zaxxer.hikari.HikariDataSource;
+import com.alibaba.druid.pool.DruidDataSource;
 import org.onto.common.DbConfig;
 
 import java.sql.Connection;
@@ -16,7 +16,7 @@ import java.util.Map;
  */
 public class GateConfig {
     private final DbConfig cfg;
-    private final HikariDataSource ds;
+    private final DruidDataSource ds;
 
     public GateConfig(DbConfig cfg) {
         this.cfg = cfg;

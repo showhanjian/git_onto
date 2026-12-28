@@ -4,12 +4,12 @@
 .DESCRIPTION
     按依赖链启动（N2：数据库为远端阿里云 MySQL，先做 TCP+TLS+认证探测）：
       远端 DB 就绪（conf/db.env 的 DB_HOST:DB_PORT，TCP + onto_admin db-ping）
-        → Fuseki(:3030) → Ontop(:8080) → onto_connectors(:7311-7314)
-        → onto_actions(:7303) → onto_instances(:7302) → onto_context(:7301)
+        → Fuseki(:3030) → onto_connectors(:7311-7314)
+        → onto_instances(:7302，内嵌 VKG) → onto_actions(:7303) → onto_context(:7301)
     MCP（onto_mcp.jar）不在此链，由宿主按需启动。
     每个环节在进入下一环前等待健康检查通过；任一环节失败立即停止并告警，
     反序回滚本次已启动的服务后退出非零。
-    若 6 个 WinSW 服务已安装，通过 WinSW 命令控制（Windows 服务模式）；
+    若 5 个 WinSW 服务已安装，通过 WinSW 命令控制（Windows 服务模式）；
     若均未安装（非管理员会话），按 onto/app/<Service>.xml 以控制台子进程运行（同一依赖链与健康门禁）。
 .PARAMETER Stop
     逆序停止链上服务（onto_context → ... → Fuseki）并校验端口释放；不影响远端数据库。
@@ -88,7 +88,7 @@ try {
     if ($pending.Count -gt 0) {
         throw "启动收尾校验失败，以下服务健康检查未通过：$($pending -join ', ')"
     }
-    Write-OntoLog 'INFO' '全链启动完成：远端DB+Fuseki+Ontop+onto_connectors+onto_actions+onto_instances+onto_context 全部健康；MCP 由宿主按需启动'
+    Write-OntoLog 'INFO' '全链启动完成：远端DB+Fuseki+onto_connectors+onto_instances(内嵌VKG)+onto_actions+onto_context 全部健康；MCP 由宿主按需启动'
     exit 0
 } catch {
     Write-OntoLog 'ERROR' "启动失败：$($_.Exception.Message)。开始反序回滚本次已启动服务"

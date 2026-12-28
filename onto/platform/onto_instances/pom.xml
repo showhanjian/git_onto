@@ -18,31 +18,39 @@
       <artifactId>onto_common</artifactId>
       <version>1.0.0</version>
     </dependency>
+    <!-- T2 内嵌 VKG：ontop-rdf4j 5.5.0（RDF4J Repository API，取消独立 :8080 服务） -->
+    <dependency>
+      <groupId>it.unibz.inf.ontop</groupId>
+      <artifactId>ontop-rdf4j</artifactId>
+      <version>5.5.0</version>
+    </dependency>
+    <dependency>
+      <groupId>it.unibz.inf.ontop</groupId>
+      <artifactId>ontop-system-sql-owlapi</artifactId>
+      <version>5.5.0</version>
+      <exclusions>
+        <!-- RDF4J 5.x 已移除 SeRQL；排除 commons-rdf-rdf4j 0.5.0 传递的 2.2.2 serql 解析器，
+             避免 QueryParserRegistry 初始化 NoSuchFieldError: SERQL。其余 rdf4j-* 由 rdf4j-bom 5.1.4 统一。 -->
+        <exclusion>
+          <groupId>org.eclipse.rdf4j</groupId>
+          <artifactId>rdf4j-queryparser-serql</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
   </dependencies>
 
   <build>
     <plugins>
       <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-shade-plugin</artifactId>
-        <version>3.5.3</version>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>org.onto.instances.OntoInstancesApplication</mainClass>
+          <classifier>exec</classifier>
+        </configuration>
         <executions>
           <execution>
-            <phase>package</phase>
-            <goals><goal>shade</goal></goals>
-            <configuration>
-              <createDependencyReducedPom>false</createDependencyReducedPom>
-              <transformers>
-                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                  <mainClass>org.onto.instances.OntoInstancesApplication</mainClass>
-                </transformer>
-              </transformers>
-              <filters>
-                <filter><artifact>*:*</artifact><excludes>
-                  <exclude>META-INF/*.SF</exclude><exclude>META-INF/*.DSA</exclude><exclude>META-INF/*.RSA</exclude>
-                </excludes></filter>
-              </filters>
-            </configuration>
+            <goals><goal>repackage</goal></goals>
           </execution>
         </executions>
       </plugin>

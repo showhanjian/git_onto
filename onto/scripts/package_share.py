@@ -33,24 +33,10 @@ DIST = os.path.join(ROOT, "dist")
 # 依赖清单：与 bootstrap.ps1 保持同源，sha256 取自本机已验证的同版本发行包
 DEPENDENCIES = [
     {
-        "name": "Apache Jena Fuseki 5.6.0",
-        "url": "https://archive.apache.org/dist/jena/binaries/apache-jena-fuseki-5.6.0.tar.gz",
-        "sha256": "5833260ae40a4f0dadc92f11510ad836f00ef63f61ea25aabe16d02d697e818d",
-        "dest": "runtime/fuseki-5.6.0/apache-jena-fuseki-5.6.0.tar.gz",
-        "extract_to": "runtime/fuseki-5.6.0",
-    },
-    {
-        "name": "Ontop CLI 5.1.0",
-        "url": "https://github.com/ontop/ontop/releases/download/ontop-5.1.0/ontop-cli-5.1.0.zip",
-        "sha256": "c4452b45925a9466740d72bce1925d2d0f674cad16032d243691a4235d4a89d6",
-        "dest": "runtime/ontop-5.1.0/ontop-cli-5.1.0.zip",
-        "extract_to": "runtime/ontop-5.1.0",
-    },
-    {
-        "name": "MariaDB Connector/J 3.5.11",
-        "url": "https://repo1.maven.org/maven2/org/mariadb/jdbc/mariadb-java-client/3.5.11/mariadb-java-client-3.5.11.jar",
-        "sha256": "42604178b9e57ec08ee0035079961516f086e455d0141f0b22c6eff29fb2fff4",
-        "dest": "runtime/ontop-5.1.0/jdbc/mariadb-java-client-3.5.11.jar",
+        "name": "Apache Jena Fuseki 5.3.0",
+        "url": "https://maven.aliyun.com/repository/public/org/apache/jena/jena-fuseki-server/5.3.0/jena-fuseki-server-5.3.0.jar",
+        "sha256": "44436492816b7e50100322b79aa547a55c4210157a453a83bbd91e16f97de71d",
+        "dest": "runtime/fuseki-5.3.0/apache-jena-fuseki-5.3.0/fuseki-server.jar",
     },
     {
         "name": "WinSW v2.15.0",
@@ -58,7 +44,7 @@ DEPENDENCIES = [
         "sha256": "224bc2a25e9a7897cd465fa77e1e042d8fe317e48ab45c6f8ae1f15452f8f99a",
         "dest": "app/WinSW-x64.exe",
         "copy_as": [
-            "app/Fuseki.exe", "app/Ontop.exe", "app/onto_connectors.exe",
+            "app/Fuseki.exe", "app/onto_connectors.exe",
             "app/onto_actions.exe", "app/onto_instances.exe", "app/onto_context.exe",
         ],
     },
@@ -68,7 +54,7 @@ DEPENDENCIES = [
 INCLUDE_DIRS = ("platform", "conf", "db", "scripts", "docs", "tests")
 # app/ 仅收 WinSW 服务定义 XML（文本）；jar/exe 不随包分发
 INCLUDE_APP_FILES = (
-    "Fuseki.xml", "Ontop.xml", "onto_connectors.xml",
+    "Fuseki.xml", "onto_connectors.xml",
     "onto_actions.xml", "onto_instances.xml", "onto_context.xml",
 )
 # 明确排除的本地口令/渲染产物

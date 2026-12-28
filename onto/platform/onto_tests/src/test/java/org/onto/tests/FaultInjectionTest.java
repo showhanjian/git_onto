@@ -276,13 +276,13 @@ class FaultInjectionTest {
         assertTrue(String.valueOf(row.get("deny_reason")).startsWith("rewrite_unavailable"),
                 String.valueOf(row.get("deny_reason")));
 
-        // 嵌套 NOT EXISTS（超出简单改写形状）→ Ontop 500 → 502 rewrite_unavailable
+        // 嵌套 NOT EXISTS：Ontop 5.1.0 曾返回 500→502；内嵌 5.5.0 已原生支持，正常 200
         String nested = "SELECT ?s WHERE { ?s <http://example.org/pmg#projectName> ?n . "
                 + "FILTER NOT EXISTS { ?s <http://example.org/pmg#firstPaymentDate> ?d . "
                 + "OPTIONAL { ?s <http://example.org/pmg#milestone> ?m } } }";
         T.Res r2 = T.post(T.T2, "/onto/instances", instBody(nested));
-        assertEquals(502, r2.status(), r2.raw());
-        assertEquals("rewrite_unavailable", r2.str("code"), r2.raw());
+        assertEquals(200, r2.status(), r2.raw());
+        assertEquals(24, r2.integer("rowCount"), r2.raw());
 
         // 简单 NOT EXISTS 经 QueryRewriter 改写后正常 200（不走 502）
         String simple = "SELECT ?s WHERE { ?s a <http://example.org/pmg#Project> . "

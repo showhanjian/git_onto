@@ -26,8 +26,8 @@ class McpServerTest {
     }
 
     private static JsonNode goldenHandshake() throws Exception {
-        Path p = Path.of("docs", "migration", "baseline", "svc-mcp-handshake.json");
-        if (!Files.exists(p)) p = Path.of("..", "..", "docs", "migration", "baseline", "svc-mcp-handshake.json");
+        Path p = Path.of("tests", "baseline", "svc-mcp-handshake.json");
+        if (!Files.exists(p)) p = Path.of("..", "..", "tests", "baseline", "svc-mcp-handshake.json");
         return M.readTree(Files.readAllBytes(p)).path("result");
     }
 
