@@ -19,5 +19,11 @@
       <artifactId>mariadb-java-client</artifactId>
       <version>3.5.11</version>
     </dependency>
+    <!-- Servlet API 仅编译期；运行期由内嵌 Tomcat 提供 -->
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <scope>provided</scope>
+    </dependency>
   </dependencies>
 </project>

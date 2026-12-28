@@ -1,8 +1,8 @@
 package org.onto.instances;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
+import org.onto.common.OntoExchange;
+import org.onto.common.OntoHandler;
 import org.onto.common.JsonEnvelope;
 import org.onto.common.SparqlHttpClient;
 
@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /** GET /health：服务名/双端点/角色声明（字段与 svc-t2-health 一致）。 */
-class HealthHandler implements HttpHandler {
+class HealthHandler implements OntoHandler {
     private final SparqlHttpClient def;
     private final String vkgUrl;
     private final String defUrl;
@@ -30,7 +30,7 @@ class HealthHandler implements HttpHandler {
     }
 
     @Override
-    public void handle(HttpExchange ex) throws IOException {
+    public void handle(OntoExchange ex) throws IOException {
         boolean reachable = true;
         List<String> roles = new ArrayList<>();
         String version = "unavailable";

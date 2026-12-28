@@ -3,8 +3,8 @@ package org.onto.action;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
+import org.onto.common.OntoExchange;
+import org.onto.common.OntoHandler;
 import org.onto.common.ApiException;
 import org.onto.common.IdentityResolver;
 import org.onto.common.TraceContext;
@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
  * GET  /health, GET /log/{cardId}            观测
  * 判据每请求实时从本体加载（Spec.load），加载失败 fail-closed 503。
  */
-class ActionHandler implements HttpHandler {
+class ActionHandler implements OntoHandler {
     private static final int MAX_BODY = 262144;
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final Pattern RE_CANCEL = Pattern.compile("^/onto/actions/(A-\\d\\d)/card/cancel$");
@@ -111,7 +111,7 @@ class ActionHandler implements HttpHandler {
     }
 
     @Override
-    public void handle(HttpExchange ex) throws IOException {
+    public void handle(OntoExchange ex) throws IOException {
         try {
             String method = ex.getRequestMethod();
             if ("GET".equalsIgnoreCase(method)) {
@@ -131,7 +131,7 @@ class ActionHandler implements HttpHandler {
 
     // ================================================================ GET
 
-    private void handleGet(HttpExchange ex) {
+    private void handleGet(OntoExchange ex) {
         try {
             Spec spec = loadSpec();
             routeGet(ex, spec);
@@ -144,7 +144,7 @@ class ActionHandler implements HttpHandler {
         }
     }
 
-    private void routeGet(HttpExchange ex, Spec spec) throws IOException {
+    private void routeGet(OntoExchange ex, Spec spec) throws IOException {
         String path = ex.getRequestURI().getPath();
         Map<String, String> qs = parseQuery(ex.getRequestURI().getRawQuery());
         TraceContext ctx = null;
@@ -230,7 +230,7 @@ class ActionHandler implements HttpHandler {
 
     // ================================================================ POST
 
-    private void handlePost(HttpExchange ex) {
+    private void handlePost(OntoExchange ex) {
         try {
             byte[] raw = readBody(ex);
             if (raw.length > MAX_BODY) {
@@ -274,7 +274,7 @@ class ActionHandler implements HttpHandler {
         }
     }
 
-    private void routePost(HttpExchange ex, String path, JsonNode body, Spec spec) throws IOException {
+    private void routePost(OntoExchange ex, String path, JsonNode body, Spec spec) throws IOException {
         TraceContext ctx = TraceContext.from(ex.getRequestHeaders(), body);
         Matcher m = RE_CANCEL.matcher(path);
         if (m.matches()) {
@@ -300,7 +300,7 @@ class ActionHandler implements HttpHandler {
         send(ex, 404, out);
     }
 
-    private void handleAuthCodes(HttpExchange ex, JsonNode body) throws IOException {
+    private void handleAuthCodes(OntoExchange ex, JsonNode body) throws IOException {
         Principal p = principal(body.get("operator"));
         if (p.err != null) {
             Map<String, Object> out = new LinkedHashMap<>();
@@ -890,7 +890,7 @@ class ActionHandler implements HttpHandler {
         return out;
     }
 
-    private static byte[] readBody(HttpExchange ex) throws IOException {
+    private static byte[] readBody(OntoExchange ex) throws IOException {
         try (InputStream in = ex.getRequestBody()) {
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
@@ -904,7 +904,7 @@ class ActionHandler implements HttpHandler {
         }
     }
 
-    private static void send(HttpExchange ex, int status, Object body) throws IOException {
+    private static void send(OntoExchange ex, int status, Object body) throws IOException {
         byte[] data = JsonEnvelope.toJson(body).getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
         ex.sendResponseHeaders(status, data.length);
@@ -913,7 +913,7 @@ class ActionHandler implements HttpHandler {
         }
     }
 
-    private static void sendUnchecked(HttpExchange ex, int status, Object body) {
+    private static void sendUnchecked(OntoExchange ex, int status, Object body) {
         try {
             send(ex, status, body);
         } catch (IOException ignored) {

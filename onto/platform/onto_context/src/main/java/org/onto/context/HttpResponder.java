@@ -1,6 +1,6 @@
 package org.onto.context;
 
-import com.sun.net.httpserver.HttpExchange;
+import org.onto.common.OntoExchange;
 import org.onto.common.ApiException;
 import org.onto.common.ErrorCode;
 import org.onto.common.JsonEnvelope;
@@ -15,7 +15,7 @@ import java.util.Map;
 final class HttpResponder {
     private HttpResponder() {}
 
-    static void sendJson(HttpExchange ex, int status, Object body) throws IOException {
+    static void sendJson(OntoExchange ex, int status, Object body) throws IOException {
         byte[] data = JsonEnvelope.toJson(body).getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
         ex.sendResponseHeaders(status, data.length);
@@ -25,7 +25,7 @@ final class HttpResponder {
     }
 
     /** 统一异常映射：ApiException 用其状态码；其余归 500 internal（具名，非裸）。 */
-    static void sendError(HttpExchange ex, Throwable t) throws IOException {
+    static void sendError(OntoExchange ex, Throwable t) throws IOException {
         if (t instanceof ApiException) {
             ApiException ae = (ApiException) t;
             sendJson(ex, ae.httpStatus(), ae.payload());
@@ -39,7 +39,7 @@ final class HttpResponder {
         sendJson(ex, 500, m);
     }
 
-    static String readBody(HttpExchange ex) throws IOException {
+    static String readBody(OntoExchange ex) throws IOException {
         try (InputStream in = ex.getRequestBody()) {
             java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
             byte[] buf = new byte[8192];

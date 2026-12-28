@@ -2,8 +2,8 @@ package org.onto.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
+import org.onto.common.OntoExchange;
+import org.onto.common.OntoHandler;
 import org.onto.common.ApiException;
 import org.onto.common.ErrorCode;
 import org.onto.common.SparqlGuard;
@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /** POST /context：{sparql} → {bindings,rowCount,elapsedMs}。 */
-class ContextHandler implements HttpHandler {
+class ContextHandler implements OntoHandler {
     private final SparqlHttpClient client;
     private final ObjectMapper mapper = new ObjectMapper();
 
@@ -24,7 +24,7 @@ class ContextHandler implements HttpHandler {
     }
 
     @Override
-    public void handle(HttpExchange ex) throws IOException {
+    public void handle(OntoExchange ex) throws IOException {
         long t0 = System.currentTimeMillis();
         try {
             if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {

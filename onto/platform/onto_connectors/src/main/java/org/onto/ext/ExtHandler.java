@@ -2,9 +2,8 @@ package org.onto.ext;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sun.net.httpserver.Headers;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
+import org.onto.common.OntoExchange;
+import org.onto.common.OntoHandler;
 import org.onto.common.TraceContext;
 
 import java.io.IOException;
@@ -28,7 +27,7 @@ import java.util.regex.Pattern;
  * 以支持迁移 / 历史项目续跑；其余状态仍按 409 state_conflict 拒绝。
  * 每域一个实例；主键 (domain, project_id) 与 (user, session, trace, domain, project_id) 回执隔离。
  */
-class ExtHandler implements HttpHandler {
+public class ExtHandler implements OntoHandler {
     private static final Pattern ID_RE = Pattern.compile("^\\d{1,20}$");
     private static final Pattern CODE_RE = Pattern.compile("^[A-Za-z0-9_.\\-]{1,64}$");
     private static final Pattern DOC_RE = Pattern.compile("^[A-Za-z0-9_.\\-/]{1,64}$");
@@ -72,7 +71,7 @@ class ExtHandler implements HttpHandler {
     }
 
     @Override
-    public void handle(HttpExchange ex) throws IOException {
+    public void handle(OntoExchange ex) throws IOException {
         try {
             String path = ex.getRequestURI().getPath();
             if ("GET".equalsIgnoreCase(ex.getRequestMethod())) {
@@ -121,7 +120,7 @@ class ExtHandler implements HttpHandler {
         }
     }
 
-    private void handleGet(HttpExchange ex, String path) throws IOException {
+    private void handleGet(OntoExchange ex, String path) throws IOException {
         if ("/health".equals(path)) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("ok", true);
@@ -148,7 +147,7 @@ class ExtHandler implements HttpHandler {
 
     // ---------------------------------------------------------------- 业务
 
-    private Map<String, Object> handle(String pid, String verb, JsonNode body, Headers headers) {
+    private Map<String, Object> handle(String pid, String verb, JsonNode body, OntoExchange.OntoHeaders headers) {
         if (!ID_RE.matcher(pid).matches()) {
             throw new Reject(400, "param_invalid", "projectId 须为内部序号（数字）", Map.of());
         }
@@ -397,7 +396,7 @@ class ExtHandler implements HttpHandler {
 
     // ---------------------------------------------------------------- 工具
 
-    private static String header(Headers h, String name) {
+    private static String header(OntoExchange.OntoHeaders h, String name) {
         List<String> vs = h.get(name);
         if (vs == null || vs.isEmpty()) {
             for (Map.Entry<String, List<String>> e : h.entrySet()) {
@@ -431,7 +430,7 @@ class ExtHandler implements HttpHandler {
         return m;
     }
 
-    private void sendReject(HttpExchange ex, Reject r) throws IOException {
+    private void sendReject(OntoExchange ex, Reject r) throws IOException {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("status", "rejected");
         m.put("code", r.code);
@@ -440,7 +439,7 @@ class ExtHandler implements HttpHandler {
         send(ex, r.http, m);
     }
 
-    private String readBody(HttpExchange ex) throws IOException {
+    private String readBody(OntoExchange ex) throws IOException {
         try (InputStream in = ex.getRequestBody()) {
             java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
             byte[] buf = new byte[8192];
@@ -450,7 +449,7 @@ class ExtHandler implements HttpHandler {
         }
     }
 
-    private static void send(HttpExchange ex, int status, Object body) throws IOException {
+    private static void send(OntoExchange ex, int status, Object body) throws IOException {
         byte[] data = new ObjectMapper().writeValueAsBytes(body);
         ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
         ex.sendResponseHeaders(status, data.length);

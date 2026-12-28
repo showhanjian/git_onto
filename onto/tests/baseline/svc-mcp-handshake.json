@@ -1,12 +1,13 @@
 {
   "group": "svc-mcp-handshake",
-  "description": "MCP 能力声明（协议握手/工具清单/资源模板；2026-12-23 起工具入参含宿主三要素 userId/sessionId/traceId）",
+  "description": "MCP 能力声明（协议握手/工具清单/资源模板；2026-12-23 起工具入参含宿主三要素 userId/sessionId/traceId；2026-12-28 起由 Spring AI MCP Server 1.1.8 承载，capabilities 含 logging，资源按 URI 字典序）",
   "endpoint": "stdio:onto_mcp.jar",
   "capturedAt": "2026-12-23T16:49:00+0800",
   "result": {
     "initialize": {
       "protocolVersion": "2024-11-05",
       "capabilities": {
+        "logging": {},
         "tools": {
           "listChanged": false
         },
@@ -288,15 +289,15 @@
     ],
     "resources": [
       {
-        "uri": "onto://queries/actions",
-        "name": "动作清单查询模板",
-        "description": "规划阶段用：全部可执行动作编号 / 中文名 / 允许与禁止角色 / 参数族 / 前置形状 / HITL 要求。取回原文作为 onto_context 的单条 sparql 入参执行。",
-        "mimeType": "application/sparql-query"
-      },
-      {
         "uri": "onto://queries/action-fields",
         "name": "字段规格查询模板",
         "description": "调用阶段用：某参数族的字段名 / 中文说明 / 类型 / 必填 / 枚举 / 顺序。执行前把模板中 FILTER 里的 A-05 替换为目标动作编号，再用 onto_context 执行。",
+        "mimeType": "application/sparql-query"
+      },
+      {
+        "uri": "onto://queries/actions",
+        "name": "动作清单查询模板",
+        "description": "规划阶段用：全部可执行动作编号 / 中文名 / 允许与禁止角色 / 参数族 / 前置形状 / HITL 要求。取回原文作为 onto_context 的单条 sparql 入参执行。",
         "mimeType": "application/sparql-query"
       }
     ]

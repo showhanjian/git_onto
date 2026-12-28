@@ -107,7 +107,8 @@ final class McpProtocol {
         return error(id, -32601, "method not found: " + method);
     }
 
-    private ObjectNode callTool(String name, JsonNode args) {
+    /** 供 Spring AI MCP SDK 工具回调直接调用（保持原有请求期 TraceContext 语义）。 */
+    public ObjectNode callTool(String name, JsonNode args) {
         if (args != null && args.hasNonNull("userId") && args.hasNonNull("sessionId") && args.hasNonNull("traceId")) {
             Backend.setTrace(TraceContext.from(args));
         } else {

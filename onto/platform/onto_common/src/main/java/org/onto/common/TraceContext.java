@@ -1,8 +1,7 @@
 package org.onto.common;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.sun.net.httpserver.Headers;
-import com.sun.net.httpserver.HttpExchange;
+import org.onto.common.OntoExchange.OntoHeaders;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -28,12 +27,12 @@ public final class TraceContext {
     }
 
     /** 从 HTTP 头解析；缺失时抛 400 param_invalid（fail-closed）。 */
-    public static TraceContext from(Headers headers) {
+    public static TraceContext from(OntoHeaders headers) {
         return require(header(headers, H_USER), header(headers, H_SESSION), header(headers, H_TRACE));
     }
 
     /** 从 HTTP 头解析，缺失项回退到 JSON 请求体顶层字段 userId/sessionId/traceId。 */
-    public static TraceContext from(Headers headers, JsonNode body) {
+    public static TraceContext from(OntoHeaders headers, JsonNode body) {
         return require(
                 first(header(headers, H_USER), text(body, "userId")),
                 first(header(headers, H_SESSION), text(body, "sessionId")),
@@ -68,15 +67,8 @@ public final class TraceContext {
         return !isBlank(a) ? a : b;
     }
 
-    private static String header(Headers h, String name) {
-        if (h == null) return null;
-        for (Map.Entry<String, java.util.List<String>> e : h.entrySet()) {
-            if (e.getKey() != null && e.getKey().equalsIgnoreCase(name)
-                    && e.getValue() != null && !e.getValue().isEmpty()) {
-                return e.getValue().get(0);
-            }
-        }
-        return null;
+    private static String header(OntoHeaders h, String name) {
+        return h == null ? null : h.getFirst(name);
     }
 
     private static String text(JsonNode n, String k) {

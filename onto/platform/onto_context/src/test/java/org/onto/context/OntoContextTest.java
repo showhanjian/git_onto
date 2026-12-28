@@ -2,17 +2,17 @@ package org.onto.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.onto.common.SparqlHttpClient;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.boot.web.context.WebServerApplicationContext;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.InetSocketAddress;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
@@ -20,25 +20,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** T3-2a/b：onto_context 端点（连真实 Fuseki:3030）响应级测试。 */
 class OntoContextTest {
-    private static HttpServer server;
-    private static final int PORT = 17301;
+    private static ConfigurableApplicationContext ctx;
+    private static int PORT;
     private static final ObjectMapper M = new ObjectMapper();
 
     @BeforeAll
     static void start() throws Exception {
-        SparqlHttpClient client = new SparqlHttpClient(
-                "http://127.0.0.1:3030/onto_def/sparql", SparqlHttpClient.EndpointKind.FUSEKI, 10000);
-        LabelIndex labels = new LabelIndex(client);
-        server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
-        server.createContext("/health", new HealthHandler(client, "http://127.0.0.1:3030/onto_def/sparql"));
-        server.createContext("/onto/context", new ContextHandler(client));
-        server.createContext("/labels", new LabelHandler(labels));
-        server.start();
+        ctx = new SpringApplicationBuilder(OntoContextApplication.class)
+                .run("--server.port=0", "--CD_DEF=http://127.0.0.1:3030/onto_def/sparql");
+        PORT = ((WebServerApplicationContext) ctx).getWebServer().getPort();
     }
 
     @AfterAll
     static void stop() {
-        if (server != null) server.stop(0);
+        if (ctx != null) ctx.close();
     }
 
     private static JsonNode get(String path) throws Exception {

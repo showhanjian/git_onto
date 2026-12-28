@@ -2,6 +2,9 @@ package org.onto.mcp;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.modelcontextprotocol.server.McpServerFeatures;
+import io.modelcontextprotocol.spec.McpError;
+import io.modelcontextprotocol.spec.McpSchema;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -11,6 +14,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 
 /**
  * MCP 能力声明：6 工具 + 2 查询模板资源。
@@ -62,10 +66,13 @@ final class ToolCatalog {
         }
     }
 
-    /** resources/list 条目：仅 uri/name/description/mimeType。 */
+    /** resources/list 条目：仅 uri/name/description/mimeType；按 uri 升序（与 MCP SDK 列表顺序一致）。 */
     List<Map<String, Object>> resourceListing() {
+        List<JsonNode> sorted = new ArrayList<>();
+        resources.forEach(sorted::add);
+        sorted.sort((a, b) -> a.get("uri").asText().compareTo(b.get("uri").asText()));
         List<Map<String, Object>> out = new ArrayList<>();
-        for (JsonNode r : resources) {
+        for (JsonNode r : sorted) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("uri", r.get("uri").asText());
             m.put("name", r.get("name").asText());
@@ -95,6 +102,7 @@ final class ToolCatalog {
         ObjectNode result = Backend.M.createObjectNode();
         result.put("protocolVersion", proto);
         ObjectNode caps = result.putObject("capabilities");
+        caps.putObject("logging");
         caps.putObject("tools").put("listChanged", false);
         caps.putObject("resources").put("listChanged", false);
         ObjectNode info = result.putObject("serverInfo");
@@ -106,5 +114,87 @@ final class ToolCatalog {
                 + "补入后用 onto_card_submit 提交，放弃用 onto_card_cancel。调用 onto_instances/onto_actions/onto_card_* "
                 + "须在入参顶层带宿主三要素 userId/sessionId/traceId（卡片查看/提交/取消沿用签发时的同一组）。");
         return result;
+    }
+
+    /** 与金标准逐字段一致的 initialize instructions 文本。 */
+    String instructions() {
+        return protocolResultInitialize(Backend.M.createObjectNode()).path("instructions").asText();
+    }
+
+    /** 构造 Spring AI / MCP SDK 的 6 个工具规格（inputSchema 直接取自 TOOLS_JSON）。 */
+    List<McpServerFeatures.SyncToolSpecification> sdkTools(
+            BiFunction<String, JsonNode, ObjectNode> invoker) {
+        List<McpServerFeatures.SyncToolSpecification> out = new ArrayList<>();
+        for (JsonNode t : tools) {
+            JsonNode s = t.path("inputSchema");
+            McpSchema.JsonSchema schema = new McpSchema.JsonSchema(
+                    s.path("type").asText("object"),
+                    toMap(s.path("properties")),
+                    toList(s.path("required")),
+                    s.has("additionalProperties") ? s.get("additionalProperties").asBoolean(false) : null,
+                    null, null);
+            McpSchema.Tool spec = new McpSchema.Tool(
+                    t.get("name").asText(), null, t.get("description").asText(), schema, null, null, null);
+            String tname = t.get("name").asText();
+            List<String> req = required.get(tname);
+            out.add(new McpServerFeatures.SyncToolSpecification(spec, (exchange, arguments) -> {
+                JsonNode args = Backend.M.valueToTree(arguments == null ? Map.of() : arguments);
+                // 必填入参在进入业务转发前做协议级校验（-32602），与 SDK 输入模式一致
+                List<String> missing = new ArrayList<>();
+                for (String k : req) {
+                    if (!args.hasNonNull(k)) missing.add(k);
+                }
+                if (!missing.isEmpty()) {
+                    throw McpError.builder(-32602)
+                            .message("missing argument(s) for " + tname + ": " + String.join(", ", missing))
+                            .build();
+                }
+                ObjectNode r;
+                try {
+                    r = invoker.apply(tname, args);
+                } catch (McpProtocol.RpcError e) {
+                    throw McpError.builder(e.code).message(e.getMessage()).build();
+                }
+                String body = r.path("content").path(0).path("text").asText("");
+                boolean isError = r.path("isError").asBoolean(false);
+                return new McpSchema.CallToolResult(
+                        java.util.List.of(new McpSchema.TextContent(body)), isError);
+            }));
+        }
+        return out;
+    }
+
+    /** 构造 Spring AI / MCP SDK 的 2 个资源规格。 */
+    List<McpServerFeatures.SyncResourceSpecification> sdkResources() {
+        List<McpServerFeatures.SyncResourceSpecification> out = new ArrayList<>();
+        for (JsonNode r : resources) {
+            String uri = r.get("uri").asText();
+            McpSchema.Resource spec = new McpSchema.Resource(
+                    uri, r.get("name").asText(), null, r.get("description").asText(),
+                    r.get("mimeType").asText(), null, null);
+            out.add(new McpServerFeatures.SyncResourceSpecification(spec, (exchange, request) -> {
+                String text = readResource(uri);
+                if (text == null) {
+                    throw McpError.builder(-32002).message("resource not found: " + uri).build();
+                }
+                return new McpSchema.ReadResourceResult(java.util.List.of(
+                        new McpSchema.TextResourceContents(uri, spec.mimeType(), text)));
+            }));
+        }
+        return out;
+    }
+
+    private static Map<String, Object> toMap(JsonNode n) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        if (n != null && n.isObject()) {
+            n.fields().forEachRemaining(e -> m.put(e.getKey(), Backend.M.convertValue(e.getValue(), Object.class)));
+        }
+        return m;
+    }
+
+    private static List<String> toList(JsonNode n) {
+        List<String> out = new ArrayList<>();
+        if (n != null && n.isArray()) n.forEach(x -> out.add(x.asText()));
+        return out;
     }
 }

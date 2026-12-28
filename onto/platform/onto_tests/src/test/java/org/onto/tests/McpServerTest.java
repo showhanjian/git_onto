@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 覆盖原型 graphdb/test_mcp_unified.py U1–U14 与 L5 H5 宿主协同观测点：
  * 协议握手/工具清单/资源模板/stdio 纯净、onto_context 只读、onto_instances 授权与留痕、
  * onto_actions 出卡、onto_card_view 视图/列表、onto_card_submit 回执、onto_card_cancel 幂等视图、
- * 协议错误分类（-32601/-32602）、越权保留 code、stdout 仅 JSON-RPC 帧。
+ * 协议错误分类（-32601 未知方法 / -32602 参数与未知工具 / -32002 未知资源）、越权保留 code、stdout 仅 JSON-RPC 帧。
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class McpServerTest {
@@ -278,7 +278,8 @@ class McpServerTest {
         String expected = T.readRepo("onto/conf/queries/actions.rq");
         assertEquals(expected.trim(), text.trim().replace("\r\n", "\n").trim(), "模板原文应与 onto/conf/queries/actions.rq 一致");
         JsonNode bad = mcp.request("resources/read", map("uri", "onto://queries/nope"));
-        assertEquals(-32602, bad.path("error").path("code").asInt());
+        // MCP 规范（SDK 0.18.x）：未知资源 -> -32002 Resource not found
+        assertEquals(-32002, bad.path("error").path("code").asInt(), bad.toString());
     }
 
     @Test
@@ -406,7 +407,9 @@ class McpServerTest {
     @Order(13)
     void t13UnknownToolAndMethod() {
         JsonNode r = mcp.callTool("onto_no_such_tool", map());
-        assertEquals(-32601, r.path("error").path("code").asInt(-1), r.toString());
+        // MCP 规范（SDK 0.18.x）：未知工具 -> -32602 Invalid params，data 标明工具名
+        assertEquals(-32602, r.path("error").path("code").asInt(-1), r.toString());
+        assertTrue(r.path("error").toString().contains("onto_no_such_tool"), r.toString());
         JsonNode r2 = mcp.request("no/such/method", null);
         assertEquals(-32601, r2.path("error").path("code").asInt(-1), r2.toString());
         JsonNode ping = mcp.request("ping", null);

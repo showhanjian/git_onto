@@ -1,8 +1,8 @@
 package org.onto.instances;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
+import org.onto.common.OntoExchange;
+import org.onto.common.OntoHandler;
 import org.onto.common.ApiException;
 import org.onto.common.JsonEnvelope;
 
@@ -18,9 +18,9 @@ import java.nio.charset.StandardCharsets;
  * 替代原独立 Ontop CLI :8080/sparql；上层 SparqlHttpClient(EndpointKind.ONTOP)
  * 保持不变，400/406/500 仍归一为 502 rewrite_unavailable。
  */
-class VkgSparqlHandler implements HttpHandler {
+class VkgSparqlHandler implements OntoHandler {
     @Override
-    public void handle(HttpExchange ex) throws IOException {
+    public void handle(OntoExchange ex) throws IOException {
         try {
             String body = readBody(ex);
             String sparql = extractQuery(ex.getRequestURI().getRawQuery(), body);
@@ -55,7 +55,7 @@ class VkgSparqlHandler implements HttpHandler {
         return null;
     }
 
-    private static String readBody(HttpExchange ex) throws IOException {
+    private static String readBody(OntoExchange ex) throws IOException {
         try (InputStream in = ex.getRequestBody()) {
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
@@ -65,7 +65,7 @@ class VkgSparqlHandler implements HttpHandler {
         }
     }
 
-    private static void send(HttpExchange ex, int status, String json) throws IOException {
+    private static void send(OntoExchange ex, int status, String json) throws IOException {
         byte[] data = json.getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", "application/sparql-results+json; charset=utf-8");
         ex.sendResponseHeaders(status, data.length);

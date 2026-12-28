@@ -2,8 +2,8 @@ package org.onto.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
+import org.onto.common.OntoExchange;
+import org.onto.common.OntoHandler;
 import org.onto.common.ApiException;
 
 import java.io.IOException;
@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /** POST /labels：{intent, topN?} → {count, hits:[{documentID,score}]}。 */
-class LabelHandler implements HttpHandler {
+class LabelHandler implements OntoHandler {
     private final LabelIndex index;
     private final ObjectMapper mapper = new ObjectMapper();
 
@@ -22,7 +22,7 @@ class LabelHandler implements HttpHandler {
     }
 
     @Override
-    public void handle(HttpExchange ex) throws IOException {
+    public void handle(OntoExchange ex) throws IOException {
         try {
             if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
                 HttpResponder.sendJson(ex, 404, ApiException.noPermission("method not allowed").payload());

@@ -1,8 +1,8 @@
 package org.onto.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
+import org.onto.common.OntoExchange;
+import org.onto.common.OntoHandler;
 import org.onto.common.SparqlHttpClient;
 
 import java.io.IOException;
@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** GET /health：服务名/定义库版本/可达性（字段与 svc-t1-health 一致）。 */
-class HealthHandler implements HttpHandler {
+class HealthHandler implements OntoHandler {
     private final SparqlHttpClient client;
     private final String defUrl;
 
@@ -20,7 +20,7 @@ class HealthHandler implements HttpHandler {
     }
 
     @Override
-    public void handle(HttpExchange ex) throws IOException {
+    public void handle(OntoExchange ex) throws IOException {
         long t0 = System.currentTimeMillis();
         boolean reachable;
         String version = "unavailable";

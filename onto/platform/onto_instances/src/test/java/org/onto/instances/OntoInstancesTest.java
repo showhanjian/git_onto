@@ -2,19 +2,17 @@ package org.onto.instances;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.onto.common.DbConfig;
-import org.onto.common.IdentityResolver;
-import org.onto.common.SparqlHttpClient;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.web.context.WebServerApplicationContext;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -22,32 +20,26 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** T3-3a/b/c：onto_instances 端点（连真实 Ontop:8080 + Fuseki:3030 + onto 库）。 */
+/** T3-3a/b/c：onto_instances 端点（连真实内嵌 VKG :7302 + Fuseki :3030 + onto 库）。 */
 class OntoInstancesTest {
-    private static HttpServer server;
-    private static final int PORT = 17302;
+    private static ConfigurableApplicationContext ctx;
+    private static int PORT;
     private static final ObjectMapper M = new ObjectMapper();
     private static final String TOKEN = "jti-fzr01-test";
     private static final String USER = "fzr01";
 
     @BeforeAll
     static void start() throws Exception {
-        SparqlHttpClient vkg = new SparqlHttpClient(
-                "http://127.0.0.1:7302/sparql", SparqlHttpClient.EndpointKind.ONTOP, 15000);
-        SparqlHttpClient def = new SparqlHttpClient(
-                "http://127.0.0.1:3030/onto_def/sparql", SparqlHttpClient.EndpointKind.FUSEKI, 15000);
-        DbConfig cfg = DbConfig.load();
-        server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
-        server.createContext("/health", new HealthHandler(def, "http://127.0.0.1:7302/sparql",
-                "http://127.0.0.1:3030/onto_def/sparql"));
-        server.createContext("/onto/instances", new QueryHandler(vkg, def,
-                new IdentityResolver(cfg), new AuditWriter(cfg), new GateConfig(cfg)));
-        server.start();
+        ctx = new SpringApplicationBuilder(OntoInstancesApplication.class)
+                .run("--server.port=0",
+                        "--IQ_VKG=http://127.0.0.1:7302/sparql",
+                        "--IQ_DEF=http://127.0.0.1:3030/onto_def/sparql");
+        PORT = ((WebServerApplicationContext) ctx).getWebServer().getPort();
     }
 
     @AfterAll
     static void stop() {
-        if (server != null) server.stop(0);
+        if (ctx != null) ctx.close();
     }
 
     private static JsonNode post(String path, String json) throws Exception {

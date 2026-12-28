@@ -386,7 +386,8 @@ class E2eTest {
         assertEquals(golden.path("resources"), resRes.path("resources"), "2 资源模板须与金标准一致");
         List<String> uris = new ArrayList<>();
         for (JsonNode r : resRes.path("resources")) uris.add(r.path("uri").asText());
-        assertEquals(List.of("onto://queries/actions", "onto://queries/action-fields"), uris);
+        // MCP SDK 资源列表按 uri 升序返回
+        assertEquals(List.of("onto://queries/action-fields", "onto://queries/actions"), uris);
 
         // 3) 2 资源可读且与 conf/queries 原文一致
         JsonNode actions = host.request("resources/read", T.map("uri", "onto://queries/actions")).path("result");

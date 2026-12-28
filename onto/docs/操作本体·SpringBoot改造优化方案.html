@@ -88,16 +88,16 @@
     <div class="stat"><b>5</b><span>常驻进程（含独立 Fuseki 5.3.0）</span></div>
     <div class="stat"><b>5</b><span>物理监听端口</span></div>
     <div class="stat"><b>7</b><span>运行单元（含外部 MySQL）</span></div>
-    <div class="stat"><b>116</b><span>现网测试基线（JUnit 5 零改写）</span></div>
+    <div class="stat"><b>119</b><span>测试用例（JUnit 5；34 单元 + 85 集成，全部通过）</span></div>
   </div>
 </div>
 
 <section id="s1">
 <h3>1. 定案口径与边界</h3>
-<div class="lead"><b>改造性质：</b>从「纯 Java SE 自研 HTTP + 双外置 VKG 进程 + 四端口连接器」迁移到「Spring Boot 3.5.17 统一应用框架 + Spring AI MCP Server + T2 内嵌 Ontop + 单端口连接器」。业务判定逻辑、不变量 I1–I3、双库技术栈与宿主接入方式均保持不变。</div>
+<div class="lead"><b>改造性质：</b>从「纯 Java SE 自研 HTTP + 双外置 VKG 进程 + 四端口连接器」迁移到「Spring Boot 3.5.16 统一应用框架 + Spring AI MCP Server + T2 内嵌 Ontop + 单端口连接器（P4）」。业务判定逻辑、不变量 I1–I3、双库技术栈与宿主接入方式均保持不变。</div>
 <table>
 <tr><th style="width:24%">维度</th><th style="width:34%">现网（实测）</th><th>目标口径</th></tr>
-<tr><td>应用框架</td><td><code>spring-boot-dependencies:3.3.13</code> 仅 BOM，零 Spring 运行时；26 处 <code>com.sun.net.httpserver</code></td><td>6 个自研应用全量 Spring Boot 3.5.17；HTTP 层由 Spring MVC 替代</td></tr>
+<tr><td>应用框架</td><td><code>spring-boot-dependencies:3.3.13</code> 仅 BOM，零 Spring 运行时；26 处 <code>com.sun.net.httpserver</code></td><td>6 个自研应用全量 Spring Boot 3.5.16；4 个常驻服务与 MCP 已迁 Spring MVC / Spring AI；连接器端口收敛待 P4</td></tr>
 <tr><td>MCP 能力发布</td><td>手写 stdio JSON-RPC 2.0，6 工具 + 2 资源</td><td><code>spring-ai-starter-mcp-server</code>（STDIO，<code>spring.ai.mcp.server.stdio=true</code>），契约逐字段等价</td></tr>
 <tr><td>T1 定义库</td><td>Fuseki 5.6.0 独立进程 <code>:3030</code>，TDB2，1356 triples</td><td>Jena / Fuseki <b>5.3.0 降级为独立服务</b>，仍承载本体运行层 <code>:3030/onto_def/sparql</code>（Java 17 兼容，5.6.0 起要求 JDK 21）</td></tr>
 <tr><td>T2 虚拟图</td><td>Ontop 5.1.0 CLI 独立进程 <code>:8080</code></td><td><code>ontop-rdf4j 5.5.0</code> 以库形式<b>并入 T2（onto_instances）</b>，取消 8080 独立服务；对外不再暴露 HTTP VKG 端点</td></tr>
@@ -106,7 +106,7 @@
 <tr><td>连接器</td><td><code>onto_connectors</code> 单进程四端口 7311–7314</td><td>保留名称，<b>收拢为单端口 7311</b>，域由路径首段 <code>/{domain}/</code> 判定</td></tr>
 <tr><td>构建与托管</td><td>JDK 17 + Maven 3.9.11 + JUnit 5 + WinSW 6 服务</td><td><b>JDK 17 + Maven 3.8.6 + JUnit 5</b> + WinSW 5 服务；测试零改写</td></tr>
 </table>
-<div class="warn"><b>数量口径说明（避免计数歧义）：</b>「6 服务全量 Spring Boot 化」的 6 指 6 个<b>自研应用</b>：<code>onto_context</code>、<code>onto_instances</code>、<code>onto_actions</code>、<code>onto_connectors</code>（4 个常驻 Web 服务）+ <code>onto_mcp</code>（按需 stdio MCP）+ <code>onto_admin</code>（Spring Boot CommandLineRunner 命令行工具，非 Web）。Jena 5.3.0 Fuseki 是第三方独立服务，不计入 Spring Boot 应用。因此常驻进程为 <b>5 个</b>（Fuseki + 4 自研），加按需 MCP 与外部 MySQL 共 <b>7 个运行单元</b>。</div>
+<div class="warn"><b>数量口径说明（避免计数歧义）：</b>「6 服务全量 Spring Boot 化」的 6 指 6 个<b>自研应用</b>：<code>onto_context</code>、<code>onto_instances</code>、<code>onto_actions</code>、<code>onto_connectors</code>（4 个常驻 Web 服务）+ <code>onto_mcp</code>（按需 stdio MCP）+ <code>onto_admin</code>（CLI 命令行工具，Spring Boot 可执行 jar 封装，非 Web）。Jena 5.3.0 Fuseki 是第三方独立服务，不计入 Spring Boot 应用。因此常驻进程为 <b>5 个</b>（Fuseki + 4 自研），加按需 MCP 与外部 MySQL 共 <b>7 个运行单元</b>。</div>
 </section>
 
 <section id="s2">
@@ -131,7 +131,7 @@
 .edge2{stroke:#0f766e;stroke-width:1.4;fill:none;marker-end:url(#ah)}
 </style>
 
-<text class="ttl" x="38" y="24">操作本体平台 · 目标部署架构（Spring Boot 3.5.17 + Jena 5.3.0 + ontop-rdf4j 5.5.0）</text>
+<text class="ttl" x="38" y="24">操作本体平台 · 目标部署架构（Spring Boot 3.5.16 + Jena 5.3.0 + ontop-rdf4j 5.5.0）</text>
 
 <text class="layer" x="40" y="56">L0 宿主层</text>
 <rect x="40" y="64" width="1040" height="52" rx="10" fill="#eaf4fb" stroke="#1d6fa5" stroke-width="0.8"/>
@@ -233,13 +233,13 @@
 <tr><th>组件</th><th>现网版本</th><th>目标版本 / 坐标</th><th>说明</th></tr>
 <tr><td>JDK</td><td>17.0.12</td><td>17</td><td>同时满足 Boot 3.5、Jena 5.3.0、Ontop 5.5.0</td></tr>
 <tr><td>Maven</td><td>3.9.11</td><td>3.8.6+</td><td>compiler 3.13.0 / surefire 3.2.5 均兼容</td></tr>
-<tr><td>Spring Boot</td><td>3.3.13（仅 BOM）</td><td><code>3.5.17</code>（BOM + starter）</td><td>统一依赖管理与自动配置</td></tr>
+<tr><td>Spring Boot</td><td>3.3.13（仅 BOM）</td><td><code>3.5.16</code>（BOM + starter）</td><td>统一依赖管理与自动配置</td></tr>
 <tr><td>Spring AI</td><td>无</td><td><code>spring-ai-bom:1.1.8</code> + <code>spring-ai-starter-mcp-server</code></td><td>1.1.8 对应 Boot 3.5.x + Java 17；2.x 要求 Java 21</td></tr>
 <tr><td>Jena / Fuseki</td><td>5.6.0 发行包</td><td><code>5.3.0</code> 独立发行包</td><td>5.6.0 起最低 JDK 21；5.3.0 兼容 JDK 17</td></tr>
 <tr><td>Ontop</td><td>5.1.0 CLI 发行包</td><td><code>it.unibz.inf.ontop:ontop-rdf4j:5.5.0</code></td><td>以 RDF4J SailRepository API 嵌入 T2</td></tr>
 <tr><td>连接池</td><td>HikariCP（BOM 管理）</td><td><code>druid-spring-boot-starter:1.2.17</code></td><td>仅换池，保留 MariaDB 驱动与连接参数</td></tr>
 <tr><td>JDBC 驱动</td><td><code>mariadb-java-client:3.5.11</code></td><td>不变</td><td>数据库技术栈不变，避免 8 小时时区漂移与存储过程兼容风险</td></tr>
-<tr><td>测试</td><td>JUnit 5（17 类 / 42 处 import）</td><td>JUnit 5 不变</td><td><code>spring-boot-starter-test</code> 原生支持，116 用例零改写</td></tr>
+<tr><td>测试</td><td>JUnit 5（17 类 / 42 处 import）</td><td>JUnit 5 不变</td><td><code>spring-boot-starter-test</code> 原生支持，119 用例（34 单元 + 85 集成）</td></tr>
 <tr><td>托管</td><td>WinSW 6 服务</td><td>WinSW 5 服务</td><td>删除 <code>Ontop.xml</code>，更新 <code>onto_connectors.xml</code></td></tr>
 </table>
 </section>
@@ -249,13 +249,13 @@
 <table>
 <tr><th style="width:16%">模块</th><th style="width:20%">当前形态</th><th>改造内容</th></tr>
 <tr><td><code>onto_common</code></td><td>共享库：DbConfig / SparqlHttpClient / TraceContext / EventLogWriter</td><td>① <code>DbConfig</code> 由 Hikari 迁 Druid <code>DruidDataSource</code>，<code>sessionVariables</code> / <code>sslMode</code> 经 <code>connectionProperties</code> 透传；② 新增 <code>Rdf4jQueryExecutor</code> 封装 RDF4J <code>RepositoryConnection.prepareTupleQuery</code> 与 400/406/500 → <code>rewrite_unavailable</code> 错误语义；③ <code>SparqlHttpClient</code> 保留供 T1/T3 查询 <code>:3030</code></td></tr>
-<tr><td><code>onto_context</code></td><td>:7301 自研 HTTP，T1 受控入口</td><td>Spring Boot Web；<code>ContextHandler</code>/<code>HealthHandler</code>/<code>LabelHandler</code> 改 <code>@RestController</code>；保留 <code>SparqlGuard</code> 单条只读 SELECT 守卫与 <code>DEF_URL</code> 指向 <code>:3030</code></td></tr>
-<tr><td><code>onto_instances</code></td><td>:7302 自研 HTTP，HTTP 调 Ontop :8080</td><td><b>改造核心</b>：Spring Boot Web；以 <code>ontop-rdf4j 5.5.0</code> 在 <code>@Bean Repository</code> 中加载 <code>conf/vkg.obda</code> 与 <code>vkg.properties.local</code>，<code>QueryHandler</code> 走 RDF4J 本地查询；前置 <code>SparqlGuard</code> 与错误归一化不变；<code>HealthHandler</code> 增加 VKG 可达性与 Project 计数</td></tr>
-<tr><td><code>onto_actions</code></td><td>:7303 自研 HTTP，T3 判定与卡片</td><td>Spring Boot Web；<code>ActionHandler</code>/<code>CardStore</code>/<code>Gate</code>/<code>Binding</code> 逻辑不动，仅 HTTP 适配层替换；<code>base</code> 四个域统一指向 <code>http://127.0.0.1:7311</code>，13 个 <code>path</code> 补域前缀</td></tr>
-<tr><td><code>onto_connectors</code></td><td>单进程四 HttpServer :7311–7314</td><td>Spring Boot Web <code>:7311</code>；入口按路径首段解析 domain 并分派到 4 组 <code>ExtHandler</code>；<code>/health</code> 全局 + <code>/{domain}/health</code> 分域；<code>ExtStore</code>/<code>BizFactWriter</code>/幂等/CAS 逻辑不变</td></tr>
-<tr><td><code>onto_mcp</code></td><td>手写 stdio JSON-RPC + ToolCatalog</td><td><code>spring-ai-starter-mcp-server</code> STDIO；6 工具与 2 资源改为 <code>@McpTool</code>/<code>@McpResource</code>（或 <code>ToolCallbackProvider</code> + <code>McpServer</code> Bean），<code>initialize.instructions</code> 与 <code>tools/list</code> 逐字段对齐金标准；<code>logback-spring.xml</code> 全量 appender 指向 stderr，关闭 banner</td></tr>
-<tr><td><code>onto_admin</code></td><td>shade CLI：health/load/reload/db-run/db-init</td><td>Spring Boot <code>CommandLineRunner</code>（<code>spring.main.web-application-type=none</code>），保持全部子命令签名不变；保留 <code>FUSEKI_BASE</code> 指向 <code>:3030</code>，继续承担配置渲染与口令管理</td></tr>
-<tr><td><code>onto_tests</code></td><td>JUnit 5，17 类 / 116 用例</td><td>测试代码零改写；仅调整 <code>T.java</code> 的 <code>EXT_*</code> 四常量为单端口域路径、<code>VKG_URL</code> 相关断言改走 T2 内嵌查询；金标准 <code>svc-t3-health.base</code> 与 <code>svc-ext-7311..7314.json</code> 同步更新</td></tr>
+<tr><td><code>onto_context</code></td><td>:7301 自研 HTTP，T1 受控入口</td><td>Spring Boot Web（<code>server.port=${CD_PORT:7301}</code>）；经 <code>OntoExchange</code>/<code>OntoHandler</code> 适配层与兜底 <code>@RestController</code> 桥接原 <code>ContextHandler</code>/<code>HealthHandler</code>/<code>LabelHandler</code>，业务逻辑零改动；保留 <code>SparqlGuard</code> 单条只读 SELECT 守卫</td></tr>
+<tr><td><code>onto_instances</code></td><td>:7302 自研 HTTP，HTTP 调 Ontop :8080</td><td><b>已完成</b>：Spring Boot Web；<code>EmbeddedVkg</code> 内嵌 <code>ontop-rdf4j 5.5.0</code> + <code>VkgSparqlHandler</code> 在 <code>:7302/sparql</code> 承接 VKG 查询；<code>QueryHandler</code> 走本地查询并保留 <code>SparqlGuard</code> 与错误归一化；增加 LIMIT 形状绕行与 10s 锁等待 / 20s 执行超时护栏</td></tr>
+<tr><td><code>onto_actions</code></td><td>:7303 自研 HTTP，T3 判定与卡片</td><td>Spring Boot Web（<code>${AC_PORT:7303}</code>）；<code>ActionHandler</code>/<code>CardStore</code>/<code>Gate</code>/<code>Binding</code> 逻辑不动，仅 HTTP 适配层替换；连接器四域基址暂保持 7311–7314，P4 统一收敛</td></tr>
+<tr><td><code>onto_connectors</code></td><td>单进程四 HttpServer :7311–7314</td><td>Spring Boot Web；四域各自子 Tomcat 上下文仍监听 7311–7314（P3 已完成 MVC 化）；P4 收敛为 <code>:7311</code> + <code>/{domain}/</code> 前缀；<code>ExtStore</code>/<code>BizFactWriter</code>/幂等/CAS 逻辑不变</td></tr>
+<tr><td><code>onto_mcp</code></td><td>手写 stdio JSON-RPC + ToolCatalog</td><td><code>spring-ai-starter-mcp-server</code> 1.1.8（传递 MCP Java SDK 0.18.3）STDIO；<code>McpServer.sync(StdioServerTransportProvider)</code> 程序化注册 6 工具 + 2 资源（ToolCatalog 生成 <code>SyncToolSpecification</code>，业务回调复用薄转发）；<code>initialize</code> 与 <code>tools/list</code> 逐字段对齐金标准；<code>logback-stderr.xml</code> 全量日志指向 stderr、关闭 banner；协议错误码对齐 SDK（未知资源 -32002、未知工具 -32602）</td></tr>
+<tr><td><code>onto_admin</code></td><td>shade CLI：health/load/reload/db-run/db-init</td><td>Spring Boot 可执行 jar 封装，入口仍为 <code>AdminCli</code>（不启动 Spring 容器），子命令签名不变；保留 <code>FUSEKI_BASE</code> 指向 <code>:3030</code>，继续承担配置渲染与口令管理</td></tr>
+<tr><td><code>onto_tests</code></td><td>JUnit 5，17 类 / 119 用例</td><td>单元 34 + 集成 85；<code>T.java</code> 的 <code>EXT_*</code> 四常量与 <code>svc-ext-7311..7314.json</code> 待 P4 收敛为单端口域路径；MCP 金标准已按 SDK 资源升序更新</td></tr>
 </table>
 </section>
 
@@ -263,7 +263,7 @@
 <h3>5. 关键约束与风险</h3>
 <div class="grid2">
 <div class="card"><b>① MCP STDIO 日志纪律（最高优先级）</b><br>Spring Boot 默认日志写 stdout，而 STDIO 传输的 stdout 专供 JSON-RPC 协议流。必须把 <code>logback-spring.xml</code> 全部 appender 重定向 stderr、关闭 banner 与启动横幅，否则宿主解析立即失败。</div>
-<div class="card"><b>② TraceContext 跨线程风险</b><br>现网 <code>McpProtocol.callTool()</code> 以 <code>Backend.setTrace()/clearTrace()</code> 管理 ThreadLocal；Spring AI 同步服务端底层可能异步执行。须设置 <code>immediateExecution(true)</code> 或将宿主三要素改为工具方法显式参数，否则卡片 list/view/submit/cancel 的三要素匹配失败。</div>
+<div class="card"><b>② TraceContext 跨线程风险（已消除）</b><br>采用 <code>McpServer.sync</code> 同步服务端，工具回调与 <code>Backend.setTrace()/clearTrace()</code> 在同一工作线程内执行，Host 三要素透传在集成测试 t06–t12 中已通过验证。</div>
 <div class="card"><b>③ T2 内嵌 Ontop 的语义等价</b><br>改用 RDF4J Repository 后必须显式保留 <code>SparqlGuard</code> 前置守卫与 <code>400/406/500 → 502 rewrite_unavailable</code> 错误映射；金标准 <code>SERVICE &lt;:3030/onto_def/sparql&gt;</code> 联邦查询依赖定义库 HTTP 端点，保持不变。</div>
 <div class="card"><b>④ Druid 边界与会话时区</b><br>Druid starter 覆盖 4 个常驻自研服务与 <code>onto_admin</code>；Ontop 5.5.0 内部按 OBDA 配置自建 JDBC 池，不强行注入外部 DataSource。<code>DbConfig.java:122</code> 的 <code>sessionVariables=time_zone='+00:00'</code> 与 <code>sslMode=trust</code> 须经 Druid <code>connectionProperties</code> 原样透传，消除 8 小时审计时间漂移风险。</div>
 <div class="card"><b>⑤ 连接器单端口域前缀</b><br><code>first</code> 与 <code>final</code> 的路由正则与 <code>system</code>（<code>fund</code>）完全相同，合并单端口必须加 <code>/{domain}/</code> 前缀；域隔离主键与 <code>ExtStore</code> 不变。同步更新金标准 5 个文件、<code>T.java</code> 及 6 个运维脚本。</div>
@@ -276,11 +276,11 @@
 <h3>6. 分阶段实施与回归顺序</h3>
 <table>
 <tr><th style="width:10%">阶段</th><th style="width:30%">目标</th><th>交付与门禁</th></tr>
-<tr><td><span class="tag t-blue">P0</span></td><td>依赖基座与构建切换</td><td>父 POM 升 Boot 3.5.17 + Spring AI 1.1.8 BOM；替换 shade 为 <code>spring-boot-maven-plugin</code>；<code>onto_common</code> 迁 Druid；本机 <code>mvn -DskipTests package</code> 产出 6 个 fat jar</td></tr>
-<tr><td><span class="tag t-blue">P1</span></td><td>Jena 5.3.0 降级</td><td>备份 TDB2 数据目录；切换 Fuseki 5.3.0 发行包；<code>diff_queries.py</code> 36 份金标准 + <code>mvn test</code> 全绿；锁定 <code>:3030/onto_def/sparql</code> 语义等价</td></tr>
-<tr><td><span class="tag t-teal">P2</span></td><td>T2 内嵌 ontop-rdf4j 5.5.0</td><td>新增 RDF4J Repository Bean 与 OBDA 加载；<code>QueryHandler</code> 切本地查询并保留守卫与错误映射；删除 <code>app/Ontop.xml</code>；<code>diff_services.py</code> 与 T2 测试通过</td></tr>
-<tr><td><span class="tag t-purple">P3</span></td><td>四服务 + MCP + Admin Spring Boot 化</td><td>逐模块替换 HTTP 层；<code>onto_mcp</code> 迁移 Spring AI STDIO 并锁定 stderr；<code>svc-mcp-handshake</code> 逐字段比对；<code>onto_admin</code> 子命令回归</td></tr>
-<tr><td><span class="tag t-amber">P4</span></td><td>连接器单端口与运维同步</td><td><code>:7311</code> + <code>/{domain}/</code> 前缀；更新 <code>binding.json</code>、金标准 5 文件、WinSW 5 定义、启停与健康检查脚本；全量 116 用例 + <code>healthcheck 6/6</code> + <code>diff_services 12/12</code> + MCP smoke 7/7 + 审计链校验</td></tr>
+<tr><td><span class="tag t-blue">P0</span></td><td>依赖基座与构建切换（已完成）</td><td>父 POM 升 Boot 3.5.16 + Spring AI 1.1.8 BOM；替换 shade 为 <code>spring-boot-maven-plugin</code>；<code>onto_common</code> 迁 Druid；本机 <code>mvn -DskipTests package</code> 产出 6 个可执行 jar；测试 119/119</td></tr>
+<tr><td><span class="tag t-blue">P1</span></td><td>Jena 5.3.0 降级（已完成）</td><td>备份 TDB2 数据目录；切换 Fuseki 5.3.0 发行包；定义库重载 1440 triples；锁定 <code>:3030/onto_def/sparql</code> 语义等价</td></tr>
+<tr><td><span class="tag t-teal">P2</span></td><td>T2 内嵌 ontop-rdf4j 5.5.0（已完成）</td><td>新增 <code>EmbeddedVkg</code> / <code>VkgSparqlHandler</code>，<code>:7302/sparql</code> 承接内嵌 VKG；全量清理 <code>:8080</code> 并删除 <code>app/Ontop.xml</code>；启动链调整为 Fuseki → connectors → instances → actions → context；增加 LIMIT 形状绕行与锁/执行超时护栏；健康检查 6/6、测试 119/119</td></tr>
+<tr><td><span class="tag t-purple">P3</span></td><td>四服务 + MCP Spring Boot 化（已完成）</td><td>新增 <code>OntoExchange</code>/<code>OntoHandler</code> 适配层，四个常驻服务由 <code>HttpServer</code> 迁至 Spring Boot Web + <code>@RestController</code> 桥接（路径/响应/审计契约不变）；<code>onto_mcp</code> 迁 Spring AI MCP Server STDIO，6 工具 2 资源与金标准逐字段一致，stdout 仅协议帧；<code>svc-mcp-handshake</code> 比对、MCP 15 项与全量 119/119 通过，健康检查 6/6</td></tr>
+<tr><td><span class="tag t-amber">P4</span></td><td>连接器单端口与运维同步（待实施）</td><td><code>:7311</code> + <code>/{domain}/</code> 前缀；更新 <code>binding.json</code>、金标准 5 文件、WinSW 5 定义、启停与健康检查脚本；全量 119 用例 + <code>healthcheck 6/6</code> + <code>diff_services 12/12</code> + MCP smoke 7/7 + 审计链校验</td></tr>
 </table>
 <p class="foot-note">建议按 P0 → P1 → P2 → P3 → P4 顺序推进，每阶段以金标准差分与真库集成为硬门禁，避免多变量同时引入导致定位困难。</p>
 </section>
@@ -292,11 +292,11 @@
 <tr><td>L1</td><td><code>onto_mcp</code></td><td>Spring Boot STDIO</td><td>stdio（宿主按需拉起）</td><td>不安装为 Windows 服务</td><td>4 个常驻自研服务</td></tr>
 <tr><td>L2</td><td><code>onto_actions</code></td><td>Spring Boot Web</td><td><code>:7303</code></td><td><code>app/onto_actions.xml</code></td><td>Fuseki, onto_instances, onto_connectors</td></tr>
 <tr><td>L2</td><td><code>onto_instances</code>（含 ontop-rdf4j）</td><td>Spring Boot Web</td><td><code>:7302</code></td><td><code>app/onto_instances.xml</code></td><td>Fuseki, MySQL</td></tr>
-<tr><td>L2</td><td><code>onto_connectors</code></td><td>Spring Boot Web</td><td><code>:7311</code>（四域路径前缀）</td><td><code>app/onto_connectors.xml</code></td><td>无</td></tr>
+<tr><td>L2</td><td><code>onto_connectors</code></td><td>Spring Boot Web</td><td><code>:7311</code>（四域路径前缀，P4 收敛；当前 7311–7314）</td><td><code>app/onto_connectors.xml</code></td><td>无</td></tr>
 <tr><td>L2</td><td><code>onto_context</code></td><td>Spring Boot Web</td><td><code>:7301</code></td><td><code>app/onto_context.xml</code></td><td>Fuseki</td></tr>
 <tr><td>L3</td><td><code>Fuseki</code>（Jena 5.3.0）</td><td>第三方独立服务 · TDB2 定义库</td><td><code>:3030/onto_def/sparql</code></td><td><code>app/Fuseki.xml</code></td><td>无（链首）</td></tr>
 <tr><td>L3</td><td>MySQL 5.7.44（<code>onto</code> + <code>pmg</code>）</td><td>外部数据库</td><td><code>47.92.224.221:33067</code></td><td>不归本机托管</td><td>链前置就绪探测</td></tr>
-<tr><td>L4</td><td><code>onto_admin</code></td><td>Spring Boot CLI</td><td>无监听</td><td>不安装为 Windows 服务</td><td>按需执行</td></tr>
+<tr><td>L4</td><td><code>onto_admin</code></td><td>CLI（Spring Boot 可执行 jar）</td><td>无监听</td><td>不安装为 Windows 服务</td><td>按需执行</td></tr>
 </table>
 <div class="lead"><b>端口与检查口径：</b>物理监听端口由现网 8 个（3030 / 7301–7303 / 7311–7314）<b>收敛为 5 个</b>（3030 / 7301 / 7302 / 7303 / 7311）；<code>healthcheck.ps1</code> 由 <code>7/7</code> 调整为 <code>6/6</code>（5 个常驻服务 + 远端 MySQL，按需 MCP 不计入）；<code>start-all.ps1</code> 依赖链移除 Ontop 环，且 <code>onto_instances</code> 置于 <code>onto_actions</code> 之前（后者的 /health 需实时加载含 VKG 形状取证的本体规格）。</div>
 </section>

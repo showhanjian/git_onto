@@ -2,8 +2,8 @@ package org.onto.instances;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
+import org.onto.common.OntoExchange;
+import org.onto.common.OntoHandler;
 import org.onto.common.*;
 
 import java.io.IOException;
@@ -16,7 +16,7 @@ import java.util.*;
  * 流程：令牌解析(G1 身份) → A-14 角色准入(def) → 只读守卫 → rewrite_not_exists
  *   → Ontop 查询 → 审计(result) → 响应。拒绝也写审计(decision=deny)。
  */
-class QueryHandler implements HttpHandler {
+class QueryHandler implements OntoHandler {
     private final SparqlHttpClient vkg;
     private final SparqlHttpClient def;
     private final IdentityResolver identity;
@@ -40,7 +40,7 @@ class QueryHandler implements HttpHandler {
     }
 
     @Override
-    public void handle(HttpExchange ex) throws IOException {
+    public void handle(OntoExchange ex) throws IOException {
         long t0 = System.currentTimeMillis();
         String regNo = AuditWriter.newRequestId();
         String sparql = "";
@@ -141,7 +141,7 @@ class QueryHandler implements HttpHandler {
         return out;
     }
 
-    private static String readBody(HttpExchange ex) throws IOException {
+    private static String readBody(OntoExchange ex) throws IOException {
         try (java.io.InputStream in = ex.getRequestBody()) {
             java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
             byte[] buf = new byte[8192];
@@ -151,7 +151,7 @@ class QueryHandler implements HttpHandler {
         }
     }
 
-    private static void send(HttpExchange ex, int status, Object body) throws IOException {
+    private static void send(OntoExchange ex, int status, Object body) throws IOException {
         byte[] data = JsonEnvelope.toJson(body).getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
         ex.sendResponseHeaders(status, data.length);
