@@ -5,6 +5,11 @@
   "capturedAt": "2026-12-19T21:42:12+0800",
   "elapsedMs": 150,
   "status": 200,
+  "headers": {
+    "X-Onto-User-Id": "u-owner01",
+    "X-Onto-Session-Id": "golden-session",
+    "X-Onto-Trace-Id": "golden-trace"
+  },
   "request": null,
   "response": {
     "receiptId": "SEED-ACCE-220385-25067",

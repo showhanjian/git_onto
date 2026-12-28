@@ -21,6 +21,13 @@
   - 写端点不在本脚本逐字段差分范围（Phase 2 决策 3），契约与不变量由 JUnit
     契约测试（OntoActionsTest L4/L5、OntoConnectorsTest、McpServerTest）保证。
 
+宿主三要素（X-Onto-User-Id / X-Onto-Session-Id / X-Onto-Trace-Id）：
+  - 新版服务对查询与外部桩统一 fail-closed 校验三要素；金标准 request 同级的 headers 字段
+    记录重放用三要素，重放时原样带入（脚本不兜底补头，缺失即按协议 400 暴露基线缺口）。
+  - 外部桩回执按 (user, session, trace, domain, projectId) 隔离，固定用
+    u-owner01 / golden-session / golden-trace；环境重建导致回执缺失时，执行
+    onto/tests/fixtures/seed-golden-ext.sql 幂等回灌（走 sp_event_append，审计链自洽）。
+
 用法：python onto/scripts/diff_services.py
 退出码：0=12/12 一致；2=存在 FAIL。
 """
@@ -53,11 +60,13 @@ URL_MASKS = [
 ]
 
 
-def call(url, body=None, timeout=30):
+def call(url, body=None, headers=None, timeout=30):
     data = None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
+    hdrs = {"Content-Type": "application/json; charset=utf-8"}
+    if headers:
+        hdrs.update(headers)
     req = urllib.request.Request(
-        url, data=data, method="POST" if data else "GET",
-        headers={"Content-Type": "application/json; charset=utf-8"})
+        url, data=data, method="POST" if data else "GET", headers=hdrs)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, json.loads(r.read().decode("utf-8"))
@@ -124,7 +133,7 @@ def first_diff(a, b, path="$"):
 def check_http(name, gold):
     url = gold["endpoint"]
     req = gold.get("request")
-    st, resp = call(url, req)
+    st, resp = call(url, req, gold.get("headers"))
     if st != gold.get("status", 200):
         return False, "HTTP %s（期望 %s）：%s" % (st, gold.get("status"), str(resp)[:100])
 

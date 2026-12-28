@@ -2,9 +2,14 @@
   "group": "svc-t3-actions",
   "description": "T3 能力目录（宿主发现入口）",
   "endpoint": "http://127.0.0.1:7303/onto/actions",
-  "capturedAt": "2026-12-19T21:42:11+0800",
+  "capturedAt": "2026-12-28T23:03:49+0800",
   "elapsedMs": 136,
   "status": 200,
+  "headers": {
+    "X-Onto-User-Id": "u-owner01",
+    "X-Onto-Session-Id": "golden-session",
+    "X-Onto-Trace-Id": "golden-trace"
+  },
   "request": null,
   "response": {
     "actions": [
@@ -91,13 +96,36 @@
             "value": null
           },
           {
-            "name": "voucherId",
-            "label": "凭证 IRI",
+            "name": "demandDept",
+            "label": "需求部门（可选，建项目时写入）",
             "type": "string",
             "required": false,
             "enum": [],
-            "order": 7,
-            "desc": "凭证 IRI",
+            "order": 8,
+            "desc": "需求部门（可选，建项目时写入）",
+            "value": null
+          },
+          {
+            "name": "workload",
+            "label": "工作量（可选，建项目时写入）",
+            "type": "decimal",
+            "required": false,
+            "enum": [],
+            "order": 9,
+            "desc": "工作量（可选，建项目时写入）",
+            "value": null
+          },
+          {
+            "name": "projectType",
+            "label": "项目类型（可选，委托/一般）",
+            "type": "string",
+            "required": false,
+            "enum": [
+              "entrust",
+              "general"
+            ],
+            "order": 10,
+            "desc": "项目类型（可选，委托/一般）",
             "value": null
           }
         ]
@@ -167,13 +195,43 @@
             "value": null
           },
           {
-            "name": "voucherId",
-            "label": "替换凭证",
+            "name": "amount",
+            "label": "变更后金额（与 changes 二选一，结构化后以此为准）",
+            "type": "decimal",
+            "required": false,
+            "enum": [],
+            "order": 6,
+            "desc": "变更后金额（与 changes 二选一，结构化后以此为准）",
+            "value": null
+          },
+          {
+            "name": "date",
+            "label": "变更后日期",
+            "type": "date",
+            "required": false,
+            "enum": [],
+            "order": 7,
+            "desc": "变更后日期",
+            "value": null
+          },
+          {
+            "name": "trackingInfo",
+            "label": "变更后跟踪信息（仅签约/验收）",
             "type": "string",
             "required": false,
             "enum": [],
-            "order": 5,
-            "desc": "替换凭证",
+            "order": 8,
+            "desc": "变更后跟踪信息（仅签约/验收）",
+            "value": null
+          },
+          {
+            "name": "actualMeeting",
+            "label": "变更后实际上会日期（仅验收）",
+            "type": "date",
+            "required": false,
+            "enum": [],
+            "order": 9,
+            "desc": "变更后实际上会日期（仅验收）",
             "value": null
           }
         ]
@@ -234,8 +292,7 @@
         "params": "complete",
         "hitlRequired": "true",
         "guards": [
-          "shape-sign-unsigned",
-          "shape-voucher-contract"
+          "shape-sign-unsigned"
         ],
         "appliesTo": [
           "Project"
@@ -288,12 +345,12 @@
           },
           {
             "name": "voucherId",
-            "label": "必备凭证",
+            "label": "完成凭证号（写入 t_voucher.voucher_no，全局唯一；仅完成动作必填）",
             "type": "string",
             "required": true,
             "enum": [],
             "order": 5,
-            "desc": "必备凭证",
+            "desc": "完成凭证号（写入 t_voucher.voucher_no，全局唯一；仅完成动作必填）",
             "value": null
           },
           {
@@ -314,6 +371,19 @@
             "enum": [],
             "order": 7,
             "desc": "到账流水，仅回执",
+            "value": null
+          },
+          {
+            "name": "conclusion",
+            "label": "验收结论 pass|fail（仅验收完成 A-10 使用，缺省 pass）",
+            "type": "string",
+            "required": false,
+            "enum": [
+              "pass",
+              "fail"
+            ],
+            "order": 9,
+            "desc": "验收结论 pass|fail（仅验收完成 A-10 使用，缺省 pass）",
             "value": null
           }
         ]
@@ -392,13 +462,13 @@
             "value": null
           },
           {
-            "name": "voucherId",
-            "label": "凭证 IRI",
-            "type": "string",
+            "name": "actualMeeting",
+            "label": "实际上会日期（仅验收登记/变更使用，可空）",
+            "type": "date",
             "required": false,
             "enum": [],
-            "order": 6,
-            "desc": "凭证 IRI",
+            "order": 7,
+            "desc": "实际上会日期（仅验收登记/变更使用，可空）",
             "value": null
           }
         ]
@@ -466,13 +536,43 @@
             "value": null
           },
           {
-            "name": "voucherId",
-            "label": "替换凭证",
+            "name": "amount",
+            "label": "变更后金额（与 changes 二选一，结构化后以此为准）",
+            "type": "decimal",
+            "required": false,
+            "enum": [],
+            "order": 6,
+            "desc": "变更后金额（与 changes 二选一，结构化后以此为准）",
+            "value": null
+          },
+          {
+            "name": "date",
+            "label": "变更后日期",
+            "type": "date",
+            "required": false,
+            "enum": [],
+            "order": 7,
+            "desc": "变更后日期",
+            "value": null
+          },
+          {
+            "name": "trackingInfo",
+            "label": "变更后跟踪信息（仅签约/验收）",
             "type": "string",
             "required": false,
             "enum": [],
-            "order": 5,
-            "desc": "替换凭证",
+            "order": 8,
+            "desc": "变更后跟踪信息（仅签约/验收）",
+            "value": null
+          },
+          {
+            "name": "actualMeeting",
+            "label": "变更后实际上会日期（仅验收）",
+            "type": "date",
+            "required": false,
+            "enum": [],
+            "order": 9,
+            "desc": "变更后实际上会日期（仅验收）",
             "value": null
           }
         ]
@@ -490,8 +590,7 @@
         "params": "complete",
         "hitlRequired": "true",
         "guards": [
-          "shape-first-unpaid",
-          "shape-voucher-first-invoice"
+          "shape-first-unpaid"
         ],
         "appliesTo": [
           "Project"
@@ -544,12 +643,12 @@
           },
           {
             "name": "voucherId",
-            "label": "必备凭证",
+            "label": "完成凭证号（写入 t_voucher.voucher_no，全局唯一；仅完成动作必填）",
             "type": "string",
             "required": true,
             "enum": [],
             "order": 5,
-            "desc": "必备凭证",
+            "desc": "完成凭证号（写入 t_voucher.voucher_no，全局唯一；仅完成动作必填）",
             "value": null
           },
           {
@@ -570,6 +669,19 @@
             "enum": [],
             "order": 7,
             "desc": "到账流水，仅回执",
+            "value": null
+          },
+          {
+            "name": "conclusion",
+            "label": "验收结论 pass|fail（仅验收完成 A-10 使用，缺省 pass）",
+            "type": "string",
+            "required": false,
+            "enum": [
+              "pass",
+              "fail"
+            ],
+            "order": 9,
+            "desc": "验收结论 pass|fail（仅验收完成 A-10 使用，缺省 pass）",
             "value": null
           }
         ]
@@ -648,13 +760,13 @@
             "value": null
           },
           {
-            "name": "voucherId",
-            "label": "凭证 IRI",
-            "type": "string",
+            "name": "actualMeeting",
+            "label": "实际上会日期（仅验收登记/变更使用，可空）",
+            "type": "date",
             "required": false,
             "enum": [],
-            "order": 6,
-            "desc": "凭证 IRI",
+            "order": 7,
+            "desc": "实际上会日期（仅验收登记/变更使用，可空）",
             "value": null
           }
         ]
@@ -722,13 +834,43 @@
             "value": null
           },
           {
-            "name": "voucherId",
-            "label": "替换凭证",
+            "name": "amount",
+            "label": "变更后金额（与 changes 二选一，结构化后以此为准）",
+            "type": "decimal",
+            "required": false,
+            "enum": [],
+            "order": 6,
+            "desc": "变更后金额（与 changes 二选一，结构化后以此为准）",
+            "value": null
+          },
+          {
+            "name": "date",
+            "label": "变更后日期",
+            "type": "date",
+            "required": false,
+            "enum": [],
+            "order": 7,
+            "desc": "变更后日期",
+            "value": null
+          },
+          {
+            "name": "trackingInfo",
+            "label": "变更后跟踪信息（仅签约/验收）",
             "type": "string",
             "required": false,
             "enum": [],
-            "order": 5,
-            "desc": "替换凭证",
+            "order": 8,
+            "desc": "变更后跟踪信息（仅签约/验收）",
+            "value": null
+          },
+          {
+            "name": "actualMeeting",
+            "label": "变更后实际上会日期（仅验收）",
+            "type": "date",
+            "required": false,
+            "enum": [],
+            "order": 9,
+            "desc": "变更后实际上会日期（仅验收）",
             "value": null
           }
         ]
@@ -746,8 +888,7 @@
         "params": "complete",
         "hitlRequired": "true",
         "guards": [
-          "shape-accept-pending",
-          "shape-voucher-acceptance"
+          "shape-accept-pending"
         ],
         "appliesTo": [
           "Project"
@@ -800,12 +941,12 @@
           },
           {
             "name": "voucherId",
-            "label": "必备凭证",
+            "label": "完成凭证号（写入 t_voucher.voucher_no，全局唯一；仅完成动作必填）",
             "type": "string",
             "required": true,
             "enum": [],
             "order": 5,
-            "desc": "必备凭证",
+            "desc": "完成凭证号（写入 t_voucher.voucher_no，全局唯一；仅完成动作必填）",
             "value": null
           },
           {
@@ -826,6 +967,19 @@
             "enum": [],
             "order": 7,
             "desc": "到账流水，仅回执",
+            "value": null
+          },
+          {
+            "name": "conclusion",
+            "label": "验收结论 pass|fail（仅验收完成 A-10 使用，缺省 pass）",
+            "type": "string",
+            "required": false,
+            "enum": [
+              "pass",
+              "fail"
+            ],
+            "order": 9,
+            "desc": "验收结论 pass|fail（仅验收完成 A-10 使用，缺省 pass）",
             "value": null
           }
         ]
@@ -904,13 +1058,13 @@
             "value": null
           },
           {
-            "name": "voucherId",
-            "label": "凭证 IRI",
-            "type": "string",
+            "name": "actualMeeting",
+            "label": "实际上会日期（仅验收登记/变更使用，可空）",
+            "type": "date",
             "required": false,
             "enum": [],
-            "order": 6,
-            "desc": "凭证 IRI",
+            "order": 7,
+            "desc": "实际上会日期（仅验收登记/变更使用，可空）",
             "value": null
           }
         ]
@@ -978,13 +1132,43 @@
             "value": null
           },
           {
-            "name": "voucherId",
-            "label": "替换凭证",
+            "name": "amount",
+            "label": "变更后金额（与 changes 二选一，结构化后以此为准）",
+            "type": "decimal",
+            "required": false,
+            "enum": [],
+            "order": 6,
+            "desc": "变更后金额（与 changes 二选一，结构化后以此为准）",
+            "value": null
+          },
+          {
+            "name": "date",
+            "label": "变更后日期",
+            "type": "date",
+            "required": false,
+            "enum": [],
+            "order": 7,
+            "desc": "变更后日期",
+            "value": null
+          },
+          {
+            "name": "trackingInfo",
+            "label": "变更后跟踪信息（仅签约/验收）",
             "type": "string",
             "required": false,
             "enum": [],
-            "order": 5,
-            "desc": "替换凭证",
+            "order": 8,
+            "desc": "变更后跟踪信息（仅签约/验收）",
+            "value": null
+          },
+          {
+            "name": "actualMeeting",
+            "label": "变更后实际上会日期（仅验收）",
+            "type": "date",
+            "required": false,
+            "enum": [],
+            "order": 9,
+            "desc": "变更后实际上会日期（仅验收）",
             "value": null
           }
         ]
@@ -1002,8 +1186,7 @@
         "params": "complete",
         "hitlRequired": "true",
         "guards": [
-          "shape-final-unpaid",
-          "shape-voucher-final-invoice"
+          "shape-final-unpaid"
         ],
         "appliesTo": [
           "Project"
@@ -1056,12 +1239,12 @@
           },
           {
             "name": "voucherId",
-            "label": "必备凭证",
+            "label": "完成凭证号（写入 t_voucher.voucher_no，全局唯一；仅完成动作必填）",
             "type": "string",
             "required": true,
             "enum": [],
             "order": 5,
-            "desc": "必备凭证",
+            "desc": "完成凭证号（写入 t_voucher.voucher_no，全局唯一；仅完成动作必填）",
             "value": null
           },
           {
@@ -1082,6 +1265,19 @@
             "enum": [],
             "order": 7,
             "desc": "到账流水，仅回执",
+            "value": null
+          },
+          {
+            "name": "conclusion",
+            "label": "验收结论 pass|fail（仅验收完成 A-10 使用，缺省 pass）",
+            "type": "string",
+            "required": false,
+            "enum": [
+              "pass",
+              "fail"
+            ],
+            "order": 9,
+            "desc": "验收结论 pass|fail（仅验收完成 A-10 使用，缺省 pass）",
             "value": null
           }
         ]
