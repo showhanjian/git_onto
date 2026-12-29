@@ -1,0 +1,737 @@
+@prefix dd:   <http://example.org/dd#> .
+@prefix pm:   <http://example.org/pmg#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix odrl: <http://www.w3.org/ns/odrl/2/> .
+@prefix hitl: <http://example.org/pmg/hitl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<http://example.org/dd> a owl:Ontology ;
+  dcterms:title "贷前尽调报告业务本体"@zh ;
+  dcterms:description "贷前尽调报告域（对公）业务本体：事实 14 类；事理 7 迁移 / 45 取值个体 / 2 套可配置字典 / 14 形状（6 业务 + 8 动作前置）；行动 16 业务动作 + 9 生成任务 / 25 策略 / 16 参数族。装配元谓词（pm:Action / pm:Transition / pm:ParameterSet / pm:appliesTo / pm:guardedBy / pm:triggersTransition / pm:hasParameter / pm:hasPolicy / pm:idempotencyKey / pm:appliesToProperty / pm:fromState / pm:toState / pm:onAction / pm:writesProperty）复用 http://example.org/pmg#，不在此重复定义。"@zh ;
+  dcterms:requires <http://example.org/pmg> ;
+  owl:versionInfo "0.1.0" .
+
+# ============ 事实层：11 类 ============
+dd:DueDiligenceProject a owl:Class ; rdfs:label "尽调项目"@zh ; skos:definition "根对象：一次授信申请对应的尽调工作容器（1:1），主键 applyNo"@zh .
+dd:DdDocument a owl:Class ; rdfs:label "尽调资料"@zh ; skos:definition "项目内上传的财报 / 章程 / 流水 / 授信材料 / 证照及其解析文本"@zh .
+dd:ProfileItem a owl:Class ; rdfs:label "画像项"@zh ; skos:definition "企业画像的一条事实项，维度取自可配置字典，带来源定位"@zh .
+dd:ExtractedElement a owl:Class ; rdfs:label "抽取要素"@zh ; skos:definition "从资料抽取的结构化要素，带来源定位"@zh .
+dd:FinancialMetric a owl:Class ; rdfs:label "财务指标"@zh ; skos:definition "按公式版本计算出的指标值"@zh .
+dd:Finding a owl:Class ; rdfs:label "提示"@zh ; skos:definition "核验差异 / 缺失 / 异常、报告检核问题、缺依据标记；只提示不定性，有处置状态"@zh .
+dd:RiskFinding a owl:Class ; rdfs:label "风险结论"@zh ; skos:definition "多维风险分析的一条结论，维度取自可配置字典，挂依据"@zh .
+dd:CreditProposal a owl:Class ; rdfs:label "授信方案"@zh ; skos:definition "品种 / 金额 / 期限 / 担保方式的建议方案，可多备选"@zh .
+dd:ReportTemplate a owl:Class ; rdfs:label "报告模板"@zh ; skos:definition "版本化的多级大纲与章节撰写规则，发布需审批"@zh .
+dd:TemplateSection a owl:Class ; rdfs:label "模板章节"@zh ; skos:definition "模板章节树节点：撰写要求 / 案例 / 关联素材 / 工具插件"@zh .
+dd:DdReport a owl:Class ; rdfs:label "尽调报告"@zh ; skos:definition "报告主对象：挂版本链与当前复核记录"@zh .
+dd:ReportVersion a owl:Class ; rdfs:label "报告版本"@zh ; skos:definition "报告的一次可提交版本；提交后锁定，驳回即终态，另派生新版本"@zh .
+dd:ReviewRecord a owl:Class ; rdfs:label "复核记录"@zh ; skos:definition "一次复核（通过 / 驳回）与人工授信结论；只增不改，按版本链留存"@zh .
+dd:KnowledgeAsset a owl:Class ; rdfs:label "知识资产"@zh ; skos:definition "制度 / 案例 / 术语 / 问答；审核通过才生效，带版本与时效"@zh .
+
+# ============ 值域类 ============
+dd:ProductTypeValue a owl:Class ; owl:oneOf ( dd:pt-corp dd:pt-inclusive ) .
+dd:ProjectStatusValue a owl:Class ; owl:oneOf ( dd:ps-draft dd:ps-ongoing dd:ps-completed ) .
+dd:DocTypeValue a owl:Class ; owl:oneOf ( dd:dt-financial dd:dt-articles dd:dt-statement dd:dt-credit dd:dt-license dd:dt-other ) .
+dd:ParseStatusValue a owl:Class ; owl:oneOf ( dd:parse-pending dd:parse-running dd:parse-done dd:parse-failed ) .
+dd:SourceTypeValue a owl:Class ; owl:oneOf ( dd:src-system dd:src-interface dd:src-document dd:src-manual ) .
+dd:FindingTypeValue a owl:Class ; owl:oneOf ( dd:ft-diff dd:ft-missing dd:ft-abnormal dd:ft-cross dd:ft-text dd:ft-nobasis ) .
+dd:FindingStatusValue a owl:Class ; owl:oneOf ( dd:fs-open dd:fs-adopted dd:fs-modified dd:fs-ignored ) .
+dd:ReportStateValue a owl:Class ; owl:oneOf ( dd:rv-draft dd:rv-pending dd:rv-approved dd:rv-rejected ) .
+dd:ReviewDecisionValue a owl:Class ; owl:oneOf ( dd:rd-approve dd:rd-reject ) .
+dd:TemplateStatusValue a owl:Class ; owl:oneOf ( dd:ts-draft dd:ts-published dd:ts-disabled ) .
+dd:KnowledgeStatusValue a owl:Class ; owl:oneOf ( dd:ks-pending dd:ks-effective dd:ks-disabled ) .
+dd:RoleValue a owl:Class ; owl:oneOf ( dd:role-cm dd:role-cfg-admin dd:role-kb-admin dd:role-system ) .
+
+# ============ 数据属性：事实 ============
+dd:applyNo a owl:DatatypeProperty ; rdfs:label "授信申请编号"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range xsd:string ; skos:notation "dd_project.apply_no" ; skos:note "项目主键；与授信申请 1:1，非空唯一"@zh .
+dd:custName a owl:DatatypeProperty ; rdfs:label "企业名称"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range xsd:string ; skos:notation "dd_project.cust_name" ; skos:altLabel "公司名称、客户名称"@zh ; skos:note "建项时由信贷系统按申请编号带入；非唯一键"@zh .
+dd:uscc a owl:DatatypeProperty ; rdfs:label "统一社会信用代码"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range xsd:string ; skos:notation "dd_project.uscc" ; skos:altLabel "信用代码、USCC"@zh ; skos:note "企业维度索引，非项目主键"@zh .
+dd:orgId a owl:DatatypeProperty ; rdfs:label "所属机构"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range xsd:string ; skos:notation "dd_project.org_id" .
+dd:managerId a owl:DatatypeProperty ; rdfs:label "客户经理"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range xsd:string ; skos:notation "dd_project.manager_id" ; skos:altLabel "项目负责人、编制人"@zh ; skos:note "建项即绑定，责任到人；同时是报告默认编制人"@zh .
+dd:productType a owl:DatatypeProperty ; rdfs:label "业务品种"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range dd:ProductTypeValue ; skos:notation "dd_project.product_type" .
+dd:projectStatus a owl:DatatypeProperty ; rdfs:label "项目状态"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range dd:ProjectStatusValue ; skos:notation "dd_project.status" ; skos:note "草稿仅建项未启动；复核通过后联动为已完成"@zh .
+dd:createdAt a owl:DatatypeProperty ; rdfs:label "建项时间"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range xsd:dateTime ; skos:notation "dd_project.created_at" .
+
+dd:docNo a owl:DatatypeProperty ; rdfs:label "资料编号"@zh ; rdfs:domain dd:DdDocument ; rdfs:range xsd:string ; skos:notation "dd_document.doc_no" ; skos:note "项目内唯一"@zh .
+dd:docType a owl:DatatypeProperty ; rdfs:label "资料类型"@zh ; rdfs:domain dd:DdDocument ; rdfs:range dd:DocTypeValue ; skos:notation "dd_document.doc_type" .
+dd:fileName a owl:DatatypeProperty ; rdfs:label "文件名"@zh ; rdfs:domain dd:DdDocument ; rdfs:range xsd:string ; skos:notation "dd_document.file_name" .
+dd:fileUrl a owl:DatatypeProperty ; rdfs:label "文件地址"@zh ; rdfs:domain dd:DdDocument ; rdfs:range xsd:anyURI ; skos:notation "dd_document.file_url" .
+dd:uploadedAt a owl:DatatypeProperty ; rdfs:label "上传时间"@zh ; rdfs:domain dd:DdDocument ; rdfs:range xsd:dateTime ; skos:notation "dd_document.uploaded_at" .
+dd:parseStatus a owl:DatatypeProperty ; rdfs:label "解析状态"@zh ; rdfs:domain dd:DdDocument ; rdfs:range dd:ParseStatusValue ; skos:notation "dd_document.parse_status" .
+dd:parsedTextRef a owl:DatatypeProperty ; rdfs:label "解析文本地址"@zh ; rdfs:domain dd:DdDocument ; rdfs:range xsd:string ; skos:notation "dd_document.parsed_text_ref" ; skos:note "Markdown 文本引用，可预览/编辑/下载"@zh .
+
+dd:itemName a owl:DatatypeProperty ; rdfs:label "画像项名称"@zh ; rdfs:domain dd:ProfileItem ; rdfs:range xsd:string ; skos:notation "dd_profile_item.item_name" .
+dd:itemValue a owl:DatatypeProperty ; rdfs:label "画像项取值"@zh ; rdfs:domain dd:ProfileItem ; rdfs:range xsd:string ; skos:notation "dd_profile_item.item_value" .
+dd:profileDimension a owl:DatatypeProperty ; rdfs:label "画像维度"@zh ; rdfs:domain dd:ProfileItem ; rdfs:range xsd:string ; skos:notation "dd_profile_item.dimension_code" ; skos:note "取自已生效的画像维度字典（见 dd:ProfileDimensionScheme），配 dd:dictVersion"@zh .
+
+dd:elementNo a owl:DatatypeProperty ; rdfs:label "要素编号"@zh ; rdfs:domain dd:ExtractedElement ; rdfs:range xsd:string ; skos:notation "dd_element.element_no" .
+dd:elementName a owl:DatatypeProperty ; rdfs:label "要素名称"@zh ; rdfs:domain dd:ExtractedElement ; rdfs:range xsd:string ; skos:notation "dd_element.element_name" .
+dd:elementValue a owl:DatatypeProperty ; rdfs:label "要素值"@zh ; rdfs:domain dd:ExtractedElement ; rdfs:range xsd:string ; skos:notation "dd_element.element_value" .
+
+dd:metricNo a owl:DatatypeProperty ; rdfs:label "指标编号"@zh ; rdfs:domain dd:FinancialMetric ; rdfs:range xsd:string ; skos:notation "dd_metric.metric_no" .
+dd:metricName a owl:DatatypeProperty ; rdfs:label "指标名称"@zh ; rdfs:domain dd:FinancialMetric ; rdfs:range xsd:string ; skos:notation "dd_metric.metric_name" .
+dd:metricValue a owl:DatatypeProperty ; rdfs:label "指标值"@zh ; rdfs:domain dd:FinancialMetric ; rdfs:range xsd:decimal ; skos:notation "dd_metric.metric_value" .
+dd:metricUnit a owl:DatatypeProperty ; rdfs:label "指标单位"@zh ; rdfs:domain dd:FinancialMetric ; rdfs:range xsd:string ; skos:notation "dd_metric.metric_unit" .
+dd:period a owl:DatatypeProperty ; rdfs:label "期间"@zh ; rdfs:domain dd:FinancialMetric ; rdfs:range xsd:string ; skos:notation "dd_metric.period" ; skos:note "如 2025A / 2026H1"@zh .
+dd:formulaVersion a owl:DatatypeProperty ; rdfs:label "公式版本"@zh ; rdfs:domain dd:FinancialMetric ; rdfs:range xsd:string ; skos:notation "dd_metric.formula_version" .
+
+dd:findingNo a owl:DatatypeProperty ; rdfs:label "提示编号"@zh ; rdfs:domain dd:Finding ; rdfs:range xsd:string ; skos:notation "dd_finding.finding_no" .
+dd:findingType a owl:DatatypeProperty ; rdfs:label "提示类型"@zh ; rdfs:domain dd:Finding ; rdfs:range dd:FindingTypeValue ; skos:notation "dd_finding.finding_type" .
+dd:findingStatus a owl:DatatypeProperty ; rdfs:label "提示处置状态"@zh ; rdfs:domain dd:Finding ; rdfs:range dd:FindingStatusValue ; skos:notation "dd_finding.finding_status" .
+dd:severity a owl:DatatypeProperty ; rdfs:label "严重程度"@zh ; rdfs:domain dd:Finding ; rdfs:range xsd:string ; skos:notation "dd_finding.severity" .
+dd:description a owl:DatatypeProperty ; rdfs:label "说明"@zh ; rdfs:domain dd:Finding ; rdfs:range xsd:string ; skos:notation "dd_finding.description" .
+
+dd:riskNo a owl:DatatypeProperty ; rdfs:label "风险编号"@zh ; rdfs:domain dd:RiskFinding ; rdfs:range xsd:string ; skos:notation "dd_risk.risk_no" .
+dd:riskDimension a owl:DatatypeProperty ; rdfs:label "风险维度"@zh ; rdfs:domain dd:RiskFinding ; rdfs:range xsd:string ; skos:notation "dd_risk.dimension_code" ; skos:note "取自已生效的风险维度字典（见 dd:RiskDimensionScheme），配 dd:dictVersion"@zh .
+dd:riskLevel a owl:DatatypeProperty ; rdfs:label "风险等级"@zh ; rdfs:domain dd:RiskFinding ; rdfs:range xsd:string ; skos:notation "dd_risk.risk_level" .
+dd:riskDescription a owl:DatatypeProperty ; rdfs:label "风险描述"@zh ; rdfs:domain dd:RiskFinding ; rdfs:range xsd:string ; skos:notation "dd_risk.description" .
+
+dd:proposalNo a owl:DatatypeProperty ; rdfs:label "方案编号"@zh ; rdfs:domain dd:CreditProposal ; rdfs:range xsd:string ; skos:notation "dd_proposal.proposal_no" .
+dd:productName a owl:DatatypeProperty ; rdfs:label "授信品种"@zh ; rdfs:domain dd:CreditProposal ; rdfs:range xsd:string ; skos:notation "dd_proposal.product_name" .
+dd:proposalAmount a owl:DatatypeProperty ; rdfs:label "建议金额"@zh ; rdfs:domain dd:CreditProposal ; rdfs:range xsd:decimal ; skos:notation "dd_proposal.amount" .
+dd:proposalTermMonths a owl:DatatypeProperty ; rdfs:label "建议期限（月）"@zh ; rdfs:domain dd:CreditProposal ; rdfs:range xsd:integer ; skos:notation "dd_proposal.term_months" .
+dd:guaranteeType a owl:DatatypeProperty ; rdfs:label "担保方式"@zh ; rdfs:domain dd:CreditProposal ; rdfs:range xsd:string ; skos:notation "dd_proposal.guarantee_type" .
+
+dd:templateNo a owl:DatatypeProperty ; rdfs:label "模板编号"@zh ; rdfs:domain dd:ReportTemplate ; rdfs:range xsd:string ; skos:notation "dd_template.template_no" .
+dd:templateName a owl:DatatypeProperty ; rdfs:label "模板名称"@zh ; rdfs:domain dd:ReportTemplate ; rdfs:range xsd:string ; skos:notation "dd_template.template_name" .
+dd:templateVersionNo a owl:DatatypeProperty ; rdfs:label "模板版本号"@zh ; rdfs:domain dd:ReportTemplate ; rdfs:range xsd:string ; skos:notation "dd_template.version_no" .
+dd:templateStatus a owl:DatatypeProperty ; rdfs:label "模板状态"@zh ; rdfs:domain dd:ReportTemplate ; rdfs:range dd:TemplateStatusValue ; skos:notation "dd_template.status" .
+dd:publishedAt a owl:DatatypeProperty ; rdfs:label "模板发布时间"@zh ; rdfs:domain dd:ReportTemplate ; rdfs:range xsd:dateTime ; skos:notation "dd_template.published_at" .
+
+dd:sectionNo a owl:DatatypeProperty ; rdfs:label "章节编号"@zh ; rdfs:domain dd:TemplateSection ; rdfs:range xsd:string ; skos:notation "dd_section.section_no" .
+dd:sectionTitle a owl:DatatypeProperty ; rdfs:label "章节标题"@zh ; rdfs:domain dd:TemplateSection ; rdfs:range xsd:string ; skos:notation "dd_section.title" .
+dd:sectionLevel a owl:DatatypeProperty ; rdfs:label "章节层级"@zh ; rdfs:domain dd:TemplateSection ; rdfs:range xsd:integer ; skos:notation "dd_section.level" .
+dd:sectionOrder a owl:DatatypeProperty ; rdfs:label "章节排序"@zh ; rdfs:domain dd:TemplateSection ; rdfs:range xsd:integer ; skos:notation "dd_section.sort" .
+dd:writingRequirement a owl:DatatypeProperty ; rdfs:label "撰写要求"@zh ; rdfs:domain dd:TemplateSection ; rdfs:range xsd:string ; skos:notation "dd_section.writing_req" .
+dd:caseRef a owl:DatatypeProperty ; rdfs:label "撰写案例引用"@zh ; rdfs:domain dd:TemplateSection ; rdfs:range xsd:string ; skos:notation "dd_section.case_ref" .
+dd:boundMaterial a owl:DatatypeProperty ; rdfs:label "关联素材"@zh ; rdfs:domain dd:TemplateSection ; rdfs:range xsd:string ; skos:notation "dd_section.bound_material" .
+dd:toolPlugin a owl:DatatypeProperty ; rdfs:label "工具插件"@zh ; rdfs:domain dd:TemplateSection ; rdfs:range xsd:string ; skos:notation "dd_section.tool_plugin" .
+
+dd:reportNo a owl:DatatypeProperty ; rdfs:label "报告编号"@zh ; rdfs:domain dd:DdReport ; rdfs:range xsd:string ; skos:notation "dd_report.report_no" ; skos:note "项目内唯一"@zh .
+
+dd:versionNo a owl:DatatypeProperty ; rdfs:label "报告版本号"@zh ; rdfs:domain dd:ReportVersion ; rdfs:range xsd:string ; skos:notation "dd_report_version.version_no" .
+dd:reportState a owl:DatatypeProperty ; rdfs:label "报告版本状态"@zh ; rdfs:domain dd:ReportVersion ; rdfs:range dd:ReportStateValue ; skos:notation "dd_report_version.state" ; skos:note "草稿 / 待复核 / 已通过 / 已驳回；提交后锁定，驳回为终态"@zh .
+dd:authoredBy a owl:DatatypeProperty ; rdfs:label "编制人"@zh ; rdfs:domain dd:ReportVersion ; rdfs:range xsd:string ; skos:notation "dd_report_version.authored_by" ; skos:note "复核人不得与编制人同人（见 dd:shape-reviewer-distinct）"@zh .
+dd:authoredAt a owl:DatatypeProperty ; rdfs:label "编制时间"@zh ; rdfs:domain dd:ReportVersion ; rdfs:range xsd:dateTime ; skos:notation "dd_report_version.authored_at" .
+dd:templateVersionRef a owl:DatatypeProperty ; rdfs:label "所用模板版本"@zh ; rdfs:domain dd:ReportVersion ; rdfs:range xsd:string ; skos:notation "dd_report_version.template_version_ref" ; skos:note "templateNo@versionNo，生成时快照"@zh .
+dd:submittedAt a owl:DatatypeProperty ; rdfs:label "提交复核时间"@zh ; rdfs:domain dd:ReportVersion ; rdfs:range xsd:dateTime ; skos:notation "dd_report_version.submitted_at" .
+dd:reportContentRef a owl:DatatypeProperty ; rdfs:label "报告正文地址"@zh ; rdfs:domain dd:ReportVersion ; rdfs:range xsd:string ; skos:notation "dd_report_version.content_ref" ; skos:note "正文大文本不入 RDF，只存结构化内容引用"@zh .
+dd:exportedFileRef a owl:DatatypeProperty ; rdfs:label "导出文件地址"@zh ; rdfs:domain dd:ReportVersion ; rdfs:range xsd:string ; skos:notation "dd_report_version.export_ref" .
+
+dd:reviewNo a owl:DatatypeProperty ; rdfs:label "复核记录编号"@zh ; rdfs:domain dd:ReviewRecord ; rdfs:range xsd:string ; skos:notation "dd_review.review_no" .
+dd:reviewVersionNo a owl:DatatypeProperty ; rdfs:label "复核记录版本号"@zh ; rdfs:domain dd:ReviewRecord ; rdfs:range xsd:string ; skos:notation "dd_review.version_no" ; skos:note "结论每修改一次 +1，旧版保留"@zh .
+dd:reviewerId a owl:DatatypeProperty ; rdfs:label "复核人"@zh ; rdfs:domain dd:ReviewRecord ; rdfs:range xsd:string ; skos:notation "dd_review.reviewer_id" ; skos:note "客户经理角色且 ≠ 报告编制人"@zh .
+dd:reviewedAt a owl:DatatypeProperty ; rdfs:label "复核时间"@zh ; rdfs:domain dd:ReviewRecord ; rdfs:range xsd:dateTime ; skos:notation "dd_review.reviewed_at" .
+dd:reviewDecision a owl:DatatypeProperty ; rdfs:label "复核结论"@zh ; rdfs:domain dd:ReviewRecord ; rdfs:range dd:ReviewDecisionValue ; skos:notation "dd_review.decision" .
+dd:reviewOpinion a owl:DatatypeProperty ; rdfs:label "复核意见"@zh ; rdfs:domain dd:ReviewRecord ; rdfs:range xsd:string ; skos:notation "dd_review.opinion" ; skos:note "驳回时必填"@zh .
+dd:conclusionLevel a owl:DatatypeProperty ; rdfs:label "授信结论"@zh ; rdfs:domain dd:ReviewRecord ; rdfs:range xsd:string ; skos:notation "dd_review.conclusion_level" ; skos:note "同意 / 有条件同意 / 不同意；仅人工录入（A-06 / A-09）"@zh .
+dd:approvedAmount a owl:DatatypeProperty ; rdfs:label "核定金额"@zh ; rdfs:domain dd:ReviewRecord ; rdfs:range xsd:decimal ; skos:notation "dd_review.approved_amount" .
+dd:approvedTermMonths a owl:DatatypeProperty ; rdfs:label "核定期限（月）"@zh ; rdfs:domain dd:ReviewRecord ; rdfs:range xsd:integer ; skos:notation "dd_review.approved_term_months" .
+
+dd:assetNo a owl:DatatypeProperty ; rdfs:label "知识资产编号"@zh ; rdfs:domain dd:KnowledgeAsset ; rdfs:range xsd:string ; skos:notation "dd_knowledge.asset_no" .
+dd:assetType a owl:DatatypeProperty ; rdfs:label "知识类型"@zh ; rdfs:domain dd:KnowledgeAsset ; rdfs:range xsd:string ; skos:notation "dd_knowledge.asset_type" ; skos:note "制度 / 案例 / 术语 / 问答"@zh .
+dd:assetStatus a owl:DatatypeProperty ; rdfs:label "知识状态"@zh ; rdfs:domain dd:KnowledgeAsset ; rdfs:range dd:KnowledgeStatusValue ; skos:notation "dd_knowledge.status" .
+dd:assetVersion a owl:DatatypeProperty ; rdfs:label "知识版本"@zh ; rdfs:domain dd:KnowledgeAsset ; rdfs:range xsd:string ; skos:notation "dd_knowledge.version" .
+dd:effectiveFrom a owl:DatatypeProperty ; rdfs:label "生效时间"@zh ; rdfs:domain dd:KnowledgeAsset ; rdfs:range xsd:date ; skos:notation "dd_knowledge.effective_from" .
+
+# ============ 数据属性：来源链（横切：画像项 / 要素 / 指标 / 提示 / 风险结论共用） ============
+dd:sourceType a owl:DatatypeProperty ; rdfs:label "来源类型"@zh ; rdfs:range dd:SourceTypeValue ; skos:note "共用：ProfileItem / ExtractedElement / FinancialMetric / Finding / RiskFinding"@zh .
+dd:sourceRef a owl:DatatypeProperty ; rdfs:label "来源定位"@zh ; rdfs:range xsd:string ; skos:note "系统字段 / 接口字段 / 文档+页码+段落；可跳转溯源"@zh .
+dd:dictVersion a owl:DatatypeProperty ; rdfs:label "字典版本"@zh ; rdfs:range xsd:string ; skos:note "对象生成时的维度字典版本快照"@zh .
+
+# ============ 对象属性 ============
+dd:projectHasDocument a owl:ObjectProperty ; rdfs:label "项目 → 资料"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range dd:DdDocument .
+dd:projectHasProfileItem a owl:ObjectProperty ; rdfs:label "项目 → 画像项"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range dd:ProfileItem .
+dd:projectHasElement a owl:ObjectProperty ; rdfs:label "项目 → 抽取要素"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range dd:ExtractedElement .
+dd:projectHasMetric a owl:ObjectProperty ; rdfs:label "项目 → 财务指标"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range dd:FinancialMetric .
+dd:projectHasFinding a owl:ObjectProperty ; rdfs:label "项目 → 提示"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range dd:Finding .
+dd:projectHasRiskFinding a owl:ObjectProperty ; rdfs:label "项目 → 风险结论"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range dd:RiskFinding .
+dd:projectHasProposal a owl:ObjectProperty ; rdfs:label "项目 → 授信方案"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range dd:CreditProposal .
+dd:projectHasReport a owl:ObjectProperty ; rdfs:label "项目 → 报告"@zh ; rdfs:domain dd:DueDiligenceProject ; rdfs:range dd:DdReport .
+dd:reportHasVersion a owl:ObjectProperty ; rdfs:label "报告 → 版本"@zh ; rdfs:domain dd:DdReport ; rdfs:range dd:ReportVersion .
+dd:reportCurrentReview a owl:ObjectProperty ; rdfs:label "报告 → 当前复核记录"@zh ; rdfs:domain dd:DdReport ; rdfs:range dd:ReviewRecord ; skos:note "指向最新版本；旧版本保留"@zh .
+dd:versionSupersedes a owl:ObjectProperty ; rdfs:label "新版本 → 旧版本"@zh ; rdfs:domain dd:ReportVersion ; rdfs:range dd:ReportVersion ; skos:note "驳回后重开、或修订产生的版本链"@zh .
+dd:reviewOfVersion a owl:ObjectProperty ; rdfs:label "复核记录 → 报告版本"@zh ; rdfs:domain dd:ReviewRecord ; rdfs:range dd:ReportVersion .
+dd:templateHasSection a owl:ObjectProperty ; rdfs:label "模板 → 章节"@zh ; rdfs:domain dd:ReportTemplate ; rdfs:range dd:TemplateSection .
+
+# ============ 取值个体 ============
+dd:pt-corp a dd:ProductTypeValue , owl:NamedIndividual ; rdfs:label "对公"@zh .
+dd:pt-inclusive a dd:ProductTypeValue , owl:NamedIndividual ; rdfs:label "普惠"@zh .
+
+dd:ps-draft a dd:ProjectStatusValue , owl:NamedIndividual ; rdfs:label "草稿"@zh .
+dd:ps-ongoing a dd:ProjectStatusValue , owl:NamedIndividual ; rdfs:label "进行中"@zh .
+dd:ps-completed a dd:ProjectStatusValue , owl:NamedIndividual ; rdfs:label "已完成"@zh .
+
+dd:dt-financial a dd:DocTypeValue , owl:NamedIndividual ; rdfs:label "财务报表"@zh .
+dd:dt-articles a dd:DocTypeValue , owl:NamedIndividual ; rdfs:label "公司章程"@zh .
+dd:dt-statement a dd:DocTypeValue , owl:NamedIndividual ; rdfs:label "银行流水"@zh .
+dd:dt-credit a dd:DocTypeValue , owl:NamedIndividual ; rdfs:label "授信材料"@zh .
+dd:dt-license a dd:DocTypeValue , owl:NamedIndividual ; rdfs:label "证照"@zh .
+dd:dt-other a dd:DocTypeValue , owl:NamedIndividual ; rdfs:label "其他"@zh .
+
+dd:parse-pending a dd:ParseStatusValue , owl:NamedIndividual ; rdfs:label "待解析"@zh .
+dd:parse-running a dd:ParseStatusValue , owl:NamedIndividual ; rdfs:label "解析中"@zh .
+dd:parse-done a dd:ParseStatusValue , owl:NamedIndividual ; rdfs:label "已解析"@zh .
+dd:parse-failed a dd:ParseStatusValue , owl:NamedIndividual ; rdfs:label "解析失败"@zh .
+
+dd:src-system a dd:SourceTypeValue , owl:NamedIndividual ; rdfs:label "系统字段"@zh .
+dd:src-interface a dd:SourceTypeValue , owl:NamedIndividual ; rdfs:label "外部接口"@zh .
+dd:src-document a dd:SourceTypeValue , owl:NamedIndividual ; rdfs:label "文档"@zh .
+dd:src-manual a dd:SourceTypeValue , owl:NamedIndividual ; rdfs:label "人工录入"@zh .
+
+dd:ft-diff a dd:FindingTypeValue , owl:NamedIndividual ; rdfs:label "数据差异"@zh .
+dd:ft-missing a dd:FindingTypeValue , owl:NamedIndividual ; rdfs:label "资料缺失"@zh .
+dd:ft-abnormal a dd:FindingTypeValue , owl:NamedIndividual ; rdfs:label "异常信号"@zh .
+dd:ft-cross a dd:FindingTypeValue , owl:NamedIndividual ; rdfs:label "跨章矛盾"@zh .
+dd:ft-text a dd:FindingTypeValue , owl:NamedIndividual ; rdfs:label "文字问题"@zh .
+dd:ft-nobasis a dd:FindingTypeValue , owl:NamedIndividual ; rdfs:label "缺依据"@zh .
+
+dd:fs-open a dd:FindingStatusValue , owl:NamedIndividual ; rdfs:label "待处置"@zh .
+dd:fs-adopted a dd:FindingStatusValue , owl:NamedIndividual ; rdfs:label "已采纳"@zh .
+dd:fs-modified a dd:FindingStatusValue , owl:NamedIndividual ; rdfs:label "已修改"@zh .
+dd:fs-ignored a dd:FindingStatusValue , owl:NamedIndividual ; rdfs:label "已忽略"@zh .
+
+dd:rv-draft a dd:ReportStateValue , owl:NamedIndividual ; rdfs:label "草稿"@zh .
+dd:rv-pending a dd:ReportStateValue , owl:NamedIndividual ; rdfs:label "待复核"@zh .
+dd:rv-approved a dd:ReportStateValue , owl:NamedIndividual ; rdfs:label "已通过"@zh .
+dd:rv-rejected a dd:ReportStateValue , owl:NamedIndividual ; rdfs:label "已驳回"@zh .
+
+dd:rd-approve a dd:ReviewDecisionValue , owl:NamedIndividual ; rdfs:label "通过"@zh .
+dd:rd-reject a dd:ReviewDecisionValue , owl:NamedIndividual ; rdfs:label "驳回"@zh .
+
+dd:ts-draft a dd:TemplateStatusValue , owl:NamedIndividual ; rdfs:label "草稿"@zh .
+dd:ts-published a dd:TemplateStatusValue , owl:NamedIndividual ; rdfs:label "已发布"@zh .
+dd:ts-disabled a dd:TemplateStatusValue , owl:NamedIndividual ; rdfs:label "已停用"@zh .
+
+dd:ks-pending a dd:KnowledgeStatusValue , owl:NamedIndividual ; rdfs:label "待审核"@zh .
+dd:ks-effective a dd:KnowledgeStatusValue , owl:NamedIndividual ; rdfs:label "已生效"@zh .
+dd:ks-disabled a dd:KnowledgeStatusValue , owl:NamedIndividual ; rdfs:label "已停用"@zh .
+
+dd:role-cm a dd:RoleValue , owl:NamedIndividual ; rdfs:label "客户经理"@zh ; skos:note "编制 + 复核（复核时须 ≠ 编制人）"@zh .
+dd:role-cfg-admin a dd:RoleValue , owl:NamedIndividual ; rdfs:label "配置管理员"@zh ; skos:note "模板与维度字典维护"@zh .
+dd:role-kb-admin a dd:RoleValue , owl:NamedIndividual ; rdfs:label "知识管理员"@zh .
+dd:role-system a dd:RoleValue , owl:NamedIndividual ; rdfs:label "系统"@zh ; skos:note "仅生成草稿 / 建议，无复核与结论权"@zh .
+
+# ============ 状态迁移 ============
+dd:T1 a pm:Transition ; pm:appliesToProperty dd:projectStatus ; pm:fromState dd:ps-draft ; pm:toState dd:ps-ongoing ; pm:onAction dd:A-02 .
+dd:T2 a pm:Transition ; pm:appliesToProperty dd:projectStatus ; pm:fromState dd:ps-ongoing ; pm:toState dd:ps-completed ; pm:onAction dd:A-06 .
+dd:T3 a pm:Transition ; pm:appliesToProperty dd:reportState ; pm:fromState dd:rv-draft ; pm:toState dd:rv-pending ; pm:onAction dd:A-05 .
+dd:T4 a pm:Transition ; pm:appliesToProperty dd:reportState ; pm:fromState dd:rv-pending ; pm:toState dd:rv-approved ; pm:onAction dd:A-06 .
+dd:T5 a pm:Transition ; pm:appliesToProperty dd:reportState ; pm:fromState dd:rv-pending ; pm:toState dd:rv-rejected ; pm:onAction dd:A-07 .
+dd:T6 a pm:Transition ; pm:appliesToProperty dd:templateStatus ; pm:fromState dd:ts-draft ; pm:toState dd:ts-published ; pm:onAction dd:A-12 .
+dd:T7 a pm:Transition ; pm:appliesToProperty dd:templateStatus ; pm:fromState dd:ts-published ; pm:toState dd:ts-disabled ; pm:onAction dd:A-13 .
+
+# ============ 可配置字典（SKOS，数据级维护，不动 TTL） ============
+dd:ProfileDimensionScheme a skos:ConceptScheme ; rdfs:label "画像维度字典"@zh ; skos:prefLabel "画像维度"@zh ;
+  skos:note "默认 5 维种子；运行期以定义库中该 scheme 的当前成员为准，变更经 A-14 并留痕；对象记 dictVersion"@zh ;
+  skos:hasTopConcept dd:pd-basic , dd:pd-operation , dd:pd-finance , dd:pd-credit , dd:pd-risk .
+
+dd:pd-basic a skos:Concept , dd:ProfileDimension ; skos:inScheme dd:ProfileDimensionScheme ; skos:prefLabel "基本情况"@zh ; skos:notation "basic"@en .
+dd:pd-operation a skos:Concept , dd:ProfileDimension ; skos:inScheme dd:ProfileDimensionScheme ; skos:prefLabel "经营情况"@zh ; skos:notation "operation"@en .
+dd:pd-finance a skos:Concept , dd:ProfileDimension ; skos:inScheme dd:ProfileDimensionScheme ; skos:prefLabel "财务情况"@zh ; skos:notation "finance"@en .
+dd:pd-credit a skos:Concept , dd:ProfileDimension ; skos:inScheme dd:ProfileDimensionScheme ; skos:prefLabel "授信情况"@zh ; skos:notation "credit"@en .
+dd:pd-risk a skos:Concept , dd:ProfileDimension ; skos:inScheme dd:ProfileDimensionScheme ; skos:prefLabel "风险情况"@zh ; skos:notation "risk"@en .
+
+dd:RiskDimensionScheme a skos:ConceptScheme ; rdfs:label "风险维度字典"@zh ; skos:prefLabel "风险维度"@zh ;
+  skos:note "默认 8 维种子；运行期以定义库中该 scheme 的当前成员为准，变更经 A-14 并留痕；对象记 dictVersion"@zh ;
+  skos:hasTopConcept dd:rd-financial , dd:rd-credit , dd:rd-creditreport , dd:rd-industry , dd:rd-external , dd:rd-operation , dd:rd-litigation , dd:rd-case .
+
+dd:rd-financial a skos:Concept , dd:RiskDimension ; skos:inScheme dd:RiskDimensionScheme ; skos:prefLabel "财务"@zh ; skos:notation "financial"@en .
+dd:rd-credit a skos:Concept , dd:RiskDimension ; skos:inScheme dd:RiskDimensionScheme ; skos:prefLabel "授信"@zh ; skos:notation "credit"@en .
+dd:rd-creditreport a skos:Concept , dd:RiskDimension ; skos:inScheme dd:RiskDimensionScheme ; skos:prefLabel "征信"@zh ; skos:notation "creditreport"@en .
+dd:rd-industry a skos:Concept , dd:RiskDimension ; skos:inScheme dd:RiskDimensionScheme ; skos:prefLabel "行业"@zh ; skos:notation "industry"@en .
+dd:rd-external a skos:Concept , dd:RiskDimension ; skos:inScheme dd:RiskDimensionScheme ; skos:prefLabel "外部风险"@zh ; skos:notation "external"@en .
+dd:rd-operation a skos:Concept , dd:RiskDimension ; skos:inScheme dd:RiskDimensionScheme ; skos:prefLabel "经营"@zh ; skos:notation "operation"@en .
+dd:rd-litigation a skos:Concept , dd:RiskDimension ; skos:inScheme dd:RiskDimensionScheme ; skos:prefLabel "诉讼舆情"@zh ; skos:notation "litigation"@en .
+dd:rd-case a skos:Concept , dd:RiskDimension ; skos:inScheme dd:RiskDimensionScheme ; skos:prefLabel "历史案例"@zh ; skos:notation "case"@en .
+
+dd:ProfileDimension a owl:Class ; rdfs:label "画像维度概念"@zh .
+dd:RiskDimension a owl:Class ; rdfs:label "风险维度概念"@zh .
+
+# ============ 参数族（SHACL PropertyShape 表达入参） ============
+dd:params-project-create a pm:ParameterSet ; rdfs:label "建项参数"@zh ;
+  sh:property [ sh:path dd:param-applyNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "授信申请编号（项目主键）"@zh ] ,
+    [ sh:path dd:param-custName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "企业名称（信贷系统按申请带入）"@zh ] ,
+    [ sh:path dd:param-uscc ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 3 ; sh:description "统一社会信用代码"@zh ] ,
+    [ sh:path dd:param-orgId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 4 ; sh:description "所属机构"@zh ] ,
+    [ sh:path dd:param-managerId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 5 ; sh:description "客户经理（负责人 / 编制人）"@zh ] ,
+    [ sh:path dd:param-productType ; sh:in ( dd:pt-corp dd:pt-inclusive ) ; sh:minCount 1 ; sh:order 6 ; sh:description "业务品种"@zh ] .
+
+dd:params-project-ref a pm:ParameterSet ; rdfs:label "项目引用参数"@zh ;
+  sh:property [ sh:path dd:param-applyNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "授信申请编号（项目主键）"@zh ] .
+
+dd:params-document a pm:ParameterSet ; rdfs:label "资料登记参数"@zh ;
+  sh:property [ sh:path dd:param-applyNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "授信申请编号"@zh ] ,
+    [ sh:path dd:param-docNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "资料编号（项目内唯一）"@zh ] ,
+    [ sh:path dd:param-docType ; sh:in ( dd:dt-financial dd:dt-articles dd:dt-statement dd:dt-credit dd:dt-license dd:dt-other ) ; sh:minCount 1 ; sh:order 3 ; sh:description "资料类型"@zh ] ,
+    [ sh:path dd:param-fileName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 4 ; sh:description "文件名"@zh ] ,
+    [ sh:path dd:param-fileUrl ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 5 ; sh:description "文件地址"@zh ] .
+
+dd:params-doc-ref a pm:ParameterSet ; rdfs:label "资料引用参数"@zh ;
+  sh:property [ sh:path dd:param-applyNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "授信申请编号"@zh ] ,
+    [ sh:path dd:param-docNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "资料编号"@zh ] .
+
+dd:params-report-version a pm:ParameterSet ; rdfs:label "报告版本引用参数"@zh ;
+  sh:property [ sh:path dd:param-applyNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "授信申请编号"@zh ] ,
+    [ sh:path dd:param-reportNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "报告编号"@zh ] ,
+    [ sh:path dd:param-versionNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 3 ; sh:description "报告版本号"@zh ] .
+
+dd:params-report-save a pm:ParameterSet ; rdfs:label "报告保存参数"@zh ;
+  sh:property [ sh:path dd:param-applyNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "授信申请编号"@zh ] ,
+    [ sh:path dd:param-reportNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "报告编号"@zh ] ,
+    [ sh:path dd:param-versionNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 3 ; sh:description "报告版本号"@zh ] ,
+    [ sh:path dd:param-contentRef ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 4 ; sh:description "正文内容引用（保存后落库）"@zh ] .
+
+dd:params-review-decision a pm:ParameterSet ; rdfs:label "复核裁定参数"@zh ;
+  sh:property [ sh:path dd:param-applyNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "授信申请编号"@zh ] ,
+    [ sh:path dd:param-reportNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "报告编号"@zh ] ,
+    [ sh:path dd:param-versionNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 3 ; sh:description "被复核的报告版本号"@zh ] ,
+    [ sh:path dd:param-reviewerId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 4 ; sh:description "复核人；须为客户经理角色且 ≠ 报告编制人"@zh ] ,
+    [ sh:path dd:param-reviewOpinion ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 5 ; sh:description "复核意见；驳回时必填"@zh ] ,
+    [ sh:path dd:param-conclusionLevel ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 6 ; sh:description "授信结论（同意 / 有条件同意 / 不同意）；通过时必填"@zh ] ,
+    [ sh:path dd:param-approvedAmount ; sh:datatype xsd:decimal ; sh:minCount 0 ; sh:order 7 ; sh:description "核定金额"@zh ] ,
+    [ sh:path dd:param-approvedTermMonths ; sh:datatype xsd:integer ; sh:minCount 0 ; sh:order 8 ; sh:description "核定期限（月）"@zh ] .
+
+dd:params-reopen a pm:ParameterSet ; rdfs:label "重开编辑参数"@zh ;
+  sh:property [ sh:path dd:param-applyNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "授信申请编号"@zh ] ,
+    [ sh:path dd:param-reportNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "报告编号"@zh ] ,
+    [ sh:path dd:param-fromVersionNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 3 ; sh:description "已驳回的报告版本号（派生新版本草稿）"@zh ] .
+
+dd:params-conclusion-revise a pm:ParameterSet ; rdfs:label "结论修订参数"@zh ;
+  sh:property [ sh:path dd:param-applyNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "授信申请编号"@zh ] ,
+    [ sh:path dd:param-reviewNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "被修订的复核记录编号"@zh ] ,
+    [ sh:path dd:param-conclusionLevel ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 3 ; sh:description "修订后的授信结论"@zh ] ,
+    [ sh:path dd:param-approvedAmount ; sh:datatype xsd:decimal ; sh:minCount 0 ; sh:order 4 ; sh:description "修订后的核定金额"@zh ] ,
+    [ sh:path dd:param-approvedTermMonths ; sh:datatype xsd:integer ; sh:minCount 0 ; sh:order 5 ; sh:description "修订后的核定期限（月）"@zh ] ,
+    [ sh:path dd:param-reviewOpinion ; sh:datatype xsd:string ; sh:minCount 0 ; sh:order 6 ; sh:description "修订说明"@zh ] .
+
+dd:params-export a pm:ParameterSet ; rdfs:label "报告导出参数"@zh ;
+  sh:property [ sh:path dd:param-applyNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "授信申请编号"@zh ] ,
+    [ sh:path dd:param-reportNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "报告编号"@zh ] ,
+    [ sh:path dd:param-versionNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 3 ; sh:description "报告版本号"@zh ] ,
+    [ sh:path dd:param-format ; sh:in ( "word" "pdf" ) ; sh:minCount 1 ; sh:order 4 ; sh:description "导出格式"@zh ] .
+
+dd:params-template a pm:ParameterSet ; rdfs:label "模板维护参数"@zh ;
+  sh:property [ sh:path dd:param-templateNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "模板编号"@zh ] ,
+    [ sh:path dd:param-templateName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "模板名称"@zh ] ,
+    [ sh:path dd:param-versionNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 3 ; sh:description "模板版本号"@zh ] .
+
+dd:params-template-publish a pm:ParameterSet ; rdfs:label "模板发布参数"@zh ;
+  sh:property [ sh:path dd:param-templateNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "模板编号"@zh ] ,
+    [ sh:path dd:param-versionNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "模板版本号"@zh ] .
+
+dd:params-dict a pm:ParameterSet ; rdfs:label "字典维护参数"@zh ;
+  sh:property [ sh:path dd:param-scheme ; sh:in ( "profile" "risk" ) ; sh:minCount 1 ; sh:order 1 ; sh:description "目标字典：画像维度 / 风险维度"@zh ] ,
+    [ sh:path dd:param-conceptCode ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "概念编码"@zh ] ,
+    [ sh:path dd:param-conceptLabel ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 3 ; sh:description "概念名称"@zh ] ,
+    [ sh:path dd:param-op ; sh:in ( "add" "disable" ) ; sh:minCount 1 ; sh:order 4 ; sh:description "操作：新增 / 停用"@zh ] .
+
+dd:params-knowledge a pm:ParameterSet ; rdfs:label "知识审核参数"@zh ;
+  sh:property [ sh:path dd:param-assetNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "知识资产编号"@zh ] ,
+    [ sh:path dd:param-reviewResult ; sh:in ( "approve" "reject" ) ; sh:minCount 1 ; sh:order 2 ; sh:description "审核结果"@zh ] .
+
+dd:params-query a pm:ParameterSet ; rdfs:label "查询族参数"@zh ;
+  sh:property [ sh:path dd:param-sparql ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "只读 SPARQL"@zh ] .
+
+dd:params-report-gen a pm:ParameterSet ; rdfs:label "报告生成参数"@zh ;
+  sh:property [ sh:path dd:param-applyNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 1 ; sh:description "授信申请编号"@zh ] ,
+    [ sh:path dd:param-reportNo ; sh:datatype xsd:string ; sh:minCount 1 ; sh:order 2 ; sh:description "报告编号"@zh ] .
+
+dd:param-applyNo a rdf:Property .
+dd:param-custName a rdf:Property .
+dd:param-uscc a rdf:Property .
+dd:param-orgId a rdf:Property .
+dd:param-managerId a rdf:Property .
+dd:param-productType a rdf:Property .
+dd:param-docNo a rdf:Property .
+dd:param-docType a rdf:Property .
+dd:param-fileName a rdf:Property .
+dd:param-fileUrl a rdf:Property .
+dd:param-reportNo a rdf:Property .
+dd:param-versionNo a rdf:Property .
+dd:param-contentRef a rdf:Property .
+dd:param-reviewerId a rdf:Property .
+dd:param-reviewOpinion a rdf:Property .
+dd:param-conclusionLevel a rdf:Property .
+dd:param-approvedAmount a rdf:Property .
+dd:param-approvedTermMonths a rdf:Property .
+dd:param-fromVersionNo a rdf:Property .
+dd:param-reviewNo a rdf:Property .
+dd:param-format a rdf:Property .
+dd:param-templateNo a rdf:Property .
+dd:param-templateName a rdf:Property .
+dd:param-scheme a rdf:Property .
+dd:param-conceptCode a rdf:Property .
+dd:param-conceptLabel a rdf:Property .
+dd:param-op a rdf:Property .
+dd:param-assetNo a rdf:Property .
+dd:param-reviewResult a rdf:Property .
+dd:param-sparql a rdf:Property .
+
+# ============ 形状：6 业务规则 + 8 动作前置 ============
+dd:shape-apply-unique a sh:NodeShape ;
+  rdfs:label "申请编号唯一"@zh ;
+  sh:targetClass dd:DueDiligenceProject ;
+  sh:sparql [ sh:message "授信申请编号重复（一申请只能建一个项目）"@zh ;
+    sh:select """SELECT $this WHERE { $this dd:applyNo ?a . ?other dd:applyNo ?a . FILTER (?other != $this) }""" ] .
+
+dd:shape-reviewer-distinct a sh:NodeShape ;
+  rdfs:label "复核人不得与编制人同人"@zh ;
+  sh:targetClass dd:ReviewRecord ;
+  sh:sparql [ sh:message "复核人与报告编制人为同一人（同角色不同人）"@zh ;
+    sh:select """SELECT $this WHERE { $this dd:reviewOfVersion ?v ; dd:reviewerId ?r . ?v dd:authoredBy ?a . FILTER (?r = ?a) }""" ] .
+
+dd:shape-review-consistency a sh:NodeShape ;
+  rdfs:label "复核结论与意见一致性"@zh ;
+  sh:targetClass dd:ReviewRecord ;
+  sh:sparql [ sh:message "复核通过须录入授信结论"@zh ;
+    sh:select """SELECT $this WHERE { $this dd:reviewDecision dd:rd-approve .
+      OPTIONAL { $this dd:conclusionLevel ?c } FILTER (!BOUND(?c) || ?c = "") }""" ] ,
+    [ sh:message "复核驳回须填写复核意见"@zh ;
+    sh:select """SELECT $this WHERE { $this dd:reviewDecision dd:rd-reject .
+      OPTIONAL { $this dd:reviewOpinion ?o } FILTER (!BOUND(?o) || ?o = "") }""" ] .
+
+dd:shape-project-completed a sh:NodeShape ;
+  rdfs:label "已完成项目须有已通过报告版本"@zh ;
+  sh:targetClass dd:DueDiligenceProject ;
+  sh:sparql [ sh:message "项目已完成但不存在已通过的报告版本"@zh ;
+    sh:select """SELECT $this WHERE { $this dd:projectStatus dd:ps-completed .
+      FILTER NOT EXISTS { $this dd:projectHasReport ?r . ?r dd:reportHasVersion ?v . ?v dd:reportState dd:rv-approved } }""" ] .
+
+dd:shape-profile-dimension a sh:NodeShape ;
+  rdfs:label "画像维度须在字典内"@zh ;
+  sh:targetClass dd:ProfileItem ;
+  sh:sparql [ sh:message "画像维度不在已生效的画像维度字典中"@zh ;
+    sh:select """SELECT $this WHERE { $this dd:profileDimension ?code .
+      FILTER NOT EXISTS { ?c a dd:ProfileDimension ; skos:inScheme dd:ProfileDimensionScheme ; skos:notation ?code } }""" ] ;
+  skos:note "字典变更经 A-14；校验以定义库中 scheme 当前成员为准；?code 为字典概念 skos:notation"@zh .
+
+dd:shape-risk-dimension a sh:NodeShape ;
+  rdfs:label "风险维度须在字典内"@zh ;
+  sh:targetClass dd:RiskFinding ;
+  sh:sparql [ sh:message "风险维度不在已生效的风险维度字典中"@zh ;
+    sh:select """SELECT $this WHERE { $this dd:riskDimension ?code .
+      FILTER NOT EXISTS { ?c a dd:RiskDimension ; skos:inScheme dd:RiskDimensionScheme ; skos:notation ?code } }""" ] ;
+  skos:note "字典变更经 A-14；校验以定义库中 scheme 当前成员为准；?code 为字典概念 skos:notation"@zh .
+
+dd:shape-guard-submit a sh:NodeShape ;
+  rdfs:label "报告版本可提交复核"@zh ;
+  sh:targetClass dd:ReportVersion ;
+  sh:property [ sh:path dd:reportState ; sh:hasValue dd:rv-draft ; sh:message "仅草稿版本可提交复核"@zh ] ,
+    [ sh:path dd:templateVersionRef ; sh:minCount 1 ; sh:message "尚未绑定已发布模板版本"@zh ] ,
+    [ sh:path dd:reportContentRef ; sh:minCount 1 ; sh:message "报告正文为空"@zh ] .
+
+dd:shape-guard-approve a sh:NodeShape ;
+  rdfs:label "通过复核前置"@zh ;
+  sh:targetClass dd:ReportVersion ;
+  sh:property [ sh:path dd:reportState ; sh:hasValue dd:rv-pending ; sh:message "仅待复核版本可通过"@zh ] .
+
+dd:shape-guard-reject a sh:NodeShape ;
+  rdfs:label "驳回复核前置"@zh ;
+  sh:targetClass dd:ReportVersion ;
+  sh:property [ sh:path dd:reportState ; sh:hasValue dd:rv-pending ; sh:message "仅待复核版本可驳回"@zh ] .
+
+dd:shape-guard-reopen a sh:NodeShape ;
+  rdfs:label "重开编辑前置"@zh ;
+  sh:targetClass dd:ReportVersion ;
+  sh:property [ sh:path dd:reportState ; sh:hasValue dd:rv-rejected ; sh:message "仅已驳回版本可重开编辑"@zh ] .
+
+dd:shape-guard-revise-conclusion a sh:NodeShape ;
+  rdfs:label "结论修订前置"@zh ;
+  sh:targetClass dd:ReviewRecord ;
+  sh:sparql [ sh:message "项目尚未完成，不能修订结论"@zh ;
+    sh:select """SELECT $this WHERE { $this dd:reviewOfVersion ?v .
+      ?rep dd:reportHasVersion ?v . ?p dd:projectHasReport ?rep .
+      FILTER NOT EXISTS { ?p dd:projectStatus dd:ps-completed } }""" ] .
+
+dd:shape-guard-template-publish a sh:NodeShape ;
+  rdfs:label "模板可发布前置"@zh ;
+  sh:targetClass dd:ReportTemplate ;
+  sh:property [ sh:path dd:templateStatus ; sh:hasValue dd:ts-draft ; sh:message "仅草稿模板可发布"@zh ] ;
+  sh:sparql [ sh:message "模板无章节，不能发布"@zh ;
+    sh:select """SELECT $this WHERE { FILTER NOT EXISTS { $this dd:templateHasSection ?s } }""" ] .
+
+dd:shape-guard-knowledge-review a sh:NodeShape ;
+  rdfs:label "知识审核前置"@zh ;
+  sh:targetClass dd:KnowledgeAsset ;
+  sh:property [ sh:path dd:assetStatus ; sh:hasValue dd:ks-pending ; sh:message "仅待审核知识可审核"@zh ] .
+
+dd:shape-guard-generate-report a sh:NodeShape ;
+  rdfs:label "报告生成前置"@zh ;
+  sh:targetClass dd:DueDiligenceProject ;
+  sh:sparql [ sh:message "无已发布的报告模板，不能生成报告"@zh ;
+    sh:select """SELECT $this WHERE { FILTER NOT EXISTS { ?t a dd:ReportTemplate ; dd:templateStatus dd:ts-published } }""" ] .
+
+# ============ 动作契约：业务动作 16 ============
+dd:A-01 a pm:Action ; rdfs:label "建项登记"@zh ;
+  pm:appliesTo dd:DueDiligenceProject ;
+  pm:hasPolicy dd:policy-A01 ;
+  pm:guardedBy dd:shape-apply-unique ;
+  pm:hasParameter dd:params-project-create ;
+  pm:idempotencyKey "{applyNo}:dd:create" ;
+  pm:writesProperty dd:applyNo , dd:custName , dd:uscc , dd:orgId , dd:managerId , dd:productType , dd:projectStatus , dd:createdAt .
+
+dd:A-02 a pm:Action ; rdfs:label "启动尽调"@zh ;
+  pm:appliesTo dd:DueDiligenceProject ;
+  pm:hasPolicy dd:policy-A02 ;
+  pm:hasParameter dd:params-project-ref ;
+  pm:idempotencyKey "{applyNo}:dd:start" ;
+  pm:writesProperty dd:projectStatus ;
+  pm:triggersTransition dd:T1 .
+
+dd:A-03 a pm:Action ; rdfs:label "资料上传登记"@zh ;
+  pm:appliesTo dd:DdDocument ;
+  pm:hasPolicy dd:policy-A03 ;
+  pm:hasParameter dd:params-document ;
+  pm:idempotencyKey "{applyNo}:dd:doc:{docNo}" ;
+  pm:writesProperty dd:docNo , dd:docType , dd:fileName , dd:fileUrl , dd:uploadedAt , dd:parseStatus .
+
+dd:A-04 a pm:Action ; rdfs:label "报告版本保存"@zh ;
+  pm:appliesTo dd:ReportVersion ;
+  pm:hasPolicy dd:policy-A04 ;
+  pm:hasParameter dd:params-report-save ;
+  pm:idempotencyKey "{applyNo}:dd:report:{reportNo}:{versionNo}" ;
+  pm:writesProperty dd:reportContentRef , dd:authoredAt .
+
+dd:A-05 a pm:Action ; rdfs:label "提交复核"@zh ;
+  pm:appliesTo dd:ReportVersion ;
+  pm:hasPolicy dd:policy-A05 ;
+  pm:guardedBy dd:shape-guard-submit ;
+  pm:hasParameter dd:params-report-version ;
+  pm:idempotencyKey "{applyNo}:dd:submit:{versionNo}" ;
+  pm:writesProperty dd:reportState , dd:submittedAt ;
+  pm:triggersTransition dd:T3 .
+
+dd:A-06 a pm:Action ; rdfs:label "复核通过"@zh ;
+  pm:appliesTo dd:ReportVersion ;
+  pm:hasPolicy dd:policy-A06 ;
+  pm:guardedBy dd:shape-guard-approve ;
+  pm:hasParameter dd:params-review-decision ;
+  pm:idempotencyKey "{applyNo}:dd:approve:{versionNo}" ;
+  pm:writesProperty dd:reportState , dd:conclusionLevel , dd:approvedAmount , dd:approvedTermMonths , dd:projectStatus ;
+  pm:triggersTransition dd:T4 , dd:T2 ;
+  skos:note "同时写入 ReviewRecord（rd-approve）并置 reportCurrentReview；项目状态联动为已完成（引擎同事务更新）"@zh ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor dd:role-cm ;
+  hitl:input "复核人、授信结论、核定金额/期限" ;
+  hitl:decision "approve|reject" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+dd:A-07 a pm:Action ; rdfs:label "复核驳回"@zh ;
+  pm:appliesTo dd:ReportVersion ;
+  pm:hasPolicy dd:policy-A07 ;
+  pm:guardedBy dd:shape-guard-reject ;
+  pm:hasParameter dd:params-review-decision ;
+  pm:idempotencyKey "{applyNo}:dd:reject:{versionNo}" ;
+  pm:writesProperty dd:reportState , dd:reviewOpinion ;
+  pm:triggersTransition dd:T5 ;
+  skos:note "同时写入 ReviewRecord（rd-reject，意见必填）；驳回后版本终态，编辑走 A-08 派生新版本"@zh ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor dd:role-cm ;
+  hitl:input "复核人、驳回意见" ;
+  hitl:decision "approve|reject" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+dd:A-08 a pm:Action ; rdfs:label "重开编辑"@zh ;
+  pm:appliesTo dd:ReportVersion ;
+  pm:hasPolicy dd:policy-A08 ;
+  pm:guardedBy dd:shape-guard-reopen ;
+  pm:hasParameter dd:params-reopen ;
+  pm:idempotencyKey "{applyNo}:dd:report:{reportNo}:reopen:{fromVersionNo}" ;
+  skos:note "不迁移状态：由已驳回版本派生新版本 ReportVersion（rv-draft），versionSupersedes 指向旧版"@zh .
+
+dd:A-09 a pm:Action ; rdfs:label "结论修订"@zh ;
+  pm:appliesTo dd:ReviewRecord ;
+  pm:hasPolicy dd:policy-A09 ;
+  pm:guardedBy dd:shape-guard-revise-conclusion ;
+  pm:hasParameter dd:params-conclusion-revise ;
+  pm:idempotencyKey "{applyNo}:dd:review:{reviewNo}:revise" ;
+  pm:writesProperty dd:conclusionLevel , dd:approvedAmount , dd:approvedTermMonths , dd:reviewOpinion ;
+  skos:note "新增 ReviewRecord 版本（reviewVersionNo+1），reportCurrentReview 指向新版，旧版保留"@zh ;
+  hitl:required "true" ;
+  hitl:point "before_commit" ;
+  hitl:actor dd:role-cm ;
+  hitl:input "修订后的授信结论、金额/期限、修订说明" ;
+  hitl:decision "approve|reject" ;
+  hitl:timeout "PT24H" ;
+  hitl:on_timeout "reject" ;
+  hitl:on_reject "abort" .
+
+dd:A-10 a pm:Action ; rdfs:label "报告导出"@zh ;
+  pm:appliesTo dd:ReportVersion ;
+  pm:hasPolicy dd:policy-A10 ;
+  pm:hasParameter dd:params-export ;
+  pm:idempotencyKey "{applyNo}:dd:export:{versionNo}:{format}" ;
+  pm:writesProperty dd:exportedFileRef .
+
+dd:A-11 a pm:Action ; rdfs:label "模板维护"@zh ;
+  pm:appliesTo dd:ReportTemplate ;
+  pm:hasPolicy dd:policy-A11 ;
+  pm:hasParameter dd:params-template ;
+  pm:idempotencyKey "{templateNo}:{versionNo}:save" ;
+  pm:writesProperty dd:templateNo , dd:templateName , dd:templateVersionNo , dd:templateStatus ;
+  skos:note "新建 / 修改草稿模板与章节树（templateHasSection 作为对象关系维护）"@zh .
+
+dd:A-12 a pm:Action ; rdfs:label "模板发布"@zh ;
+  pm:appliesTo dd:ReportTemplate ;
+  pm:hasPolicy dd:policy-A12 ;
+  pm:guardedBy dd:shape-guard-template-publish ;
+  pm:hasParameter dd:params-template-publish ;
+  pm:idempotencyKey "{templateNo}:{versionNo}:publish" ;
+  pm:writesProperty dd:templateStatus , dd:publishedAt ;
+  pm:triggersTransition dd:T6 .
+
+dd:A-13 a pm:Action ; rdfs:label "模板停用"@zh ;
+  pm:appliesTo dd:ReportTemplate ;
+  pm:hasPolicy dd:policy-A13 ;
+  pm:hasParameter dd:params-template-publish ;
+  pm:idempotencyKey "{templateNo}:{versionNo}:disable" ;
+  pm:writesProperty dd:templateStatus ;
+  pm:triggersTransition dd:T7 .
+
+dd:A-14 a pm:Action ; rdfs:label "字典维护"@zh ;
+  pm:appliesTo skos:ConceptScheme ;
+  pm:hasPolicy dd:policy-A14 ;
+  pm:hasParameter dd:params-dict ;
+  pm:idempotencyKey "{scheme}:{conceptCode}:{op}" ;
+  skos:note "在画像/风险维度 scheme 下新增或停用概念（数据级变更，不动 TTL 文件）；变更留痕；dictVersion 递增"@zh .
+
+dd:A-15 a pm:Action ; rdfs:label "知识审核"@zh ;
+  pm:appliesTo dd:KnowledgeAsset ;
+  pm:hasPolicy dd:policy-A15 ;
+  pm:guardedBy dd:shape-guard-knowledge-review ;
+  pm:hasParameter dd:params-knowledge ;
+  pm:idempotencyKey "{assetNo}:review:{reviewResult}" ;
+  pm:writesProperty dd:assetStatus , dd:effectiveFrom .
+
+dd:A-16 a pm:Action ; rdfs:label "只读查询"@zh ;
+  pm:appliesTo dd:DueDiligenceProject ;
+  pm:hasPolicy dd:policy-A16 ;
+  pm:hasParameter dd:params-query ;
+  skos:note "零写入，不经外部接口"@zh .
+
+# ============ 动作契约：生成任务 9（建议态；不推进业务终态） ============
+dd:G-01 a pm:Action ; rdfs:label "资料解析（OCR）"@zh ;
+  pm:appliesTo dd:DdDocument ;
+  pm:hasPolicy dd:policy-G01 ;
+  pm:hasParameter dd:params-doc-ref ;
+  pm:idempotencyKey "{applyNo}:dd:parse:{docNo}" ;
+  pm:writesProperty dd:parseStatus , dd:parsedTextRef ;
+  skos:note "生成任务：解析状态与 Markdown 文本；失败可重跑"@zh .
+
+dd:G-02 a pm:Action ; rdfs:label "企业画像汇集"@zh ;
+  pm:appliesTo dd:DueDiligenceProject ;
+  pm:hasPolicy dd:policy-G02 ;
+  pm:hasParameter dd:params-project-ref ;
+  pm:idempotencyKey "{applyNo}:dd:profile" ;
+  skos:note "生成任务：产出 ProfileItem 集（每项带 sourceType/sourceRef，维度取字典并记 dictVersion）"@zh .
+
+dd:G-03 a pm:Action ; rdfs:label "要素抽取"@zh ;
+  pm:appliesTo dd:DueDiligenceProject ;
+  pm:hasPolicy dd:policy-G03 ;
+  pm:hasParameter dd:params-project-ref ;
+  pm:idempotencyKey "{applyNo}:dd:extract" ;
+  skos:note "生成任务：产出 ExtractedElement 集（带来源定位）"@zh .
+
+dd:G-04 a pm:Action ; rdfs:label "指标计算"@zh ;
+  pm:appliesTo dd:DueDiligenceProject ;
+  pm:hasPolicy dd:policy-G04 ;
+  pm:hasParameter dd:params-project-ref ;
+  pm:idempotencyKey "{applyNo}:dd:metric" ;
+  skos:note "生成任务：产出 FinancialMetric 集（带 formulaVersion）"@zh .
+
+dd:G-05 a pm:Action ; rdfs:label "资料核验"@zh ;
+  pm:appliesTo dd:DueDiligenceProject ;
+  pm:hasPolicy dd:policy-G05 ;
+  pm:hasParameter dd:params-project-ref ;
+  pm:idempotencyKey "{applyNo}:dd:verify" ;
+  skos:note "生成任务：产出 Finding 集（差异/缺失/异常），只提示不定性"@zh .
+
+dd:G-06 a pm:Action ; rdfs:label "多维风险分析"@zh ;
+  pm:appliesTo dd:DueDiligenceProject ;
+  pm:hasPolicy dd:policy-G06 ;
+  pm:hasParameter dd:params-project-ref ;
+  pm:idempotencyKey "{applyNo}:dd:risk" ;
+  skos:note "生成任务：产出 RiskFinding 集（维度取字典，逐条挂依据）"@zh .
+
+dd:G-07 a pm:Action ; rdfs:label "授信方案拟定"@zh ;
+  pm:appliesTo dd:DueDiligenceProject ;
+  pm:hasPolicy dd:policy-G07 ;
+  pm:hasParameter dd:params-project-ref ;
+  pm:idempotencyKey "{applyNo}:dd:proposal" ;
+  skos:note "生成任务：产出 CreditProposal（可多备选），仅供人工确认"@zh .
+
+dd:G-08 a pm:Action ; rdfs:label "报告按章生成"@zh ;
+  pm:appliesTo dd:DueDiligenceProject ;
+  pm:hasPolicy dd:policy-G08 ;
+  pm:guardedBy dd:shape-guard-generate-report ;
+  pm:hasParameter dd:params-report-gen ;
+  pm:idempotencyKey "{applyNo}:dd:report:{reportNo}:generate" ;
+  skos:note "生成任务：基于已发布模板版本，按章产出 ReportVersion（rv-draft），记录 templateVersionRef 与 dictVersion"@zh .
+
+dd:G-09 a pm:Action ; rdfs:label "报告检核"@zh ;
+  pm:appliesTo dd:ReportVersion ;
+  pm:hasPolicy dd:policy-G09 ;
+  pm:hasParameter dd:params-report-version ;
+  pm:idempotencyKey "{applyNo}:dd:check:{versionNo}" ;
+  skos:note "生成任务：产出 Finding（数据差异/跨章矛盾/文字问题/缺依据），只提示"@zh .
+
+# ============ ODRL 策略 ============
+dd:policy-A01 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:A-01 ; odrl:target dd:DueDiligenceProject ] .
+dd:policy-A02 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:A-02 ; odrl:target dd:DueDiligenceProject ] .
+dd:policy-A03 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:A-03 ; odrl:target dd:DdDocument ] .
+dd:policy-A04 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:A-04 ; odrl:target dd:ReportVersion ] .
+dd:policy-A05 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:A-05 ; odrl:target dd:ReportVersion ] .
+
+dd:policy-A06 a odrl:Set ;
+  odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:A-06 ; odrl:target dd:ReportVersion ] ;
+  odrl:prohibition [ odrl:assignee dd:role-cfg-admin ; odrl:action dd:A-06 ; odrl:target dd:ReportVersion ] ;
+  odrl:prohibition [ odrl:assignee dd:role-kb-admin ; odrl:action dd:A-06 ; odrl:target dd:ReportVersion ] ;
+  odrl:prohibition [ odrl:assignee dd:role-system ; odrl:action dd:A-06 ; odrl:target dd:ReportVersion ] .
+
+dd:policy-A07 a odrl:Set ;
+  odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:A-07 ; odrl:target dd:ReportVersion ] ;
+  odrl:prohibition [ odrl:assignee dd:role-cfg-admin ; odrl:action dd:A-07 ; odrl:target dd:ReportVersion ] ;
+  odrl:prohibition [ odrl:assignee dd:role-kb-admin ; odrl:action dd:A-07 ; odrl:target dd:ReportVersion ] ;
+  odrl:prohibition [ odrl:assignee dd:role-system ; odrl:action dd:A-07 ; odrl:target dd:ReportVersion ] .
+
+dd:policy-A08 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:A-08 ; odrl:target dd:ReportVersion ] .
+
+dd:policy-A09 a odrl:Set ;
+  odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:A-09 ; odrl:target dd:ReviewRecord ] ;
+  odrl:prohibition [ odrl:assignee dd:role-cfg-admin ; odrl:action dd:A-09 ; odrl:target dd:ReviewRecord ] ;
+  odrl:prohibition [ odrl:assignee dd:role-kb-admin ; odrl:action dd:A-09 ; odrl:target dd:ReviewRecord ] ;
+  odrl:prohibition [ odrl:assignee dd:role-system ; odrl:action dd:A-09 ; odrl:target dd:ReviewRecord ] .
+
+dd:policy-A10 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:A-10 ; odrl:target dd:ReportVersion ] .
+dd:policy-A11 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cfg-admin ; odrl:action dd:A-11 ; odrl:target dd:ReportTemplate ] .
+dd:policy-A12 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cfg-admin ; odrl:action dd:A-12 ; odrl:target dd:ReportTemplate ] .
+dd:policy-A13 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cfg-admin ; odrl:action dd:A-13 ; odrl:target dd:ReportTemplate ] .
+dd:policy-A14 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cfg-admin ; odrl:action dd:A-14 ; odrl:target skos:ConceptScheme ] .
+dd:policy-A15 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-kb-admin ; odrl:action dd:A-15 ; odrl:target dd:KnowledgeAsset ] .
+
+dd:policy-A16 a odrl:Set ;
+  odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:A-16 ; odrl:target dd:DueDiligenceProject ] ;
+  odrl:permission [ odrl:assignee dd:role-cfg-admin ; odrl:action dd:A-16 ; odrl:target dd:DueDiligenceProject ] ;
+  odrl:permission [ odrl:assignee dd:role-kb-admin ; odrl:action dd:A-16 ; odrl:target dd:DueDiligenceProject ] ;
+  odrl:permission [ odrl:assignee dd:role-system ; odrl:action dd:A-16 ; odrl:target dd:DueDiligenceProject ] .
+
+dd:policy-G01 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:G-01 ; odrl:target dd:DdDocument ] .
+dd:policy-G02 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:G-02 ; odrl:target dd:DueDiligenceProject ] .
+dd:policy-G03 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:G-03 ; odrl:target dd:DueDiligenceProject ] .
+dd:policy-G04 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:G-04 ; odrl:target dd:DueDiligenceProject ] .
+dd:policy-G05 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:G-05 ; odrl:target dd:DueDiligenceProject ] .
+dd:policy-G06 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:G-06 ; odrl:target dd:DueDiligenceProject ] .
+dd:policy-G07 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:G-07 ; odrl:target dd:DueDiligenceProject ] .
+dd:policy-G08 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:G-08 ; odrl:target dd:DueDiligenceProject ] .
+dd:policy-G09 a odrl:Set ; odrl:permission [ odrl:assignee dd:role-cm ; odrl:action dd:G-09 ; odrl:target dd:ReportVersion ] .

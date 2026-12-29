@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>贷前尽调报告 · 业务本体建模方案（dd）</title>
+<style>
+  :root{
+    --ink:#15283b; --muted:#5c7185; --line:#d7e3ee; --soft:#f4f8fb;
+    --navy:#0b2a42; --blue:#1d6fa5; --blue-bg:#eaf4fb;
+    --teal:#0f766e; --teal-bg:#e6f7f5; --amber:#b45309; --amber-bg:#fff4e5;
+    --purple:#6d28d9; --purple-bg:#f3effd; --red:#b91c1c; --red-bg:#fdeeee;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef3f8;color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:15px;line-height:1.8}
+  .shell{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+  .side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;background:#0a2338;color:#dbe9f5;padding:26px 16px 30px 18px}
+  .side .brand{font-size:12px;letter-spacing:2px;color:#6fb3d9;margin-bottom:4px}
+  .side h1{font-size:17px;line-height:1.45;margin:0 0 10px;color:#fff}
+  .side .meta{font-size:11.5px;color:#95b3c9;line-height:1.65;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .side nav a{display:block;color:#cfe1ef;text-decoration:none;font-size:14px;padding:6px 9px;border-left:2px solid transparent;border-radius:0 7px 7px 0;margin:1px 0}
+  .side nav a:hover{color:#fff;background:rgba(255,255,255,.06)}
+  .side nav a.active{color:#fff;background:rgba(56,189,248,.14);border-left-color:#38bdf8}
+  .side .foot{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:11px;color:#7f9cb2}
+  .main{min-width:0;padding:28px 40px 80px}
+  .hero{background:#0b2a42;color:#fff;border-radius:18px;padding:32px 36px;margin-bottom:26px}
+  .hero .kicker{font-size:12px;letter-spacing:2px;color:#7dd3fc;margin-bottom:8px}
+  .hero h2{margin:0 0 10px;font-size:26px;line-height:1.35}
+  .hero p{margin:0;color:#c7dceb;font-size:14px}
+  .stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 16px;min-width:132px}
+  .stat b{display:block;font-size:21px;color:#fff;line-height:1.3}
+  .stat span{font-size:11.5px;color:#a9c7dc}
+  section{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px 28px;margin-bottom:20px}
+  h3{margin:0 0 14px;font-size:19px;color:var(--navy);border-left:4px solid var(--blue);padding-left:12px}
+  h4{margin:20px 0 8px;font-size:15.5px;color:var(--navy)}
+  p{margin:8px 0}
+  .lead{background:var(--blue-bg);border-left:4px solid var(--blue);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0 18px}
+  .warn{background:var(--amber-bg);border-left:4px solid var(--amber);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0}
+  .ok{background:var(--teal-bg);border-left:4px solid var(--teal);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+  th{background:var(--soft);color:var(--navy);font-weight:600}
+  tr:nth-child(even) td{background:#fafcfe}
+  code{font-family:Consolas,"SF Mono",monospace;background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12.5px;color:#0b3b5c}
+  .tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .t-blue{background:var(--blue-bg);color:var(--blue)}
+  .t-teal{background:var(--teal-bg);color:var(--teal)}
+  .t-amber{background:var(--amber-bg);color:var(--amber)}
+  .t-purple{background:var(--purple-bg);color:var(--purple)}
+  .t-red{background:var(--red-bg);color:var(--red)}
+  ul,ol{margin:8px 0 8px 22px;padding:0}
+  li{margin:5px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+  .card b{color:var(--navy)}
+  .foot-note{font-size:12.5px;color:var(--muted);margin-top:16px}
+</style>
+<style>
+  pre{background:#f7fafc;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-family:Consolas,"SF Mono",monospace;font-size:12.5px;line-height:1.7;color:#0b3b5c}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <div class="brand">ONTO PLATFORM · DD DOMAIN</div>
+  <h1>贷前尽调报告<br>业务本体建模方案</h1>
+  <div class="meta">业务口径已确认 · 2026-12-28<br>对应本体：conf/dd-ontology.ttl（v0.1.0）</div>
+  <nav>
+    <a href="#s1" class="active">1. 口径与范围</a>
+    <a href="#s2">2. 模型总览</a>
+    <a href="#s3">3. 事实层对象</a>
+    <a href="#s4">4. 状态、版本与双轨</a>
+    <a href="#s5">5. 规则与形状</a>
+    <a href="#s6">6. 角色与权限</a>
+    <a href="#s7">7. 字典与模板</a>
+    <a href="#s8">8. 动作契约</a>
+    <a href="#s9">9. 引擎映射与落地</a>
+  </nav>
+  <div class="foot">配套：conf/dd-ontology.ttl<br>操作本体·总体方案.html<br>操作本体·详细设计.html</div>
+</aside>
+
+<main class="main">
+<div class="hero">
+  <div class="kicker">BUSINESS ONTOLOGY MODEL · DUE DILIGENCE REPORTING</div>
+  <h2>贷前尽调报告业务本体建模方案（对公）</h2>
+  <p>以「尽调项目」为唯一根对象、以「报告版本 + 依据链」为核心交付的生产线模型；业务动作与生成任务分轨，结论只由人工录入</p>
+  <div class="stats">
+    <div class="stat"><b>14</b><span>事实类（含版本链 3 类）</span></div>
+    <div class="stat"><b>16</b><span>业务动作</span></div>
+    <div class="stat"><b>9</b><span>生成任务（建议态）</span></div>
+    <div class="stat"><b>7</b><span>状态迁移</span></div>
+    <div class="stat"><b>14</b><span>形状（6 业务 + 8 前置）</span></div>
+    <div class="stat"><b>4</b><span>ODRL 角色</span></div>
+  </div>
+</div>
+
+<section id="s1">
+<h3>1. 口径与范围</h3>
+<div class="lead"><b>定性：</b>本业务是对公尽调报告的<b>生产线 + 人工复核闸门</b>，不是审批流，也不是自动授信系统。业务模型的中心是「项目 → 产物谱系（带依据链）→ 人工结论」；决策权始终在人。</div>
+<table>
+<tr><th style="width:22%">已确认口径</th><th>对模型的约束落点</th></tr>
+<tr><td>授信申请 : 项目 = 1 : 1</td><td>项目主键 = <code>dd:applyNo</code>（授信申请编号），非空唯一（<code>dd:shape-apply-unique</code>）；企业名称 / 统一社会信用代码降为属性与索引，不再作为唯一键；一企业多次申请 = 多个项目并存。</td></tr>
+<tr><td>复核驳回 → 回编辑再提交</td><td>报告版本终态化：<code>草稿 → 待复核 → 已通过 / 已驳回</code>；驳回版本置终态保留，<code>A-08 重开编辑</code>派生新版本（<code>versionSupersedes</code> 指向旧版），再编辑提交。</td></tr>
+<tr><td>复核人 = 客户经理（同角色、不同人）</td><td>复核/结论类动作授权给 <code>dd:role-cm</code>，但以 <code>dd:shape-reviewer-distinct</code> 强制 <code>reviewerId ≠ authoredBy</code>；<code>role-cfg-admin / role-kb-admin / role-system</code> 对 <code>A-06 / A-07 / A-09</code> 显式禁止。</td></tr>
+<tr><td>5 维画像、8 维风险 = 可配置字典</td><td>不做 <code>owl:oneOf</code> 硬枚举。采用 SKOS ConceptScheme（<code>dd:ProfileDimensionScheme</code> / <code>dd:RiskDimensionScheme</code>）承载，默认种子 5 + 8；对象存维度编码与 <code>dd:dictVersion</code>；变更经 <code>A-14</code> 留痕。</td></tr>
+<tr><td>归档需求暂不考虑</td><td>本期<b>不做</b>：<code>ArchiveRecord</code>、归档动作、回写对公信贷系统、运行监控看板、对话日志平台。<b>保留</b>：导出（Word / PDF 与导出留痕）与引擎内建的操作留痕。</td></tr>
+<tr><td>结论修改保留新版本</td><td><code>ReviewRecord</code> 只增不改：每次复核或修订产生新版本（<code>reviewVersionNo</code> +1），<code>reportCurrentReview</code> 指向最新，旧版永久保留。</td></tr>
+</table>
+<div class="warn"><b>红线（写入本体与策略，不靠约定）：</b>① 系统不得自动作出授信结论（<code>role-system</code> 对 <code>A-06 / A-07 / A-09</code> 禁止）；② 数据差异与检核问题只作提示、不自动定性（<code>Finding</code> 有处置态、无结论字段）；③ 复核人与编制人不得同人（同角色不同人）；④ 模板发布需配置管理员（<code>A-12</code>）且状态须为草稿、有章节；⑤ 知识须审核通过才生效（<code>A-15</code>）；⑥ 字典、模板、知识变更均留痕。</div>
+</section>
+
+<section id="s2">
+<h3>2. 模型总览</h3>
+<pre>尽调项目 DueDiligenceProject（applyNo；1:1 授信申请）
+├─ 尽调资料 DdDocument ──G-01 解析──▶ 解析文本（parseStatus / parsedTextRef）
+├─ 画像项 ProfileItem（维度字典, sourceRef） ── 抽取要素 ExtractedElement ── 财务指标 FinancialMetric
+├─ 提示 Finding（差异 / 缺失 / 异常 / 跨章矛盾 / 文字问题 / 缺依据；处置态）
+├─ 风险结论 RiskFinding（维度字典, 挂依据） ── 授信方案 CreditProposal（多备选）
+└─ 报告 DdReport
+    └─ 版本链 ReportVersion v1 → v2 → …  草稿 ─提交(A-05)→ 待复核 ─通过(A-06)→ 已通过
+                                                          └─驳回(A-07)→ 已驳回 ─重开(A-08)→ 新草稿 v+1
+         └─ 复核记录 ReviewRecord v1 → v2 …（只增不改；reportCurrentReview 指最新；结论修订 A-09 产新版本）
+
+配置域：报告模板 ReportTemplate v(n) ─ 章节树 TemplateSection ──发布(A-12)──▶ G-08 按章生成
+        维度字典 ProfileDimensionScheme(5) / RiskDimensionScheme(8) ── A-14 维护，带 dictVersion
+知识域：知识资产 KnowledgeAsset（待审核 → A-15 → 生效，带版本与时效；反哺抽取 / 分析 / 方案 / 检核）</pre>
+<table>
+<tr><th style="width:10%">阶段</th><th style="width:16%">原表步骤</th><th>建模归属</th></tr>
+<tr><td>受理建项</td><td>1–2</td><td>项目 / 资料；业务动作 A-01、A-02、A-03；生成任务 G-01</td></tr>
+<tr><td>画像核验</td><td>3–5</td><td>画像项 / 要素 / 指标 / 提示；生成任务 G-02 ~ G-05；来源链横切</td></tr>
+<tr><td>风险与方案</td><td>6–7</td><td>风险结论 / 授信方案；生成任务 G-06、G-07；维度取字典</td></tr>
+<tr><td>报告生产</td><td>8–12</td><td>模板（配置域）/ 报告版本 / 提示 / 导出；A-04、A-05、A-08、A-10 ~ A-13；G-08、G-09</td></tr>
+<tr><td>复核与结论</td><td>13</td><td>复核记录（版本化）；A-06、A-07、A-09；复核人≠编制人；系统无结论权</td></tr>
+<tr><td>支撑</td><td>14、15 部分</td><td>知识资产（A-15）、操作留痕（T3 内建）；归档 / 回写 / 监控 / 对话日志本期不做</td></tr>
+</table>
+</section>
+
+<section id="s3">
+<h3>3. 事实层对象（14 类）</h3>
+<table>
+<tr><th style="width:15%">对象</th><th style="width:30%">主键与关键属性</th><th>关系与建模要点</th></tr>
+<tr><td><code>dd:DueDiligenceProject</code><br>尽调项目</td><td><code>applyNo</code>（PK）、<code>custName</code>、<code>uscc</code>、<code>orgId</code>、<code>managerId</code>（客户经理/编制人）、<code>productType</code>、<code>projectStatus</code>、<code>createdAt</code></td><td>根对象；1:1 授信申请；<code>projectHasDocument / ProfileItem / Element / Metric / Finding / RiskFinding / Proposal / Report</code></td></tr>
+<tr><td><code>dd:DdDocument</code><br>尽调资料</td><td><code>docNo</code>、<code>docType</code>、<code>fileName</code>、<code>fileUrl</code>、<code>uploadedAt</code>、<code>parseStatus</code>、<code>parsedTextRef</code></td><td>项目内唯一编号；解析文本为 Markdown 引用；按项目隔离</td></tr>
+<tr><td><code>dd:ProfileItem</code><br>画像项</td><td><code>itemName</code>、<code>itemValue</code>、<code>profileDimension</code>、<code>sourceType</code>、<code>sourceRef</code>、<code>dictVersion</code></td><td>维度取画像字典；每项带来源定位（系统字段 / 接口 / 文档+页码）</td></tr>
+<tr><td><code>dd:ExtractedElement</code><br>抽取要素</td><td><code>elementNo</code>、<code>elementName</code>、<code>elementValue</code>、来源链</td><td>带来源定位供核验与报告引用</td></tr>
+<tr><td><code>dd:FinancialMetric</code><br>财务指标</td><td><code>metricNo</code>、<code>metricName</code>、<code>metricValue</code>、<code>metricUnit</code>、<code>period</code>、<code>formulaVersion</code>、<code>sourceRef</code></td><td>计算规则版本可追溯；数值计算在计算服务，本体只记结果与版本</td></tr>
+<tr><td><code>dd:Finding</code><br>提示</td><td><code>findingNo</code>、<code>findingType</code>（差异/缺失/异常/跨章矛盾/文字问题/缺依据）、<code>findingStatus</code>（待处置/已采纳/已修改/已忽略）、<code>severity</code>、<code>description</code>、<code>sourceRef</code></td><td>核验与检核产物；只提示不定性；有处置状态与人工处置动作</td></tr>
+<tr><td><code>dd:RiskFinding</code><br>风险结论</td><td><code>riskNo</code>、<code>riskDimension</code>、<code>riskLevel</code>、<code>riskDescription</code>、<code>sourceRef</code>、<code>dictVersion</code></td><td>维度取风险字典；逐条挂依据</td></tr>
+<tr><td><code>dd:CreditProposal</code><br>授信方案</td><td><code>proposalNo</code>、<code>productName</code>、<code>proposalAmount</code>、<code>proposalTermMonths</code>、<code>guaranteeType</code></td><td>可多备选；仅供人工确认</td></tr>
+<tr><td><code>dd:ReportTemplate</code><br>报告模板</td><td><code>templateNo</code>、<code>templateName</code>、<code>templateVersionNo</code>、<code>templateStatus</code>、<code>publishedAt</code></td><td>版本化；草稿 → 发布 → 停用；发布需配置管理员</td></tr>
+<tr><td><code>dd:TemplateSection</code><br>模板章节</td><td><code>sectionNo</code>、<code>sectionTitle</code>、<code>sectionLevel</code>、<code>sectionOrder</code>、<code>writingRequirement</code>、<code>caseRef</code>、<code>boundMaterial</code>、<code>toolPlugin</code></td><td><code>templateHasSection</code> 章节树；末级标题承载提示词与案例</td></tr>
+<tr><td><code>dd:DdReport</code><br>尽调报告</td><td><code>reportNo</code>；<code>reportCurrentReview</code></td><td>版本链与当前复核记录的挂点</td></tr>
+<tr><td><code>dd:ReportVersion</code><br>报告版本</td><td><code>versionNo</code>、<code>reportState</code>、<code>authoredBy</code>、<code>authoredAt</code>、<code>templateVersionRef</code>、<code>submittedAt</code>、<code>reportContentRef</code>、<code>exportedFileRef</code></td><td>提交后锁定；<code>versionSupersedes</code> 串版本链；正文不入 RDF</td></tr>
+<tr><td><code>dd:ReviewRecord</code><br>复核记录</td><td><code>reviewNo</code>、<code>reviewVersionNo</code>、<code>reviewerId</code>、<code>reviewedAt</code>、<code>reviewDecision</code>、<code>reviewOpinion</code>、<code>conclusionLevel</code>、<code>approvedAmount</code>、<code>approvedTermMonths</code></td><td><code>reviewOfVersion</code> 挂版本；只增不改，结论版本化</td></tr>
+<tr><td><code>dd:KnowledgeAsset</code><br>知识资产</td><td><code>assetNo</code>、<code>assetType</code>、<code>assetStatus</code>、<code>assetVersion</code>、<code>effectiveFrom</code></td><td>待审核 → 生效 → 停用；反哺抽取 / 分析 / 方案 / 检核</td></tr>
+</table>
+<p class="foot-note">通用值域：<code>projectStatus</code>（草稿 / 进行中 / 已完成）、<code>docType</code>（6 类）、<code>parseStatus</code>（4 态）、<code>sourceType</code>（系统字段 / 接口 / 文档 / 人工）、<code>findingType</code>（6 类）、<code>findingStatus</code>（4 态）、<code>reportState</code>（草稿 / 待复核 / 已通过 / 已驳回）、<code>reviewDecision</code>（通过 / 驳回）、<code>templateStatus</code>（草稿 / 已发布 / 已停用）、<code>knowledgeStatus</code>（待审核 / 已生效 / 已停用）、<code>role</code>（4 角色）等 45 个取值个体，详见 TTL。</p>
+</section>
+
+<section id="s4">
+<h3>4. 状态、版本与双轨</h3>
+<h4>4.1 状态迁移（7 条）</h4>
+<table>
+<tr><th style="width:8%">迁移</th><th style="width:24%">属性</th><th style="width:32%">前值 → 后值</th><th>触发动作</th></tr>
+<tr><td><code>dd:T1</code></td><td><code>projectStatus</code></td><td><code>ps-draft</code>（草稿）→ <code>ps-ongoing</code>（进行中）</td><td><code>A-02 启动尽调</code></td></tr>
+<tr><td><code>dd:T2</code></td><td><code>projectStatus</code></td><td><code>ps-ongoing</code> → <code>ps-completed</code>（已完成）</td><td><code>A-06 复核通过</code>（联动写入，见下）</td></tr>
+<tr><td><code>dd:T3</code></td><td><code>reportState</code></td><td><code>rv-draft</code>（草稿）→ <code>rv-pending</code>（待复核）</td><td><code>A-05 提交复核</code></td></tr>
+<tr><td><code>dd:T4</code></td><td><code>reportState</code></td><td><code>rv-pending</code> → <code>rv-approved</code>（已通过）</td><td><code>A-06 复核通过</code></td></tr>
+<tr><td><code>dd:T5</code></td><td><code>reportState</code></td><td><code>rv-pending</code> → <code>rv-rejected</code>（已驳回）</td><td><code>A-07 复核驳回</code></td></tr>
+<tr><td><code>dd:T6 / T7</code></td><td><code>templateStatus</code></td><td>草稿 → 已发布；已发布 → 已停用</td><td><code>A-12 模板发布</code> / <code>A-13 模板停用</code></td></tr>
+</table>
+<div class="lead"><b>驳回回编辑链路：</b>v1 待复核 →（<code>A-07</code> 驳回，意见必填）→ v1 已驳回（终态保留）→（<code>A-08</code> 重开编辑）→ 派生 v2 草稿（<code>versionSupersedes v1</code>）→ 编辑保存（<code>A-04</code>）→ 提交复核（<code>A-05</code>）→ … 直到 <code>A-06</code> 通过，并同步将项目置为「已完成」。<br><b>结论版本化：</b>每次复核（通过 / 驳回）生成一条 <code>ReviewRecord</code>；<code>A-06</code> 同事务写入并在 <code>reportCurrentReview</code> 指向它；<code>A-09 结论修订</code>再新增一条版本（<code>reviewVersionNo</code> +1），旧版本不删不改。</div>
+<h4>4.2 业务动作与生成任务分轨</h4>
+<table>
+<tr><th style="width:14%">轨</th><th>编号</th><th>特点</th></tr>
+<tr><td><span class="tag t-blue">业务动作</span></td><td><code>A-01 … A-16</code></td><td>人发起；产生状态迁移或确定性的对象变更；幂等键 = 业务键；全部受 ODRL 与形状约束；写操作经 T3 落库并留痕。</td></tr>
+<tr><td><span class="tag t-purple">生成任务</span></td><td><code>G-01 … G-09</code></td><td>客户经理发起、系统执行；产物为<b>建议态</b>（画像项 / 要素 / 指标 / 提示 / 风险结论 / 方案 / 报告草稿 / 检核问题），可重跑、可重生成新版本；<b>不推进任何业务终态</b>，不直接产生授信结论；除 <code>G-08</code> 外不设前置形状。</td></tr>
+</table>
+</section>
+
+<section id="s5">
+<h3>5. 规则与形状（14 个 NodeShape）</h3>
+<h4>5.1 业务规则形状（6 个，按 <code>sh:targetClass</code> 生效）</h4>
+<table>
+<tr><th style="width:28%">形状</th><th style="width:16%">目标类</th><th>判据（<code>sh:sparql</code> 要点）</th></tr>
+<tr><td><code>dd:shape-apply-unique</code></td><td>项目</td><td><code>applyNo</code> 全局唯一：存在另一项目同号即违规 → 一申请一项目</td></tr>
+<tr><td><code>dd:shape-reviewer-distinct</code></td><td>复核记录</td><td><code>reviewerId ≠ reviewOfVersion.authoredBy</code> → <b>同角色、不同人</b></td></tr>
+<tr><td><code>dd:shape-review-consistency</code></td><td>复核记录</td><td>通过 ⇒ <code>conclusionLevel</code> 非空；驳回 ⇒ <code>reviewOpinion</code> 非空</td></tr>
+<tr><td><code>dd:shape-project-completed</code></td><td>项目</td><td>项目已完成 ⇒ 存在「已通过」的报告版本</td></tr>
+<tr><td><code>dd:shape-profile-dimension</code></td><td>画像项</td><td><code>profileDimension</code> 须命中画像字典中某概念的 <code>skos:notation</code></td></tr>
+<tr><td><code>dd:shape-risk-dimension</code></td><td>风险结论</td><td><code>riskDimension</code> 须命中风险字典中某概念的 <code>skos:notation</code></td></tr>
+</table>
+<h4>5.2 动作前置形状（8 个，挂 <code>pm:guardedBy</code>）</h4>
+<table>
+<tr><th style="width:28%">形状</th><th style="width:16%">前置动作</th><th>判据要点</th></tr>
+<tr><td><code>dd:shape-guard-submit</code></td><td><code>A-05</code></td><td>版本须为草稿；须有 <code>templateVersionRef</code>（已发布模板）与 <code>reportContentRef</code>（正文非空）</td></tr>
+<tr><td><code>dd:shape-guard-approve</code></td><td><code>A-06</code></td><td>仅待复核版本可通过</td></tr>
+<tr><td><code>dd:shape-guard-reject</code></td><td><code>A-07</code></td><td>仅待复核版本可驳回</td></tr>
+<tr><td><code>dd:shape-guard-reopen</code></td><td><code>A-08</code></td><td>仅已驳回版本可重开编辑</td></tr>
+<tr><td><code>dd:shape-guard-revise-conclusion</code></td><td><code>A-09</code></td><td>所属项目须已完成，才允许新建结论版本</td></tr>
+<tr><td><code>dd:shape-guard-template-publish</code></td><td><code>A-12</code></td><td>模板须为草稿且至少有一个章节</td></tr>
+<tr><td><code>dd:shape-guard-knowledge-review</code></td><td><code>A-15</code></td><td>知识资产须为待审核</td></tr>
+<tr><td><code>dd:shape-guard-generate-report</code></td><td><code>G-08</code></td><td>系统中须存在「已发布」的模板</td></tr>
+</table>
+<p class="foot-note">说明：入参比对类约束（如 <code>reviewerId</code> 与报告编制人）由 T3 参数校验先判，落库后由 <code>shape-reviewer-distinct</code> 再核；两者同口径，防绕过。</p>
+</section>
+
+<section id="s6">
+<h3>6. 角色与权限（ODRL）</h3>
+<table>
+<tr><th style="width:18%">角色</th><th style="width:36%">允许</th><th>禁止 / 备注</th></tr>
+<tr><td><code>dd:role-cm</code><br>客户经理</td><td><code>A-01 ~ A-10</code>、<code>A-16</code>、<code>G-01 ~ G-09</code>（含复核与结论录入）</td><td>复核动作（A-06 / A-07）与结论修订（A-09）受 <code>reviewer ≠ authoredBy</code> 约束；<b>同一人不能审自己编制的报告</b></td></tr>
+<tr><td><code>dd:role-cfg-admin</code><br>配置管理员</td><td><code>A-11 ~ A-14</code>、<code>A-16</code></td><td>禁止 <code>A-06 / A-07 / A-09</code>（不参与复核与结论）；模板与字典变更留痕</td></tr>
+<tr><td><code>dd:role-kb-admin</code><br>知识管理员</td><td><code>A-15</code>、<code>A-16</code></td><td>禁止 <code>A-06 / A-07 / A-09</code></td></tr>
+<tr><td><code>dd:role-system</code><br>系统</td><td><code>A-16</code>（只读查询）</td><td><b>禁止 A-06 / A-07 / A-09</b>（不得作出或修改授信结论）；生成任务由客户经理发起、系统执行</td></tr>
+</table>
+<div class="ok"><b>A 口径如何落地：</b>复核动作的 <code>odrl:assignee</code> 是 <code>dd:role-cm</code>（不是新造“复核人”角色），再用两层约束保证「不同人」——① T3 参数校验：<code>reviewerId ≠ authoredBy</code>；② 落库后 <code>dd:shape-reviewer-distinct</code> 复核。这样既符合“复核人是客户经理”，又保住四眼原则，不破坏表内“报告须供有权人员复核”的红线表述。</div>
+</section>
+
+<section id="s7">
+<h3>7. 字典与模板（配置域）</h3>
+<h4>7.1 可配置维度字典（SKOS ConceptScheme，数据级维护）</h4>
+<table>
+<tr><th style="width:24%">字典</th><th>默认种子（<code>skos:notation</code>）</th></tr>
+<tr><td><code>dd:ProfileDimensionScheme</code><br>画像维度（5）</td><td><code>basic</code> 基本情况、<code>operation</code> 经营情况、<code>finance</code> 财务情况、<code>credit</code> 授信情况、<code>risk</code> 风险情况</td></tr>
+<tr><td><code>dd:RiskDimensionScheme</code><br>风险维度（8）</td><td><code>financial</code> 财务、<code>credit</code> 授信、<code>creditreport</code> 征信、<code>industry</code> 行业、<code>external</code> 外部风险、<code>operation</code> 经营、<code>litigation</code> 诉讼舆情、<code>case</code> 历史案例</td></tr>
+</table>
+<ul>
+<li>对象只存维度编码（<code>profileDimension</code> / <code>riskDimension</code>）与生成时的 <code>dictVersion</code>；旧对象不受后续字典变更影响。</li>
+<li>维护经 <code>A-14 字典维护</code>（新增 / 停用，配置管理员），数据级变更不改 TTL 文件；每次变更留痕并递增字典版本。</li>
+<li>T1 语义包输出当前生效字典（含编码、名称、版本），供界面下拉、生成提示词与 SHACL 校验共用。</li>
+</ul>
+<h4>7.2 报告模板与章节</h4>
+<ul>
+<li>模板版本独立演进：<code>ReportTemplate</code> 带 <code>templateVersionNo</code> 与 <code>templateStatus</code>（草稿 / 已发布 / 已停用）；发布（<code>A-12</code>）需草稿态且至少一个章节，发布后写入 <code>publishedAt</code>。</li>
+<li>章节树（<code>TemplateSection</code>）承载：撰写要求、撰写案例、关联素材、工具插件；末级标题即“提示词 + 案例”的最小单元。</li>
+<li>报告版本记录 <code>templateVersionRef = templateNo@versionNo</code>（生成时快照），保证「按当时模板生成」可追溯。</li>
+</ul>
+</section>
+
+<section id="s8">
+<h3>8. 动作契约</h3>
+<h4>8.1 业务动作（16 个）</h4>
+<table>
+<tr><th style="width:8%">编号</th><th style="width:16%">动作</th><th style="width:16%">作用对象</th><th style="width:10%">迁移</th><th style="width:14%">前置形状</th><th>写入 / 说明</th></tr>
+<tr><td><code>A-01</code></td><td>建项登记</td><td>项目</td><td>—</td><td>shape-apply-unique</td><td>写 applyNo / custName / uscc / orgId / managerId / productType / projectStatus（草稿）</td></tr>
+<tr><td><code>A-02</code></td><td>启动尽调</td><td>项目</td><td><code>T1</code></td><td>—</td><td>projectStatus → 进行中</td></tr>
+<tr><td><code>A-03</code></td><td>资料上传登记</td><td>资料</td><td>—</td><td>—</td><td>写 docNo / docType / fileName / fileUrl / uploadedAt / parseStatus（待解析）</td></tr>
+<tr><td><code>A-04</code></td><td>报告版本保存</td><td>报告版本</td><td>—</td><td>—</td><td>写 reportContentRef / authoredAt（草稿内编辑）</td></tr>
+<tr><td><code>A-05</code></td><td>提交复核</td><td>报告版本</td><td><code>T3</code></td><td>shape-guard-submit</td><td>reportState → 待复核，写 submittedAt，版本锁定</td></tr>
+<tr><td><code>A-06</code></td><td>复核通过</td><td>报告版本</td><td><code>T4</code>、<code>T2</code></td><td>shape-guard-approve</td><td>写 reportState、conclusionLevel、approvedAmount、approvedTermMonths，联动项目已完成；新建 ReviewRecord（通过）</td></tr>
+<tr><td><code>A-07</code></td><td>复核驳回</td><td>报告版本</td><td><code>T5</code></td><td>shape-guard-reject</td><td>写 reportState、reviewOpinion（必填）；新建 ReviewRecord（驳回），版本终态</td></tr>
+<tr><td><code>A-08</code></td><td>重开编辑</td><td>报告版本</td><td>—</td><td>shape-guard-reopen</td><td>派生新版本 v(n+1) 草稿，<code>versionSupersedes</code> 指向旧版</td></tr>
+<tr><td><code>A-09</code></td><td>结论修订</td><td>复核记录</td><td>—</td><td>shape-guard-revise-conclusion</td><td>追加 ReviewRecord 新版本，<code>reportCurrentReview</code> 指向新版</td></tr>
+<tr><td><code>A-10</code></td><td>报告导出</td><td>报告版本</td><td>—</td><td>—</td><td>word / pdf，写 exportedFileRef 并留痕</td></tr>
+<tr><td><code>A-11</code></td><td>模板维护</td><td>模板</td><td>—</td><td>—</td><td>新建 / 修改草稿模板与章节树</td></tr>
+<tr><td><code>A-12</code></td><td>模板发布</td><td>模板</td><td><code>T6</code></td><td>shape-guard-template-publish</td><td>templateStatus → 已发布，写 publishedAt</td></tr>
+<tr><td><code>A-13</code></td><td>模板停用</td><td>模板</td><td><code>T7</code></td><td>—</td><td>templateStatus → 已停用</td></tr>
+<tr><td><code>A-14</code></td><td>字典维护</td><td>字典方案</td><td>—</td><td>—</td><td>画像 / 风险字典新增或停用概念，dictVersion 递增、留痕</td></tr>
+<tr><td><code>A-15</code></td><td>知识审核</td><td>知识资产</td><td>—</td><td>shape-guard-knowledge-review</td><td>通过 → 已生效并写 effectiveFrom；驳回 → 停用</td></tr>
+<tr><td><code>A-16</code></td><td>只读查询</td><td>项目</td><td>—</td><td>—</td><td>只读 SPARQL，零写入</td></tr>
+</table>
+<h4>8.2 生成任务（9 个，建议态、可重跑）</h4>
+<table>
+<tr><th style="width:8%">编号</th><th style="width:18%">任务</th><th style="width:18%">作用对象</th><th>产出 / 说明</th></tr>
+<tr><td><code>G-01</code></td><td>资料解析（OCR）</td><td>资料</td><td>parseStatus、parsedTextRef（Markdown）；失败可重跑</td></tr>
+<tr><td><code>G-02</code></td><td>企业画像汇集</td><td>项目</td><td>ProfileItem 集（带 sourceType / sourceRef / dictVersion）</td></tr>
+<tr><td><code>G-03</code></td><td>要素抽取</td><td>项目</td><td>ExtractedElement 集（带来源定位）</td></tr>
+<tr><td><code>G-04</code></td><td>指标计算</td><td>项目</td><td>FinancialMetric 集（带 formulaVersion）</td></tr>
+<tr><td><code>G-05</code></td><td>资料核验</td><td>项目</td><td>Finding 集（差异 / 缺失 / 异常），只提示不定性</td></tr>
+<tr><td><code>G-06</code></td><td>多维风险分析</td><td>项目</td><td>RiskFinding 集（维度取字典，逐条挂依据）</td></tr>
+<tr><td><code>G-07</code></td><td>授信方案拟定</td><td>项目</td><td>CreditProposal（可多备选），仅供人工确认</td></tr>
+<tr><td><code>G-08</code></td><td>报告按章生成</td><td>项目</td><td>基于已发布模板生成 ReportVersion（草稿），记录 templateVersionRef 与 dictVersion</td></tr>
+<tr><td><code>G-09</code></td><td>报告检核</td><td>报告版本</td><td>Finding（数据差异 / 跨章矛盾 / 文字问题 / 缺依据），只提示</td></tr>
+</table>
+<div class="warn"><b>幂等口径：</b>生成任务幂等键 = 「项目 + 任务类型 + 输入版本」；重跑产生新版本或覆盖建议态对象，不留业务终态；<code>G-08</code> 是唯一带前置形状（须有已发布模板）的生成任务。</div>
+</section>
+
+<section id="s9">
+<h3>9. 引擎映射与落地</h3>
+<table>
+<tr><th style="width:16%">引擎 / 能力</th><th>在本场景的职责</th></tr>
+<tr><td><b>T1 Context_Discover</b></td><td>输出语义包：对象与字段、可行动作及前置、角色、字典当前成员、已发布模板的章节树与撰写要求</td></tr>
+<tr><td><b>T2 Instances_Query</b></td><td>行内权威数据（ECIF / 信贷 / 账务 / 流水）与外部授权数据（工商 / 征信 / 行业 / 风险）取证，权限裁剪与脱敏；不复制主数据</td></tr>
+<tr><td><b>T3 Action_Control</b></td><td>承接全部写入：ODRL 判权 → 参数校验（含 reviewer ≠ authoredBy）→ 形状前置 → 落库 → 操作留痕；生成任务的登记与幂等也经 T3</td></tr>
+<tr><td><b>LLM / skill</b></td><td>只负责 G-02 ~ G-09 的内容生成；输入受 T1 语义包约束，输出按契约回写为建议态，不得直接写结论</td></tr>
+<tr><td><b>知识库</b></td><td>KnowledgeAsset 的检索与召回（制度 / 案例 / 术语 / 指标规则），经 A-15 审核生效后参与 G-03 / G-06 / G-07 / G-09</td></tr>
+</table>
+<h4>9.1 装配与引擎适配点</h4>
+<ul>
+<li><b>元谓词复用 <code>pm:</code></b>：<code>pm:Action / Transition / ParameterSet / appliesTo / guardedBy / triggersTransition / hasParameter / hasPolicy / idempotencyKey / appliesToProperty / fromState / toState / onAction / writesProperty</code> 沿用 <code>http://example.org/pmg#</code>，业务词表用 <code>dd:</code>（<code>http://example.org/dd#</code>）。</li>
+<li><b>需泛化的两处硬编码</b>（现 Java 引擎）：<code>Spec.java</code> 的 <code>SET_NAME</code> 只认 PMG 的 6 个参数族名；<code>Gate.java</code> 的项目 IRI 固定为 <code>http://example.org/pmg#project/</code>；<code>HealthHandler</code> 以固定 IRI 读 <code>owl:versionInfo</code>。接 <code>dd:</code> 域需改为按本体解析（参数族按 label/section 取、实例基址可配置）。</li>
+<li><b>联动写入</b>：<code>A-06</code> 同时触发 <code>T4</code>（报告版本）与 <code>T2</code>（项目状态），由 T3 在同一事务内按 project 关联更新；<code>A-07</code> 写 <code>reviewOpinion</code>、<code>A-06</code> 写 <code>conclusionLevel</code> 等 ReviewRecord 字段，由 T3 在生成复核记录时一并写入。</li>
+</ul>
+<h4>9.2 落地顺序与验收观测</h4>
+<ul>
+<li><b>MVP</b>：项目 → 资料 / OCR → 模板 → 报告版本 → 提交复核 → 复核通过 / 驳回 → 结论（版本化）→ 导出，约 12 个业务动作；抽取 / 指标 / 核验 / 风险 / 方案 / 按章生成 / 检核按生成任务增量接入。</li>
+<li><b>质量观测（不进状态机）</b>：要素提取准确率 ≥ 90%、报告初稿人工复核通过率 ≥ 85%，记为生成任务的评测指标。</li>
+<li><b>导入</b>：以 <code>dd-ontology.ttl</code> 载入定义库（与 <code>pmg-ontology-v4.ttl</code> 并存或另建 <code>dd-def</code> 数据集）；<code>dd:</code> 前缀需在 T1/T3 查询中声明。</li>
+</ul>
+<p class="foot-note">文件：<code>onto/docs/贷前尽调报告·业务本体建模方案.html</code>（本页）· <code>onto/conf/dd-ontology.ttl</code>（v0.1.0，骨架）。</p>
+</section>
+</main>
+</div>
+</body>
+</html>
