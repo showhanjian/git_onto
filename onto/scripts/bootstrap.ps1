@@ -113,9 +113,33 @@ function Get-MavenExe {
 }
 
 function Get-PythonExe {
-    $cmd = Get-Command python.exe, python, py -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($cmd) { return $cmd.Source }
-    throw '未找到 Python 3：请安装 Python 3 并加入 PATH（用于 tar.gz 解包与配置渲染）。'
+    # 逐个试跑候选解释器：WindowsApps 下的 python.exe 是应用执行别名，未安装时会返回 9009，不能直接采纳。
+    $cands = @()
+    foreach ($n in 'python.exe', 'python', 'py') {
+        $cands += @(Get-Command $n -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source })
+    }
+    $cands += @(
+        'C:\anaconda3\python.exe',
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python313\python.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python311\python.exe')
+    )
+    foreach ($c in ($cands | Where-Object { $_ } | Select-Object -Unique)) {
+        if (-not (Test-Path -LiteralPath $c)) { continue }
+        $prev = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            $out = (& $c --version 2>&1 | Out-String)
+            $code = $LASTEXITCODE
+        } catch {
+            $out = ''
+            $code = -1
+        } finally {
+            $ErrorActionPreference = $prev
+        }
+        if ($code -eq 0 -and $out -match 'Python 3\.') { return $c }
+    }
+    throw '未找到可用的 Python 3（WindowsApps 别名或未安装）：请安装 Python 3 并加入 PATH，或关闭「应用执行别名」中的 python.exe。'
 }
 
 function Get-BomFlag([string]$Path) {

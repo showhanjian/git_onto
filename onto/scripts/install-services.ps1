@@ -51,7 +51,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $Alias 'conf'))) {
         New-Item -ItemType Junction -Path $Alias -Target $OntoRoot | Out-Null
         Write-Host "已创建 ASCII junction：$Alias -> $OntoRoot"
     } catch {
-        Write-Error "缺少 ASCII junction $Alias 且创建失败：$($_.Exception.Message)。请手工执行：New-Item -ItemType Junction -Path C:\ontowk -Target `"$OntoRoot`""
+        Write-Error "缺少 ASCII junction $Alias 且创建失败：$($_.Exception.Message)。请手工执行：New-Item -ItemType Junction -Path 'C:\ontowk' -Target `"$OntoRoot`""
         exit 1
     }
 }
