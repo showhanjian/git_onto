@@ -122,17 +122,23 @@ targets:
       - { key: from,     path: ex:fromState,         label: 起始状态, datatype: ref }
       - { key: to,       path: ex:toState,           label: 目标状态, datatype: ref }
 
-# 图视图分两层：图层 1 实例图（主画布），图层 2 规则下钻（点击节点后取，不常驻画布）。
+# 图视图分三层：图层 1 实例图（主画布）→ 图层 2 归类层（固定类目 + 条目数，空类目不显示，不做状态汇总）
+#             → 图层 3 明细层（某类目下的条目列表，带来源层与校验状态）。
 # 可省略：factRelations 默认取 fact 目标中 ref→fact 字段；occurredAction 默认 null（只画事实网络）；
-#       plane2.onFact.match 固定 type（按事实 @type 命中规则 appliesTo）；budget 取默认。
+#       categories 省略即内置 8 类目（属性/规则/约束/状态依赖/参数/策略/事件/人工介入）+ 兜底类目「其他」，
+#       默认绑定按字段描述符与 ref 关系推导，事实侧 match: type（@type 命中 appliesTo）；
+#       plane3 与 budget 取默认。
 graph:
   plane1:
     factRelations: [ex:relatesTo]        # 事实-事实关系白名单（可多条）；占位谓词，按本体替换
     occurredAction: null                 # 只画已发生行动；参考 Profile 无行动实例目标，故为 null
     # 接入示例：occurredAction: { target: action-instance, onFact: ex:onFact }
-  plane2:
-    onFact:   { to: [rule, transition], match: type }                      # 点击事实 → 事理规则
-    onAction: { to: [rule, policy, parameter-schema, event, transition] }  # 点击行动 → 行动规则
+  categories: []                         # 图层 2：只追加自定义类目（统一归入兜底类目「其他」），内置 8 类目无需列出
+                                         # 例：- { key: check-item, label: 检查项, sourceLayer: L4, target: check, via: [ex:hasCheck] }
+                                         # 与内置 8 类目同名的项视为覆盖内置绑定
+  plane3:
+    itemsPerCategory: 20                 # 单类目一次下钻的条目上限；超出给「加载更多」并置 meta.itemsTruncated
+    paramsExpand: field                  # 参数类目条目可展开到字段表（ParameterSchema → field）
   budget: { factHops: 1, fanout: 24, nodes: 80 }
 
 # 读取源：唯一基于 TTL 文件。控制台只解析 TTL 文件进 RDF4J 内存仓，
@@ -150,7 +156,7 @@ queries:
     describe: auto                      # 由 CatalogService 从 Profile + TTL 解析仓统计生成
     list:     { mode: template, byTarget: "std/list-{target}.rq" }
     get:      { mode: template, byTarget: "std/get-{target}.rq" }
-    neighbors:{ mode: planes,   plane: 1, limit: 80 }      # plane=1 主画布；plane=2 需 inspect 参数
+    neighbors:{ mode: planes,   plane: 1, limit: 80, itemsPerCategory: 20 }  # plane=1 实例图；plane=2 传 inspect；plane=3 传 inspect + category
     search:   { mode: derived,  from: list }
     validate: { mode: rules,    layer: L4 }
   whitelistOnly: true                   # 仅允许 templatesDir 下模板与参数化构造器
