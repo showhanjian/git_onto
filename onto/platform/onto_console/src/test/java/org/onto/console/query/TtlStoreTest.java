@@ -73,7 +73,7 @@ class TtlStoreTest {
 
         ConsoleProperties props = properties(temp);
         props.setProfile(profile.toString());
-        TtlStore store = new TtlStore(TtlStoreBootstrap.resolveSpec(props), props);
+        TtlStore store = new TtlStore(org.onto.console.profile.ProfileLoader.loadSpec(props), props);
         TtlStore.LoadResult first = store.load();
         assertTrue(first.fingerprint().startsWith("sha256:"));
         assertEquals(1, first.tripleCount());
@@ -171,18 +171,18 @@ class TtlStoreTest {
         Files.writeString(profile, "source:\n  file: sample.ttl\n", StandardCharsets.UTF_8);
         ConsoleProperties props = properties(temp);
         props.setProfile(profile.toString());
-        TtlStore.TtlSourceSpec minimal = TtlStoreBootstrap.resolveSpec(props);
+        TtlStore.TtlSourceSpec minimal = org.onto.console.profile.ProfileLoader.loadSpec(props);
         assertEquals(List.of(ttl), minimal.files());
         assertEquals("min", minimal.profile());
         assertTrue(minimal.strict());
 
         Files.writeString(profile, "read: { source: endpoint }\nsource: { file: sample.ttl }\n", StandardCharsets.UTF_8);
-        ApiException ex = assertThrows(ApiException.class, () -> TtlStoreBootstrap.resolveSpec(props));
+        ApiException ex = assertThrows(ApiException.class, () -> org.onto.console.profile.ProfileLoader.loadSpec(props));
         assertEquals(ErrorCode.PROFILE_INVALID, ex.error());
         assertEquals("read.source", ex.details().get("key"));
 
         Files.writeString(profile, "profile: empty\n", StandardCharsets.UTF_8);
-        ApiException missing = assertThrows(ApiException.class, () -> TtlStoreBootstrap.resolveSpec(props));
+        ApiException missing = assertThrows(ApiException.class, () -> org.onto.console.profile.ProfileLoader.loadSpec(props));
         assertEquals(ErrorCode.PROFILE_INVALID, missing.error());
         assertEquals("source.file", missing.details().get("key"));
     }
