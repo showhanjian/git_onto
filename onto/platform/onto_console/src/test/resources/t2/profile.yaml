@@ -1,0 +1,6 @@
+profile: console-test
+version: 1
+read: { source: ttl, format: turtle, strict: true }
+source:
+  adapter: ttl-sections
+  file: sample.ttl

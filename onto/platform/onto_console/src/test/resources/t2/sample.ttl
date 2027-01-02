@@ -1,0 +1,11 @@
+@prefix ex: <http://example.org/onto#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:Fact-01 a ex:Fact ;
+    rdfs:label "示例事实 1" ;
+    ex:relatesTo ex:Fact-02 .
+
+ex:Fact-02 a ex:Fact ;
+    rdfs:label "示例事实 2" .
+
+[ a ex:Nested ; ex:note "空白节点" ] .

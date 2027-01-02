@@ -4,7 +4,7 @@
 
 **唯一数据来源是 TTL 文件**：查看、自检、补丁与 diff 全部基于同一份 TTL 解析结果（RDF4J 内存仓）；控制台不连接任何 SPARQL 端点或数据库。**Profile 只保留 TTL 无法表达的接入配置**：每项有内置默认值或从 TTL 推导的默认值，常规维护通过管理端配置页完成，显式声明与 TTL 自检对账。
 
-本目录是管理端的归口工程目录，当前阶段为**设计定稿（本期设计 v2.3）**，尚未编码。
+本目录是管理端的归口工程目录，当前阶段为**设计定稿（本期设计 v2.3）+ SDD 工程化实施中**（T1 脚手架、T2 TTL 内存仓与状态/重载已完成）。
 
 **文档入口（已发布，唯一交付文档）**：[在线查看 / 转发](https://workbuddy.link/p/WVobJYus1HX5BdixPh19QW) · [资料库编辑态](https://www.workbuddy.cn/space/d/WVobJYus1HX5BdixPh19QW) · 源文件 `docs/操作本体·通用管理端架构设计-v2.3.html`
 
@@ -75,7 +75,7 @@ onto/console/
 - [x] SDD 规范文档集（`docs/proposal.md` / `design.md` / `layouts/` / `tasks.md` / `project_rules.md`）
 - [x] 参考 Profile（`profiles/reference.profile.yaml`）
 - [x] T1 后端模块脚手架与运行基线（`onto/platform/onto_console`，`mvn -pl onto_console -am test` 通过）
-- [ ] T2 TtlStore 与文件状态 / 重载
+- [x] T2 TtlStore 与文件状态 / 重载（规范化 N-Triples SHA-256 指纹、四态判定、意图头同源校验、422 行列定位；20 项单测通过）
 - [ ] T3 Profile 加载、默认值合成与配置接口
 - [ ] 前端工程脚手架（`onto/console/web`，Vue 3 + TS + Vite）
 - [ ] M0 骨架与查询协议（`TtlStore` / `ProfileRegistry` / `ProfileDefaults` / 对账 / `describe·list·get` / `TemplateRegistry` / `status` / `reload`）
