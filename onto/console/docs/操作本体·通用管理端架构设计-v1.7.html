@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>通用本体管理端（onto_console）架构设计 v1.6</title>
+<title>通用本体管理端（onto_console）架构设计 v1.7</title>
 <style>
   :root{
     --ink:#15283b; --muted:#5c7185; --line:#d7e3ee; --soft:#f4f8fb;
@@ -303,7 +303,7 @@
   <aside class="side">
     <div class="brand">ONTO CONSOLE</div>
     <h1>通用本体 · 管理端<br>架构设计</h1>
-    <div class="meta">v1.6 · 2027-01-02<br>六层语义 · 标准化查询<br>Profile 驱动 · 唯一 TTL 源</div>
+    <div class="meta">v1.7 · 2027-01-02<br>六层语义 · 标准化查询<br>Profile 驱动 · 唯一 TTL 源</div>
     <nav id="toc">
       <a href="#s1">1　定位与原则</a>
       <a class="sub" href="#s1-1">1.1 问题与定位</a>
@@ -348,7 +348,7 @@
 
   <main class="main">
     <div class="hero">
-      <div class="eyebrow">v1.6 · 2027-01-02 · 唯一 TTL 源 · 配置默认值 · 三层图视图 · 六层语义</div>
+      <div class="eyebrow">v1.7 · 2027-01-02 · 唯一 TTL 源 · 配置默认值 · 三层图视图 · 行动实例接入 · 六层语义</div>
       <h1>通用本体管理端（onto_console）架构设计</h1>
       <div class="sub">面向任意 RDF 本体与知识工程：以 <strong>Profile 驱动</strong>接入六层语义模型，以<strong>标准化查询协议</strong>支撑「图化关联查看 + 表化明细查看」，以变更集与受控补丁支撑维护；不绑定任何领域的命名空间、编号体系或计数基线。</div>
     </div>
@@ -659,7 +659,7 @@
           <tr><td><code>targets</code></td><td><strong>关键展示配置</strong>：每层可查询/可展示的目标类型及其字段描述符、关系、是否可编辑；可省略，配置页「从 TTL 发现」给出候选，确认后写入</td><td><code>key, layer, type, labelProperty, fields[], relations[], editable</code></td></tr>
           <tr><td><code>read</code></td><td>读取声明：固定为 TTL 文件解析，不支持端点或混合模式</td><td><code>source</code>（固定 <code>ttl</code>）、<code>format</code>、<code>strict</code></td></tr>
           <tr><td><code>queries</code></td><td>模板目录、六能力的绑定方式、白名单开关；可省略（默认仅用内置模板）</td><td><code>templatesDir, standard{describe,list,get,neighbors,search,validate}, whitelistOnly</code></td></tr>
-          <tr><td><code>graph</code></td><td><strong>图视图的三层声明</strong>：图层 1（实例图）的事实关系白名单与已发生行动绑定；图层 2（归类层）的类目表（类目 → 来源层 / 目标 / 谓词 / 匹配方式），内置 8 类目 + 兜底「其他」；图层 3（明细层）的条目分页与参数展开；可省略（默认 <code>occurredAction: null</code>、内置类目与推导绑定、<code>factHops: 1</code>、<code>itemsPerCategory: 20</code>）</td><td><code>plane1{factRelations, occurredAction{target,onFact}}, categories[{key,label,sourceLayer,target,via,match}], plane3{itemsPerCategory,paramsExpand}, budget{factHops,fanout,nodes}</code></td></tr>
+          <tr><td><code>graph</code></td><td><strong>图视图的三层声明</strong>：图层 1（实例图）的事实关系白名单与已发生行动绑定；图层 2（归类层）的类目表（类目 → 来源层 / 目标 / 谓词 / 匹配方式），内置 8 类目 + 兜底「其他」；图层 3（明细层）的条目分页与参数展开；可省略（默认 <code>occurredAction: null</code>、内置类目与推导绑定、<code>factHops: 1</code>、<code>itemsPerCategory: 20</code>）</td><td><code>plane1{factRelations, occurredAction{target,onFact,ofAction}}, categories[{key,label,sourceLayer,target,via,match}], plane3{itemsPerCategory,paramsExpand}, budget{factHops,fanout,nodes}</code></td></tr>
           <tr><td><code>baseline</code></td><td>可选的计数基线（按 target 键）；留空则不做基线差提示</td><td><code>counts: {action: N, …}</code></td></tr>
           <tr><td><code>edit</code></td><td>可编辑的目标键与允许的操作集合；省略即全只读（安全默认）</td><td><code>targets[], operations[]</code></td></tr>
           <tr><td><code>gates</code></td><td>G1–G4 启用的规则与外部命令；G1–G3 默认启用通用规则集，G4 命令默认为空</td><td><code>G1[], G2[], G3[], G4.commands[]</code></td></tr>
@@ -692,7 +692,8 @@ targets:
 graph:                        # 图视图分三层：实例图 → 归类层（类目 + 条目数）→ 明细层（条目列表）
   plane1:
     factRelations: [ex:relatesTo]          # 事实-事实关系白名单；省略取 fact 目标中 ref→fact 字段
-    occurredAction: null                   # 只画已发生行动；无行动实例 target 时为 null
+    occurredAction: null                   # 只画已发生行动；参考本体无行动实例，故 null（接入见 §5.3 路径 1）
+    # 接入：occurredAction: { target: action-occurrence, onFact: ex:onFact, ofAction: ex:ofAction }
   categories:                              # 图层 2：省略即内置 8 类目（含「其他」兜底）；下列为追加的自定义类目
     - { key: check-item, label: 检查项, sourceLayer: L4, target: check, via: [ex:hasCheck] }   # 归入「其他」
   plane3:
@@ -754,7 +755,7 @@ publish:
           <tr><td><code>targets</code> / <code>fields</code></td><td>默认空；配置页「从 TTL 发现」给出候选目标与字段（类型、谓词、标签、可推断的 datatype），须确认后写入 Profile</td><td>内置 + 建议</td></tr>
           <tr><td><code>queries</code></td><td><code>templatesDir: conf/queries</code>（目录缺失时仅用内置模板）；<code>whitelistOnly: true</code></td><td>内置</td></tr>
           <tr><td><code>graph.plane1.factRelations</code></td><td>省略时取 <code>fact</code> 目标中 <code>ref</code> 指向 <code>fact</code> 的字段谓词；配置页「从 TTL 发现」列出候选关系</td><td>TTL 推导 + 建议</td></tr>
-          <tr><td><code>graph.plane1.occurredAction</code></td><td><code>null</code>：未声明行动实例目标时，图层 1 只画事实网络，不臆造行动节点；声明 <code>{target, onFact}</code> 后只画已发生的行动</td><td>内置</td></tr>
+          <tr><td><code>graph.plane1.occurredAction</code></td><td><code>null</code>：未声明行动实例目标时，图层 1 只画事实网络、不臆造行动节点，图层 2 行动侧给空态提示与 L5 动作表链接；声明 <code>{target, onFact, ofAction}</code> 后只画已发生的行动，行动侧四类目经 <code>ofAction</code> 一跳参照到动作定义</td><td>内置</td></tr>
           <tr><td><code>graph.categories</code></td><td>内置 8 个类目（属性 / 规则 / 约束 / 状态依赖 / 参数 / 策略 / 事件 / 人工介入）＋兜底类目「其他」；默认绑定按字段描述符与 <code>ref</code> 关系推导，事实侧 <code>match: type</code>（<code>@type</code> 命中 <code>appliesTo</code>）；Profile 追加的类目视为自定义类目，归入「其他」</td><td>内置 + 推导 + 建议</td></tr>
           <tr><td><code>graph.plane3</code> / <code>graph.budget</code></td><td><code>itemsPerCategory: 20</code>（单类目条目上限）/ <code>paramsExpand: field</code>（参数类目可展开字段表）；<code>factHops: 1</code>（可调 2）/ <code>fanout: 24</code> / <code>nodes: 80</code>；图层 2 固定 1 跳、类目不计入节点预算</td><td>内置</td></tr>
           <tr><td><code>edit.targets</code> / <code>operations</code></td><td><code>[]</code> / <code>[]</code>：默认全只读，不扩大能力</td><td>内置</td></tr>
@@ -773,7 +774,7 @@ publish:
           <tr><td><code>PUT /api/v1/profile/config</code></td><td>显式设置配置项，传 <code>null</code> 即恢复默认；需 <code>X-Console-Intent: apply</code> 与 <code>baseCommit</code></td></tr>
         </tbody>
       </table></div>
-      <p><strong>配置变更也走受控写链：</strong><code>PUT</code> 产生一条 <code>kind=config</code> 的变更集（与 <code>kind=model</code> 共用状态机、审计与回滚）：G1 校验 YAML 结构 → G2 对账（<code>target.type</code> 与 <code>field.path</code> 的谓词必须存在于当前 HEAD 的 TTL；<code>ref</code> 必须指向已声明 target；前缀须覆盖全部显式引用的 IRI；<code>graph.plane1.factRelations</code> 与 <code>occurredAction.onFact</code> 的谓词须存在于 TTL，<code>occurredAction.target</code> 须为已声明的 target，且两端层归属与声明一致；<code>graph.categories</code> 每项的 <code>target</code> 须已声明、<code>via</code> 谓词须存在于 TTL、<code>sourceLayer</code> 须与 target 所属层一致，与内置 8 类目同名的项视为覆盖内置绑定）→ 最小改写 <code>profiles/&lt;name&gt;.profile.yaml</code>（保留注释与未改行）→ 分支 / PR → 合并后热加载。对账失败返回 <code>422 PROFILE_TTL_MISMATCH</code> 并定位到配置键；如需新增类型或谓词，先在 TTL 维护中新增，再回来声明。</p>
+      <p><strong>配置变更也走受控写链：</strong><code>PUT</code> 产生一条 <code>kind=config</code> 的变更集（与 <code>kind=model</code> 共用状态机、审计与回滚）：G1 校验 YAML 结构 → G2 对账（<code>target.type</code> 与 <code>field.path</code> 的谓词必须存在于当前 HEAD 的 TTL；<code>ref</code> 必须指向已声明 target；前缀须覆盖全部显式引用的 IRI；<code>graph.plane1.factRelations</code> 与 <code>occurredAction.onFact</code> 的谓词须存在于 TTL，<code>occurredAction.target</code> 须为已声明的 target、<code>ofAction</code> 须指向 <code>action</code> 目标，且两端层归属与声明一致；<code>graph.categories</code> 每项的 <code>target</code> 须已声明、<code>via</code> 谓词须存在于 TTL、<code>sourceLayer</code> 须与 target 所属层一致，与内置 8 类目同名的项视为覆盖内置绑定）→ 最小改写 <code>profiles/&lt;name&gt;.profile.yaml</code>（保留注释与未改行）→ 分支 / PR → 合并后热加载。对账失败返回 <code>422 PROFILE_TTL_MISMATCH</code> 并定位到配置键；如需新增类型或谓词，先在 TTL 维护中新增，再回来声明。</p>
     </section>
 
     <!-- ==================== 4 ==================== -->
@@ -924,6 +925,14 @@ publish:
         </tbody>
       </table></div>
       <p><strong>预算与降级：</strong>事实关系默认 1 跳（<code>factHops</code>，可调 2）、单节点扇出 24（<code>fanout</code>）、总节点 80（<code>nodes</code>）；超限折叠为聚合节点，响应 <code>meta.truncated=true</code>。图层 2 固定不超 9 个类目，不计入节点预算；图层 3 每类目一次最多 <code>itemsPerCategory</code> 条（默认 20），超出给「加载更多」并置 <code>meta.itemsTruncated=true</code>。图层 2 与图层 3 结果按「节点 IRI + 类目 + 规则集指纹」缓存，同类事实复用。未绑定 <code>occurredAction</code> 时图层 1 只画事实网络，不报错；未绑定 <code>fact</code> 目标时图视图提示「事实层未启用」，仅保留表视图。未发生的可执行动作查法：L5 动作表按 <code>appliesTo</code> 过滤到该事实类型，或事先在 TTL 里登记为已发生行动。</p>
+      <p><strong>已发生行动的前提（接入路径 1）：</strong>「已发生」是实例断言，不能由动作定义的类型信息推得，因此图层 1 的行动节点以本体中真实存在的 L5 行动实例为前提。接入分三步：</p>
+      <ul>
+        <li><strong>① 本体侧新增 L5 行动实例类</strong>：在 TTL 的 L5 段定义「某动作在某对象上的一次发生」类（占位名 <code>ex:ActionOccurrence</code>）及属性：<code>ex:ofAction</code>（→ 动作定义，必填 1）、<code>ex:onFact</code>（→ 事实实例，必填 1，即 <code>occurredAction.onFact</code>）、<code>ex:occurredAt</code>（发生时间）、<code>ex:byActor</code>（执行主体）、<code>ex:resultState</code>（结果状态）。</li>
+        <li><strong>② 写入实例</strong>：一次执行一条实例。来源为业务系统执行日志时导出为 TTL 快照或归档，放入 Profile 声明的 TTL 文件（不直连数据库）；日常新增走控制台在 <code>target=action-occurrence</code> 上的受控维护（G1–G3 + 变更集）。</li>
+        <li><strong>③ Profile 绑定</strong>：<code>targets</code> 增加 <code>action-occurrence</code>（<code>layer: L5</code>，字段 <code>ofAction / onFact / occurredAt / byActor / resultState</code>）；<code>graph.plane1.occurredAction</code> 设为 <code>{ target: action-occurrence, onFact: ex:onFact, ofAction: ex:ofAction }</code>；经 G2 对账（目标已声明、三谓词存在于 TTL、<code>ofAction</code> 指向 <code>action</code> 目标）后生效。完整示例见附录 A.4。</li>
+      </ul>
+      <p><strong>行动侧类目的取法：</strong>点行动节点时，图层 2 先经 <code>ofAction</code> 跳一次到动作定义，再按动作定义的字段取四类——参数（<code>hasParameter</code>）、策略（<code>hasPolicy</code>）、事件（<code>producesEvent</code>）、人工介入（HITL 声明）。因此行动实例只承担「发生了哪次执行、作用于谁、结果如何」，类目正文不重复挂在实例上；同一动作的多次发生复用同一份类目结果。</p>
+      <p><strong>未接入时的空态：</strong><code>occurredAction=null</code> 时，点事实的图层 2 只出现事实侧四类目，并在行动侧位置给出「本本体未登记已发生行动」提示与一个链接——跳到 L5 动作表按 <code>appliesTo</code> 过滤到该事实类型（可执行但尚未发生的动作在那里看）；不臆造行动节点，不报错。</p>
       <figure class="fig">
         <div class="fig-no">图 3</div>
         <svg viewBox="0 0 1000 616" role="img" aria-label="三层图视图：图层1 实例图、图层2 归类层与图层3 明细层，联动右栏明细" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
@@ -1184,7 +1193,7 @@ publish:
         <thead><tr><th>闸门</th><th>时机</th><th>通用检查（内置）</th><th>Profile 可扩展</th></tr></thead>
         <tbody>
           <tr><td><strong>G1 语法</strong></td><td>提交后立即</td><td>源文本可被解析；长文本字段（判据类）若声明为 SPARQL，则用 SPARQL 解析器校验且只允许查询形式；操作结构与字段值类型合法</td><td>各字段的正则/格式约束</td></tr>
-          <tr><td><strong>G2 元模型</strong></td><td>提交后立即</td><td>目标类型必填字段齐备；<code>ref</code> 引用目标存在且类型兼容；标识唯一且符合 <code>idPattern</code>；多值/基数约束；反向一致性；枚举取值合法；<code>profile-ttl-consistency</code>：Profile 显式声明的目标类型、字段谓词、前缀必须存在于当前 TTL，<code>ref</code> 必须指向已声明 target；<code>graph-relation-exists</code>：<code>graph.plane1.factRelations</code> 谓词必须存在且两端均为 <code>fact</code> 目标；<code>occurredAction.target</code> 须为已声明 target 且 <code>onFact</code> 谓词存在；事实侧类目 <code>match=type</code> 时至少有一个规则的 <code>appliesTo</code> 概念能命中某个事实类型；<code>graph-category-exists</code>：<code>categories[]</code> 每项的 <code>target</code> 已声明、<code>via</code> 谓词存在于 TTL、<code>sourceLayer</code> 与 target 所属层一致</td><td>必填字段集、唯一键、允许的引用范围、自定义规则列表</td></tr>
+          <tr><td><strong>G2 元模型</strong></td><td>提交后立即</td><td>目标类型必填字段齐备；<code>ref</code> 引用目标存在且类型兼容；标识唯一且符合 <code>idPattern</code>；多值/基数约束；反向一致性；枚举取值合法；<code>profile-ttl-consistency</code>：Profile 显式声明的目标类型、字段谓词、前缀必须存在于当前 TTL，<code>ref</code> 必须指向已声明 target；<code>graph-relation-exists</code>：<code>graph.plane1.factRelations</code> 谓词必须存在且两端均为 <code>fact</code> 目标；<code>occurredAction.target</code> 须为已声明 target，<code>onFact</code> 与 <code>ofAction</code> 谓词均须存在且 <code>ofAction</code> 指向 <code>action</code> 目标；事实侧类目 <code>match=type</code> 时至少有一个规则的 <code>appliesTo</code> 概念能命中某个事实类型；<code>graph-category-exists</code>：<code>categories[]</code> 每项的 <code>target</code> 已声明、<code>via</code> 谓词存在于 TTL、<code>sourceLayer</code> 与 target 所属层一致</td><td>必填字段集、唯一键、允许的引用范围、自定义规则列表</td></tr>
           <tr><td><strong>G3 语义与基线</strong></td><td>提交后立即</td><td>变更集声明的期望计数（各 target 的 <code>±Δ</code>）与实际解析结果一致；Profile 声明了 <code>baseline.counts</code> 时比对基线；domain/range 与迁移端点等结构一致性</td><td>基线计数、结构规则（如「某类型的字段须落在某层目标」「迁移两端须属同一属性」）</td></tr>
           <tr><td><strong>G4 回归门禁</strong></td><td>合并后、发布前</td><td>标准检查：TTL 解析、计数一致、只读查询自检（全部在内存仓执行）；外部回归一律走 Profile 声明的命令</td><td><code>gates.G4.commands[]</code>：任意命令（测试套件、校验脚本），按序执行，非零即失败</td></tr>
         </tbody>
@@ -1239,7 +1248,7 @@ publish:
       <pre class="code"><code>onto/console/                         # 管理端归口工程（本次新建）
 ├─ README.md
 ├─ docs/
-│  └─ 操作本体·通用管理端架构设计-v1.6.html
+│  └─ 操作本体·通用管理端架构设计-v1.7.html
 ├─ profiles/
 │  └─ reference.profile.yaml          # 通用参考 Profile（草案）
 ├─ web/                               # 前端工程（落地时创建）
@@ -1294,7 +1303,7 @@ onto/platform/onto_console/           # 后端模块（落地时创建并加入 
           <tr><td><strong>配置受控维护</strong></td><td>配置页修改任一配置项生成 <code>kind=config</code> 变更集（含 diff 与闸门结果），未合并前不生效；「恢复默认」后行为回到默认</td></tr>
           <tr><td><strong>六层 × 六能力一致</strong></td><td>对每层每能力返回同一响应包结构：<code>schema.fields</code> 与 <code>rows</code> 键一致、<code>ref</code> 形状一致、错误走统一错误包；契约测试覆盖 36 组合（无目标绑定的层返回空集或「未启用」而非 500）</td></tr>
           <tr><td><strong>图与表同源</strong></td><td>图中节点与表中行引用同一资源 IRI 与同一标签；表行「在图查看」后焦点一致；图点节点后右栏字段与 <code>get</code> 响应一致</td></tr>
-          <tr><td><strong>图视图三层正确</strong></td><td><code>plane=1</code>（对任一事实实例）：节点只含 L3 事实与 L5 已发生行动，未发生的可执行动作节点数为 0，事实—事实边只取 <code>factRelations</code>；<code>plane=2</code> 只返回类目与条目数（≤ 内置 8 类目 +「其他」），<code>count=0</code> 的类目不下发，响应中不含摘要与正文；<code>plane=3</code> 按类目返回条目列表，每项带 <code>sourceLayer</code> 与校验状态、参数类目条目含 <code>fields[]</code>、超 <code>itemsPerCategory</code> 时 <code>meta.itemsTruncated=true</code>；三层 L1 节点数均为 0；未绑定 <code>occurredAction</code> 时图层 1 仅剩事实网络且不报错；未绑定 <code>fact</code> 目标时返回「事实层未启用」</td></tr>
+          <tr><td><strong>图视图三层正确</strong></td><td><code>plane=1</code>（对任一事实实例）：节点只含 L3 事实与 L5 已发生行动，未发生的可执行动作节点数为 0，事实—事实边只取 <code>factRelations</code>；<code>plane=2</code> 只返回类目与条目数（≤ 内置 8 类目 +「其他」），<code>count=0</code> 的类目不下发，响应中不含摘要与正文；<code>plane=3</code> 按类目返回条目列表，每项带 <code>sourceLayer</code> 与校验状态、参数类目条目含 <code>fields[]</code>、超 <code>itemsPerCategory</code> 时 <code>meta.itemsTruncated=true</code>；三层 L1 节点数均为 0；未绑定 <code>occurredAction</code> 时图层 1 仅剩事实网络、图层 2 行动侧给出空态提示与 L5 动作表链接且不报错；绑定 <code>occurredAction{target,onFact,ofAction}</code> 后图层 1 出现行动实例节点，点它可下钻参数 / 策略 / 事件 / 人工介入四类目（经 <code>ofAction</code> 一跳参照）；未绑定 <code>fact</code> 目标时返回「事实层未启用」</td></tr>
           <tr><td><strong>协议只读</strong></td><td>代码不含任何 SPARQL 端点或数据库连接，仅解析 TTL 文件；模板白名单校验拒绝任何非查询语句；构造器拒绝白名单外的根 IRI</td></tr>
           <tr><td><strong>补丁最小且正确</strong></td><td>对样本本体做单字段修改：只有目标块变化，其余行逐字节相同；等价兜底校验通过；构造错误操作时补丁被拒绝</td></tr>
           <tr><td><strong>闸门有效</strong></td><td>各构造 5 个反例（缺必填、引用不存在、长文本语法错误、标识冲突、声明计数不符），全部被 G1–G3 拒绝对应闸门并定位到字段</td></tr>
@@ -1318,7 +1327,7 @@ onto/platform/onto_console/           # 后端模块（落地时创建并加入 
           <tr><td>D3</td><td><strong>待决：</strong>是否首版即支持把多个事实源文件合并为一个目标</td><td>建议后置到 M6；首版单文件 + 分段适配器</td></tr>
           <tr><td>D4</td><td><strong>待决：</strong>是否服务化常驻</td><td>建议首版手工启动；部署方按需封装为系统服务</td></tr>
           <tr><td>D5</td><td><strong>待决：</strong>L3 事实层的 TTL 来源（事实可经关系库虚拟化为 RDF）</td><td>唯一基于 TTL 意味着控制台查看 L3 时读取 TTL 形式的事实（快照或归档）；若事实仅存在于关系库，需由部署侧导出 TTL 再纳入事实源目录，控制台不直连数据库</td></tr>
-          <tr><td>D6</td><td><strong>待决：</strong>「已发生行动」的 TTL 表示（行动实例是独立资源还是落在执行记录里，用哪个谓词指回事实）</td><td>由 Profile 的 <code>graph.plane1.occurredAction</code> 声明 <code>target</code> 与 <code>onFact</code>；参考 Profile 未定义行动实例目标，故取 <code>null</code>，此时图层 1 只画事实网络；行动侧类目（参数 / 策略 / 事件等）在 L5 动作表的行展开中按类型查看</td></tr>
+          <tr><td>D6</td><td><strong>已定（路径 1）：</strong>「已发生行动」在 TTL 中表示为独立的 L5 行动实例资源（占位类 <code>ex:ActionOccurrence</code>），属性 <code>ofAction / onFact / occurredAt / byActor / resultState</code></td><td>Profile 声明 <code>occurredAction{target, onFact, ofAction}</code>，行动侧类目经 <code>ofAction</code> 一跳到动作定义；接入三步与空态见 §5.3，示例见附录 A.4。参考 Profile 暂取 <code>null</code>（参考本体尚无该实例），真实接入按三步执行</td></tr>
         </tbody>
       </table></div>
     </section>
@@ -1368,7 +1377,8 @@ targets:
 graph:                        # 图视图分三层：实例图 → 归类层（类目 + 条目数）→ 明细层（条目列表）
   plane1:
     factRelations: [ex:relatesTo]          # 事实-事实关系白名单；省略取 fact 目标中 ref→fact 字段
-    occurredAction: null                   # 只画已发生行动；无行动实例 target 时为 null
+    occurredAction: null                   # 只画已发生行动；参考本体无行动实例，故 null（接入见 §5.3 路径 1）
+    # 接入：occurredAction: { target: action-occurrence, onFact: ex:onFact, ofAction: ex:ofAction }
   categories:                              # 图层 2：省略即内置 8 类目（含「其他」兜底）；下列为追加的自定义类目
     - { key: check-item, label: 检查项, sourceLayer: L4, target: check, via: [ex:hasCheck] }   # 归入「其他」
   plane3:
@@ -1414,6 +1424,7 @@ publish:
         <tbody>
           <tr><td>六层语义模型</td><td>L1 元模型 / L2 本体 / L3 事实 / L4 事理 / L5 行动 / L6 治理 的固定分层；层内绑定由 Profile 声明</td></tr>
           <tr><td>三层视图（图层 1 / 2 / 3）</td><td>图层 1 为主画布实例图，只含 L3 事实与 L5 已发生行动，边为事实—事实（<code>factRelations</code>）与事实—行动（<code>occurredAction.onFact</code>）；图层 2 为归类层，点击节点后按固定类目（内置 8 类目 + 兜底「其他」）归类，只给条目数、空类目不显示、不做状态汇总；图层 3 为明细层，点类目后以列表给出具体条目（判据原文 / 约束条件 / 参数逐项 / 前置状态），带来源层与校验状态。三层均不常驻画布、固定 1 跳、按「节点 IRI + 类目 + 指纹」缓存</td></tr>
+          <tr><td>行动实例（ActionOccurrence）</td><td>L5 中「某动作在某对象上的一次已发生执行」的资源：<code>ex:ofAction</code> 指向动作定义、<code>ex:onFact</code> 指向事实，另有发生时间、执行主体、结果状态；经 <code>graph.plane1.occurredAction</code> 绑定后成为图层 1 的行动节点，行动侧类目经 <code>ofAction</code> 一跳参照取得</td></tr>
           <tr><td>Profile（接入配置）</td><td>TTL 无法表达的接入声明：目标绑定、字段描述符、编辑范围、查询模板、闸门与发布命令；缺省项由管理端默认值或 TTL 推导补齐，显式项须与 TTL 对账</td></tr>
           <tr><td>配置默认值（ProfileDefaults）</td><td>按「内置默认 &lt; TTL 推导 &lt; Profile 显式」合成的生效配置；配置页按项展示来源并支持恢复默认与从 TTL 发现候选</td></tr>
           <tr><td>字段描述符</td><td>字段级元数据（key/path/label/datatype/ref/cardinality/facet），是表、图、表单、查询 schema 的唯一来源</td></tr>
@@ -1423,11 +1434,29 @@ publish:
           <tr><td>工作区脏（worktreeDirty）</td><td>TTL 文件存在未提交改动；查看仍以工作区真实内容为准并明确标注，写接口拒绝</td></tr>
         </tbody>
       </table></div>
+      <h3 id="sa-4">A.4 行动实例接入示例（路径 1，占位）</h3>
+      <p>本体侧在 L5 段声明行动实例类与属性；实例与事实同源（TTL），由执行日志导出或控制台受控新建；Profile 侧在 <code>targets</code> 增加 <code>action-occurrence</code> 并把 <code>graph.plane1.occurredAction</code> 设为 <code>{ target: action-occurrence, onFact: ex:onFact, ofAction: ex:ofAction }</code>。</p>
+      <pre class="code"><code># L5 行动实例（占位）：某动作在某条事实上的一次发生
+ex:ActionOccurrence a ex:MetaClass ;
+    rdfs:label   "行动实例" ;
+    rdfs:comment "某动作在某对象上的一次已发生执行（L5 实例类）" .
+
+ex:occurrence-01 a ex:ActionOccurrence ;
+    rdfs:label      "动作 A-01 在事实 F1 上的一次执行" ;
+    ex:ofAction     ex:Action-01 ;                     # → 动作定义（必填）
+    ex:onFact       ex:Fact-01 ;                       # → 事实实例（必填，即 occurredAction.onFact）
+    ex:occurredAt   "2027-01-02T10:00:00+08:00"^^xsd:dateTime ;
+    ex:byActor      ex:Role-Ops ;                      # 执行主体
+    ex:resultState  "done" .                           # 结果状态
+
+# 运行端可见效果：图层 1 出现「行动 occurrence-01」节点，边为 ex:onFact；
+# 点该节点 → 图层 2 行动侧四类目（参数 / 策略 / 事件 / 人工介入），
+# 经 ex:ofAction → ex:Action-01 的动作定义字段取得。</code></pre>
     </section>
 
     <div class="footer">
-      通用本体管理端（onto_console）架构设计 v1.6 · 2027-01-02 · 归口目录 <code>onto/console/</code><br>
-      v1.2：读取、校验、查看与补丁全部唯一基于 TTL 文件（解析进 RDF4J 内存仓），取消端点与混合读取模式及运行端比对。v1.3：Profile 轻量收敛为 TTL 无法表达的接入配置，缺省项由管理端提供默认值/推导值并经配置页维护，显式声明须与 TTL 对账。v1.4：图化关联以 L3 事实为根，沿具象化主链 L3 → L4 → L5 逐层展开，L2 / L6 为默认折叠旁支，L1 不进图。v1.5：图视图改为双层——图层 1 主画布只含 L3 事实与 L5 已发生行动（事实—事实、事实—行动），图层 2 由点击节点下钻（点击事实 → 事理规则，<code>match: type</code>；点击行动 → 行动规则），规则不常驻画布。v1.6：图视图扩为三层——图层 1 实例图，图层 2 归类层（内置 8 类目 + 兜底「其他」，只给条目数、空类目不显示），图层 3 明细层（类目下条目列表，带来源层与校验状态）。<br>
+      通用本体管理端（onto_console）架构设计 v1.7 · 2027-01-02 · 归口目录 <code>onto/console/</code><br>
+      v1.2：读取、校验、查看与补丁全部唯一基于 TTL 文件（解析进 RDF4J 内存仓），取消端点与混合读取模式及运行端比对。v1.3：Profile 轻量收敛为 TTL 无法表达的接入配置，缺省项由管理端提供默认值/推导值并经配置页维护，显式声明须与 TTL 对账。v1.4：图化关联以 L3 事实为根，沿具象化主链 L3 → L4 → L5 逐层展开，L2 / L6 为默认折叠旁支，L1 不进图。v1.5：图视图改为双层——图层 1 主画布只含 L3 事实与 L5 已发生行动（事实—事实、事实—行动），图层 2 由点击节点下钻（点击事实 → 事理规则，<code>match: type</code>；点击行动 → 行动规则），规则不常驻画布。v1.6：图视图扩为三层——图层 1 实例图，图层 2 归类层（内置 8 类目 + 兜底「其他」，只给条目数、空类目不显示），图层 3 明细层（类目下条目列表，带来源层与校验状态）。v1.7：补「已发生行动」接入路径 1——L5 行动实例类（ofAction / onFact / occurredAt / byActor / resultState），<code>occurredAction{target,onFact,ofAction}</code>，行动侧类目经 ofAction 一跳取得，未接入时给空态提示。<br>
       本文为设计稿，尚未实现；接口路径、端口 7320、JSON 与 YAML 示例、阶段计划均为待实现约定。
     </div>
   </main>

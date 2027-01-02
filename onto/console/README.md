@@ -19,7 +19,7 @@
 onto/console/
 ├─ README.md                              # 本文件
 ├─ docs/
-│  └─ 操作本体·通用管理端架构设计-v1.6.html   # 架构设计（唯一入口文档）
+│  └─ 操作本体·通用管理端架构设计-v1.7.html   # 架构设计（唯一入口文档）
 ├─ profiles/
 │  └─ reference.profile.yaml              # 通用参考 Profile（草案，占位命名空间 ex:）
 ├─ web/                                   # 前端工程（Vue 3 + Vite + TS），落地时创建
@@ -38,7 +38,7 @@ onto/console/
 | 运行形态 | 单进程 Spring Boot，`127.0.0.1:7320`；前端静态资源同源托管，运行期不需要 Node |
 | 标准化查询 | `POST /api/v1/query`：`layer + target + verb`，六能力 `describe / list / get / neighbors / search / validate` 对六层统一开放；响应自带 `schema` 与 `meta`（含 `fingerprint`、`worktreeDirty`） |
 | 字段描述符 | Profile 中声明一次（key/path/label/datatype/ref/cardinality/facet），表列、明细、图标签、表单、查询 schema 五处共用 |
-| 查看 | 表视图按描述符生成列；图视图**分三层**：图层 1 主画布只放实例（L3 事实—事实关系 + L5 已发生行动）；图层 2 归类层按固定类目（内置 8 类 + 兜底「其他」）归档，只给条目数、空类目不显示、不做状态汇总；图层 3 明细层按类目列出具体条目（判据原文 / 约束条件 / 参数逐项 / 前置状态），带来源层与校验状态；L1 不进图；图 ↔ 表共享选中态与 URL |
+| 查看 | 表视图按描述符生成列；图视图**分三层**：图层 1 主画布只放实例（L3 事实—事实关系 + L5 已发生行动，后者以 TTL 中的 L5 行动实例为前提，接入见设计 §5.3 / 附录 A.4）；图层 2 归类层按固定类目（内置 8 类 + 兜底「其他」）归档，只给条目数、空类目不显示、不做状态汇总；图层 3 明细层按类目列出具体条目（判据原文 / 约束条件 / 参数逐项 / 前置状态），带来源层与校验状态；L1 不进图；图 ↔ 表共享选中态与 URL |
 | 维护 | 不直写文件、不连端点；表单 → 变更集 → G1–G3 静态闸门 → 块级补丁 → Git 分支/PR → G4（Profile 声明命令）+ 发布 |
 | 事实源 | Git 中的 TTL 文件是唯一定义与事实来源；控制台只读 TTL；发布命令负责把合并后的 TTL 加载到运行端（如 Fuseki），控制台自身不访问运行端 |
 | 文件状态 | 状态条读 `GET /api/v1/status`：TTL 内容指纹（SHA-256）/ 工作区脏 / 已变更未重载 / 解析失败；不比较任何外部端点 |
@@ -60,7 +60,7 @@ onto/console/
 
 ## 状态
 
-- [x] 通用架构设计 v1.6（2027-01-02 修订）：六层语义、标准化查询协议、Profile 轻量收敛（默认值 + 配置页）、读取唯一基于 TTL、图视图三层（实例图 + 归类层 + 明细层）
+- [x] 通用架构设计 v1.7（2027-01-02 修订）：六层语义、标准化查询协议、Profile 轻量收敛（默认值 + 配置页）、读取唯一基于 TTL、图视图三层（实例图 + 归类层 + 明细层）、L5 行动实例接入路径 1（ofAction / onFact，未接入给空态）
 - [x] 参考 Profile 草案（`profiles/reference.profile.yaml`）
 - [ ] M0 协议与骨架（ProfileLoader / Registry、ProfileDefaults 与 G2 对账、`describe/list/get`、TemplateRegistry、TtlStore）
 - [ ] M1 表视图与层导航
@@ -76,4 +76,4 @@ onto/console/
 3. PR 默认走 GitHub 还是本地分支（`CONSOLE_PR_MODE=github|local`）
 4. 是否首版即支持多文件事实源合并（建议后置）
 5. 是否封装为常驻系统服务（建议首版手工启动）
-6. 「已发生行动」的 TTL 表示（行动实例是独立资源还是落在执行记录里、用哪个谓词指回事实）：由 Profile 的 `graph.plane1.occurredAction` 声明；参考 Profile 未定义，故取 `null`，此时图层 1 只画事实网络
+6. **已定（路径 1）「已发生行动」的 TTL 表示**：独立的 L5 行动实例资源（占位类 `ex:ActionOccurrence`，属性 `ofAction / onFact / occurredAt / byActor / resultState`），Profile 声明 `occurredAction{target, onFact, ofAction}`，行动侧类目经 `ofAction` 一跳参照；参考 Profile 暂取 `null`，接入三步见设计 §5.3 与附录 A.4

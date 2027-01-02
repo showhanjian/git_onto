@@ -124,15 +124,17 @@ targets:
 
 # 图视图分三层：图层 1 实例图（主画布）→ 图层 2 归类层（固定类目 + 条目数，空类目不显示，不做状态汇总）
 #             → 图层 3 明细层（某类目下的条目列表，带来源层与校验状态）。
-# 可省略：factRelations 默认取 fact 目标中 ref→fact 字段；occurredAction 默认 null（只画事实网络）；
+# 可省略：factRelations 默认取 fact 目标中 ref→fact 字段；occurredAction 默认 null（只画事实网络，不臆造行动节点）；
 #       categories 省略即内置 8 类目（属性/规则/约束/状态依赖/参数/策略/事件/人工介入）+ 兜底类目「其他」，
 #       默认绑定按字段描述符与 ref 关系推导，事实侧 match: type（@type 命中 appliesTo）；
 #       plane3 与 budget 取默认。
 graph:
   plane1:
     factRelations: [ex:relatesTo]        # 事实-事实关系白名单（可多条）；占位谓词，按本体替换
-    occurredAction: null                 # 只画已发生行动；参考 Profile 无行动实例目标，故为 null
-    # 接入示例：occurredAction: { target: action-instance, onFact: ex:onFact }
+    occurredAction: null                 # 只画已发生行动；参考本体尚无行动实例，故为 null（未接入时图层 2 行动侧给空态）
+    # 路径 1 接入（设计 §5.3、附录 A.4）：先在 TTL 的 L5 段新增行动实例类（ofAction / onFact / occurredAt / byActor / resultState），
+    # 再在 targets 增加 action-occurrence（layer: L5, type: "ex:ActionOccurrence"），最后改为：
+    # occurredAction: { target: action-occurrence, onFact: ex:onFact, ofAction: ex:ofAction }
   categories: []                         # 图层 2：只追加自定义类目（统一归入兜底类目「其他」），内置 8 类目无需列出
                                          # 例：- { key: check-item, label: 检查项, sourceLayer: L4, target: check, via: [ex:hasCheck] }
                                          # 与内置 8 类目同名的项视为覆盖内置绑定
