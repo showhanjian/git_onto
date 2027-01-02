@@ -132,7 +132,7 @@ graph:
   plane1:
     factRelations: [ex:relatesTo]        # 事实-事实关系白名单（可多条）；占位谓词，按本体替换
     occurredAction: null                 # 只画已发生行动；参考本体尚无行动实例，故为 null（未接入时图层 2 行动侧给空态）
-    # 路径 1 接入（设计 §5.3、附录 A.4）：先在 TTL 的 L5 段新增行动实例类（ofAction / onFact / occurredAt / byActor / resultState），
+    # 行动实例接入（设计 §5.3、附录 D）：先在 TTL 的 L5 段新增行动实例类（ofAction / onFact / occurredAt / byActor / resultState），
     # 再在 targets 增加 action-occurrence（layer: L5, type: "ex:ActionOccurrence"），最后改为：
     # occurredAction: { target: action-occurrence, onFact: ex:onFact, ofAction: ex:ofAction }
   categories: []                         # 图层 2：只追加自定义类目（统一归入兜底类目「其他」），内置 8 类目无需列出
