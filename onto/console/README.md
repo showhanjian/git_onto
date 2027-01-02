@@ -4,7 +4,7 @@
 
 **唯一数据来源是 TTL 文件**：查看、自检、补丁与 diff 全部基于同一份 TTL 解析结果（RDF4J 内存仓）；控制台不连接任何 SPARQL 端点或数据库。**Profile 只保留 TTL 无法表达的接入配置**：每项有内置默认值或从 TTL 推导的默认值，常规维护通过管理端配置页完成，显式声明与 TTL 自检对账。
 
-本目录是管理端的归口工程目录，当前阶段为**设计定稿（本期设计 v2.2）**，尚未编码。
+本目录是管理端的归口工程目录，当前阶段为**设计定稿（本期设计 v2.3）**，尚未编码。
 
 ## 目录约定
 
@@ -12,12 +12,13 @@
 onto/console/
 ├─ README.md                              # 本文件
 ├─ docs/
-│  └─ 操作本体·通用管理端架构设计-v2.2.html   # 本期设计（唯一入口文档）
-└─ profiles/
-   └─ reference.profile.yaml              # 通用参考 Profile（占位命名空间 ex:）
+│  └─ 操作本体·通用管理端架构设计-v2.3.html   # 本期设计（唯一入口文档）
+├─ profiles/
+│  └─ reference.profile.yaml              # 通用参考 Profile（占位命名空间 ex:）
+└─ web/                                   # 前端工程（Vue 3 + TS + Vite），落地时创建
 ```
 
-后端模块与前端静态资源均落地在 `onto/platform/onto_console`（`src/main/java` 与 `src/main/resources/static`），纳入 `platform/pom.xml` 反应堆，共享 Java 17、Spring Boot 3.5.16 与 RDF4J BOM 5.1.4；不在此目录重复维护。
+后端模块落地在 `onto/platform/onto_console`（`src/main/java`），纳入 `platform/pom.xml` 反应堆，共享 Java 17、Spring Boot 3.5.16 与 RDF4J BOM 5.1.4；前端工程在 `onto/console/web`，`npm run build` 产物复制到 `onto_console` 的 `src/main/resources/static` 随 jar 同源托管。不在此目录重复维护。
 
 ## 本期决策速览（详见设计文档）
 
@@ -27,8 +28,8 @@ onto/console/
 | 六层语义 | L1 元模型 / L2 本体 / L3 事实 / L4 事理 / L5 行动 / L6 治理；层序固定，层内绑定由 Profile 声明 |
 | 读取源 | **唯一基于 TTL**：解析 Profile 声明的 TTL 文件进 RDF4J 内存仓，执行同一套 SPARQL 模板；不设 `endpoint` / `hybrid` 模式，不连接任何 SPARQL 端点或数据库 |
 | 接入配置 | Profile 只含 TTL 无法表达的声明（目标绑定、字段描述符、图视图绑定、可编辑目标、查看默认项）；生效值按 `内置默认 < TTL 推导 < Profile 显式` 合成；配置页提供来源标注、恢复默认、从 TTL 发现；保存走同一条轻量保存链路 |
-| 技术栈 | **与 onto 基线一致，全 Java 工具链**：Java 17、Spring Boot 3.5.16、RDF4J 5.1.4、Jackson、JUnit 5、Maven（`onto/platform` 反应堆）；运维脚本用 PowerShell。**不用 Python**（无 Python 运行时、pip 依赖或 `.py` 脚本）；前端不用 Node 构建链 |
-| 运行形态 | 单进程 Java 17 / Spring Boot 3.5.16，`127.0.0.1:7320`；前端为原生 HTML/CSS/JS，随 jar 的 `static/` 同源托管，无转译步骤 |
+| 技术栈 | **后端与 onto 基线一致，全 Java 工具链**：Java 17、Spring Boot 3.5.16、RDF4J 5.1.4、Jackson、JUnit 5、Maven（`onto/platform` 反应堆）；运维脚本用 PowerShell；**不用 Python**（无 Python 运行时、pip 依赖或 `.py` 脚本）。前端 Vue 3 + TypeScript + Vite（`onto/console/web`），仅构建期需 Node |
+| 运行形态 | 单进程 Java 17 / Spring Boot 3.5.16，`127.0.0.1:7320`；前端为 Vue 3 + Vite 工程，构建产物随 jar 的 `static/` 同源托管，运行期不需要 Node |
 | 标准化查询 | `POST /api/v1/query`：`layer + target + verb`，六能力 `describe / list / get / neighbors / search / validate` 对六层统一开放；响应自带 `schema` 与 `meta`（含 `fingerprint`、`worktreeDirty`） |
 | 字段描述符 | Profile 中声明一次（key/path/label/datatype/ref/cardinality/facet/filterable），表列、明细、图标签、表单、查询 schema 五处共用 |
 | 查看体验 | 三区一栏（层导航 / 主区 / 详情抽屉 + 顶栏）；三步可达（搜索→详情 2 步，层→表 1 步，事实→依据 3 步）；表视图有排序、按类型生成的筛选、后端分页（默认 50）、列显隐、密度、行展开；全局检索 `Ctrl+K`；状态全入 URL；图视图三层（实例图 / 归类层 / 明细层）；体验基线见设计 §5.6 |
@@ -50,10 +51,11 @@ onto/console/
 
 ## 下一步实施（从 M0 开始）
 
-1. 建模块：`onto/platform/onto_console` 加入 `platform/pom.xml`，继承父 POM 的 Java 17 / Spring Boot 3.5.16 / RDF4J BOM 5.1.4，引入 `spring-boot-starter-web` 与 RDF4J 解析/内存仓/SPARQL 依赖（见设计 §8.1 技术栈基线、§8.2 工程结构）。
-2. M0 骨架：`TtlStore`（TTL → 内存仓 + SHA-256 指纹）→ `ProfileRegistry` / `ProfileDefaults`（默认值合成）→ `TemplateRegistry` → `POST /api/v1/query` 的 `describe / list / get`（先以参考 Profile 打通，验收见 §9.2「默认值可启动」）。
-3. 里程碑与完成判据按设计 §9.1 执行：M0 骨架与查询协议 → M1 表视图与查看体验 → M2 图视图 → M3 轻量编辑与配置页 → M4 打磨与交付包（演示 TTL + 启动脚本）。
-4. 接入真实本体前先落实两条前置约定：L3 事实以 TTL 快照/归档提供（C5）；如需行动节点，按附录 D 补 L5 行动实例（C6）。
+1. 建后端模块：`onto/platform/onto_console` 加入 `platform/pom.xml`，继承父 POM 的 Java 17 / Spring Boot 3.5.16 / RDF4J BOM 5.1.4，引入 `spring-boot-starter-web` 与 RDF4J 解析/内存仓/SPARQL 依赖（见设计 §8.1 技术栈基线、§8.2 工程结构）。
+2. 建前端工程：`onto/console/web`（Vue 3 + TypeScript + Vite），开发期将 `/api` 代理到 `127.0.0.1:7320`；`npm run build` 产物复制到 `onto_console` 的 `src/main/resources/static`（见设计 §8.1、§8.2）。
+3. M0 骨架：`TtlStore`（TTL → 内存仓 + SHA-256 指纹）→ `ProfileRegistry` / `ProfileDefaults`（默认值合成）→ `TemplateRegistry` → `POST /api/v1/query` 的 `describe / list / get`（先以参考 Profile 打通，验收见 §9.2「默认值可启动」）。
+4. 里程碑与完成判据按设计 §9.1 执行：M0 骨架与查询协议 → M1 表视图与查看体验 → M2 图视图 → M3 轻量编辑与配置页 → M4 打磨与交付包（演示 TTL + 启动脚本）。
+5. 接入真实本体前先落实两条前置约定：L3 事实以 TTL 快照/归档提供（C5）；如需行动节点，按附录 D 补 L5 行动实例（C6）。
 
 ## 相关既有文档
 
@@ -62,8 +64,9 @@ onto/console/
 
 ## 状态
 
-- [x] 设计定稿：本期设计 v2.2（`docs/操作本体·通用管理端架构设计-v2.2.html`）
+- [x] 设计定稿：本期设计 v2.3（`docs/操作本体·通用管理端架构设计-v2.3.html`）
 - [x] 参考 Profile（`profiles/reference.profile.yaml`）
+- [ ] 前端工程脚手架（`onto/console/web`，Vue 3 + TS + Vite）
 - [ ] M0 骨架与查询协议（`TtlStore` / `ProfileRegistry` / `ProfileDefaults` / 对账 / `describe·list·get` / `TemplateRegistry` / `status` / `reload`）
 - [ ] M1 表视图与查看体验（层导航 / 表视图 / 全局检索 / 详情抽屉 / URL 状态）
 - [ ] M2 图视图（图层 1 实例图 + 图层 2 类目面板 + 图层 3 条目明细 + Cytoscape）
