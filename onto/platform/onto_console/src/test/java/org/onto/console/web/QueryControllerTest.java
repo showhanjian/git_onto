@@ -329,6 +329,19 @@ class QueryControllerTest {
         }
     }
 
+    @Test
+    void 未绑定层search与validate与neighbors返回空集而非500() throws Exception {
+        for (String layer : List.of("L1", "L2", "L5", "L6")) {
+            for (String verb : List.of("search", "validate", "neighbors")) {
+                JsonNode res = query("{\"layer\":\"" + layer + "\",\"verb\":\"" + verb + "\"}");
+                assertInvariants(res);
+                assertEquals(0, res.path("total").asInt());
+                assertTrue(res.path("rows").isEmpty());
+                assertFalse(res.path("catalog").path("enabled").asBoolean());
+            }
+        }
+    }
+
     private static List<String> codes(JsonNode res) {
         List<String> out = new ArrayList<>();
         for (JsonNode row : res.path("rows")) {

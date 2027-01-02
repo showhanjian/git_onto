@@ -51,12 +51,22 @@ public class QueryPlanner {
 
     private static final Logger log = LoggerFactory.getLogger(QueryPlanner.class);
 
-    public static final Set<String> SUPPORTED_VERBS = Set.of("describe", "list", "get");
+    public static final Set<String> SUPPORTED_VERBS = Set.of(
+            "describe", "list", "get", "neighbors", "search", "validate");
     private static final Set<String> ORDER_DIRS = Set.of("asc", "desc", "none");
     private static final int MAX_CONCURRENT = 4;
+    private static final int MAX_LAYERS = 6;
     private static final int MAX_SCAN = 2000;
     private static final int MAX_PAGE_SIZE = 500;
     private static final String RDFS_LABEL = "<http://www.w3.org/2000/01/rdf-schema#label>";
+
+    private static final List<FieldDescriptor> SEARCH_PROJECTION_FIELDS = List.of(
+            new FieldDescriptor("layer", "layer", "层", "string", null, "one", null, false),
+            new FieldDescriptor("layerName", "layerName", "层名", "string", null, "one", null, false),
+            new FieldDescriptor("target", "target", "目标", "string", null, "one", null, false),
+            new FieldDescriptor("id", "@id", "标识", "iri", null, "one", "id", false),
+            new FieldDescriptor("label", "label", "名称", "string", null, "one", null, false)
+    );
 
     private final ProfileRegistry profileRegistry;
     private final TtlStore store;
@@ -64,6 +74,8 @@ public class QueryPlanner {
     private final ConsoleProperties properties;
     private final Semaphore permits = new Semaphore(MAX_CONCURRENT);
     private final ExecutorService executor;
+    /** 跨层并行检索使用独立线程池，避免与外层请求线程池互相等待。 */
+    private final ExecutorService layerExecutor;
 
     public QueryPlanner(ProfileRegistry profileRegistry, TtlStore store,
                         TemplateRegistry templates, ConsoleProperties properties) {
@@ -76,11 +88,17 @@ public class QueryPlanner {
             t.setDaemon(true);
             return t;
         });
+        this.layerExecutor = Executors.newFixedThreadPool(MAX_LAYERS, r -> {
+            Thread t = new Thread(r, "onto-console-layer");
+            t.setDaemon(true);
+            return t;
+        });
     }
 
     @PreDestroy
     public void shutdown() {
         executor.shutdownNow();
+        layerExecutor.shutdownNow();
     }
 
     public Map<String, Object> execute(QueryRequest req) {
@@ -93,7 +111,7 @@ public class QueryPlanner {
         if (!permits.tryAcquire()) {
             throw new ApiException(ErrorCode.BUSY, "查询并发已满，请稍后重试");
         }
-        Future<Map<String, Object>> future = executor.submit(() -> plan(req, start));
+        Future<Map<String, Object>> future = executor.submit(() -> plan(req, start, timeoutMs));
         try {
             return future.get(Math.max(0L, timeoutMs), TimeUnit.MILLISECONDS);
         } catch (TimeoutException e) {
@@ -115,7 +133,7 @@ public class QueryPlanner {
         }
     }
 
-    private Map<String, Object> plan(QueryRequest req, long startNanos) {
+    private Map<String, Object> plan(QueryRequest req, long startNanos, long timeoutMs) {
         if (req == null) {
             throw bad("body", "请求包不能为空");
         }
@@ -124,12 +142,19 @@ public class QueryPlanner {
         ResultNormalizer normalizer = new ResultNormalizer(eff);
         String verb = validate(req, eff, normalizer);
 
+        if ("search".equals(verb) && req.layer() == null) {
+            return withMeta(searchCrossLayer(req, eff, normalizer, timeoutMs), eff, startNanos);
+        }
         try (RepositoryConnection conn = store.repository().getConnection()) {
             QueryResponse response = switch (verb) {
                 case "describe" -> LayerCatalog.describe(req, eff, conn, normalizer);
                 case "list" -> list(req, eff, conn, normalizer);
                 case "get" -> get(req, eff, conn, normalizer);
-                default -> throw bad("verb", "当前版本支持 describe / list / get: " + verb);
+                case "search" -> search(req, eff, conn, normalizer);
+                case "validate" -> validateResources(req, eff, conn, normalizer);
+                case "neighbors" -> neighborsPlaceholder(req, eff, normalizer);
+                default -> throw bad("verb", "当前版本支持 " + String.join(" / ", SUPPORTED_VERBS)
+                        + ": " + verb);
             };
             return withMeta(response, eff, startNanos);
         }
@@ -152,12 +177,15 @@ public class QueryPlanner {
                     + "（支持 " + String.join(" / ", SUPPORTED_VERBS) + "）");
         }
         String layer = req.layer() == null ? null : req.layer().trim().toUpperCase(Locale.ROOT);
-        if (layer == null || !ProfileDefaults.STANDARD_LAYER_KEYS.contains(layer)) {
+        if (!"search".equals(verb) && (layer == null || !ProfileDefaults.STANDARD_LAYER_KEYS.contains(layer))) {
+            throw bad("layer", "非法层键: " + req.layer() + "（须为 L1…L6）");
+        }
+        if (layer != null && !ProfileDefaults.STANDARD_LAYER_KEYS.contains(layer)) {
             throw bad("layer", "非法层键: " + req.layer() + "（须为 L1…L6）");
         }
         if (req.target() != null) {
             TargetDef declared = eff.target(req.target());
-            if (declared == null || !layer.equals(declared.layer())) {
+            if (declared == null || (layer != null && !layer.equals(declared.layer()))) {
                 throw new ApiException(ErrorCode.TARGET_NOT_FOUND,
                         "Profile 未声明该层目标: " + layer + " / " + req.target(),
                         Map.of("target", req.target(), "layer", layer));
@@ -181,21 +209,39 @@ public class QueryPlanner {
                 }
             }
         }
-        if ("get".equals(verb)) {
+        if ("get".equals(verb) || "validate".equals(verb)) {
             if (req.id() == null || req.id().isBlank()) {
-                throw bad("id", "verb=get 时 id 必填");
-            }
-            String expanded = normalizer.expand(req.id());
-            if (!normalizer.allowedIri(expanded)) {
-                throw bad("id", "id 不在 Profile 声明的命名空间白名单内: " + req.id());
+                if ("get".equals(verb)) {
+                    throw bad("id", "verb=get 时 id 必填");
+                }
+            } else {
+                String expanded = normalizer.expand(req.id());
+                if (!normalizer.allowedIri(expanded)) {
+                    throw bad("id", "id 不在 Profile 声明的命名空间白名单内: " + req.id());
+                }
             }
         }
-        if ("list".equals(verb)) {
+        if ("list".equals(verb) || "search".equals(verb)) {
+            if (layer == null) {
+                validateWhereShape(req);
+            } else {
+                TargetDef target = resolveTarget(req, eff);
+                if (target != null) {
+                    validateSelect(req, target);
+                    validateWhere(req, target, eff, normalizer);
+                    validateOrderBy(req, target);
+                }
+            }
+        } else if ("validate".equals(verb)) {
+            if (req.hasSelect()) {
+                throw bad("select", "validate 不支持 select");
+            }
+            if (req.orderBy() != null && !req.orderBy().isEmpty()) {
+                throw bad("orderBy", "validate 不支持 orderBy");
+            }
             TargetDef target = resolveTarget(req, eff);
             if (target != null) {
-                validateSelect(req, target);
                 validateWhere(req, target, eff, normalizer);
-                validateOrderBy(req, target);
             }
         } else if ("get".equals(verb) && req.hasSelect()) {
             TargetDef target = resolveTarget(req, eff);
@@ -204,6 +250,19 @@ public class QueryPlanner {
             }
         }
         return verb;
+    }
+
+    private static void validateWhereShape(QueryRequest req) {
+        Map<String, Object> where = req.where();
+        if (where == null || where.isEmpty()) {
+            return;
+        }
+        if (where.get("text") != null && !(where.get("text") instanceof String)) {
+            throw bad("where.text", "where.text 须为字符串");
+        }
+        if (where.get("filter") != null && !(where.get("filter") instanceof Map<?, ?>)) {
+            throw bad("where.filter", "where.filter 须为对象");
+        }
     }
 
     private static void validateSelect(QueryRequest req, TargetDef target) {
@@ -337,28 +396,238 @@ public class QueryPlanner {
                     Map.of("layer", req.layer(), "enabled", false, "targets", List.of()));
         }
         List<FieldDescriptor> fields = selectFields(target, req.select());
-        AtomicBoolean truncated = new AtomicBoolean(false);
-        List<String> candidates = candidateIris(target, eff, conn, normalizer, truncated);
-
-        List<FieldDescriptor> fetchFields = new ArrayList<>(target.fields());
-        fetchFields.add(new FieldDescriptor("__label",
-                target.labelProperty() != null ? target.labelProperty() : RDFS_LABEL,
-                "标签", "string", null, "one", null, false));
-        Map<String, Map<String, List<Value>>> fetched =
-                TripleFetcher.fetch(conn, candidates, fetchFields, eff.prefixes());
-
-        List<String> filtered = filter(candidates, fetched, req.where(), target, normalizer);
-        List<String> sorted = sort(filtered, fetched, req.orderBy(), target, normalizer);
-        long total = sorted.size();
-        int from = Math.min(req.pageFrom(), sorted.size());
+        TargetSlice slice = slice(req, target, eff, conn, normalizer, false);
+        int from = Math.min(req.pageFrom(), slice.iris().size());
         int size = req.pageSize() == null ? eff.pageSize() : req.pageSize();
-        int to = Math.min(from + size, sorted.size());
-        List<String> pageIris = sorted.subList(from, to);
-        List<Map<String, Object>> rows = normalizer.normalize(pageIris, fields, fetched, conn);
+        int to = Math.min(from + size, slice.iris().size());
+        List<Map<String, Object>> rows = normalizer.normalize(
+                slice.iris().subList(from, to), fields, slice.fetched(), conn);
 
         return new QueryResponse(
                 normalizer.schema(req.layer(), target.key(), fields),
-                rows, total, Map.of(), truncated.get(), null);
+                rows, slice.iris().size(), Map.of(), slice.truncated(), null);
+    }
+
+    /** 候选 → 批量取值 → 过滤 → 排序的统一切片，供 list / search / validate 复用。 */
+    private TargetSlice slice(QueryRequest req, TargetDef target, ProfileDefaults.EffectiveProfile eff,
+                              RepositoryConnection conn, ResultNormalizer normalizer,
+                              boolean strictSearchText) {
+        AtomicBoolean truncated = new AtomicBoolean(false);
+        List<String> candidates = candidateIris(target, eff, conn, normalizer, truncated);
+        List<FieldDescriptor> fetchFields = new ArrayList<>(target.fields());
+        fetchFields.add(labelDescriptor(target));
+        Map<String, Map<String, List<Value>>> fetched =
+                TripleFetcher.fetch(conn, candidates, fetchFields, eff.prefixes());
+        List<String> filtered = filter(candidates, fetched, req.where(), target, normalizer, strictSearchText);
+        List<String> sorted = sort(filtered, fetched, req.orderBy(), target, normalizer);
+        return new TargetSlice(target, sorted, fetched, truncated.get());
+    }
+
+    private static FieldDescriptor labelDescriptor(TargetDef target) {
+        return new FieldDescriptor("__label",
+                target.labelProperty() != null ? target.labelProperty() : RDFS_LABEL,
+                "标签", "string", null, "one", null, false);
+    }
+
+    /** 单层 search：文本检索限定在标识、标签、描述字段与判据文本，并支持结构化过滤。 */
+    private QueryResponse search(QueryRequest req, ProfileDefaults.EffectiveProfile eff,
+                                 RepositoryConnection conn, ResultNormalizer normalizer) {
+        TargetDef target = resolveTarget(req, eff);
+        if (target == null) {
+            return new QueryResponse(
+                    normalizer.schema(req.layer(), null, List.of()),
+                    List.of(), 0L, Map.of(), false,
+                    Map.of("layer", req.layer(), "enabled", false, "targets", List.of()));
+        }
+        TargetSlice slice = slice(req, target, eff, conn, normalizer, true);
+        List<FieldDescriptor> fields = selectFields(target, req.select());
+        int from = Math.min(req.pageFrom(), slice.iris().size());
+        int size = req.pageSize() == null ? eff.pageSize() : req.pageSize();
+        int to = Math.min(from + size, slice.iris().size());
+        List<Map<String, Object>> rows = normalizer.normalize(
+                slice.iris().subList(from, to), fields, slice.fetched(), conn);
+        return new QueryResponse(
+                normalizer.schema(req.layer(), target.key(), fields),
+                rows, slice.iris().size(), Map.of(), slice.truncated(), null);
+    }
+
+    /** 省略 layer 时跨层并行检索，结果按 L1…L6 分组；顶层 rows 为统一投影，满足响应不变式。 */
+    private QueryResponse searchCrossLayer(QueryRequest req, ProfileDefaults.EffectiveProfile eff,
+                                           ResultNormalizer normalizer, long timeoutMs) {
+        List<Future<LayerGroup>> futures = new ArrayList<>();
+        for (String layer : ProfileDefaults.STANDARD_LAYER_KEYS) {
+            futures.add(layerExecutor.submit(() -> searchLayerGroup(req, layer, eff, normalizer)));
+        }
+        List<LayerGroup> groups = new ArrayList<>();
+        long remaining = Math.max(100L, timeoutMs);
+        for (Future<LayerGroup> future : futures) {
+            try {
+                groups.add(future.get(remaining, TimeUnit.MILLISECONDS));
+            } catch (TimeoutException e) {
+                future.cancel(true);
+                throw new ApiException(ErrorCode.QUERY_TIMEOUT,
+                        "跨层检索超时，建议缩小范围或增加 console.timeout-ms");
+            } catch (InterruptedException e) {
+                future.cancel(true);
+                Thread.currentThread().interrupt();
+                throw new ApiException(ErrorCode.QUERY_TIMEOUT, "跨层检索被中断");
+            } catch (ExecutionException e) {
+                Throwable cause = e.getCause();
+                if (cause instanceof ApiException api) {
+                    throw api;
+                }
+                log.error("跨层检索执行异常", cause);
+                throw new ApiException(ErrorCode.INTERNAL, "跨层检索执行失败");
+            }
+        }
+        List<Map<String, Object>> groupMaps = new ArrayList<>();
+        List<Map<String, Object>> projections = new ArrayList<>();
+        long total = 0L;
+        boolean truncated = false;
+        for (LayerGroup group : groups) {
+            groupMaps.add(group.toMap());
+            for (TargetSearchGroup tg : group.groups()) {
+                total += tg.total();
+                truncated |= tg.truncated();
+                for (Map<String, Object> row : tg.rows()) {
+                    Map<String, Object> p = new LinkedHashMap<>();
+                    p.put("layer", group.layer());
+                    p.put("layerName", group.layerName());
+                    p.put("target", tg.target());
+                    p.put("id", row.get("id"));
+                    p.put("label", row.get("label"));
+                    projections.add(p);
+                }
+            }
+        }
+        Map<String, Object> catalog = new LinkedHashMap<>();
+        catalog.put("enabled", true);
+        catalog.put("groups", groupMaps);
+        return new QueryResponse(
+                normalizer.schema(null, null, SEARCH_PROJECTION_FIELDS),
+                projections, total, Map.of(), truncated, catalog);
+    }
+
+    private LayerGroup searchLayerGroup(QueryRequest req, String layer,
+                                        ProfileDefaults.EffectiveProfile eff, ResultNormalizer normalizer) {
+        List<TargetDef> targets = LayerCatalog.targetsOfLayer(layer, eff).stream()
+                .filter(t -> req.target() == null || t.key().equals(req.target())).toList();
+        String layerName = eff.layers().get(layer) == null ? layer : eff.layers().get(layer).name();
+        List<TargetSearchGroup> out = new ArrayList<>();
+        if (targets.isEmpty()) {
+            return new LayerGroup(layer, layerName, out);
+        }
+        try (RepositoryConnection conn = store.repository().getConnection()) {
+            for (TargetDef target : targets) {
+                TargetSlice slice = slice(req, target, eff, conn, normalizer, true);
+                List<FieldDescriptor> fields = selectFields(target, req.select());
+                int from = Math.min(req.pageFrom(), slice.iris().size());
+                int size = req.pageSize() == null ? eff.pageSize() : req.pageSize();
+                int to = Math.min(from + size, slice.iris().size());
+                List<Map<String, Object>> rows = normalizer.normalize(
+                        slice.iris().subList(from, to), fields, slice.fetched(), conn);
+                out.add(new TargetSearchGroup(target.key(),
+                        normalizer.schema(layer, target.key(), fields),
+                        rows, slice.iris().size(), slice.truncated()));
+            }
+        }
+        return new LayerGroup(layer, layerName, out);
+    }
+
+    /** 按层执行当前校验规则，返回每条资源的「成立 / 不成立 / 不可判定 / —」。 */
+    private QueryResponse validateResources(QueryRequest req, ProfileDefaults.EffectiveProfile eff,
+                                            RepositoryConnection conn, ResultNormalizer normalizer) {
+        List<TargetDef> targets = req.target() == null ? LayerCatalog.targetsOfLayer(req.layer(), eff)
+                : List.of(eff.target(req.target()));
+        List<FieldDescriptor> fields = ValidationService.schemaFields();
+        if (targets.isEmpty()) {
+            return new QueryResponse(
+                    normalizer.schema(req.layer(), req.target(), fields),
+                    List.of(), 0L, Map.of(), false,
+                    Map.of("layer", req.layer(), "enabled", false, "targets", List.of()));
+        }
+        ValidationService.RepositoryFacts facts = ValidationService.facts(conn, eff, normalizer);
+        List<Map<String, Object>> rows = new ArrayList<>();
+        long total = 0L;
+        boolean truncated = false;
+        int size = req.pageSize() == null ? eff.pageSize() : req.pageSize();
+        for (TargetDef target : targets) {
+            TargetSlice slice = slice(req, target, eff, conn, normalizer, false);
+            truncated |= slice.truncated();
+            List<String> iris = slice.iris();
+            if (req.id() != null && !req.id().isBlank()) {
+                String wanted = normalizer.expand(req.id());
+                iris = iris.stream().filter(wanted::equals).toList();
+            }
+            total += iris.size();
+            int from = Math.min(req.pageFrom(), iris.size());
+            int to = Math.min(from + size, iris.size());
+            for (String iri : iris.subList(from, to)) {
+                Map<String, List<Value>> values = slice.fetched().getOrDefault(iri, Map.of());
+                String label = labelOf(values, target, iri, normalizer);
+                rows.add(ValidationService.evaluate(iri, target, values, label, eff, normalizer, facts));
+            }
+        }
+        return new QueryResponse(
+                normalizer.schema(req.layer(), req.target(), fields),
+                rows, total, Map.of(), truncated, null);
+    }
+
+    private static String labelOf(Map<String, List<Value>> values, TargetDef target,
+                                  String iri, ResultNormalizer normalizer) {
+        for (String key : List.of("__label", "label")) {
+            List<Value> list = values.getOrDefault(key, List.of());
+            if (!list.isEmpty()) {
+                return ResultNormalizer.rawValue(list.get(0));
+            }
+        }
+        return null;
+    }
+
+    /** T6 契约占位：三层图数据通道由后续图视图任务替换为完整实现。 */
+    private QueryResponse neighborsPlaceholder(QueryRequest req, ProfileDefaults.EffectiveProfile eff,
+                                               ResultNormalizer normalizer) {
+        int plane = req.plane() == null ? 1 : req.plane();
+        Map<String, Object> catalog = new LinkedHashMap<>();
+        catalog.put("layer", req.layer());
+        catalog.put("plane", plane);
+        catalog.put("enabled", false);
+        catalog.put("reason", "图数据通道未启用");
+        return new QueryResponse(
+                normalizer.schema(req.layer(), req.target(), List.of()),
+                List.of(), 0L, Map.of(), false, catalog);
+    }
+
+    private record TargetSlice(TargetDef target, List<String> iris,
+                               Map<String, Map<String, List<Value>>> fetched, boolean truncated) {
+    }
+
+    private record TargetSearchGroup(String target, Map<String, Object> schema,
+                                     List<Map<String, Object>> rows, long total, boolean truncated) {
+        Map<String, Object> toMap() {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("target", target);
+            out.put("schema", schema);
+            out.put("rows", rows);
+            out.put("total", total);
+            out.put("truncated", truncated);
+            return out;
+        }
+    }
+
+    private record LayerGroup(String layer, String layerName, List<TargetSearchGroup> groups) {
+        Map<String, Object> toMap() {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("layer", layer);
+            out.put("layerName", layerName);
+            out.put("enabled", !groups.isEmpty());
+            List<Map<String, Object>> list = new ArrayList<>();
+            for (TargetSearchGroup g : groups) {
+                list.add(g.toMap());
+            }
+            out.put("targets", list);
+            return out;
+        }
     }
 
     private QueryResponse get(QueryRequest req, ProfileDefaults.EffectiveProfile eff,
@@ -449,7 +718,8 @@ public class QueryPlanner {
     }
 
     private List<String> filter(List<String> candidates, Map<String, Map<String, List<Value>>> fetched,
-                                Map<String, Object> where, TargetDef target, ResultNormalizer normalizer) {
+                                Map<String, Object> where, TargetDef target, ResultNormalizer normalizer,
+                                boolean strictSearchText) {
         if (where == null || where.isEmpty()) {
             return candidates;
         }
@@ -476,8 +746,13 @@ public class QueryPlanner {
         List<String> out = new ArrayList<>();
         for (String iri : candidates) {
             Map<String, List<Value>> row = fetched.getOrDefault(iri, Map.of());
-            if (text != null && !text.isBlank() && !matchesText(iri, row, text, normalizer)) {
-                continue;
+            if (text != null && !text.isBlank()) {
+                boolean matched = strictSearchText
+                        ? matchesSearchText(iri, row, text, target, normalizer)
+                        : matchesText(iri, row, text, normalizer);
+                if (!matched) {
+                    continue;
+                }
             }
             boolean ok = true;
             for (Map.Entry<String, Object> cond : conditions.entrySet()) {
@@ -517,6 +792,37 @@ public class QueryPlanner {
         for (Value v : row.getOrDefault("__label", List.of())) {
             if (ResultNormalizer.rawValue(v).toLowerCase(Locale.ROOT).contains(text)) {
                 return true;
+            }
+        }
+        return false;
+    }
+
+    /** 检索文本范围：标识、标签、描述字段（datatype=text）与判据文本（facet=criterion）。 */
+    private static boolean matchesSearchText(String iri, Map<String, List<Value>> row,
+                                             String text, TargetDef target, ResultNormalizer normalizer) {
+        if (normalizer.compact(iri).toLowerCase(Locale.ROOT).contains(text)) {
+            return true;
+        }
+        String labelPath = target.labelProperty() == null
+                ? null : normalizer.expand(target.labelProperty());
+        Set<String> keys = new LinkedHashSet<>();
+        keys.add("__label");
+        for (FieldDescriptor f : target.fields()) {
+            boolean isLabel = "label".equals(f.key())
+                    || (labelPath != null && labelPath.equals(normalizer.expand(f.path())));
+            if (isLabel || "text".equals(f.datatype()) || "criterion".equals(f.effectiveFacet())) {
+                keys.add(f.key());
+            }
+        }
+        for (String key : keys) {
+            for (Value v : row.getOrDefault(key, List.of())) {
+                String raw = ResultNormalizer.rawValue(v);
+                if (v instanceof IRI) {
+                    raw = normalizer.compact(raw);
+                }
+                if (raw.toLowerCase(Locale.ROOT).contains(text)) {
+                    return true;
+                }
             }
         }
         return false;
