@@ -52,3 +52,10 @@ onto/conf/vkg.properties.local
 .github/modernize/
 .workbuddy/tmp/
 onto/.tmp/
+
+# 前端依赖与构建产物（dist 由 npm run build 生成并同步到后端 static/，均不入库）
+onto/console/web/node_modules/
+onto/console/web/dist/
+onto/console/web/*.tsbuildinfo
+onto/console/web/node_modules/.tmp/
+onto/platform/onto_console/src/main/resources/static/

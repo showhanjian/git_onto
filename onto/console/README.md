@@ -4,7 +4,7 @@
 
 **唯一数据来源是 TTL 文件**：查看、自检、补丁与 diff 全部基于同一份 TTL 解析结果（RDF4J 内存仓）；控制台不连接任何 SPARQL 端点或数据库。**Profile 只保留 TTL 无法表达的接入配置**：每项有内置默认值或从 TTL 推导的默认值，常规维护通过管理端配置页完成，显式声明与 TTL 自检对账。
 
-本目录是管理端的归口工程目录，当前阶段为**设计定稿（本期设计 v2.3）+ SDD 工程化实施中**（T1 脚手架、T2 TTL 内存仓与状态/重载、T3 Profile 默认值合成与配置接口、T4 字段描述符与只读模板注册表、T5 统一查询协议 describe/list/get 已完成）。
+本目录是管理端的归口工程目录，当前阶段为**设计定稿（本期设计 v2.3）+ SDD 工程化实施中**（T1 脚手架、T2 TTL 内存仓与状态/重载、T3 Profile 默认值合成与配置接口、T4 字段描述符与只读模板注册表、T5 统一查询协议 describe/list/get、T6 search/validate 与跨层检索、T7 前端工程脚手架与主框架已完成）。
 
 **文档入口（已发布，唯一交付文档）**：[在线查看 / 转发](https://workbuddy.link/p/WVobJYus1HX5BdixPh19QW) · [资料库编辑态](https://www.workbuddy.cn/space/d/WVobJYus1HX5BdixPh19QW) · 源文件 `docs/操作本体·通用管理端架构设计-v2.3.html`
 
@@ -22,10 +22,12 @@ onto/console/
 │  └─ project_rules.md                     # SDD 执行规则
 ├─ profiles/
 │  └─ reference.profile.yaml              # 通用参考 Profile（占位命名空间 ex:）
-└─ web/                                   # 前端工程（Vue 3 + TS + Vite），落地时创建
+└─ web/                                   # 前端工程（Vue 3 + TS + Vite）
 ```
 
 后端模块落地在 `onto/platform/onto_console`（`src/main/java`），纳入 `platform/pom.xml` 反应堆，共享 Java 17、Spring Boot 3.5.16 与 RDF4J BOM 5.1.4；前端工程在 `onto/console/web`，`npm run build` 产物复制到 `onto_console` 的 `src/main/resources/static` 随 jar 同源托管。不在此目录重复维护。
+
+前端本地开发：`cd onto/console/web && npm install && npm run dev`（`/api` 代理到 `127.0.0.1:7320`）；`npm run build` 会先做类型检查与构建，再把 `dist` 同步到后端 `static/`，随后 `mvn -pl onto_console -am package` 即可由 jar 同源访问。
 
 ## 本期决策速览（详见设计文档）
 
@@ -79,9 +81,12 @@ onto/console/
 - [x] T3 Profile 加载、默认值合成与配置接口（仅 `source.file` 可启动、内置 < 推导 < 显式、对账 422 定位配置键、最小改写保留注释、discover 只读；29 项单测通过）
 - [x] T4 字段描述符与只读模板注册表（描述符缺省值与推断/校验、`std/<verb>-<target>.rq` 加载与缓存、仅 SELECT/DESCRIBE/CONSTRUCT 语法树校验、目录缺失降级；39 项单测通过）
 - [x] T5 统一查询协议 describe / list / get（请求校验、模板优先与参数化构造、批量取值与引用标签、五条响应不变式、meta、排序三态与分页、504 超时；50 项单测通过）
-- [ ] 前端工程脚手架（`onto/console/web`，Vue 3 + TS + Vite）
-- [ ] M0 骨架与查询协议剩余部分（`search / validate` 由 T6 接入；`neighbors` 由 T9 接入）
-- [ ] M1 表视图与查看体验（层导航 / 表视图 / 全局检索 / 详情抽屉 / URL 状态）
-- [ ] M2 图视图（图层 1 实例图 + 图层 2 类目面板 + 图层 3 条目明细 + Cytoscape）
-- [ ] M3 轻量编辑与配置页（dryRun diff / 写盘 / 可选 commit / 保存自检 / 配置页）
-- [ ] M4 打磨与交付包（演示 TTL、空态与错误态、键盘走查、性能基线、启动脚本）
+- [x] T6 search / validate 与跨层检索（检索范围限定标识/标签/描述/判据文本并支持结构化过滤、省略 layer 跨层并行分组、六层校验状态「成立 / 不成立 / 不可判定 / —」、36 组契约测试；57 项测试通过）
+- [x] T7 前端工程脚手架与主框架（`onto/console/web` Vue 3 + TS + Vite、`/api` 代理、构建产物同步到后端 `static/`、顶栏 / 层导航 L1–L6 灰显与计数 / 目标标签页 / 表图视图切换 / 详情抽屉容器 / 状态胶囊与重载、四元组与下钻分页入 URL；`npm run build` 通过，浏览器 19 项交互检查通过）
+- [ ] T8 表视图与详情抽屉（查看体验）
+- [ ] T9 全局检索浮层与联动
+- [ ] T10 三层图数据通道（neighbors plane=1/2/3）
+- [ ] T11 图视图前端（GraphCanvas + CategoryPanel + 联动）
+- [ ] T12 轻量编辑后端（自检 / 补丁 / 写盘 / 可选 commit）
+- [ ] T13 编辑弹层与配置页
+- [ ] T14 演示 TTL、交付包与验收记录
