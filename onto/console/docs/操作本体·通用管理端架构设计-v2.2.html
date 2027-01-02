@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>通用本体管理端（onto_console）架构设计 v2.1（本期：查看优先 · 轻量编辑）</title>
+<title>通用本体管理端（onto_console）架构设计 v2.2（本期：查看优先 · 轻量编辑）</title>
 <style>
   :root{
     --ink:#15283b; --muted:#5c7185; --line:#d7e3ee; --soft:#f4f8fb;
@@ -303,7 +303,7 @@
   <aside class="side">
     <div class="brand">ONTO CONSOLE</div>
     <h1>通用本体 · 管理端<br>架构设计</h1>
-    <div class="meta">v2.1 · 本期设计（查看优先）<br>2027-01-02<br>六层语义 · 标准化查询<br>Profile 驱动 · 唯一 TTL 源</div>
+    <div class="meta">v2.2 · 本期设计（查看优先）<br>2027-01-02<br>Java 17 · Spring Boot 3.5.16<br>六层语义 · 唯一 TTL 源</div>
     <nav id="toc">
       <a href="#s1">1　定位与原则</a>
       <a class="sub" href="#s1-1">1.1 问题与定位</a>
@@ -342,10 +342,11 @@
       <a class="sub" href="#s6-6">6.6 本期不做</a>
       <a href="#s7">7　前端设计</a>
       <a href="#s8">8　工程结构与运行</a>
-      <a class="sub" href="#s8-1">8.1 工程结构与模块</a>
-      <a class="sub" href="#s8-2">8.2 配置项与环境变量</a>
-      <a class="sub" href="#s8-3">8.3 接口清单</a>
-      <a class="sub" href="#s8-4">8.4 测试策略</a>
+      <a class="sub" href="#s8-1">8.1 技术栈基线</a>
+      <a class="sub" href="#s8-2">8.2 工程结构与模块</a>
+      <a class="sub" href="#s8-3">8.3 配置项与环境变量</a>
+      <a class="sub" href="#s8-4">8.4 接口清单</a>
+      <a class="sub" href="#s8-5">8.5 测试策略</a>
       <a href="#s9">9　实施路线与验收</a>
       <a class="sub" href="#s9-1">9.1 里程碑与完成判据</a>
       <a class="sub" href="#s9-2">9.2 验收标准</a>
@@ -353,12 +354,12 @@
       <a class="sub" href="#s9-4">9.4 风险与应对</a>
       <a href="#sa">附录</a>
     </nav>
-    <div class="foot">通用架构 · 不含具体项目绑定<br>Spring Boot 3.5.16 · RDF4J 5.1.4<br>唯一基于 TTL · Git 为唯一事实源</div>
+    <div class="foot">通用架构 · 不含具体项目绑定<br>Java 17 · Spring Boot 3.5.16 · RDF4J 5.1.4<br>唯一基于 TTL · Git 为唯一事实源</div>
   </aside>
 
   <main class="main">
     <div class="hero">
-      <div class="eyebrow">v2.1 本期设计 · 2027-01-02 · 查看优先 · 六层语义 · 标准化查询 · 唯一 TTL 源</div>
+      <div class="eyebrow">v2.2 本期设计 · 2027-01-02 · 查看优先 · 六层语义 · 标准化查询 · 唯一 TTL 源</div>
       <h1>通用本体管理端（onto_console）架构设计</h1>
       <div class="sub">面向任意 RDF 本体：本期以<strong>体验友好的查看</strong>为核心（六层 × 表 / 图双视图 + 统一检索），将编辑与发布收缩为<strong>轻量就地保存</strong>（自检 + diff + 写回 TTL，可选 Git 提交），不建变更集、不设流程闸门、不做发布编排；以 Profile 驱动接入，唯一数据来源是 Git 中的 TTL 文件。</div>
     </div>
@@ -578,7 +579,7 @@
           <rect x="726" y="286" width="294" height="96" rx="12" fill="#e6f7f5" stroke="#0f766e"/>
           <text x="742" y="310" font-size="12.6" font-weight="700" fill="#0f5e58">运行端（非控制台职责）</text>
           <text x="742" y="331" font-size="10.6" fill="#1f4f4a">发布后的 TTL 由既有部署流程加载</text>
-          <text x="742" y="349" font-size="10.6" fill="#1f4f4a">（管理 CLI / 加载脚本 / 服务重载）</text>
+          <text x="742" y="349" font-size="10.6" fill="#1f4f4a">（既有管理 CLI / 服务重载）</text>
           <text x="742" y="367" font-size="10.6" fill="#1f4f4a">控制台不调用、不连接、不显示其状态</text>
 
           <rect x="726" y="406" width="294" height="116" rx="12" fill="#f3effd" stroke="#6d28d9"/>
@@ -615,11 +616,11 @@
       <div class="table-wrap"><table>
         <thead><tr><th>单元</th><th>形态</th><th>依赖</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td><code>onto_console</code></td><td>Spring Boot 3.5.16 可执行 jar，默认 <code>127.0.0.1:7320</code>（可配置）</td><td>TTL 事实源文件、Git 工作区（可选）</td><td>首版手工启动（<code>java -jar</code>）；部署方可按需封装为系统服务，不假定具体 OS 服务链</td></tr>
+          <tr><td><code>onto_console</code></td><td>Java 17 / Spring Boot 3.5.16 可执行 jar，默认 <code>127.0.0.1:7320</code>（可配置）</td><td>TTL 事实源文件、Git 工作区（可选）</td><td>首版手工启动（<code>java -jar</code>）；部署方可按需封装为系统服务，不假定具体 OS 服务链</td></tr>
           <tr><td>TTL 事实源文件（唯一读取源）</td><td>Profile 声明的一个 TTL 文件（首版单文件分段）</td><td>—</td><td>查看、自检与补丁的唯一数据源；解析进 RDF4J 内存仓后执行同一套 SPARQL，不连接任何端点</td></tr>
           <tr><td>Git 工作区</td><td>外部已有（可选）</td><td>—</td><td>本体文件与 Profile 的事实源；版本、评审与回退由 Git 承担；<code>edit.commit=true</code> 时保存后自动提交</td></tr>
           <tr><td>运行端</td><td>非控制台职责</td><td>—</td><td>发布后的 TTL 由既有部署流程加载（如管理 CLI）；控制台不调用、不连接</td></tr>
-          <tr><td>前端</td><td><code>onto_console.jar</code> 内静态资源</td><td>—</td><td>构建期产出，运行期无需 Node</td></tr>
+          <tr><td>前端</td><td><code>onto_console.jar</code> 内 <code>static/</code> 静态资源</td><td>—</td><td>原生 HTML / CSS / JS，无 Node / Python 构建链，无转译步骤</td></tr>
         </tbody>
       </table></div>
       <div class="note"><strong>安全基线：</strong>默认只监听回环地址；本期不设登录态与权限体系，但写请求须携带 <code>X-Console-Intent: apply</code> 并做同源校验；任何跨机访问必须先加反向代理鉴权与 TLS，不在本期范围。</div>
@@ -641,7 +642,7 @@
       </table></div>
 
       <h3 id="s2-4">2.4 工程落位</h3>
-      <p>新建 <code>onto/console/</code> 作为管理端归口：<code>docs/</code> 设计文档、<code>profiles/</code> Profile 样本与规范、<code>web/</code> 前端工程（落地时创建）。后端模块落地为 <code>onto/platform/onto_console</code>，纳入既有 Maven 反应堆共享 Spring Boot 与 RDF4J 版本管理；对既有业务模块无编译依赖。</p>
+      <p>新建 <code>onto/console/</code> 作为管理端归口：<code>docs/</code> 设计文档、<code>profiles/</code> Profile 样本与规范。后端与前端静态资源均落地为 <code>onto/platform/onto_console</code>（<code>src/main/java</code> 与 <code>src/main/resources/static</code>），纳入既有 Maven 反应堆，共享 Java 17、Spring Boot 3.5.16 与 RDF4J 5.1.4 版本管理；对既有业务模块无编译依赖。</p>
     </section>
 
     <!-- ==================== 3 ==================== -->
@@ -1296,10 +1297,10 @@ view:
       <div class="table-wrap"><table>
         <thead><tr><th>项</th><th>选型</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td>框架</td><td>Vue 3 + TypeScript + Vite</td><td>构建产物为静态资源，由后端 jar 托管，运行期无 Node</td></tr>
+          <tr><td>框架</td><td>原生 HTML + CSS + JavaScript（ES2020，ES Modules）</td><td>无 Node / npm / Vite 构建链，无转译与打包；静态资源随 jar 的 <code>static/</code> 托管，改完即生效</td></tr>
           <tr><td>图可视化</td><td>Cytoscape.js（MIT）+ 层次布局扩展</td><td>支持增量增删节点、点击 / 双击事件；对「主画布实例图 + 右栏下钻」的受控子图足够</td></tr>
-          <tr><td>表格与表单</td><td>轻量自研表格与表单（或按需引入 UI 库）</td><td>列与字段由描述符生成，无需重型数据网格</td></tr>
-          <tr><td>状态</td><td>组合式 API + URL 查询参数为主</td><td><code>layer / target / view / focus</code>、<code>plane / inspect / category</code>、<code>page</code> 进 URL，可分享可复原</td></tr>
+          <tr><td>表格与表单</td><td>原生实现轻量表格与表单</td><td>列与字段由描述符生成，无需重型数据网格与 UI 框架；第三方库仅以本地单文件引入</td></tr>
+          <tr><td>状态</td><td>原生 ES 模块 + URL 查询参数为主</td><td><code>layer / target / view / focus</code>、<code>plane / inspect / category</code>、<code>page</code> 进 URL，可分享可复原</td></tr>
           <tr><td>可访问性</td><td>层与类型不以颜色作为唯一区分（配层标签 L1–L6）</td><td>图表与表格键盘可达，焦点样式可见</td></tr>
         </tbody>
       </table></div>
@@ -1323,21 +1324,39 @@ view:
     <section id="s8">
       <div class="sec-head"><span class="no">8</span><h2>工程结构与运行</h2></div>
 
-      <h3 id="s8-1">8.1 工程结构与模块</h3>
+      <h3 id="s8-1">8.1 技术栈基线</h3>
+      <p>实现语言与工具链与 <code>onto/platform</code> 既有基线一致：<strong>JDK 17 + Spring Boot 3.5.16 + RDF4J 5.1.4 + Jackson + JUnit 5 + Maven</strong>（对应 <code>onto/platform/pom.xml</code> 的 <code>java.version=17</code>、<code>spring.boot.version=3.5.16</code>、<code>rdf4j-bom 5.1.4</code>）。<strong>全链路不使用 Python</strong>：不引入 Python 运行时、pip 依赖或 <code>.py</code> 脚本；Profile 解析、TTL 解析、校验、演示数据与运维脚本均由 Java 或 PowerShell 完成。前端不引入 Node 构建链，为随 jar 托管的原生静态资源。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>层面</th><th>选型（与 onto 基线对齐）</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>语言 / JDK</td><td>Java 17（<code>maven.compiler.source/target=17</code>）</td><td>服务端、工具与测试全部为 Java；不写 Python</td></tr>
+          <tr><td>框架</td><td>Spring Boot 3.5.16（<code>spring-boot-starter-web</code>）</td><td>与 <code>onto_actions / onto_context / onto_connectors / onto_instances</code> 同版本；REST 与静态资源同源托管</td></tr>
+          <tr><td>RDF 与查询</td><td>RDF4J 5.1.4（<code>rdf4j-bom</code>：Turtle 解析、内存仓、SPARQL 引擎）</td><td>由 platform 父 POM 统一管理；不引入 Ontop 与数据库客户端；内容指纹用 JDK <code>MessageDigest</code> 计算</td></tr>
+          <tr><td>YAML / JSON</td><td>SnakeYAML（Spring Boot 自带）读 Profile；Jackson 出 JSON 信封</td><td>进程内解析，不调用外部命令或脚本</td></tr>
+          <tr><td>日志</td><td>SLF4J + Logback（Spring Boot 默认）</td><td>启动、对账与保存链路留结构化日志</td></tr>
+          <tr><td>测试</td><td>JUnit 5（<code>junit-jupiter</code>，platform 父 POM 统一）+ Spring Boot Test</td><td>单元、集成、契约与性能采集均以 Java 用例实现</td></tr>
+          <tr><td>构建</td><td>Maven：<code>onto/platform/pom.xml</code> 增加模块 <code>onto_console</code>，<code>spring-boot-maven-plugin</code> 产出可执行 jar</td><td>与既有 8 个模块同一反应堆、同一构建命令（<code>mvn -pl onto_console -am package</code>）</td></tr>
+          <tr><td>运行</td><td><code>java -jar onto_console.jar</code>（JDK 17），默认 <code>127.0.0.1:7320</code></td><td>不假定 OS 服务链（C4）</td></tr>
+          <tr><td>运维脚本</td><td>PowerShell（沿用 <code>onto/scripts/*.ps1</code>）或 JDK 自带命令</td><td>启动、健康检查、打包；不新增 Python 脚本</td></tr>
+          <tr><td>前端</td><td>原生 HTML + CSS + JavaScript（ES2020）；Cytoscape.js 以本地单文件引入</td><td>无 Node / npm / Vite，无转译与打包；置于 <code>src/main/resources/static/</code>，随 jar 托管</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="s8-2">8.2 工程结构与模块</h3>
       <pre class="code"><code>onto/console/                              # 管理端归口工程
 ├─ README.md                               # 入口说明与状态
 ├─ docs/
-│  └─ 操作本体·通用管理端架构设计-v2.1.html   # 本期设计（唯一入口文档）
-├─ profiles/
-│  └─ reference.profile.yaml               # 通用参考 Profile（占位命名空间 ex:）
-└─ web/                                    # 前端工程（Vue 3 + TS + Vite，落地时创建）
+│  └─ 操作本体·通用管理端架构设计-v2.2.html   # 本期设计（唯一入口文档）
+└─ profiles/
+   └─ reference.profile.yaml               # 通用参考 Profile（占位命名空间 ex:）
 
 onto/platform/onto_console/                # 后端模块（落地时创建并加入 platform/pom.xml）
-└─ src/main/java/org/onto/console/
-   ├─ profile/    ProfileRegistry · ProfileLoader · FieldDescriptor · ProfileDefaults · ProfileConsistency
-   ├─ query/      QueryPlanner · LayerCatalog · GraphService · TemplateRegistry · TtlStore
-   ├─ edit/       EditService · SourceAdapter(SPI) · TtlSectionAdapter · PatchEngine · SelfCheck · GitCommit
-   └─ web/        QueryController · StatusController · ProfileController · EditController</code></pre>
+├─ src/main/java/org/onto/console/
+│  ├─ profile/    ProfileRegistry · ProfileLoader · FieldDescriptor · ProfileDefaults · ProfileConsistency
+│  ├─ query/      QueryPlanner · LayerCatalog · GraphService · TemplateRegistry · TtlStore
+│  ├─ edit/       EditService · SourceAdapter(SPI) · TtlSectionAdapter · PatchEngine · SelfCheck · GitCommit
+│  └─ web/        QueryController · StatusController · ProfileController · EditController
+└─ src/main/resources/static/              # 前端静态资源（原生 HTML/CSS/JS + Cytoscape.js，随 jar 托管）</code></pre>
       <div class="table-wrap"><table>
         <thead><tr><th>包</th><th>职责</th><th>关键类型</th></tr></thead>
         <tbody>
@@ -1348,7 +1367,7 @@ onto/platform/onto_console/                # 后端模块（落地时创建并�
         </tbody>
       </table></div>
 
-      <h3 id="s8-2">8.2 配置项与环境变量</h3>
+      <h3 id="s8-3">8.3 配置项与环境变量</h3>
       <div class="table-wrap"><table>
         <thead><tr><th>配置项（默认值）</th><th>作用</th></tr></thead>
         <tbody>
@@ -1361,7 +1380,7 @@ onto/platform/onto_console/                # 后端模块（落地时创建并�
         </tbody>
       </table></div>
 
-      <h3 id="s8-3">8.3 接口清单</h3>
+      <h3 id="s8-4">8.4 接口清单</h3>
       <p>接口统一前缀 <code>/api/v1</code>，请求与响应为 JSON（UTF-8）。写请求须带 <code>X-Console-Intent: apply</code>；失败统一返回错误包（附录 B）。本期共 7 个接口，无变更集 / 发布类接口。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>方法与路径</th><th>用途</th><th>请求要点</th><th>响应 / 错误</th></tr></thead>
@@ -1377,8 +1396,8 @@ onto/platform/onto_console/                # 后端模块（落地时创建并�
       </table></div>
       <div class="note"><strong>接口约定：</strong>接口路径与字段名为本基线约定，实现时如调整须回写本章；除本表外不提供任意 SPARQL、批量写或发布接口。</div>
 
-      <h3 id="s8-4">8.4 测试策略</h3>
-      <p><strong>单元测试</strong>用内嵌样本本体与临时目录覆盖 <code>PatchEngine</code>（create / update / delete 的最小 diff 与字节等价）、<code>SelfCheck</code> 各规则正反例、<code>ProfileLoader</code> 校验、<code>ProfileDefaults</code> 合成与 <code>TemplateRegistry</code> 只读校验；<strong>集成测试</strong>对解析后的 TTL 内存仓跑六层 × 六能力（36 组）协议一致性套件、三层图契约（<code>plane=1/2/3</code>、<code>occurredAction=null</code> 与绑定两种形态）、<code>POST /api/v1/edit</code> 的 <code>dryRun → apply</code> 往返（写后重解析等价、重载后新值可见、指纹更新）；<strong>体验与性能</strong>在演示样本上跑「首屏 → 搜索 → 表 → 行展开 → 图 → 类目 → 明细 → 编辑」脚本并按 §5.6 采集指标；<strong>安全</strong>以静态检查确认无端点 / 数据库客户端依赖、模板白名单与根 IRI 白名单有效。</p>
+      <h3 id="s8-5">8.5 测试策略</h3>
+      <p><strong>单元测试</strong>用内嵌样本本体与临时目录覆盖 <code>PatchEngine</code>（create / update / delete 的最小 diff 与字节等价）、<code>SelfCheck</code> 各规则正反例、<code>ProfileLoader</code> 校验、<code>ProfileDefaults</code> 合成与 <code>TemplateRegistry</code> 只读校验；<strong>集成测试</strong>对解析后的 TTL 内存仓跑六层 × 六能力（36 组）协议一致性套件、三层图契约（<code>plane=1/2/3</code>、<code>occurredAction=null</code> 与绑定两种形态）、<code>POST /api/v1/edit</code> 的 <code>dryRun → apply</code> 往返（写后重解析等价、重载后新值可见、指纹更新）；<strong>体验与性能</strong>用 JUnit 5 在演示样本上跑「首屏 → 搜索 → 表 → 行展开 → 图 → 类目 → 明细 → 编辑」链路并按 §5.6 采集指标；<strong>安全</strong>以静态检查确认无端点 / 数据库客户端依赖、模板白名单与根 IRI 白名单有效。</p>
     </section>
 
     <!-- ==================== 9 ==================== -->
@@ -1415,6 +1434,7 @@ onto/platform/onto_console/                # 后端模块（落地时创建并�
           <tr><td>提交可选</td><td><code>commit=false</code> 保存后仅工作区变化（<code>git status</code> 可见）且无新提交；<code>commit=true</code> 生成一次提交，提交信息含 <code>&lt;op&gt; &lt;target&gt; &lt;id&gt;</code>，不 push、不开 PR</td></tr>
           <tr><td>唯一数据源</td><td>静态检查确认无端点 / 数据库客户端依赖与配置项；删除或破坏 TTL 文件后返回 <code>TTL_PARSE_FAILED</code>，不回退到任何其他来源</td></tr>
           <tr><td>体验基线可复核</td><td>按 §5.6 在演示样本上逐项采集并记录：首屏 ≤ 2 s、单层查询 P95 ≤ 500 ms、操作首帧反馈 ≤ 100 ms、键盘走查通过、空态 / 错误态达标、开箱即体验</td></tr>
+          <tr><td>技术栈与 onto 基线一致</td><td><code>onto_console</code> 的 <code>pom.xml</code> 继承 <code>onto_platform</code>（Java 17、Spring Boot 3.5.16、RDF4J 5.1.4）；仓库内无 <code>.py</code> / <code>requirements.txt</code> / Node 构建配置；常用命令只需 <code>mvn</code> 与 <code>java</code>，运维脚本为 PowerShell</td></tr>
         </tbody>
       </table></div>
 
@@ -1429,6 +1449,7 @@ onto/platform/onto_console/                # 后端模块（落地时创建并�
           <tr><td>C5</td><td>L3 事实的 TTL 来源</td><td>L3 事实必须以 TTL 快照或归档文件提供（可由业务库导出）；控制台不直连数据库、不虚拟化关系库。没有 TTL 快照的事实层视为未启用</td></tr>
           <tr><td>C6</td><td>已发生行动的表示</td><td>L5 行动实例（<code>action-occurrence</code>，属性 <code>ofAction / onFact / occurredAt / byActor / resultState</code>）；Profile 绑定 <code>occurredAction{target, onFact, ofAction}</code>；未接入时给空态提示，不臆造行动节点。示例见附录 D</td></tr>
           <tr><td>C7</td><td>Profile 与 TTL 的维护顺序</td><td>先改 TTL（轻量编辑或 Git）加入新类型或谓词，再在配置页声明字段描述符；显式声明必须与当前 TTL 对账通过</td></tr>
+          <tr><td>C9</td><td>实现语言与工具链</td><td>只用 Java 17 + Maven（<code>onto/platform</code> 反应堆）+ PowerShell 运维脚本；<strong>不使用 Python</strong>（不引 Python 运行时、pip 依赖或 <code>.py</code> 脚本）；前端为无构建链的原生静态资源，不引入 Node</td></tr>
           <tr><td>C8</td><td>本期不计入范围</td><td>登录态与权限体系、多租户、跨机 TLS、推理与规则引擎；变更集 / 审批 / 闸门流程、PR 自动化、发布与回滚编排、审计目录；如需跨机访问，先加反向代理鉴权与 TLS</td></tr>
         </tbody>
       </table></div>
@@ -1570,7 +1591,7 @@ ex:occurrence-01 a ex:ActionOccurrence ;
     </section>
 
     <div class="footer">
-      通用本体管理端（onto_console）架构设计 v2.1 · 本期设计（查看优先 · 轻量编辑）· 2027-01-02 · 归口目录 <code>onto/console/</code><br>
+      通用本体管理端（onto_console）架构设计 v2.2 · 本期设计（查看优先 · 轻量编辑）· 2027-01-02 · 归口目录 <code>onto/console/</code><br>
       本文只收录本期最终决策；写链已收缩为轻量保存，变更集、校验闸门、PR 与发布编排移出本期（见 §6.6）。
     </div>
   </main>
