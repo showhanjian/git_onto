@@ -6,6 +6,8 @@
 
 本目录是管理端的归口工程目录，当前阶段为**设计定稿（本期设计 v2.3）**，尚未编码。
 
+**文档入口（已发布，唯一交付文档）**：[在线查看 / 转发](https://workbuddy.link/p/WVobJYus1HX5BdixPh19QW) · [资料库编辑态](https://www.workbuddy.cn/space/d/WVobJYus1HX5BdixPh19QW) · 源文件 `docs/操作本体·通用管理端架构设计-v2.3.html`
+
 ## 目录约定
 
 ```
