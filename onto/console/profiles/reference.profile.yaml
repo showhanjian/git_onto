@@ -1,0 +1,164 @@
+# reference.profile.yaml · 通用参考 Profile（草案）
+# 用途：演示 onto_console 如何以「Profile 驱动 + 六层语义」接入任意本体，
+#      不含任何具体项目的命名空间、编号或计数。
+# 约定：ex: 为占位命名空间，部署时由领域 Profile 替换为真实前缀映射。
+#       L1–L6 的层语义固定，层内绑定（类/谓词/字段/模板）全部在 Profile 中声明。
+
+profile: reference
+version: 1
+
+namespace:
+  iriBase: "http://example.org/onto#"
+  prefixes:
+    ex: "http://example.org/onto#"
+    rdf: "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    rdfs: "http://www.w3.org/2000/01/rdf-schema#"
+    owl: "http://www.w3.org/2002/07/owl#"
+    sh: "http://www.w3.org/ns/shacl#"
+    xsd: "http://www.w3.org/2001/XMLSchema#"
+
+# 六层语义：层名与顺序固定；每层绑定到一组 RDF 类型/谓词。
+layers:
+  L1: { key: meta,       name: 元模型层, role: 定义"如何定义" }
+  L2: { key: ontology,   name: 本体层,   role: 概念、属性、取值个体 }
+  L3: { key: fact,       name: 事实层,   role: 实例与断言 }
+  L4: { key: rule,       name: 事理层,   role: 判据、约束、状态与迁移 }
+  L5: { key: action,     name: 行动层,   role: 动作契约、策略、入参、HITL }
+  L6: { key: governance, name: 治理层,   role: 事件、回执、审计、凭证 }
+
+# 每层可查询的目标类型（target）及其字段描述符。
+# 字段描述符是表视图、表单与查询协议共同的 schema 来源。
+targets:
+  - key: meta-type
+    layer: L1
+    type: "ex:MetaClass"
+    fields:
+      - { key: id,    path: "@id",          label: 标识, datatype: iri }
+      - { key: label, path: rdfs:label,     label: 名称, datatype: string }
+      - { key: note,  path: rdfs:comment,   label: 说明, datatype: text }
+
+  - key: concept
+    layer: L2
+    type: "ex:Concept"
+    labelProperty: rdfs:label
+    fields:
+      - { key: id,     path: "@id",            label: 标识,   datatype: iri }
+      - { key: label,  path: rdfs:label,       label: 名称,   datatype: string }
+      - { key: kind,   path: "@type",          label: 类别,   datatype: enum }
+      - { key: domain, path: rdfs:domain,      label: 定义域, datatype: ref, ref: concept }
+      - { key: range,  path: rdfs:range,       label: 值域,   datatype: ref, ref: concept }
+
+  - key: fact
+    layer: L3
+    type: "ex:Fact"
+    fields:
+      - { key: id,       path: "@id",            label: 标识, datatype: iri }
+      - { key: instanceOf, path: "@type",        label: 类型, datatype: ref, ref: concept }
+      - { key: label,    path: rdfs:label,       label: 名称, datatype: string }
+
+  - key: rule
+    layer: L4
+    type: "ex:Rule"
+    fields:
+      - { key: id,         path: "@id",                label: 标识, datatype: iri }
+      - { key: label,      path: rdfs:label,           label: 名称, datatype: string }
+      - { key: appliesTo,  path: ex:appliesTo,         label: 作用对象, datatype: ref, ref: concept }
+      - { key: criterion,  path: ex:select,            label: 判据, datatype: text }
+      - { key: message,    path: ex:message,           label: 提示, datatype: string }
+
+  - key: action
+    layer: L5
+    type: "ex:Action"
+    labelProperty: rdfs:label
+    fields:
+      - { key: id,          path: "@id",             label: 标识,     datatype: iri }
+      - { key: label,       path: rdfs:label,        label: 名称,     datatype: string }
+      - { key: appliesTo,   path: ex:appliesTo,      label: 适用对象, datatype: ref, ref: fact }
+      - { key: guardedBy,   path: ex:guardedBy,      label: 前置判据, datatype: ref, ref: rule }
+      - { key: hasPolicy,   path: ex:hasPolicy,      label: 策略,     datatype: ref, ref: policy }
+      - { key: hasParameter,path: ex:hasParameter,   label: 入参模式, datatype: ref, ref: parameter-schema }
+      - { key: writes,      path: ex:writesProperty, label: 写入属性, datatype: ref, ref: concept, cardinality: many }
+      - { key: produces,    path: ex:producesEvent,  label: 产出事件, datatype: ref, ref: event, cardinality: many }
+      - { key: humanInLoop, path: ex:hitl,           label: 人工介入, datatype: enum }
+    editable: true
+
+  - key: policy
+    layer: L5
+    type: "ex:Policy"
+    fields:
+      - { key: id,        path: "@id",          label: 标识, datatype: iri }
+      - { key: allowRole, path: ex:allowRole,   label: 允许角色, datatype: ref, cardinality: many }
+      - { key: denyRole,  path: ex:denyRole,    label: 禁止角色, datatype: ref, cardinality: many }
+
+  - key: parameter-schema
+    layer: L5
+    type: "ex:ParameterSchema"
+    fields:
+      - { key: id,     path: "@id",           label: 标识, datatype: iri }
+      - { key: label,  path: rdfs:label,      label: 名称, datatype: string }
+      - { key: fields, path: ex:field,        label: 字段, datatype: ref, ref: parameter-field, cardinality: many }
+
+  - key: event
+    layer: L6
+    type: "ex:EventType"
+    fields:
+      - { key: id,       path: "@id",          label: 标识, datatype: iri }
+      - { key: label,    path: rdfs:label,     label: 名称, datatype: string }
+      - { key: producedBy, path: "^ex:producesEvent", label: 来源动作, datatype: ref, ref: action }
+
+  - key: transition
+    layer: L4
+    type: "ex:Transition"
+    fields:
+      - { key: id,       path: "@id",                label: 标识, datatype: iri }
+      - { key: onAction, path: ex:onAction,          label: 触发动作, datatype: ref, ref: action }
+      - { key: property, path: ex:appliesToProperty, label: 作用属性, datatype: ref, ref: concept }
+      - { key: from,     path: ex:fromState,         label: 起始状态, datatype: ref }
+      - { key: to,       path: ex:toState,           label: 目标状态, datatype: ref }
+
+# 读取源：默认直接解析事实源文件（RDF4J 内存仓）；可选只读端点或混合。
+read:
+  source: file                          # file（默认）| endpoint | hybrid
+  endpoint: null                        # 例：http://127.0.0.1:3030；file 模式仅用于 parity
+  hybridLayers: [L3]                    # hybrid 时改由端点查询的层
+
+# 六层 × 六能力的标准查询：绑定到只读模板或参数化查询构造器。
+queries:
+  templatesDir: conf/queries
+  standard:
+    describe: auto                      # 由 CatalogService 从 Profile + 端点统计生成
+    list:     { mode: template, byTarget: "std/list-{target}.rq" }
+    get:      { mode: template, byTarget: "std/get-{target}.rq" }
+    neighbors:{ mode: graph,    depth: 1, limit: 80 }
+    search:   { mode: derived,  from: list }
+    validate: { mode: rules,    layer: L4 }
+  whitelistOnly: true                   # 仅允许 templatesDir 下模板与参数化构造器
+
+# 可选：计数基线；留空则不启用「基线差」提示。
+baseline:
+  counts: {}
+
+# 编辑与校验（通用规则 + 可选 Profile 规则）。
+edit:
+  targets: [action]                     # 可编辑目标；其余只读
+  operations: [create, update, deprecate, delete, relation.add, relation.remove]
+
+gates:
+  G1: [format-parse, criterion-syntax]
+  G2: [required-fields, reference-exists, type-compatible, unique-id]
+  G3: [baseline-count, domain-range, state-transition-consistency]
+  G4:
+    commands: []                        # 由部署方声明：回归命令、发布后检查
+
+source:
+  adapter: ttl-sections                 # 默认 TTL 分段块适配器
+  file: conf/ontology.ttl
+  sections: [meta, ontology, fact, rule, action, policy, governance]
+
+publish:
+  adapter: cli
+  commands:
+    load:    []                         # 例：onto_admin load --file <ttl> --dataset <ds>
+    reload:  []
+    health:  []
+  rollback: git-revert
