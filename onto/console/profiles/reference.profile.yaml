@@ -2,11 +2,15 @@
 # 用途：演示 onto_console 如何以「Profile 驱动 + 六层语义」接入任意本体，
 #      不含任何具体项目的命名空间、编号或计数。
 # 约定：ex: 为占位命名空间，部署时由领域 Profile 替换为真实前缀映射。
-#       L1–L6 的层语义固定，层内绑定（类/谓词/字段/模板）全部在 Profile 中声明。
+#       L1–L6 的层语义固定，层内绑定由 Profile 声明。
+# 轻量收敛：Profile 只声明 TTL 无法表达的接入配置；除 source.file 外均可省略，
+#       缺省值按「内置默认 < TTL 推导 < Profile 显式」由管理端提供（ProfileDefaults），
+#       常规维护经管理端配置页完成；显式声明须与 TTL 对账（G2），不符即拒绝。
 
 profile: reference
 version: 1
 
+# 可省略：默认由 TTL 的 @prefix 推导。
 namespace:
   iriBase: "http://example.org/onto#"
   prefixes:
@@ -18,6 +22,7 @@ namespace:
     xsd: "http://www.w3.org/2001/XMLSchema#"
 
 # 六层语义：层名与顺序固定；每层绑定到一组 RDF 类型/谓词。
+# 可省略：默认标准六层名称；未绑定目标的层视为「未启用」。
 layers:
   L1: { key: meta,       name: 元模型层, role: 定义"如何定义" }
   L2: { key: ontology,   name: 本体层,   role: 概念、属性、取值个体 }
@@ -28,6 +33,7 @@ layers:
 
 # 每层可查询的目标类型（target）及其字段描述符。
 # 字段描述符是表视图、表单与查询协议共同的 schema 来源。
+# 可省略：配置页「从 TTL 发现」给出候选，确认后写入；显式声明的类型/谓词必须存在于 TTL。
 targets:
   - key: meta-type
     layer: L1
@@ -124,6 +130,7 @@ read:
   strict: true                          # 解析失败即拒绝加载，不静默跳过
 
 # 六层 × 六能力的标准查询：绑定到只读模板或参数化查询构造器。
+# 可省略：默认 templatesDir=conf/queries（目录缺失时仅用内置模板）、whitelistOnly=true。
 queries:
   templatesDir: conf/queries
   standard:
@@ -135,15 +142,17 @@ queries:
     validate: { mode: rules,    layer: L4 }
   whitelistOnly: true                   # 仅允许 templatesDir 下模板与参数化构造器
 
-# 可选：计数基线；留空则不启用「基线差」提示。
+# 可选：计数基线；默认 {}，留空则不启用「基线差」提示。
 baseline:
   counts: {}
 
 # 编辑与校验（通用规则 + 可选 Profile 规则）。
+# 可省略：默认全只读（targets: [] / operations: []），不扩大能力。
 edit:
   targets: [action]                     # 可编辑目标；其余只读
   operations: [create, update, deprecate, delete, relation.add, relation.remove]
 
+# 可省略：G1–G3 默认启用通用规则集，G4.commands 默认空。
 gates:
   G1: [format-parse, criterion-syntax]
   G2: [required-fields, reference-exists, type-compatible, unique-id]
@@ -151,11 +160,13 @@ gates:
   G4:
     commands: []                        # 由部署方声明：回归命令、发布后检查
 
+# file 为唯一必填项；adapter 默认 ttl-sections，sections 省略时自动识别标准段头。
 source:
   adapter: ttl-sections                 # 默认 TTL 分段块适配器
   file: conf/ontology.ttl               # 唯一事实源（TTL）；多文件时改为 files 列表
   sections: [meta, ontology, fact, rule, action, policy, governance]
 
+# 可省略：commands 为空即不发布（提示人工生效）；rollback 默认 git-revert。
 publish:
   adapter: cli
   commands:

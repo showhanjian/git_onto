@@ -2,7 +2,7 @@
 
 面向任意 RDF 本体的**查看与受控维护**管理端。以 **Profile 驱动**接入六层语义模型，以**标准化查询协议**支撑「图化关联查看 + 表化明细查看」，以变更集与块级补丁支撑维护。控制台代码不绑定任何具体领域的命名空间、资源编号或计数基线。
 
-**唯一数据来源是 TTL 文件**：查看、校验、补丁与 diff 全部基于同一份 TTL 解析结果（RDF4J 内存仓）；控制台不连接任何 SPARQL 端点或数据库。
+**唯一数据来源是 TTL 文件**：查看、校验、补丁与 diff 全部基于同一份 TTL 解析结果（RDF4J 内存仓）；控制台不连接任何 SPARQL 端点或数据库。**Profile 只保留 TTL 无法表达的接入配置**：每项有内置默认值或从 TTL 推导的默认值，常规维护通过管理端配置页完成（首次接入走向导），显式声明与 TTL 对账。
 
 本目录是管理端的归口工程目录，当前阶段含设计文档与参考 Profile，尚未实现。
 
@@ -19,7 +19,7 @@
 onto/console/
 ├─ README.md                              # 本文件
 ├─ docs/
-│  └─ 操作本体·通用管理端架构设计-v1.2.html   # 架构设计（唯一入口文档）
+│  └─ 操作本体·通用管理端架构设计-v1.3.html   # 架构设计（唯一入口文档）
 ├─ profiles/
 │  └─ reference.profile.yaml              # 通用参考 Profile（草案，占位命名空间 ex:）
 ├─ web/                                   # 前端工程（Vue 3 + Vite + TS），落地时创建
@@ -34,6 +34,7 @@ onto/console/
 |---|---|
 | 六层语义 | L1 元模型 / L2 本体 / L3 事实 / L4 事理 / L5 行动 / L6 治理；层序固定，层内绑定由 Profile 声明 |
 | 读取源 | **唯一基于 TTL**：解析 Profile 声明的 TTL 文件进 RDF4J 内存仓，执行同一套 SPARQL 模板；不设 `endpoint` / `hybrid` 模式，不连接任何 SPARQL 端点或数据库 |
+| 接入配置 | Profile 只含 TTL 无法表达的声明（目标绑定、字段描述符、编辑范围、闸门、发布命令）；生效值按 `内置默认 < TTL 推导 < Profile 显式` 合成；配置页提供来源标注、恢复默认、从 TTL 发现；保存生成 `kind=config` 变更集并经 G2 与 TTL 对账 |
 | 运行形态 | 单进程 Spring Boot，`127.0.0.1:7320`；前端静态资源同源托管，运行期不需要 Node |
 | 标准化查询 | `POST /api/v1/query`：`layer + target + verb`，六能力 `describe / list / get / neighbors / search / validate` 对六层统一开放；响应自带 `schema` 与 `meta`（含 `fingerprint`、`worktreeDirty`） |
 | 字段描述符 | Profile 中声明一次（key/path/label/datatype/ref/cardinality/facet），表列、明细、图标签、表单、查询 schema 五处共用 |
@@ -59,13 +60,13 @@ onto/console/
 
 ## 状态
 
-- [x] 通用架构设计 v1.2（2027-01-02 修订）：六层语义、标准化查询协议、Profile 驱动、读取唯一基于 TTL
+- [x] 通用架构设计 v1.3（2027-01-02 修订）：六层语义、标准化查询协议、Profile 轻量收敛（默认值 + 配置页）、读取唯一基于 TTL
 - [x] 参考 Profile 草案（`profiles/reference.profile.yaml`）
-- [ ] M0 协议与骨架（ProfileLoader / Registry、`describe/list/get`、TemplateRegistry、TtlStore）
+- [ ] M0 协议与骨架（ProfileLoader / Registry、ProfileDefaults 与 G2 对账、`describe/list/get`、TemplateRegistry、TtlStore）
 - [ ] M1 表视图与层导航
 - [ ] M2 图视图（跨层邻域 + Cytoscape）
 - [ ] M3 补丁引擎与 G1–G3 校验（只读 diff）
-- [ ] M4 变更集与描述符驱动表单
+- [ ] M4 变更集、描述符驱动表单与配置页（来源标注 / 恢复默认 / 从 TTL 发现 / 保存走 `kind=config` 变更集）
 - [ ] M5 提交、发布与回滚
 
 ## 待确认 / 待决
