@@ -116,17 +116,18 @@ targets:
       - { key: from,     path: ex:fromState,         label: 起始状态, datatype: ref }
       - { key: to,       path: ex:toState,           label: 目标状态, datatype: ref }
 
-# 读取源：默认直接解析事实源文件（RDF4J 内存仓）；可选只读端点或混合。
+# 读取源：唯一基于 TTL 文件。控制台只解析 TTL 文件进 RDF4J 内存仓，
+# 不连接任何 SPARQL 端点或数据库；不设 endpoint / hybrid 等模式。
 read:
-  source: file                          # file（默认）| endpoint | hybrid
-  endpoint: null                        # 例：http://127.0.0.1:3030；file 模式仅用于 parity
-  hybridLayers: [L3]                    # hybrid 时改由端点查询的层
+  source: ttl                           # 固定为 ttl（其他取值视为 Profile 非法）
+  format: turtle                        # TTL（Turtle）由解析器读取
+  strict: true                          # 解析失败即拒绝加载，不静默跳过
 
 # 六层 × 六能力的标准查询：绑定到只读模板或参数化查询构造器。
 queries:
   templatesDir: conf/queries
   standard:
-    describe: auto                      # 由 CatalogService 从 Profile + 端点统计生成
+    describe: auto                      # 由 CatalogService 从 Profile + TTL 解析仓统计生成
     list:     { mode: template, byTarget: "std/list-{target}.rq" }
     get:      { mode: template, byTarget: "std/get-{target}.rq" }
     neighbors:{ mode: graph,    depth: 1, limit: 80 }
@@ -152,7 +153,7 @@ gates:
 
 source:
   adapter: ttl-sections                 # 默认 TTL 分段块适配器
-  file: conf/ontology.ttl
+  file: conf/ontology.ttl               # 唯一事实源（TTL）；多文件时改为 files 列表
   sections: [meta, ontology, fact, rule, action, policy, governance]
 
 publish:
