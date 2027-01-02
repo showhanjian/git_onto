@@ -7,6 +7,9 @@ spring:
     name: onto_console
   main:
     banner-mode: "off"
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
 
 console:
   profile: ${CONSOLE_PROFILE:onto/console/profiles/reference.profile.yaml}

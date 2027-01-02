@@ -4,7 +4,7 @@
 
 **唯一数据来源是 TTL 文件**：查看、自检、补丁与 diff 全部基于同一份 TTL 解析结果（RDF4J 内存仓）；控制台不连接任何 SPARQL 端点或数据库。**Profile 只保留 TTL 无法表达的接入配置**：每项有内置默认值或从 TTL 推导的默认值，常规维护通过管理端配置页完成，显式声明与 TTL 自检对账。
 
-本目录是管理端的归口工程目录，当前阶段为**设计定稿（本期设计 v2.3）+ SDD 工程化实施中**（T1 脚手架、T2 TTL 内存仓与状态/重载、T3 Profile 默认值合成与配置接口、T4 字段描述符与只读模板注册表已完成）。
+本目录是管理端的归口工程目录，当前阶段为**设计定稿（本期设计 v2.3）+ SDD 工程化实施中**（T1 脚手架、T2 TTL 内存仓与状态/重载、T3 Profile 默认值合成与配置接口、T4 字段描述符与只读模板注册表、T5 统一查询协议 describe/list/get 已完成）。
 
 **文档入口（已发布，唯一交付文档）**：[在线查看 / 转发](https://workbuddy.link/p/WVobJYus1HX5BdixPh19QW) · [资料库编辑态](https://www.workbuddy.cn/space/d/WVobJYus1HX5BdixPh19QW) · 源文件 `docs/操作本体·通用管理端架构设计-v2.3.html`
 
@@ -78,8 +78,9 @@ onto/console/
 - [x] T2 TtlStore 与文件状态 / 重载（规范化 N-Triples SHA-256 指纹、四态判定、意图头同源校验、422 行列定位；20 项单测通过）
 - [x] T3 Profile 加载、默认值合成与配置接口（仅 `source.file` 可启动、内置 < 推导 < 显式、对账 422 定位配置键、最小改写保留注释、discover 只读；29 项单测通过）
 - [x] T4 字段描述符与只读模板注册表（描述符缺省值与推断/校验、`std/<verb>-<target>.rq` 加载与缓存、仅 SELECT/DESCRIBE/CONSTRUCT 语法树校验、目录缺失降级；39 项单测通过）
+- [x] T5 统一查询协议 describe / list / get（请求校验、模板优先与参数化构造、批量取值与引用标签、五条响应不变式、meta、排序三态与分页、504 超时；50 项单测通过）
 - [ ] 前端工程脚手架（`onto/console/web`，Vue 3 + TS + Vite）
-- [ ] M0 骨架与查询协议剩余部分（`POST /api/v1/query` 的 `describe·list·get` 与结果归一化）
+- [ ] M0 骨架与查询协议剩余部分（`search / validate` 由 T6 接入；`neighbors` 由 T9 接入）
 - [ ] M1 表视图与查看体验（层导航 / 表视图 / 全局检索 / 详情抽屉 / URL 状态）
 - [ ] M2 图视图（图层 1 实例图 + 图层 2 类目面板 + 图层 3 条目明细 + Cytoscape）
 - [ ] M3 轻量编辑与配置页（dryRun diff / 写盘 / 可选 commit / 保存自检 / 配置页）
