@@ -122,19 +122,18 @@ targets:
       - { key: from,     path: ex:fromState,         label: 起始状态, datatype: ref }
       - { key: to,       path: ex:toState,           label: 目标状态, datatype: ref }
 
-# 图视图：以事实为根，沿主链逐层具象（事实 → 事理 → 行动）；旁支默认折叠，展开不再扩散。
-# 可省略：root 默认 fact；chain/side 的 via 与旁支默认空，由配置页「从 TTL 发现」给出候选。
-# via 支持 ^pred（反向）；chain 有序，hops 为主链步数（默认 2，即 L3→L4→L5）。
+# 图视图分两层：图层 1 实例图（主画布），图层 2 规则下钻（点击节点后取，不常驻画布）。
+# 可省略：factRelations 默认取 fact 目标中 ref→fact 字段；occurredAction 默认 null（只画事实网络）；
+#       plane2.onFact.match 固定 type（按事实 @type 命中规则 appliesTo）；budget 取默认。
 graph:
-  root: fact
-  chain:
-    - { from: fact, to: rule,   via: ["^ex:about"],     label: 受何判定 }
-    - { from: rule, to: action, via: ["^ex:guardedBy"], label: 使能何动作 }
-  side:
-    - { from: fact,   to: concept, via: ["@type"],      label: 类型骨架, expanded: false }
-    - { from: action, to: policy,  via: [ex:hasPolicy], label: 策略,     expanded: false }
-    - { from: action, to: event,   via: [ex:producesEvent], label: 产出事件, expanded: false }
-  budget: { chainHops: 2, sideHops: 1, fanout: 24, nodes: 80 }
+  plane1:
+    factRelations: [ex:relatesTo]        # 事实-事实关系白名单（可多条）；占位谓词，按本体替换
+    occurredAction: null                 # 只画已发生行动；参考 Profile 无行动实例目标，故为 null
+    # 接入示例：occurredAction: { target: action-instance, onFact: ex:onFact }
+  plane2:
+    onFact:   { to: [rule, transition], match: type }                      # 点击事实 → 事理规则
+    onAction: { to: [rule, policy, parameter-schema, event, transition] }  # 点击行动 → 行动规则
+  budget: { factHops: 1, fanout: 24, nodes: 80 }
 
 # 读取源：唯一基于 TTL 文件。控制台只解析 TTL 文件进 RDF4J 内存仓，
 # 不连接任何 SPARQL 端点或数据库；不设 endpoint / hybrid 等模式。
@@ -151,7 +150,7 @@ queries:
     describe: auto                      # 由 CatalogService 从 Profile + TTL 解析仓统计生成
     list:     { mode: template, byTarget: "std/list-{target}.rq" }
     get:      { mode: template, byTarget: "std/get-{target}.rq" }
-    neighbors:{ mode: chain,    from: graph, limit: 80 }   # 图视图：按 graph.chain 逐层具象
+    neighbors:{ mode: planes,   plane: 1, limit: 80 }      # plane=1 主画布；plane=2 需 inspect 参数
     search:   { mode: derived,  from: list }
     validate: { mode: rules,    layer: L4 }
   whitelistOnly: true                   # 仅允许 templatesDir 下模板与参数化构造器

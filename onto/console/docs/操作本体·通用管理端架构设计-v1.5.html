@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>通用本体管理端（onto_console）架构设计 v1.4</title>
+<title>通用本体管理端（onto_console）架构设计 v1.5</title>
 <style>
   :root{
     --ink:#15283b; --muted:#5c7185; --line:#d7e3ee; --soft:#f4f8fb;
@@ -303,7 +303,7 @@
   <aside class="side">
     <div class="brand">ONTO CONSOLE</div>
     <h1>通用本体 · 管理端<br>架构设计</h1>
-    <div class="meta">v1.4 · 2027-01-02<br>六层语义 · 标准化查询<br>Profile 驱动 · 唯一 TTL 源</div>
+    <div class="meta">v1.5 · 2027-01-02<br>六层语义 · 标准化查询<br>Profile 驱动 · 唯一 TTL 源</div>
     <nav id="toc">
       <a href="#s1">1　定位与原则</a>
       <a class="sub" href="#s1-1">1.1 问题与定位</a>
@@ -348,7 +348,7 @@
 
   <main class="main">
     <div class="hero">
-      <div class="eyebrow">v1.4 · 2027-01-02 · 唯一 TTL 源 · 配置默认值 · 事实为根具象化 · 六层语义</div>
+      <div class="eyebrow">v1.5 · 2027-01-02 · 唯一 TTL 源 · 配置默认值 · 双层图视图 · 六层语义</div>
       <h1>通用本体管理端（onto_console）架构设计</h1>
       <div class="sub">面向任意 RDF 本体与知识工程：以 <strong>Profile 驱动</strong>接入六层语义模型，以<strong>标准化查询协议</strong>支撑「图化关联查看 + 表化明细查看」，以变更集与受控补丁支撑维护；不绑定任何领域的命名空间、编号体系或计数基线。</div>
     </div>
@@ -505,7 +505,7 @@
           <text x="34" y="273" font-size="10.4" fill="#31536d">字段描述符驱动列</text>
           <rect x="20" y="294" width="186" height="52" rx="10" fill="#eaf4fb" stroke="#1d6fa5"/>
           <text x="34" y="317" font-size="12.3" font-weight="700" fill="#1d6fa5">图视图 · 关联</text>
-          <text x="34" y="335" font-size="10.4" fill="#31536d">事实为根 · 逐层具象</text>
+          <text x="34" y="335" font-size="10.4" fill="#31536d">双层：事实图 · 规则下钻</text>
           <rect x="20" y="372" width="186" height="56" rx="10" fill="#fff4e5" stroke="#b45309"/>
           <text x="34" y="395" font-size="12.3" font-weight="700" fill="#b45309">变更集 · Diff</text>
           <text x="34" y="413" font-size="10.4" fill="#6b4a1f">预览 · 提交 · 发布 · 回滚</text>
@@ -529,7 +529,7 @@
           <text x="478" y="261" font-size="10.4" fill="#5c7185">六层目录 · Schema 自描述</text>
           <rect x="240" y="284" width="212" height="54" rx="9" fill="#fff" stroke="#7fb3d5"/>
           <text x="252" y="305" font-size="12.2" font-weight="700" fill="#0b4a6f">GraphService</text>
-          <text x="252" y="323" font-size="10.4" fill="#5c7185">事实为根 · 具象链 · 折叠截断</text>
+          <text x="252" y="323" font-size="10.4" fill="#5c7185">双层图：事实图 · 规则下钻</text>
           <rect x="466" y="284" width="212" height="54" rx="9" fill="#fff" stroke="#7fb3d5"/>
           <text x="478" y="305" font-size="12.2" font-weight="700" fill="#0b4a6f">TemplateRegistry</text>
           <text x="478" y="323" font-size="10.4" fill="#5c7185">模板白名单 · 仅 SELECT 校验</text>
@@ -659,7 +659,7 @@
           <tr><td><code>targets</code></td><td><strong>关键展示配置</strong>：每层可查询/可展示的目标类型及其字段描述符、关系、是否可编辑；可省略，配置页「从 TTL 发现」给出候选，确认后写入</td><td><code>key, layer, type, labelProperty, fields[], relations[], editable</code></td></tr>
           <tr><td><code>read</code></td><td>读取声明：固定为 TTL 文件解析，不支持端点或混合模式</td><td><code>source</code>（固定 <code>ttl</code>）、<code>format</code>、<code>strict</code></td></tr>
           <tr><td><code>queries</code></td><td>模板目录、六能力的绑定方式、白名单开关；可省略（默认仅用内置模板）</td><td><code>templatesDir, standard{describe,list,get,neighbors,search,validate}, whitelistOnly</code></td></tr>
-          <tr><td><code>graph</code></td><td><strong>图视图的具象化声明</strong>：根层/目标、主链逐层具象的边与方向、旁支折叠项、预算；可省略（默认根为 <code>fact</code> 目标，<code>via</code> 谓词与旁支由配置页「从 TTL 发现」给出候选）</td><td><code>root, chain[{from,to,via,label}], side[{from,to,via,label,expanded}], budget{chainHops,sideHops,fanout,nodes}</code></td></tr>
+          <tr><td><code>graph</code></td><td><strong>图视图的双层声明</strong>：图层 1（实例图）的事实关系白名单与已发生行动绑定；图层 2（规则下钻）的取规则方式（<code>match: type</code>）；预算；可省略（默认 <code>occurredAction: null</code>、<code>match: type</code>、<code>factHops: 1</code>）</td><td><code>plane1{factRelations, occurredAction{target,onFact}}, plane2{onFact{to,match}, onAction{to}}, budget{factHops,fanout,nodes}</code></td></tr>
           <tr><td><code>baseline</code></td><td>可选的计数基线（按 target 键）；留空则不做基线差提示</td><td><code>counts: {action: N, …}</code></td></tr>
           <tr><td><code>edit</code></td><td>可编辑的目标键与允许的操作集合；省略即全只读（安全默认）</td><td><code>targets[], operations[]</code></td></tr>
           <tr><td><code>gates</code></td><td>G1–G4 启用的规则与外部命令；G1–G3 默认启用通用规则集，G4 命令默认为空</td><td><code>G1[], G2[], G3[], G4.commands[]</code></td></tr>
@@ -689,15 +689,14 @@ targets:
       - { key: hasPolicy, path: ex:hasPolicy,       label: 策略,     datatype: ref, ref: policy }
       - { key: writes,    path: ex:writesProperty,  label: 写入属性, datatype: ref, ref: concept, cardinality: many }
     editable: true
-graph:                        # 图视图：以事实为根，主链逐层具象；旁支默认折叠
-  root: fact
-  chain:
-    - { from: fact, to: rule,   via: ["^ex:about"],     label: 受何判定 }
-    - { from: rule, to: action, via: ["^ex:guardedBy"], label: 使能何动作 }
-  side:
-    - { from: fact,   to: concept, via: ["@type"],      label: 类型骨架, expanded: false }
-    - { from: action, to: policy,  via: [ex:hasPolicy], label: 策略,     expanded: false }
-  budget: { chainHops: 2, sideHops: 1, fanout: 24, nodes: 80 }
+graph:                        # 图视图分两层：图层 1 实例图（主画布），图层 2 规则下钻
+  plane1:
+    factRelations: [ex:relatesTo]          # 事实-事实关系白名单；省略取 fact 目标中 ref→fact 字段
+    occurredAction: null                   # 只画已发生行动；无行动实例 target 时为 null
+  plane2:
+    onFact:   { to: [rule, transition], match: type }                    # 按事实 @type 命中规则 appliesTo
+    onAction: { to: [rule, policy, parameter-schema, event, transition] }
+  budget: { factHops: 1, fanout: 24, nodes: 80 }
 read:
   source: ttl               # 固定为 ttl：仅解析 TTL 文件，无端点/混合模式
   format: turtle
@@ -752,9 +751,10 @@ publish:
           <tr><td><code>layers.name</code> / 层绑定</td><td>标准六层名称；未声明的层视为「未启用」，不报错</td><td>内置</td></tr>
           <tr><td><code>targets</code> / <code>fields</code></td><td>默认空；配置页「从 TTL 发现」给出候选目标与字段（类型、谓词、标签、可推断的 datatype），须确认后写入 Profile</td><td>内置 + 建议</td></tr>
           <tr><td><code>queries</code></td><td><code>templatesDir: conf/queries</code>（目录缺失时仅用内置模板）；<code>whitelistOnly: true</code></td><td>内置</td></tr>
-          <tr><td><code>graph.root</code></td><td><code>fact</code>（<span class="layer-tag l3">L3</span> 事实目标）：图视图只以事实实例为根；未绑定事实目标时图视图提示「事实层未启用」，不退化为以其他层为根</td><td>内置</td></tr>
-          <tr><td><code>graph.chain</code> / <code>side</code></td><td>主链默认三段 <code>fact → rule → action</code>（即 L3 → L4 → L5）；<code>via</code> 谓词与旁支默认空，配置页「从 TTL 发现」按层间引用给出候选，确认后写入</td><td>内置 + 建议</td></tr>
-          <tr><td><code>graph.budget</code></td><td><code>chainHops: 2</code>（主链跳数）/ <code>sideHops: 1</code>（旁支跳数）/ <code>fanout: 24</code>（单节点子节点上限）/ <code>nodes: 80</code>（总节点上限）</td><td>内置</td></tr>
+          <tr><td><code>graph.plane1.factRelations</code></td><td>省略时取 <code>fact</code> 目标中 <code>ref</code> 指向 <code>fact</code> 的字段谓词；配置页「从 TTL 发现」列出候选关系</td><td>TTL 推导 + 建议</td></tr>
+          <tr><td><code>graph.plane1.occurredAction</code></td><td><code>null</code>：未声明行动实例目标时，图层 1 只画事实网络，不臆造行动节点；声明 <code>{target, onFact}</code> 后只画已发生的行动</td><td>内置</td></tr>
+          <tr><td><code>graph.plane2</code></td><td><code>onFact.match: type</code>（事实 <code>@type</code> 命中规则 <code>appliesTo</code> 概念）；<code>onAction</code> 目标缺省取 <code>action</code> 目标中各 <code>ref</code> 字段指向的目标</td><td>内置 + 建议</td></tr>
+          <tr><td><code>graph.budget</code></td><td><code>factHops: 1</code>（事实关系跳数，可调 2）/ <code>fanout: 24</code>（单节点子节点上限）/ <code>nodes: 80</code>（总节点上限）；图层 2 固定 1 跳</td><td>内置</td></tr>
           <tr><td><code>edit.targets</code> / <code>operations</code></td><td><code>[]</code> / <code>[]</code>：默认全只读，不扩大能力</td><td>内置</td></tr>
           <tr><td><code>gates</code></td><td>G1–G3 启用通用规则集；<code>G4.commands: []</code></td><td>内置</td></tr>
           <tr><td><code>baseline.counts</code></td><td><code>{}</code>：不启用基线差提示</td><td>内置</td></tr>
@@ -771,7 +771,7 @@ publish:
           <tr><td><code>PUT /api/v1/profile/config</code></td><td>显式设置配置项，传 <code>null</code> 即恢复默认；需 <code>X-Console-Intent: apply</code> 与 <code>baseCommit</code></td></tr>
         </tbody>
       </table></div>
-      <p><strong>配置变更也走受控写链：</strong><code>PUT</code> 产生一条 <code>kind=config</code> 的变更集（与 <code>kind=model</code> 共用状态机、审计与回滚）：G1 校验 YAML 结构 → G2 对账（<code>target.type</code> 与 <code>field.path</code> 的谓词必须存在于当前 HEAD 的 TTL；<code>ref</code> 必须指向已声明 target；前缀须覆盖全部显式引用的 IRI；<code>graph.chain / side</code> 的 <code>via</code> 谓词须存在于 TTL，且 <code>from / to</code> 目标的层归属与声明一致）→ 最小改写 <code>profiles/&lt;name&gt;.profile.yaml</code>（保留注释与未改行）→ 分支 / PR → 合并后热加载。对账失败返回 <code>422 PROFILE_TTL_MISMATCH</code> 并定位到配置键；如需新增类型或谓词，先在 TTL 维护中新增，再回来声明。</p>
+      <p><strong>配置变更也走受控写链：</strong><code>PUT</code> 产生一条 <code>kind=config</code> 的变更集（与 <code>kind=model</code> 共用状态机、审计与回滚）：G1 校验 YAML 结构 → G2 对账（<code>target.type</code> 与 <code>field.path</code> 的谓词必须存在于当前 HEAD 的 TTL；<code>ref</code> 必须指向已声明 target；前缀须覆盖全部显式引用的 IRI；<code>graph.plane1.factRelations</code> 与 <code>occurredAction.onFact</code> 的谓词须存在于 TTL，<code>occurredAction.target</code> 须为已声明的 target，且两端层归属与声明一致）→ 最小改写 <code>profiles/&lt;name&gt;.profile.yaml</code>（保留注释与未改行）→ 分支 / PR → 合并后热加载。对账失败返回 <code>422 PROFILE_TTL_MISMATCH</code> 并定位到配置键；如需新增类型或谓词，先在 TTL 维护中新增，再回来声明。</p>
     </section>
 
     <!-- ==================== 4 ==================== -->
@@ -828,12 +828,12 @@ publish:
           <tr><td><code>describe</code></td><td colspan="6">统一返回：层名、目标列表、字段描述符、关系白名单、当前计数（各层由 Profile 注入目标决定）</td></tr>
           <tr><td><code>list</code></td><td>元类型 / 装配谓词清单</td><td>概念 / 属性 / 取值个体清单</td><td>实例清单</td><td>规则 / 迁移清单</td><td>动作 / 策略 / 入参模式清单</td><td>事件 / 回执 / 审计清单</td></tr>
           <tr><td><code>get</code></td><td>元类型定义</td><td>概念或属性定义（含 domain/range）</td><td>实例全部断言</td><td>规则判据原文 / 迁移端点</td><td>动作完整装配 + 策略 + 入参 + HITL</td><td>事件定义 / 关联动作</td></tr>
-          <tr><td><code>neighbors</code></td><td colspan="6">以 <span class="layer-tag l3">L3</span> 事实为根，按 Profile <code>graph.chain</code> 逐层具象（默认 事实 → 事理 → 行动），<code>graph.side</code> 旁支默认折叠；返回节点（带 <code>layer / type / step / hop</code>）与边（带 <code>predicate</code> 与是否反向）；超 <code>budget</code> 折叠为聚合节点</td></tr>
+          <tr><td><code>neighbors</code></td><td colspan="6"><code>plane=1</code>（默认）以 <span class="layer-tag l3">L3</span> 事实为根返回实例图：事实—事实（<code>plane1.factRelations</code>，<code>factHops</code> 默认 1）与事实—已发生行动（<code>occurredAction.onFact</code>）；<code>plane=2</code> 按 <code>inspect</code>（被点击的节点 IRI）返回规则下钻：事实 → 事理规则（<code>match: type</code>）、行动 → 行动规则，固定 1 跳；节点带 <code>plane / layer / type</code>，边带 <code>predicate</code> 与方向；超 <code>budget</code> 折叠为聚合节点</td></tr>
           <tr><td><code>search</code></td><td colspan="6">文本检索（label / 描述 / 判据文本）+ 结构化过滤（按字段描述符）；跨层检索时按层分组返回</td></tr>
           <tr><td><code>validate</code></td><td>元层完整性</td><td>命名与类型一致性</td><td>事实模式符合性</td><td>判据语法 / 迁移连续性</td><td>装配完整性 / 引用存在</td><td>事件可追溯性</td></tr>
         </tbody>
       </table></div>
-      <div class="note"><strong>跨层查询：</strong>当 <code>layer</code> 省略、只给 <code>target</code> 或 <code>where.text</code> 时，<code>QueryPlanner</code> 展开为「各层并行 list + 合并」，响应按层分组，用于全局搜索框；图视图的 <code>neighbors</code> 不是无向邻接，而是以事实为根、沿具象化主链定向跨层。</div>
+      <div class="note"><strong>跨层查询：</strong>当 <code>layer</code> 省略、只给 <code>target</code> 或 <code>where.text</code> 时，<code>QueryPlanner</code> 展开为「各层并行 list + 合并」，响应按层分组，用于全局搜索框；图视图的 <code>neighbors</code> 分平面：<code>plane=1</code> 是实例平面（事实—事实、事实—已发生行动），<code>plane=2</code> 是规则解释平面（点击节点后 1 跳下钻）。</div>
 
       <h3 id="s4-3">4.3 查询执行链</h3>
       <div class="flow">
@@ -841,7 +841,7 @@ publish:
       </div>
       <ul>
         <li><strong>模板方式</strong>：<code>queries.standard.list</code> 等绑定到 <code>templatesDir</code> 下的 <code>.rq</code> 文件（命名约定 <code>std/list-&lt;target&gt;.rq</code>），启动时校验「仅 SELECT / DESCRIBE / CONSTRUCT」并缓存文本；<code>TemplateRegistry</code> 另保留 <code>{target}</code> 占位以支持不同 Profile 复用同名模板。</li>
-        <li><strong>参数化方式</strong>：<code>get</code> 与 <code>neighbors</code> 由构造器生成 SPARQL；根资源 IRI 必须先通过命名空间白名单校验，且必须是 <code>graph.root</code>（默认 <span class="layer-tag l3">L3</span> 事实）目标的实例；主链边只取 <code>graph.chain</code>、旁支边只取 <code>graph.side</code>；主链 2 跳、旁支 1 跳、扇出 24、总节点默认 80。</li>
+        <li><strong>参数化方式</strong>：<code>get</code> 与 <code>neighbors</code> 由构造器生成 SPARQL；根资源 IRI 必须先通过命名空间白名单校验，且必须是 <span class="layer-tag l3">L3</span> 事实实例；<code>plane=1</code> 的边只取 <code>plane1.factRelations</code> 与 <code>occurredAction.onFact</code>（事实关系默认 1 跳、可调 2）；<code>plane=2</code> 由 <code>inspect</code> 指定节点，按 <code>match: type</code> 取规则，固定 1 跳；扇出 24、总节点默认 80。</li>
         <li><strong>归一化</strong>：所有字面量按描述符 <code>datatype</code> 转 JSON 类型；<code>ref</code> 资源批量补 <code>label</code>（一次附加查询，避免 N+1）；列表默认按 <code>@id</code> 自然序或 Profile 声明的顺序字段。</li>
       </ul>
 
@@ -864,14 +864,14 @@ publish:
       <div class="sec-head"><span class="no">5</span><h2>查看：六层 × 双视图</h2></div>
 
       <h3 id="s5-1">5.1 层导航与双视图</h3>
-      <p>查看固定由三个维度组合：<strong>层</strong>（L1–L6 或全部）× <strong>视图</strong>（表化明细 / 图化关联）。顶栏切换层，右上切换视图；任何状态可由 URL 复现：<code>?layer=L3&amp;target=fact&amp;view=graph&amp;focus=ex:Fact-01</code>。层导航显示每层的目标类型与计数；未在 Profile 绑定的层显示为「未启用」而非报错。</p>
+      <p>查看固定由三个维度组合：<strong>层</strong>（L1–L6 或全部）× <strong>视图</strong>（表化明细 / 图化关联）。顶栏切换层，右上切换视图；任何状态可由 URL 复现：<code>?layer=L3&amp;target=fact&amp;view=graph&amp;focus=ex:Fact-01&amp;plane=1</code>。层导航显示每层的目标类型与计数；未在 Profile 绑定的层显示为「未启用」而非报错。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>维度</th><th>表化明细查看</th><th>图化关联查看</th></tr></thead>
         <tbody>
-          <tr><td>回答的问题</td><td>字段值是什么、清单有多少、判据原文怎么写</td><td>这条事实依据什么、受何约束、还能做什么、留下什么</td></tr>
-          <tr><td>组织单位</td><td>当前层的目标类型 × 字段描述符 → 表格；行展开为完整明细</td><td><strong>以 L3 事实为根</strong>：沿具象化主链 事实 → 事理 → 行动 逐层展开；L2 类型骨架与 L6 策略/事件为旁支，默认折叠</td></tr>
-          <tr><td>主要交互</td><td>列排序、文本检索、字段过滤、行展开、行尾「在图查看」</td><td>换根（换一条事实）、沿链逐层具象、旁支折叠/展开、点击节点看明细、双击设为根</td></tr>
-          <tr><td>数据通道</td><td><code>verb=list / get / search</code></td><td><code>verb=neighbors</code>（具象链）+ <code>get</code>（右栏明细）</td></tr>
+          <tr><td>回答的问题</td><td>字段值是什么、清单有多少、判据原文怎么写</td><td>这条事实连着哪些事实与已发生行动；它依据哪些事理规则、行动遵循哪些规则</td></tr>
+          <tr><td>组织单位</td><td>当前层的目标类型 × 字段描述符 → 表格；行展开为完整明细</td><td><strong>图层 1（主画布）</strong>：L3 事实实例 + L5 已发生行动，边 = 事实—事实与事实—行动；<strong>图层 2（右栏下钻）</strong>：点击事实 → 事理规则，点击行动 → 行动规则</td></tr>
+          <tr><td>主要交互</td><td>列排序、文本检索、字段过滤、行展开、行尾「在图查看」</td><td>换根（换一条事实）、沿事实关系展开、点击节点下钻规则、双击设为根</td></tr>
+          <tr><td>数据通道</td><td><code>verb=list / get / search</code></td><td><code>verb=neighbors</code>（<code>plane=1</code> 主画布 / <code>plane=2</code> 下钻）+ <code>get</code>（右栏明细）</td></tr>
         </tbody>
       </table></div>
 
@@ -891,117 +891,118 @@ publish:
           <tr><td><code>humanInLoop</code></td><td>人工介入</td><td><code>ex:hitl</code>（enum）</td><td>枚举芯片</td></tr>
         </tbody>
       </table></div>
-      <p>行展开后显示三块：<strong>全部描述符字段</strong>（含未在摘要列展示的长文本/判据）、<strong>反向引用</strong>（哪些资源通过哪些谓词指向本行，如「被 3 个动作 <code>guardedBy</code>」）、<strong>校验状态</strong>（<code>verb=validate</code> 对该行的实时结果）。判据类字段（<code>facet=criterion</code>）以只读等宽文本域展示并支持复制。事实行的「在图查看」以该事实实例为根进入图视图（见 §5.3）。</p>
+      <p>行展开后显示三块：<strong>全部描述符字段</strong>（含未在摘要列展示的长文本/判据）、<strong>反向引用</strong>（哪些资源通过哪些谓词指向本行，如「被 3 个动作 <code>guardedBy</code>」）、<strong>校验状态</strong>（<code>verb=validate</code> 对该行的实时结果）。判据类字段（<code>facet=criterion</code>）以只读等宽文本域展示并支持复制。事实行的「在图查看」以该事实实例为根进入图视图的图层 1（见 §5.3）。</p>
 
       <h3 id="s5-3">5.3 图化关联查看</h3>
-      <p>图视图不是 RDF 全邻接浏览，也不是以类或动作为中心的架构图，而是<strong>以一条具体事实为根、逐层具象</strong>的关联图：根固定为 <span class="layer-tag l3">L3</span> 事实实例（由表行或 URL 选定）；沿 Profile 声明的具象化主链 <strong>L3 事实 → L4 事理 → L5 行动</strong> 逐跳展开——先回答「这条事实受哪些判据、处于哪段迁移」（L4），再回答「由此使能哪些动作、要求哪些策略与入参」（L5）。<span class="layer-tag l2">L2</span> 类型骨架与 <span class="layer-tag l6">L6</span> 策略/事件是旁支，默认折叠为聚合节点（<code>+N</code>），点开只展一跳；<span class="layer-tag l1">L1</span> 元模型不进图（元层），只在右栏「定义」区显示。边带方向：正向即具象方向（沿主链），反向回溯边以虚线绘制。</p>
+      <p><strong>图视图分两层，主画布只放实例</strong>。图层 1（业务事实图）是主画布：节点只有 <span class="layer-tag l3">L3</span> 事实实例与 <span class="layer-tag l5">L5</span> 已发生行动，边只有事实与事实（业务关系谓词白名单）、事实与行动（已发生行动的 <code>onFact</code>）。图层 2（规则解释层）不常驻画布，而是点击图层 1 的节点后在右栏下钻的一跳子图：点击事实 → 事理规则（判据 / 约束 / 状态迁移），点击行动 → 行动规则（前置判据、策略、入参模式、产出事件、迁移）。分层的两个理由：一是尺度一致，实例与实例连边，规则属类型层不混入主画布；二是规则按类型共享，同类事实看到同一组规则，下钻即取、不必为每条事实重复挂节点。</p>
       <div class="table-wrap"><table>
-        <thead><tr><th>步</th><th>层与关系</th><th>从 … 到 …</th><th>GraphService 行为</th></tr></thead>
+        <thead><tr><th>项</th><th>图层 1 · 业务事实图（主画布）</th><th>图层 2 · 规则解释层（右栏下钻）</th></tr></thead>
         <tbody>
-          <tr><td>① 根</td><td><span class="layer-tag l3">L3</span> 事实</td><td>表行 / URL → 一个事实实例</td><td>校验根属于 <code>graph.root</code> 目标；取该实例明细填右栏；响应节点带 <code>step=0</code></td></tr>
-          <tr><td>② 具象</td><td><span class="layer-tag l4">L4</span> 事理</td><td>事实 → 事理</td><td>沿 <code>graph.chain[0].via</code> 取判据 / 约束 / 状态迁移；可评估判据由 <code>verb=validate</code> 标注「成立 / 不成立 / 不可判定」，不可评估者只展示判据原文</td></tr>
-          <tr><td>③ 可执行</td><td><span class="layer-tag l5">L5</span> 行动</td><td>事理 → 行动</td><td>沿 <code>graph.chain[1].via</code> 取使能动作及其策略、入参模式；只展示由已展开事理触达的动作，不铺开同层全部动作</td></tr>
-          <tr><td>旁支</td><td><span class="layer-tag l2">L2</span> / <span class="layer-tag l6">L6</span></td><td>事实 → 类型骨架；行动 → 策略 / 产出事件</td><td>按 <code>graph.side</code> 先以聚合节点折叠；点开后加载一跳且不再扩散（<code>sideHops: 1</code>）；<code>expanded: false</code> 为默认</td></tr>
+          <tr><td>节点</td><td><span class="layer-tag l3">L3</span> 事实实例（根为选中或表行跳转的事实）；<span class="layer-tag l5">L5</span> 已发生行动实例</td><td>事理规则：<span class="layer-tag l4">L4</span> 判据 / 约束 / 状态迁移；行动规则：<span class="layer-tag l4">L4</span> 前置判据、<span class="layer-tag l5">L5</span> 策略与入参模式、<span class="layer-tag l6">L6</span> 产出事件、迁移</td></tr>
+          <tr><td>边</td><td>事实—事实：<code>plane1.factRelations</code> 白名单，默认 1 跳（可调 2）；事实—行动：<code>occurredAction.onFact</code>；<strong>只画已发生行动</strong>，未发生的可执行动作不进主画布</td><td>由点击节点触发：点击事实按 <code>match: type</code> 取 <code>appliesTo</code> 命中其 <code>@type</code> 的规则；点击行动取其 <code>guardedBy / hasPolicy / hasParameter / producesEvent / onAction</code>；固定 1 跳</td></tr>
+          <tr><td>交互</td><td>换根、沿事实关系展开/收起、点击节点看明细、双击设为根</td><td>右栏固定展示；可点「展开为子图」放大；规则节点可再取判据原文（<code>facet=criterion</code>）</td></tr>
+          <tr><td>不出现的层</td><td>L1 / L2 / L4 / L6 均不出现；未发生的可执行动作不出现</td><td><span class="layer-tag l1">L1</span> 元模型两层都不进，只在右栏「定义」区；<span class="layer-tag l2">L2</span> 概念随规则节点以「作用对象 / 域值域」呈现，不独立成节点</td></tr>
         </tbody>
       </table></div>
-      <p><strong>预算与降级：</strong>主链最多 2 跳（<code>chainHops</code>）、旁支 1 跳（<code>sideHops</code>）、单节点子节点上限 24（<code>fanout</code>）、总节点 80（<code>nodes</code>）；超限折叠为聚合节点，点击按需加载，响应 <code>meta.truncated=true</code>。未绑定 <code>fact</code> 目标时，图视图给出「事实层未启用」提示并只保留表视图，不退化为以其他层为根。</p>
+      <p><strong>预算与降级：</strong>事实关系默认 1 跳（<code>factHops</code>，可调 2）、单节点扇出 24（<code>fanout</code>）、总节点 80（<code>nodes</code>）；超限折叠为聚合节点，响应 <code>meta.truncated=true</code>。图层 2 结果按「被点击节点类型 + 规则集指纹」缓存，同类事实复用。未绑定 <code>occurredAction</code> 时图层 1 只画事实网络，不报错；未绑定 <code>fact</code> 目标时图视图提示「事实层未启用」，仅保留表视图。未发生的可执行动作查法：L5 动作表按 <code>appliesTo</code> 过滤到该事实类型，或事先在 TTL 里登记为已发生行动。</p>
       <figure class="fig">
         <div class="fig-no">图 3</div>
-        <svg viewBox="0 0 1000 492" role="img" aria-label="以事实为根的具象化关联图与表化明细联动" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+        <svg viewBox="0 0 1000 560" role="img" aria-label="双层图视图：图层1 业务事实图与图层2 规则解释层，联动右栏明细" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
           <defs>
             <marker id="chainArrow" markerWidth="9" markerHeight="9" refX="8" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="#6b8ca6"/></marker>
+            <marker id="amberArrow" markerWidth="9" markerHeight="9" refX="8" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="#b45309"/></marker>
           </defs>
-          <text x="500" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0b3350">图化关联查看：事实为根、逐层具象（示例 Profile，通用记号）</text>
-          <text x="500" y="46" text-anchor="middle" font-size="11.2" fill="#5c7185">主链（实线箭头）：L3 事实 → L4 事理 → L5 行动；旁支（虚线）：L2 / L6，默认折叠；右栏：根事实的字段明细</text>
+          <text x="500" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0b3350">图化关联查看：双层视图（图层 1 事实图 + 图层 2 规则下钻）</text>
+          <text x="500" y="46" text-anchor="middle" font-size="11.2" fill="#5c7185">图层 1 只画实例：事实—事实、事实—已发生行动；点击事实 → 事理规则（match: type），点击行动 → 行动规则；右栏为选中事实的明细</text>
 
-          <rect x="16" y="60" width="668" height="396" rx="12" fill="#fbfdff" stroke="#d7e3ee"/>
+          <rect x="16" y="64" width="668" height="480" rx="12" fill="#fbfdff" stroke="#d7e3ee"/>
 
-          <!-- step captions -->
-          <text x="24" y="121" font-size="10.2" font-weight="700" fill="#5b21b6">③ 可执行</text>
-          <text x="24" y="137" font-size="9.4" fill="#6b8094">L5 行动</text>
-          <text x="24" y="235" font-size="10.2" font-weight="700" fill="#8a4a08">② 具象</text>
-          <text x="24" y="251" font-size="9.4" fill="#6b8094">L4 事理</text>
-          <text x="24" y="377" font-size="10.2" font-weight="700" fill="#0f5e58">① 根</text>
-          <text x="24" y="393" font-size="9.4" fill="#6b8094">L3 事实</text>
+          <text x="30" y="88" font-size="10.8" font-weight="700" fill="#0f5e58">图层 1 · 业务事实图（主画布，仅实例）</text>
 
-          <!-- main chain edges -->
-          <g stroke="#6b8ca6" stroke-width="1.6" fill="none">
-            <line x1="262" y1="340" x2="214" y2="268" marker-end="url(#chainArrow)"/>
-            <line x1="338" y1="340" x2="432" y2="268" marker-end="url(#chainArrow)"/>
-            <line x1="204" y1="206" x2="256" y2="152" marker-end="url(#chainArrow)"/>
-            <line x1="424" y1="206" x2="344" y2="152" marker-end="url(#chainArrow)"/>
+          <rect x="52" y="110" width="150" height="54" rx="12" fill="#0f5e58"/>
+          <text x="127" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">事实 F1</text>
+          <text x="127" y="148" text-anchor="middle" font-size="9.4" fill="#cdeeea">L3 · 实例 · 当前根</text>
+
+          <rect x="280" y="110" width="150" height="54" rx="12" fill="#e6f7f5" stroke="#0f766e"/>
+          <text x="355" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#0b4a6f">事实 F2</text>
+          <text x="355" y="148" text-anchor="middle" font-size="9.4" fill="#5c7185">L3 · 实例</text>
+
+          <rect x="508" y="110" width="150" height="54" rx="12" fill="#e6f7f5" stroke="#0f766e"/>
+          <text x="583" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#0b4a6f">事实 F3</text>
+          <text x="583" y="148" text-anchor="middle" font-size="9.4" fill="#5c7185">L3 · 实例</text>
+
+          <g stroke="#6b8ca6" stroke-width="1.5" fill="none">
+            <line x1="202" y1="137" x2="280" y2="137" marker-end="url(#chainArrow)"/>
+            <line x1="430" y1="137" x2="508" y2="137" marker-end="url(#chainArrow)"/>
+            <line x1="355" y1="164" x2="355" y2="212" marker-end="url(#chainArrow)"/>
           </g>
-          <g stroke="#8fa3b5" stroke-width="1.4" stroke-dasharray="5,3" fill="none">
-            <line x1="395" y1="372" x2="478" y2="372"/>
-            <line x1="400" y1="119" x2="470" y2="116"/>
-          </g>
-          <g font-size="9.4" fill="#5c7185">
-            <text x="146" y="302">受何判定</text>
-            <text x="452" y="322">如何迁移</text>
-            <text x="252" y="170">使能</text>
-            <text x="380" y="170">使能</text>
-            <text x="402" y="108">策略 / 产出</text>
-            <text x="398" y="364">类型骨架</text>
+          <g font-size="9.2" fill="#5c7185">
+            <text x="241" y="128" text-anchor="middle">事实关系</text>
+            <text x="469" y="128" text-anchor="middle">事实关系</text>
+            <text x="363" y="192">onFact</text>
           </g>
 
-          <!-- L5 action -->
-          <rect x="200" y="90" width="200" height="58" rx="10" fill="#f3effd" stroke="#6d28d9"/>
-          <text x="300" y="113" text-anchor="middle" font-size="11.6" font-weight="700" fill="#5b21b6">Action-01</text>
-          <text x="300" y="129" text-anchor="middle" font-size="9.6" fill="#5c7185">L5 · 使能动作（策略 / 入参 / HITL）</text>
-          <text x="300" y="142" text-anchor="middle" font-size="8.8" fill="#7c5fa8">guardedBy → Rule-01</text>
+          <rect x="280" y="212" width="150" height="56" rx="12" fill="#f3effd" stroke="#6d28d9"/>
+          <text x="355" y="234" text-anchor="middle" font-size="11.8" font-weight="700" fill="#5b21b6">行动 A-01</text>
+          <text x="355" y="251" text-anchor="middle" font-size="9.4" fill="#5c7185">L5 · 已发生（实例）</text>
+          <text x="452" y="240" font-size="9" fill="#6b8094">未发生的可执行动作不进画布</text>
 
-          <!-- L6 folded -->
-          <rect x="470" y="92" width="170" height="46" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="5,3"/>
-          <text x="555" y="113" text-anchor="middle" font-size="10.8" font-weight="700" fill="#334155">L6 策略 / 产出事件</text>
-          <text x="555" y="129" text-anchor="middle" font-size="9.2" fill="#5c7185">旁支 · 折叠 +N</text>
+          <line x1="28" y1="296" x2="672" y2="296" stroke="#cfe0ec" stroke-width="1" stroke-dasharray="5,4"/>
 
-          <!-- L4 rule -->
-          <rect x="112" y="206" width="176" height="58" rx="10" fill="#fff4e5" stroke="#b45309"/>
-          <text x="200" y="224" text-anchor="middle" font-size="11.4" font-weight="700" fill="#8a4a08">Rule-01</text>
-          <text x="200" y="240" text-anchor="middle" font-size="9.6" fill="#5c7185">L4 · 判据 / 约束</text>
-          <text x="200" y="253" text-anchor="middle" font-size="8.8" fill="#9a6a2a">validate：成立 / 不成立 / 不可判定</text>
+          <text x="30" y="320" font-size="10.8" font-weight="700" fill="#8a4a08">图层 2 · 规则解释层（点击选中节点后在右栏下钻，不常驻画布）</text>
 
-          <!-- L4 transition -->
-          <rect x="352" y="206" width="176" height="58" rx="10" fill="#fff4e5" stroke="#b45309"/>
-          <text x="440" y="224" text-anchor="middle" font-size="11.4" font-weight="700" fill="#8a4a08">Transition-01</text>
-          <text x="440" y="240" text-anchor="middle" font-size="9.6" fill="#5c7185">L4 · 状态迁移</text>
-          <text x="440" y="253" text-anchor="middle" font-size="8.8" fill="#9a6a2a">from → to（作用属性）</text>
+          <text x="36" y="344" font-size="9.3" fill="#5c7185">点击事实 F1 → 事理规则（match: type）</text>
+          <rect x="40" y="354" width="250" height="48" rx="10" fill="#fff4e5" stroke="#b45309"/>
+          <text x="165" y="374" text-anchor="middle" font-size="10.8" font-weight="700" fill="#8a4a08">Rule-01 · 判据 / 约束</text>
+          <text x="165" y="391" text-anchor="middle" font-size="9.2" fill="#5c7185">appliesTo 命中 F1 的 @type</text>
+          <rect x="40" y="410" width="250" height="48" rx="10" fill="#fff4e5" stroke="#b45309"/>
+          <text x="165" y="430" text-anchor="middle" font-size="10.8" font-weight="700" fill="#8a4a08">Transition-01 · 状态迁移</text>
+          <text x="165" y="447" text-anchor="middle" font-size="9.2" fill="#5c7185">from → to（作用属性）</text>
 
-          <!-- L3 root fact -->
-          <rect x="205" y="340" width="190" height="70" rx="12" fill="#0f5e58"/>
-          <text x="300" y="367" text-anchor="middle" font-size="12.6" font-weight="700" fill="#fff">Fact-01</text>
-          <text x="300" y="384" text-anchor="middle" font-size="10.2" fill="#cdeeea">L3 · 事实实例 · 当前根</text>
-          <text x="300" y="399" text-anchor="middle" font-size="9" fill="#9fd8d1">表行 / URL 选定，具象从这里开始</text>
+          <text x="322" y="344" font-size="9.3" fill="#5c7185">点击行动 A-01 → 行动规则</text>
+          <rect x="322" y="354" width="160" height="44" rx="10" fill="#fff4e5" stroke="#b45309"/>
+          <text x="402" y="372" text-anchor="middle" font-size="9.8" font-weight="700" fill="#8a4a08">前置判据 Rule-01</text>
+          <text x="402" y="388" text-anchor="middle" font-size="8.8" fill="#5c7185">guardedBy</text>
+          <rect x="496" y="354" width="160" height="44" rx="10" fill="#fff4e5" stroke="#b45309"/>
+          <text x="576" y="372" text-anchor="middle" font-size="9.8" font-weight="700" fill="#8a4a08">策略 Policy-01</text>
+          <text x="576" y="388" text-anchor="middle" font-size="8.8" fill="#5c7185">hasPolicy</text>
+          <rect x="322" y="412" width="160" height="44" rx="10" fill="#fff4e5" stroke="#b45309"/>
+          <text x="402" y="430" text-anchor="middle" font-size="9.8" font-weight="700" fill="#8a4a08">入参模式 Schema-01</text>
+          <text x="402" y="446" text-anchor="middle" font-size="8.8" fill="#5c7185">hasParameter</text>
+          <rect x="496" y="412" width="160" height="44" rx="10" fill="#fff4e5" stroke="#b45309"/>
+          <text x="576" y="430" text-anchor="middle" font-size="9.8" font-weight="700" fill="#8a4a08">产出事件 Event-01</text>
+          <text x="576" y="446" text-anchor="middle" font-size="8.8" fill="#5c7185">producesEvent</text>
 
-          <!-- L2 folded -->
-          <rect x="478" y="346" width="176" height="52" rx="10" fill="#eaf4fb" stroke="#1d6fa5" stroke-dasharray="5,3"/>
-          <text x="566" y="368" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0b4a6f">L2 类型骨架</text>
-          <text x="566" y="385" text-anchor="middle" font-size="9.2" fill="#5c7185">旁支 · 折叠 +N（@type 概念）</text>
+          <line x1="290" y1="378" x2="322" y2="376" stroke="#b45309" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#amberArrow)"/>
+          <text x="306" y="370" text-anchor="middle" font-size="8.4" fill="#8a4a08">引用</text>
+          <text x="322" y="474" font-size="8.8" fill="#6b8094">行动规则并含迁移（onAction）与人工介入（HITL），按 Profile 声明</text>
 
-          <!-- detail panel -->
-          <rect x="700" y="60" width="284" height="396" rx="12" fill="#fff" stroke="#cfe0ec"/>
-          <text x="716" y="86" font-size="12.4" font-weight="700" fill="#0b3350">Fact-01 · 明细（表化 · 联动）</text>
-          <line x1="716" y1="96" x2="968" y2="96" stroke="#e2ecf4"/>
-          <g font-size="10.4">
-            <text x="716" y="118" fill="#5c7185">所属层</text><text x="800" y="118" fill="#15283b" font-weight="600">L3 事实层（根）</text>
-            <text x="716" y="142" fill="#5c7185">标识</text><text x="800" y="142" fill="#15283b">ex:Fact-01</text>
-            <text x="716" y="166" fill="#5c7185">名称</text><text x="800" y="166" fill="#15283b">示例事实</text>
-            <text x="716" y="190" fill="#5c7185">类型骨架</text><text x="800" y="190" fill="#15283b">L2 概念 · 折叠 +N</text>
-            <text x="716" y="214" fill="#5c7185">触达事理</text><text x="800" y="214" fill="#15283b">L4 · 判据 / 迁移</text>
-            <text x="716" y="238" fill="#5c7185">使能动作</text><text x="800" y="238" fill="#15283b">L5 · 2 项</text>
-            <text x="716" y="262" fill="#5c7185">策略·事件</text><text x="800" y="262" fill="#15283b">L6 · 折叠 +N</text>
-            <text x="716" y="286" fill="#5c7185">判据评估</text><text x="800" y="286" fill="#0f766e">validate：1 成立 · 1 不成立</text>
+          <text x="30" y="506" font-size="9.1" fill="#6b8094">图层 1 仅含实例：事实—事实（factRelations 白名单，默认 1 跳）与事实—已发生行动（occurredAction.onFact）。</text>
+          <text x="30" y="522" font-size="9.1" fill="#6b8094">图层 2 先下钻、不常驻：规则按类型共享，同类事实看到同一组规则；L1 元模型不进任何图层。</text>
+
+          <rect x="700" y="64" width="284" height="480" rx="12" fill="#fff" stroke="#cfe0ec"/>
+          <text x="716" y="90" font-size="12.2" font-weight="700" fill="#0b3350">F1 · 明细（表化 · 联动）</text>
+          <line x1="716" y1="100" x2="968" y2="100" stroke="#e2ecf4"/>
+          <g font-size="10.2">
+            <text x="716" y="124" fill="#5c7185">所属层</text><text x="800" y="124" fill="#15283b" font-weight="600">L3 事实层（当前根）</text>
+            <text x="716" y="148" fill="#5c7185">标识</text><text x="800" y="148" fill="#15283b">ex:Fact-01</text>
+            <text x="716" y="172" fill="#5c7185">名称</text><text x="800" y="172" fill="#15283b">示例事实</text>
+            <text x="716" y="196" fill="#5c7185">事实关系</text><text x="800" y="196" fill="#15283b">F2（事实关系）</text>
+            <text x="716" y="220" fill="#5c7185">已发生行动</text><text x="800" y="220" fill="#15283b">A-01（L5 实例）</text>
+            <text x="716" y="244" fill="#5c7185">触达事理</text><text x="800" y="244" fill="#15283b">Rule-01 / Transition-01</text>
+            <text x="716" y="268" fill="#5c7185">行动规则</text><text x="800" y="268" fill="#15283b">Policy / Schema / Event</text>
+            <text x="716" y="292" fill="#5c7185">判据评估</text><text x="800" y="292" fill="#0f766e">validate：1 成立 · 1 不成立</text>
           </g>
-          <line x1="716" y1="304" x2="968" y2="304" stroke="#e2ecf4"/>
-          <text x="716" y="324" font-size="9.7" fill="#5c7185">点图节点 → 右栏刷新为对应资源明细</text>
-          <text x="716" y="341" font-size="9.7" fill="#5c7185">点表行「在图查看」→ 以该事实为根重新具象</text>
-          <text x="716" y="358" font-size="9.7" fill="#5c7185">旁支聚合节点「+N」点开后只展一跳，不再扩散</text>
-          <text x="716" y="375" font-size="9.7" fill="#5c7185">颜色 = 所属层；深色实心 = 根；虚线 = 旁支折叠</text>
-          <text x="716" y="392" font-size="9.7" fill="#5c7185">L1 元模型不进图，只在「定义」区显示</text>
-          <text x="18" y="476" font-size="9.8" fill="#6b8094">实线箭头 = 具象化主链（L3 事实 → L4 事理 → L5 行动）；虚线 = 旁支（L2 类型骨架 / L6 策略·事件），默认折叠；L1 元模型不进图。节点与边名由 Profile 的 graph 块绑定。</text>
+          <line x1="716" y1="310" x2="968" y2="310" stroke="#e2ecf4"/>
+          <text x="716" y="330" font-size="9.6" fill="#5c7185">点事实节点 → 右栏下方给事理规则下钻</text>
+          <text x="716" y="347" font-size="9.6" fill="#5c7185">点行动节点 → 右栏下方给行动规则下钻</text>
+          <text x="716" y="364" font-size="9.6" fill="#5c7185">点表行「在图查看」→ 以该事实为根重开图层 1</text>
+          <text x="716" y="381" font-size="9.6" fill="#5c7185">图层 2 可放大为下钻子图，与画布共享选中态</text>
+          <text x="716" y="398" font-size="9.6" fill="#5c7185">未发生的可执行动作：查 L5 动作表，不进图层 1</text>
+          <text x="716" y="415" font-size="9.6" fill="#5c7185">颜色：事实青绿 · 行动紫 · 规则琥珀</text>
         </svg>
       </figure>
-      <div class="mini">图 3　以事实为根的具象化关联图与表化明细联动（通用示例）：中心为 L3 事实（根），首跳为 L4 事理，次跳为 L5 行动；L2 / L6 以虚线折叠为旁支聚合节点；字段名与关系名均为占位，由 Profile 的 <code>graph</code> 块绑定。</div>
+      <div class="mini">图 3　双层图视图与表化明细联动（通用示例）：图层 1 为实例图（事实—事实、事实—已发生行动），图层 2 为点击节点后的规则下钻（点事实 → 事理规则，match: type；点行动 → 行动规则）；L1 不进图；字段名与关系名均为占位，由 Profile 的 <code>graph</code> 块绑定。</div>
 
       <h3 id="s5-4">5.4 检索、联动与文件状态</h3>
       <div class="grid2">
@@ -1142,7 +1143,7 @@ publish:
         <thead><tr><th>闸门</th><th>时机</th><th>通用检查（内置）</th><th>Profile 可扩展</th></tr></thead>
         <tbody>
           <tr><td><strong>G1 语法</strong></td><td>提交后立即</td><td>源文本可被解析；长文本字段（判据类）若声明为 SPARQL，则用 SPARQL 解析器校验且只允许查询形式；操作结构与字段值类型合法</td><td>各字段的正则/格式约束</td></tr>
-          <tr><td><strong>G2 元模型</strong></td><td>提交后立即</td><td>目标类型必填字段齐备；<code>ref</code> 引用目标存在且类型兼容；标识唯一且符合 <code>idPattern</code>；多值/基数约束；反向一致性；枚举取值合法；<code>profile-ttl-consistency</code>：Profile 显式声明的目标类型、字段谓词、前缀必须存在于当前 TTL，<code>ref</code> 必须指向已声明 target；<code>graph-relation-exists</code>：<code>graph.chain / side</code> 的 <code>via</code> 谓词必须存在，<code>from / to</code> 目标的层归属须与声明一致</td><td>必填字段集、唯一键、允许的引用范围、自定义规则列表</td></tr>
+          <tr><td><strong>G2 元模型</strong></td><td>提交后立即</td><td>目标类型必填字段齐备；<code>ref</code> 引用目标存在且类型兼容；标识唯一且符合 <code>idPattern</code>；多值/基数约束；反向一致性；枚举取值合法；<code>profile-ttl-consistency</code>：Profile 显式声明的目标类型、字段谓词、前缀必须存在于当前 TTL，<code>ref</code> 必须指向已声明 target；<code>graph-relation-exists</code>：<code>graph.plane1.factRelations</code> 谓词必须存在且两端均为 <code>fact</code> 目标；<code>occurredAction.target</code> 须为已声明 target 且 <code>onFact</code> 谓词存在；<code>plane2.onFact.match=type</code> 时至少有一个规则的 <code>appliesTo</code> 概念能命中某个事实类型</td><td>必填字段集、唯一键、允许的引用范围、自定义规则列表</td></tr>
           <tr><td><strong>G3 语义与基线</strong></td><td>提交后立即</td><td>变更集声明的期望计数（各 target 的 <code>±Δ</code>）与实际解析结果一致；Profile 声明了 <code>baseline.counts</code> 时比对基线；domain/range 与迁移端点等结构一致性</td><td>基线计数、结构规则（如「某类型的字段须落在某层目标」「迁移两端须属同一属性」）</td></tr>
           <tr><td><strong>G4 回归门禁</strong></td><td>合并后、发布前</td><td>标准检查：TTL 解析、计数一致、只读查询自检（全部在内存仓执行）；外部回归一律走 Profile 声明的命令</td><td><code>gates.G4.commands[]</code>：任意命令（测试套件、校验脚本），按序执行，非零即失败</td></tr>
         </tbody>
@@ -1182,13 +1183,13 @@ publish:
         <thead><tr><th>项</th><th>选型</th><th>说明</th></tr></thead>
         <tbody>
           <tr><td>框架</td><td>Vue 3 + TypeScript + Vite</td><td>构建产物为静态资源，由后端 jar 托管，运行期无 Node</td></tr>
-          <tr><td>图可视化</td><td>Cytoscape.js（MIT）+ 层次布局扩展</td><td>支持增量增删节点、点击/双击事件；对「具象链 + 旁支折叠 + 预算截断」的受控子图足够</td></tr>
+          <tr><td>图可视化</td><td>Cytoscape.js（MIT）+ 层次布局扩展</td><td>支持增量增删节点、点击/双击事件；对「主画布实例图 + 右栏一跳下钻」的受控子图足够</td></tr>
           <tr><td>表格与表单</td><td>轻量自研表格与表单（或按需引入 UI 库）</td><td>列与字段由描述符生成，无需重型数据网格</td></tr>
           <tr><td>状态</td><td>组合式 API + URL 查询参数为主</td><td><code>layer / target / view / focus / page</code> 进 URL，可分享可复原</td></tr>
           <tr><td>可访问性</td><td>层与类型不以颜色作为唯一区分（配层标签 L1–L6）</td><td>图表与表格键盘可达</td></tr>
         </tbody>
       </table></div>
-      <p><strong>关键交互：</strong>图上单击选中并刷新右栏、双击设为根；节点「+」沿具象链展开下一跳、旁支聚合节点「+N」点开只展一跳，超限在画布底部提示截断；表行「在图查看」切到图并以该行事实为根；编辑入口仅在 <code>editable</code> 目标上出现，保存后跳转变更集详情显示闸门结果与 diff；删除、发布、回滚需输入确认短语。</p>
+      <p><strong>关键交互：</strong>主画布单击事实或已发生行动 → 右栏刷新明细并在下方给图层 2 下钻（点事实看事理规则、点行动看行动规则）；双击设为根；节点「+」沿事实关系展开下一跳、超限在画布底部提示截断；表行「在图查看」切到图并以该行事实为根；编辑入口仅在 <code>editable</code> 目标上出现，保存后跳转变更集详情显示闸门结果与 diff；删除、发布、回滚需输入确认短语。</p>
     </section>
 
     <!-- ==================== 8 ==================== -->
@@ -1197,7 +1198,7 @@ publish:
       <pre class="code"><code>onto/console/                         # 管理端归口工程（本次新建）
 ├─ README.md
 ├─ docs/
-│  └─ 操作本体·通用管理端架构设计-v1.4.html
+│  └─ 操作本体·通用管理端架构设计-v1.5.html
 ├─ profiles/
 │  └─ reference.profile.yaml          # 通用参考 Profile（草案）
 ├─ web/                               # 前端工程（落地时创建）
@@ -1218,7 +1219,7 @@ onto/platform/onto_console/           # 后端模块（落地时创建并加入 
           <tr><td><code>CONSOLE_REPO_ROOT</code>（自动探测工程根）</td><td>Git 工作区根；<code>CONSOLE_SOURCE_ROOT</code> 可指定事实源相对目录</td></tr>
           <tr><td><code>CONSOLE_RELOAD_ON_CHANGE</code>（<code>false</code>）</td><td>监听 TTL 文件变更并自动重载内存仓；关闭时由 <code>POST /api/v1/reload</code> 或重启加载；控制台无端点/数据库连接配置项</td></tr>
           <tr><td><code>CONSOLE_PR_MODE</code>（<code>github</code> / <code>local</code>）</td><td>提交后开 PR 或仅本地分支（开发演练用）</td></tr>
-          <tr><td><code>CONSOLE_TIMEOUT_MS</code>（<code>10000</code>）、<code>CONSOLE_GRAPH_LIMIT</code>（<code>80</code>）</td><td>查询超时与图节点上限；后者可被 Profile 的 <code>graph.budget.nodes</code> 覆盖</td></tr>
+          <tr><td><code>CONSOLE_TIMEOUT_MS</code>（<code>10000</code>）、<code>CONSOLE_GRAPH_LIMIT</code>（<code>80</code>）</td><td>查询超时与图节点上限；后者可被 Profile 的 <code>graph.budget.nodes</code> 覆盖（<code>CONSOLE_GRAPH_LIMIT</code> 仅作用于图层 1）</td></tr>
         </tbody>
       </table></div>
       <p><strong>测试策略：</strong>单元测试用内嵌样本本体与临时 Git 仓库覆盖 <code>PatchEngine</code>（增/改/删/弃用/回滚）、<code>Validator</code> 各规则正反例、<code>ProfileLoader</code> 校验与 <code>TemplateRegistry</code> 只读校验；集成测试对解析后的 TTL 内存仓跑六层 × 六能力的协议一致性套件；端到端演练只在临时分支与隔离数据上执行，不触碰运行端。</p>
@@ -1234,7 +1235,7 @@ onto/platform/onto_console/           # 后端模块（落地时创建并加入 
         <tbody>
           <tr><td rowspan="2">阶段 0</td><td>M0 协议与骨架</td><td>ProfileLoader/Registry、<code>ProfileDefaults</code>（默认值合成与 TTL 推导）、G2 对账、字段描述符、<code>/api/v1/query</code> 的 <code>describe/list/get</code>、<code>TemplateRegistry</code>、参考 Profile</td><td>零</td></tr>
           <tr><td>M1 表视图与层导航</td><td>六层导航、描述符驱动表格、行展开、检索过滤、<code>/api/v1/status</code></td><td>零</td></tr>
-          <tr><td>阶段 1</td><td>M2 图视图</td><td>具象链 <code>neighbors</code> 构造（事实为根 → 事理 → 行动）、旁支折叠、Cytoscape 画布、层着色、图↔表联动、URL 状态</td><td>零</td></tr>
+          <tr><td>阶段 1</td><td>M2 图视图</td><td>双层 <code>neighbors</code> 构造（<code>plane=1</code> 事实图含已发生行动；<code>plane=2</code> 规则下钻，<code>match: type</code>）、Cytoscape 画布、图层切换与右栏下钻、图↔表联动、URL 状态</td><td>零</td></tr>
           <tr><td rowspan="3">阶段 2</td><td>M3 补丁引擎（离线）</td><td><code>TtlSectionAdapter</code> + <code>PatchEngine</code> + 等价兜底 + G1–G3；只做只读 diff 预览</td><td>零（不写文件）</td></tr>
           <tr><td>M4 变更集与表单</td><td>描述符驱动表单、配置页（来源标注 / 恢复默认 / 发现候选 / 保存走变更集 <code>kind=config</code>）、变更集状态机、diff 展示、审计目录</td><td>低（只写审计）</td></tr>
           <tr><td>M5 提交、发布与回滚</td><td>Git 分支/PR、G4 命令编排、发布命令执行、回滚、指纹复核</td><td>中（经闸门与评审）</td></tr>
@@ -1252,7 +1253,7 @@ onto/platform/onto_console/           # 后端模块（落地时创建并加入 
           <tr><td><strong>配置受控维护</strong></td><td>配置页修改任一配置项生成 <code>kind=config</code> 变更集（含 diff 与闸门结果），未合并前不生效；「恢复默认」后行为回到默认</td></tr>
           <tr><td><strong>六层 × 六能力一致</strong></td><td>对每层每能力返回同一响应包结构：<code>schema.fields</code> 与 <code>rows</code> 键一致、<code>ref</code> 形状一致、错误走统一错误包；契约测试覆盖 36 组合（无目标绑定的层返回空集或「未启用」而非 500）</td></tr>
           <tr><td><strong>图与表同源</strong></td><td>图中节点与表中行引用同一资源 IRI 与同一标签；表行「在图查看」后焦点一致；图点节点后右栏字段与 <code>get</code> 响应一致</td></tr>
-          <tr><td><strong>图以事实为根</strong></td><td>对任一事实实例执行 <code>neighbors</code>：首跳节点全为 L4 事理、次跳全为 L5 行动；L1 节点数为 0；L2 / L6 仅以折叠聚合节点出现且展开不超过 1 跳；未绑定 <code>fact</code> 目标时返回「事实层未启用」而非改以其他层为根</td></tr>
+          <tr><td><strong>图视图双层正确</strong></td><td><code>plane=1</code>（对任一事实实例）：节点只含 L3 事实与 L5 已发生行动，未发生的可执行动作节点数为 0，事实—事实边只取 <code>factRelations</code>；<code>plane=2</code> 以事实下钻只返回 <code>appliesTo</code> 命中其 <code>@type</code> 的规则，以行动下钻返回其 <code>guardedBy / hasPolicy / hasParameter / producesEvent / onAction</code>；两平面 L1 节点数均为 0；未绑定 <code>occurredAction</code> 时图层 1 仅剩事实网络且不报错；未绑定 <code>fact</code> 目标时返回「事实层未启用」</td></tr>
           <tr><td><strong>协议只读</strong></td><td>代码不含任何 SPARQL 端点或数据库连接，仅解析 TTL 文件；模板白名单校验拒绝任何非查询语句；构造器拒绝白名单外的根 IRI</td></tr>
           <tr><td><strong>补丁最小且正确</strong></td><td>对样本本体做单字段修改：只有目标块变化，其余行逐字节相同；等价兜底校验通过；构造错误操作时补丁被拒绝</td></tr>
           <tr><td><strong>闸门有效</strong></td><td>各构造 5 个反例（缺必填、引用不存在、长文本语法错误、标识冲突、声明计数不符），全部被 G1–G3 拒绝对应闸门并定位到字段</td></tr>
@@ -1268,7 +1269,7 @@ onto/platform/onto_console/           # 后端模块（落地时创建并加入 
           <tr><td>R1</td><td>Profile 表达力不足：异构本体可能有特殊结构无法用字段描述符表达</td><td>Profile 预留 <code>x-*</code> 扩展位与「自定义派生字段（查询模板）」；仍无法表达时按只读自定义表降级，不改协议</td></tr>
           <tr><td>R2</td><td>TTL 分段适配器的前提是源文件有稳定块结构；格式化后锚点变化</td><td>锚点正则来自 Profile；定位失败即拒绝，并在状态条与健康检查中提示「源文件结构不符合适配器约定」</td></tr>
           <tr><td>R3</td><td>发布与重载窗口造成短暂不可用</td><td>发布串行、发布进度提示、避峰执行；Profile 可声明发布前/后检查命令</td></tr>
-          <tr><td>R4</td><td>图视图在稠密本体上可读性下降</td><td>以 L3 事实为根、主链固定 事实 → 事理 → 行动、旁支默认折叠、扇出 24 与总节点 80 的预算、层过滤；支持仅看主链或仅看单层</td></tr>
+          <tr><td>R4</td><td>图视图在稠密本体上可读性下降</td><td>主画布只放实例（事实图 + 已发生行动）、规则默认不画（下钻才取）、事实关系默认 1 跳（可调 2）、扇出 24 与总节点 80 预算、超限聚合折叠；支持按层过滤与仅看某条事实的关系网</td></tr>
           <tr><td>R5</td><td>L4 事理节点的判据若不可自动评估，图中无法给出成立 / 不成立结论</td><td>仅对 Profile 标记可评估（<code>facet=criterion</code> 且判据为可执行查询）的规则调用 <code>verb=validate</code> 标注成立 / 不成立；其余显式标注「不可判定 · 仅展示判据原文」，不臆造结论</td></tr>
           <tr><td>R6</td><td>唯一 TTL 源在超大本体（含海量实例）上内存占用与解析耗时上升</td><td>按层分文件并仅解析 Profile 需要的文件；内存仓按内容指纹缓存，未变更不重解析；启动预检文件大小与三元组数阈值并告警；L3 事实以 TTL 快照/归档文件提供，不退回端点读取</td></tr>
           <tr><td>D1</td><td><strong>待确认：</strong>六层的划分与命名是否与本条线既定口径完全一致（本稿默认 L1 元模型 / L2 本体 / L3 事实 / L4 事理 / L5 行动 / L6 治理）</td><td>层名仅影响显示；如口径不同，改 Profile 的 <code>layers.name</code> 即可，层键与协议不变；若层数或分层逻辑不同则需调整 §3.1 与默认 Profile</td></tr>
@@ -1276,6 +1277,7 @@ onto/platform/onto_console/           # 后端模块（落地时创建并加入 
           <tr><td>D3</td><td><strong>待决：</strong>是否首版即支持把多个事实源文件合并为一个目标</td><td>建议后置到 M6；首版单文件 + 分段适配器</td></tr>
           <tr><td>D4</td><td><strong>待决：</strong>是否服务化常驻</td><td>建议首版手工启动；部署方按需封装为系统服务</td></tr>
           <tr><td>D5</td><td><strong>待决：</strong>L3 事实层的 TTL 来源（事实可经关系库虚拟化为 RDF）</td><td>唯一基于 TTL 意味着控制台查看 L3 时读取 TTL 形式的事实（快照或归档）；若事实仅存在于关系库，需由部署侧导出 TTL 再纳入事实源目录，控制台不直连数据库</td></tr>
+          <tr><td>D6</td><td><strong>待决：</strong>「已发生行动」的 TTL 表示（行动实例是独立资源还是落在执行记录里，用哪个谓词指回事实）</td><td>由 Profile 的 <code>graph.plane1.occurredAction</code> 声明 <code>target</code> 与 <code>onFact</code>；参考 Profile 未定义行动实例目标，故取 <code>null</code>，此时图层 1 只画事实网络，行动规则仍按类型在图层 2 与 L5 表查看</td></tr>
         </tbody>
       </table></div>
     </section>
@@ -1322,15 +1324,14 @@ targets:
       - { key: appliesTo, path: ex:appliesTo,      label: 适用对象, datatype: ref, ref: fact }
       - { key: guards,    path: ex:guardedBy,      label: 前置判据, datatype: ref, ref: rule, cardinality: many }
       - { key: produces,  path: ex:producesEvent,  label: 产出事件, datatype: ref, ref: event, cardinality: many }
-graph:
-  root: fact
-  chain:
-    - { from: fact, to: rule,   via: ["^ex:about"],     label: 受何判定 }
-    - { from: rule, to: action, via: ["^ex:guardedBy"], label: 使能何动作 }
-  side:
-    - { from: fact,   to: concept, via: ["@type"],      label: 类型骨架, expanded: false }
-    - { from: action, to: policy,  via: [ex:hasPolicy], label: 策略,     expanded: false }
-  budget: { chainHops: 2, sideHops: 1, fanout: 24, nodes: 80 }
+graph:                        # 图视图分两层：图层 1 实例图（主画布），图层 2 规则下钻
+  plane1:
+    factRelations: [ex:relatesTo]          # 事实-事实关系白名单；省略取 fact 目标中 ref→fact 字段
+    occurredAction: null                   # 只画已发生行动；无行动实例 target 时为 null
+  plane2:
+    onFact:   { to: [rule, transition], match: type }                    # 按事实 @type 命中规则 appliesTo
+    onAction: { to: [rule, policy, parameter-schema, event, transition] }
+  budget: { factHops: 1, fanout: 24, nodes: 80 }
 read:
   source: ttl               # 固定为 ttl：仅解析 TTL 文件，无端点/混合模式
   format: turtle
@@ -1369,7 +1370,7 @@ publish:
         <thead><tr><th>术语</th><th>含义</th></tr></thead>
         <tbody>
           <tr><td>六层语义模型</td><td>L1 元模型 / L2 本体 / L3 事实 / L4 事理 / L5 行动 / L6 治理 的固定分层；层内绑定由 Profile 声明</td></tr>
-          <tr><td>具象化链（<code>graph.chain</code>）</td><td>图视图的定向展开路径：以 L3 事实为根，逐层具象为 L4 事理（判据 / 约束 / 迁移）与 L5 行动（使能动作及其策略、入参）；L2 类型骨架与 L6 策略 / 事件为旁支、默认折叠；L1 不进图</td></tr>
+          <tr><td>双层视图（图层 1 / 图层 2）</td><td>图层 1 为主画布，只含实例：L3 事实与 L5 已发生行动，边为事实—事实（<code>factRelations</code>）与事实—行动（<code>occurredAction.onFact</code>）；图层 2 为规则解释层，点击事实下钻事理规则（<code>match: type</code>，按 <code>@type</code> 命中 <code>appliesTo</code>）、点击行动下钻行动规则，固定 1 跳、不常驻画布、按类型缓存</td></tr>
           <tr><td>Profile（接入配置）</td><td>TTL 无法表达的接入声明：目标绑定、字段描述符、编辑范围、查询模板、闸门与发布命令；缺省项由管理端默认值或 TTL 推导补齐，显式项须与 TTL 对账</td></tr>
           <tr><td>配置默认值（ProfileDefaults）</td><td>按「内置默认 &lt; TTL 推导 &lt; Profile 显式」合成的生效配置；配置页按项展示来源并支持恢复默认与从 TTL 发现候选</td></tr>
           <tr><td>字段描述符</td><td>字段级元数据（key/path/label/datatype/ref/cardinality/facet），是表、图、表单、查询 schema 的唯一来源</td></tr>
@@ -1382,8 +1383,8 @@ publish:
     </section>
 
     <div class="footer">
-      通用本体管理端（onto_console）架构设计 v1.4 · 2027-01-02 · 归口目录 <code>onto/console/</code><br>
-      v1.2：读取、校验、查看与补丁全部唯一基于 TTL 文件（解析进 RDF4J 内存仓），取消端点与混合读取模式及运行端比对。v1.3：Profile 轻量收敛为 TTL 无法表达的接入配置，缺省项由管理端提供默认值/推导值并经配置页维护，显式声明须与 TTL 对账。v1.4：图化关联以 L3 事实为根，沿具象化主链 L3 → L4 → L5 逐层展开，L2 / L6 为默认折叠旁支，L1 不进图。<br>
+      通用本体管理端（onto_console）架构设计 v1.5 · 2027-01-02 · 归口目录 <code>onto/console/</code><br>
+      v1.2：读取、校验、查看与补丁全部唯一基于 TTL 文件（解析进 RDF4J 内存仓），取消端点与混合读取模式及运行端比对。v1.3：Profile 轻量收敛为 TTL 无法表达的接入配置，缺省项由管理端提供默认值/推导值并经配置页维护，显式声明须与 TTL 对账。v1.4：图化关联以 L3 事实为根，沿具象化主链 L3 → L4 → L5 逐层展开，L2 / L6 为默认折叠旁支，L1 不进图。v1.5：图视图改为双层——图层 1 主画布只含 L3 事实与 L5 已发生行动（事实—事实、事实—行动），图层 2 由点击节点下钻（点击事实 → 事理规则，<code>match: type</code>；点击行动 → 行动规则），规则不常驻画布。<br>
       本文为设计稿，尚未实现；接口路径、端口 7320、JSON 与 YAML 示例、阶段计划均为待实现约定。
     </div>
   </main>
