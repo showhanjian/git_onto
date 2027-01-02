@@ -1,10 +1,10 @@
 # onto_console · 通用本体管理端
 
-面向任意 RDF 本体的**查看与受控维护**管理端。以 **Profile 驱动**接入六层语义模型，以**标准化查询协议**支撑「图化关联查看 + 表化明细查看」，以变更集与块级补丁支撑维护。控制台代码不绑定任何具体领域的命名空间、资源编号或计数基线。
+面向任意 RDF 本体的**查看优先**管理端。以 **Profile 驱动**接入六层语义模型，以**标准化查询协议**支撑「表化明细查看 + 图化关联查看」；编辑收缩为**轻量就地保存**（自检 + diff + 写回 TTL，可选 Git 提交）。控制台代码不绑定任何具体领域的命名空间、资源编号或计数基线。
 
-**唯一数据来源是 TTL 文件**：查看、校验、补丁与 diff 全部基于同一份 TTL 解析结果（RDF4J 内存仓）；控制台不连接任何 SPARQL 端点或数据库。**Profile 只保留 TTL 无法表达的接入配置**：每项有内置默认值或从 TTL 推导的默认值，常规维护通过管理端配置页完成，显式声明与 TTL 对账。
+**唯一数据来源是 TTL 文件**：查看、自检、补丁与 diff 全部基于同一份 TTL 解析结果（RDF4J 内存仓）；控制台不连接任何 SPARQL 端点或数据库。**Profile 只保留 TTL 无法表达的接入配置**：每项有内置默认值或从 TTL 推导的默认值，常规维护通过管理端配置页完成，显式声明与 TTL 自检对账。
 
-本目录是管理端的归口工程目录，当前阶段为**设计定稿（实施基线 v2.0）**，尚未编码。
+本目录是管理端的归口工程目录，当前阶段为**设计定稿（本期设计 v2.1）**，尚未编码。
 
 ## 目录约定
 
@@ -12,38 +12,39 @@
 onto/console/
 ├─ README.md                              # 本文件
 ├─ docs/
-│  └─ 操作本体·通用管理端架构设计-v2.0.html   # 实施基线（唯一入口文档）
+│  └─ 操作本体·通用管理端架构设计-v2.1.html   # 本期设计（唯一入口文档）
 ├─ profiles/
 │  └─ reference.profile.yaml              # 通用参考 Profile（占位命名空间 ex:）
-├─ web/                                   # 前端工程（Vue 3 + Vite + TS），落地时创建
-└─ .audit/                                # 变更集与发布审计（本地，不入库）
+└─ web/                                   # 前端工程（Vue 3 + Vite + TS），落地时创建
 ```
 
 后端模块落地在 `onto/platform/onto_console`（纳入 `platform/pom.xml` 反应堆，共享 Spring Boot 3.5.16 与 RDF4J BOM 5.1.4），不在此目录重复维护。
 
-## 最终决策速览（详见设计文档）
+## 本期决策速览（详见设计文档）
 
 | 主题 | 结论 |
 |---|---|
+| 本期重心 | **查看优先**：表 / 图 / 检索 / 联动 / 体验做深；编辑仅保留轻量就地保存，默认只读 |
 | 六层语义 | L1 元模型 / L2 本体 / L3 事实 / L4 事理 / L5 行动 / L6 治理；层序固定，层内绑定由 Profile 声明 |
 | 读取源 | **唯一基于 TTL**：解析 Profile 声明的 TTL 文件进 RDF4J 内存仓，执行同一套 SPARQL 模板；不设 `endpoint` / `hybrid` 模式，不连接任何 SPARQL 端点或数据库 |
-| 接入配置 | Profile 只含 TTL 无法表达的声明（目标绑定、字段描述符、编辑范围、闸门、发布命令）；生效值按 `内置默认 < TTL 推导 < Profile 显式` 合成；配置页提供来源标注、恢复默认、从 TTL 发现；保存生成 `kind=config` 变更集并经 G2 与 TTL 对账 |
+| 接入配置 | Profile 只含 TTL 无法表达的声明（目标绑定、字段描述符、图视图绑定、可编辑目标、查看默认项）；生效值按 `内置默认 < TTL 推导 < Profile 显式` 合成；配置页提供来源标注、恢复默认、从 TTL 发现；保存走同一条轻量保存链路 |
 | 运行形态 | 单进程 Spring Boot，`127.0.0.1:7320`；前端静态资源同源托管，运行期不需要 Node |
 | 标准化查询 | `POST /api/v1/query`：`layer + target + verb`，六能力 `describe / list / get / neighbors / search / validate` 对六层统一开放；响应自带 `schema` 与 `meta`（含 `fingerprint`、`worktreeDirty`） |
-| 字段描述符 | Profile 中声明一次（key/path/label/datatype/ref/cardinality/facet），表列、明细、图标签、表单、查询 schema 五处共用 |
-| 查看 | 表视图按描述符生成列；图视图**分三层**：图层 1 主画布只放实例（L3 事实—事实关系 + L5 已发生行动）；图层 2 归类层按固定类目（内置 8 类 + 兜底「其他」）归档，只给条目数、空类目不显示、不做状态汇总；图层 3 明细层按类目列出具体条目（判据原文 / 约束条件 / 参数逐项 / 前置状态），带来源层与校验状态；L1 不进图；图 ↔ 表共享选中态与 URL |
+| 字段描述符 | Profile 中声明一次（key/path/label/datatype/ref/cardinality/facet/filterable），表列、明细、图标签、表单、查询 schema 五处共用 |
+| 查看体验 | 三区一栏（层导航 / 主区 / 详情抽屉 + 顶栏）；三步可达（搜索→详情 2 步，层→表 1 步，事实→依据 3 步）；表视图有排序、按类型生成的筛选、后端分页（默认 50）、列显隐、密度、行展开；全局检索 `Ctrl+K`；状态全入 URL；图视图三层（实例图 / 归类层 / 明细层）；体验基线见设计 §5.6 |
+| 图视图 | 图层 1 主画布只放实例（L3 事实—事实关系 + L5 已发生行动）；图层 2 归类层按固定类目（内置 8 类 + 兜底「其他」）归档，只给条目数、空类目不显示、不做状态汇总；图层 3 明细层列出具体条目，带来源层与校验状态；L1 不进图；图 ↔ 表共享选中态与 URL |
 | 已发生行动 | 独立 L5 行动实例（占位类 `ex:ActionOccurrence`，属性 `ofAction / onFact / occurredAt / byActor / resultState`）；Profile 声明 `occurredAction{target, onFact, ofAction}`，行动侧四类目经 `ofAction` 一跳参照；未接入时图层 1 只画事实网络，图层 2 行动侧给空态提示（见设计 §5.3 / 附录 D） |
-| 维护 | 不直写文件、不连端点；表单 → 变更集 → G1–G3 静态闸门 → 块级补丁 → Git 分支/PR → G4（Profile 声明命令）+ 发布 |
-| 事实源 | Git 中的 TTL 文件是唯一定义与事实来源；控制台只读 TTL；发布命令负责把合并后的 TTL 加载到运行端（如 Fuseki），控制台自身不访问运行端 |
-| 文件状态 | 状态条读 `GET /api/v1/status`：TTL 内容指纹（SHA-256）/ 工作区脏 / 已变更未重载 / 解析失败；不比较任何外部端点 |
+| 轻量编辑 | 默认只读（`edit.targets: []`）；开启后仅单资源 `create / update / delete`：表单 → 保存自检（整文件重解析 + 必填/类型/枚举/引用；错误阻断、警告放行）→ 块级补丁 + diff 预览 → 写盘（写前指纹比对，可选 `git commit`）→ 重载；`POST /api/v1/edit`，先 `dryRun` 再确认 |
+| 本期不做 | 变更集与状态机、校验闸门流程、PR 自动化、发布/回滚编排、审计目录、批量编辑、多格式适配（后续 V2 按需） |
+| 文件状态 | 状态胶囊读 `GET /api/v1/status`：TTL 内容指纹（SHA-256）/ 工作区脏 / 已变更未重载 / 解析失败；不比较任何外部端点 |
 
 ## 唯一基于 TTL 的边界
 
 | 方面 | 约定 |
 |---|---|
 | 读取 | 仅解析 TTL 文件（`read.source: ttl`，固定值）；解析入 RDF4J 内存仓后执行同一套 SPARQL 模板 |
-| 写入 | 仅改 Git 工作区中的 TTL 文本（块级补丁 + 等价兜底）；Git 提交与发布命令是仅有的两个出口 |
-| 运行端 | Fuseki 等三元组存储只是 TTL 的下游消费方：由 `publish.commands`（部署方声明）加载 TTL；控制台不含任何端点/数据库客户端与配置项 |
+| 写入 | 仅改工作区中的 TTL 文本（块级补丁 + 等价兜底）；默认只写工作区，`edit.commit=true` 时多一次 `git add + commit`，不 push、不开 PR |
+| 运行端 | Fuseki 等三元组存储只是 TTL 的下游消费方：由既有部署流程加载；控制台不含任何端点/数据库客户端与配置项，也不编排发布 |
 | 规模 | TTL 很大时按层分文件并仅解析 Profile 声明的文件；内存仓按内容指纹缓存；L3 事实以 TTL 快照/归档提供，不退回端点读取 |
 | 通用性 | 任意 TTL 文件 + 一份 Profile 即可接入，无需预建数据集或配置端点 |
 
@@ -51,7 +52,7 @@ onto/console/
 
 1. 建模块：`onto/platform/onto_console` 加入 `platform/pom.xml`，依赖 Spring Boot 3.5.16、RDF4J 5.1.4（见设计 §8.1）。
 2. M0 骨架：`TtlStore`（TTL → 内存仓 + SHA-256 指纹）→ `ProfileRegistry` / `ProfileDefaults`（默认值合成）→ `TemplateRegistry` → `POST /api/v1/query` 的 `describe / list / get`（先以参考 Profile 打通，验收见 §9.2「默认值可启动」）。
-3. 里程碑与完成判据按设计 §9.1 执行：M0 → M1 表视图 → M2 图视图 → M3 补丁引擎 → M4 变更集与配置页 → M5 发布与回滚 → M6 多格式（按需）。
+3. 里程碑与完成判据按设计 §9.1 执行：M0 骨架与查询协议 → M1 表视图与查看体验 → M2 图视图 → M3 轻量编辑与配置页 → M4 打磨与交付包（演示 TTL + 启动脚本）。
 4. 接入真实本体前先落实两条前置约定：L3 事实以 TTL 快照/归档提供（C5）；如需行动节点，按附录 D 补 L5 行动实例（C6）。
 
 ## 相关既有文档
@@ -61,12 +62,10 @@ onto/console/
 
 ## 状态
 
-- [x] 设计定稿：实施基线 v2.0（`docs/操作本体·通用管理端架构设计-v2.0.html`）
+- [x] 设计定稿：本期设计 v2.1（`docs/操作本体·通用管理端架构设计-v2.1.html`）
 - [x] 参考 Profile（`profiles/reference.profile.yaml`）
-- [ ] M0 协议与骨架（`TtlStore` / `ProfileRegistry` / `ProfileDefaults` / G2 对账 / `describe·list·get` / `TemplateRegistry`）
-- [ ] M1 表视图与层导航
+- [ ] M0 骨架与查询协议（`TtlStore` / `ProfileRegistry` / `ProfileDefaults` / 对账 / `describe·list·get` / `TemplateRegistry` / `status` / `reload`）
+- [ ] M1 表视图与查看体验（层导航 / 表视图 / 全局检索 / 详情抽屉 / URL 状态）
 - [ ] M2 图视图（图层 1 实例图 + 图层 2 类目面板 + 图层 3 条目明细 + Cytoscape）
-- [ ] M3 补丁引擎与 G1–G3 校验（只读 diff）
-- [ ] M4 变更集、描述符驱动表单与配置页
-- [ ] M5 提交、发布与回滚
-- [ ] M6 多格式适配（按需）
+- [ ] M3 轻量编辑与配置页（dryRun diff / 写盘 / 可选 commit / 保存自检 / 配置页）
+- [ ] M4 打磨与交付包（演示 TTL、空态与错误态、键盘走查、性能基线、启动脚本）

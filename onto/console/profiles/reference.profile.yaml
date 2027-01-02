@@ -5,7 +5,8 @@
 #       L1–L6 的层语义固定，层内绑定由 Profile 声明。
 # 轻量收敛：Profile 只声明 TTL 无法表达的接入配置；除 source.file 外均可省略，
 #       缺省值按「内置默认 < TTL 推导 < Profile 显式」由管理端提供（ProfileDefaults），
-#       常规维护经管理端配置页完成；显式声明须与 TTL 对账（G2），不符即拒绝。
+#       常规维护经管理端配置页完成；显式声明须与 TTL 自检对账，不符即拒绝。
+# 本期范围：查看优先 + 轻量编辑；不含 gates / publish / baseline（流程控制块，出现时忽略并警告）。
 
 profile: reference
 version: 1
@@ -86,7 +87,6 @@ targets:
       - { key: writes,      path: ex:writesProperty, label: 写入属性, datatype: ref, ref: concept, cardinality: many }
       - { key: produces,    path: ex:producesEvent,  label: 产出事件, datatype: ref, ref: event, cardinality: many }
       - { key: humanInLoop, path: ex:hitl,           label: 人工介入, datatype: enum }
-    editable: true
 
   - key: policy
     layer: L5
@@ -163,23 +163,12 @@ queries:
     validate: { mode: rules,    layer: L4 }
   whitelistOnly: true                   # 仅允许 templatesDir 下模板与参数化构造器
 
-# 可选：计数基线；默认 {}，留空则不启用「基线差」提示。
-baseline:
-  counts: {}
-
-# 编辑与校验（通用规则 + 可选 Profile 规则）。
-# 可省略：默认全只读（targets: [] / operations: []），不扩大能力。
+# 轻量编辑：默认全只读；只有列出的目标可就地保存（create / update / delete）。
+# 保存 = 自检（整文件重解析 + 必填/类型/枚举/引用）→ 块级补丁 + diff 预览 → 写盘 → 重载；
+# 不做变更集、审批、闸门流程、PR 与发布编排；版本与回退由 Git 承担。
 edit:
-  targets: [action]                     # 可编辑目标；其余只读
-  operations: [create, update, deprecate, delete, relation.add, relation.remove]
-
-# 可省略：G1–G3 默认启用通用规则集，G4.commands 默认空。
-gates:
-  G1: [format-parse, criterion-syntax]
-  G2: [required-fields, reference-exists, type-compatible, unique-id]
-  G3: [baseline-count, domain-range, state-transition-consistency]
-  G4:
-    commands: []                        # 由部署方声明：回归命令、发布后检查
+  targets: [action]                     # 允许就地编辑的目标；缺省 [] = 全只读
+  commit: false                         # 保存后是否自动 git add + commit（默认 false，仅写工作区）
 
 # file 为唯一必填项；adapter 默认 ttl-sections，sections 省略时自动识别标准段头。
 source:
@@ -187,11 +176,7 @@ source:
   file: conf/ontology.ttl               # 唯一事实源（TTL）；多文件时改为 files 列表
   sections: [meta, ontology, fact, rule, action, policy, governance]
 
-# 可省略：commands 为空即不发布（提示人工生效）；rollback 默认 git-revert。
-publish:
-  adapter: cli
-  commands:
-    load:    []                         # 例：onto_admin load --file <ttl> --dataset <ds>
-    reload:  []
-    health:  []
-  rollback: git-revert
+# 查看默认项（可省略）。
+view:
+  home: { layer: L3, target: fact }     # 首屏落点；省略取 L3 首个 target，再退为第一个启用层
+  pageSize: 50                          # 表视图默认每页行数（20 / 50 / 100 可切换）

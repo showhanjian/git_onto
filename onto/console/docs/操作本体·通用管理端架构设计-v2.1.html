@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>通用本体管理端（onto_console）架构设计 v2.0（实施基线）</title>
+<title>通用本体管理端（onto_console）架构设计 v2.1（本期：查看优先 · 轻量编辑）</title>
 <style>
   :root{
     --ink:#15283b; --muted:#5c7185; --line:#d7e3ee; --soft:#f4f8fb;
@@ -303,13 +303,13 @@
   <aside class="side">
     <div class="brand">ONTO CONSOLE</div>
     <h1>通用本体 · 管理端<br>架构设计</h1>
-    <div class="meta">v2.0 · 实施基线<br>2027-01-02<br>六层语义 · 标准化查询<br>Profile 驱动 · 唯一 TTL 源</div>
+    <div class="meta">v2.1 · 本期设计（查看优先）<br>2027-01-02<br>六层语义 · 标准化查询<br>Profile 驱动 · 唯一 TTL 源</div>
     <nav id="toc">
       <a href="#s1">1　定位与原则</a>
       <a class="sub" href="#s1-1">1.1 问题与定位</a>
       <a class="sub" href="#s1-2">1.2 六层语义模型</a>
       <a class="sub" href="#s1-3">1.3 设计原则</a>
-      <a class="sub" href="#s1-4">1.4 范围边界</a>
+      <a class="sub" href="#s1-4">1.4 本期范围与后续</a>
       <a href="#s2">2　总体架构</a>
       <a class="sub" href="#s2-1">2.1 逻辑架构</a>
       <a class="sub" href="#s2-2">2.2 运行形态</a>
@@ -320,24 +320,26 @@
       <a class="sub" href="#s3-2">3.2 Profile 结构</a>
       <a class="sub" href="#s3-3">3.3 字段描述符</a>
       <a class="sub" href="#s3-4">3.4 领域解耦</a>
-      <a class="sub" href="#s3-5">3.5 配置默认值、配置页与配置接口</a>
+      <a class="sub" href="#s3-5">3.5 配置默认值与配置页</a>
       <a href="#s4">4　标准化查询协议</a>
       <a class="sub" href="#s4-1">4.1 请求与响应包</a>
       <a class="sub" href="#s4-2">4.2 六层 × 六能力</a>
       <a class="sub" href="#s4-3">4.3 查询执行链</a>
       <a class="sub" href="#s4-4">4.4 只读与安全</a>
-      <a href="#s5">5　查看：六层 × 双视图</a>
-      <a class="sub" href="#s5-1">5.1 层导航与双视图</a>
-      <a class="sub" href="#s5-2">5.2 表化明细查看</a>
-      <a class="sub" href="#s5-3">5.3 图化关联查看</a>
-      <a class="sub" href="#s5-4">5.4 检索、联动与文件状态</a>
-      <a href="#s6">6　维护：受控编辑</a>
-      <a class="sub" href="#s6-1">6.1 可编辑对象</a>
-      <a class="sub" href="#s6-2">6.2 写入主链路</a>
-      <a class="sub" href="#s6-3">6.3 源适配器与补丁引擎</a>
-      <a class="sub" href="#s6-4">6.4 四道校验闸门</a>
-      <a class="sub" href="#s6-5">6.5 变更集、发布与回滚</a>
-      <a class="sub" href="#s6-6">6.6 并发与一致性</a>
+      <a href="#s5">5　查看体验</a>
+      <a class="sub" href="#s5-1">5.1 信息架构与首屏</a>
+      <a class="sub" href="#s5-2">5.2 表视图</a>
+      <a class="sub" href="#s5-3">5.3 图视图（三层）</a>
+      <a class="sub" href="#s5-4">5.4 检索与联动</a>
+      <a class="sub" href="#s5-5">5.5 文件状态与重载</a>
+      <a class="sub" href="#s5-6">5.6 体验基线</a>
+      <a href="#s6">6　轻量编辑</a>
+      <a class="sub" href="#s6-1">6.1 原则与边界</a>
+      <a class="sub" href="#s6-2">6.2 可编辑对象与操作</a>
+      <a class="sub" href="#s6-3">6.3 保存链路</a>
+      <a class="sub" href="#s6-4">6.4 块级补丁规则</a>
+      <a class="sub" href="#s6-5">6.5 配置页保存</a>
+      <a class="sub" href="#s6-6">6.6 本期不做</a>
       <a href="#s7">7　前端设计</a>
       <a href="#s8">8　工程结构与运行</a>
       <a class="sub" href="#s8-1">8.1 工程结构与模块</a>
@@ -345,7 +347,7 @@
       <a class="sub" href="#s8-3">8.3 接口清单</a>
       <a class="sub" href="#s8-4">8.4 测试策略</a>
       <a href="#s9">9　实施路线与验收</a>
-      <a class="sub" href="#s9-1">9.1 阶段与里程碑</a>
+      <a class="sub" href="#s9-1">9.1 里程碑与完成判据</a>
       <a class="sub" href="#s9-2">9.2 验收标准</a>
       <a class="sub" href="#s9-3">9.3 实施约定</a>
       <a class="sub" href="#s9-4">9.4 风险与应对</a>
@@ -356,9 +358,9 @@
 
   <main class="main">
     <div class="hero">
-      <div class="eyebrow">v2.0 实施基线 · 2027-01-02 · 六层语义 · 标准化查询 · 唯一 TTL 源 · 三层图视图 · 受控维护</div>
+      <div class="eyebrow">v2.1 本期设计 · 2027-01-02 · 查看优先 · 六层语义 · 标准化查询 · 唯一 TTL 源</div>
       <h1>通用本体管理端（onto_console）架构设计</h1>
-      <div class="sub">面向任意 RDF 本体与知识工程：以 <strong>Profile 驱动</strong>接入六层语义模型，以<strong>标准化查询协议</strong>支撑「图化关联查看 + 表化明细查看」，以变更集与受控补丁支撑维护；不绑定任何领域的命名空间、编号体系或计数基线。</div>
+      <div class="sub">面向任意 RDF 本体：本期以<strong>体验友好的查看</strong>为核心（六层 × 表 / 图双视图 + 统一检索），将编辑与发布收缩为<strong>轻量就地保存</strong>（自检 + diff + 写回 TTL，可选 Git 提交），不建变更集、不设流程闸门、不做发布编排；以 Profile 驱动接入，唯一数据来源是 Git 中的 TTL 文件。</div>
     </div>
 
     <!-- ==================== 1 ==================== -->
@@ -366,18 +368,18 @@
       <div class="sec-head"><span class="no">1</span><h2>定位与原则</h2></div>
 
       <h3 id="s1-1">1.1 问题与定位</h3>
-      <p>本体与知识工程落地后，定义通常以若干 RDF 文件维护，维护与巡检面临五类共性缺口，与具体业务领域无关：</p>
+      <p>本体与知识工程落地后，定义与事实通常以若干 RDF（TTL）文件维护。首要矛盾不是「不能改」，而是<strong>「看不懂、找不到、查不清」</strong>；维护只是低频的辅助诉求。管理端针对以下五类与业务领域无关的共性问题：</p>
       <div class="table-wrap"><table>
         <thead><tr><th>编号</th><th>共性问题</th><th>管理端的解法</th></tr></thead>
         <tbody>
-          <tr><td>P1</td><td>按三元组阅读噪音大：一个可执行单元往往由十余条装配三元组、嵌套约束与声明组成，直接看 RDF 难以理解</td><td>按「语义层 + 目标类型」聚合为表行与图节点，字段由 Profile 的字段描述符决定</td></tr>
+          <tr><td>P1</td><td>按三元组阅读噪音大：一个可执行单元往往由十余条装配三元组、嵌套约束与声明组成，直接读 RDF 难以理解</td><td>按「语义层 + 目标类型」聚合为表行与图节点，字段由 Profile 的字段描述符决定</td></tr>
           <tr><td>P2</td><td>语义分层不显式：元模型、概念、事实、规则、行动、治理混在同一文件中</td><td>以固定的<strong>六层语义模型</strong>组织导航、查询、着色与校验</td></tr>
-          <tr><td>P3</td><td>定义与事实分散：同一份语义同时散落在 TTL 文件、运行副本与查询口径中，运行副本只是被重载覆盖的派生物</td><td><strong>唯一基于 TTL</strong>：查看、校验、补丁、diff 全部由 Git 中的 TTL 文件解析进内存仓后执行同一套 SPARQL；不连接任何 SPARQL 端点或数据库；写入只落 TTL</td></tr>
-          <tr><td>P4</td><td>通用编辑器保存即整文件重序列化，注释分区丢失，diff 不可评审</td><td>源适配器 + 块级补丁，产出最小、可读、可回滚的差异</td></tr>
-          <tr><td>P5</td><td>改本体需要连带回归（判据、服务、下游查询）</td><td>四道校验闸门 + Profile 声明的回归门禁，失败不发布</td></tr>
+          <tr><td>P3</td><td>定义与事实分散：同一份语义散落在多个文件、副本与查询口径中</td><td><strong>唯一基于 TTL</strong>：查看、自检、补丁全部由同一份 TTL 解析进内存仓后执行同一套 SPARQL；不连接任何 SPARQL 端点或数据库</td></tr>
+          <tr><td>P4</td><td>查看缺少「由表到图、由总到分」的下钻路径：清单、明细、关联、依据分散在不同工具里</td><td>表化明细与图化关联并列，共享选中态与 URL；图视图按「实例 → 归类 → 明细」三层下钻</td></tr>
+          <tr><td>P5</td><td>改本体门槛高：要么直接改 TTL 担心改坏，要么用通用编辑器整文件重排、注释分区丢失，diff 不可读</td><td><strong>轻量保存</strong>：默认只读；开启后仅做单资源就地编辑，块级补丁只改目标块，保存前自检 + diff 预览，版本与回退由 Git 承担</td></tr>
         </tbody>
       </table></div>
-      <p><strong>定位：</strong>一个只读为主、受控写为辅的通用本体管理端。换一个本体、换一个领域，只需要提供一份 Profile 与一份 TTL 文件（唯一数据来源）；控制台代码不感知具体命名空间、动作编号或业务计数。</p>
+      <p><strong>定位：</strong>一个<strong>查看优先</strong>的通用本体管理端。把 TTL 中的六层语义以易读、易查、可下钻的表与图呈现；编辑是辅助能力，默认关闭，需要时在 Profile 中按目标开启。控制台代码不感知具体命名空间、资源编号或业务计数。</p>
 
       <h3 id="s1-2">1.2 六层语义模型</h3>
       <p>六层自上而下刻画「如何定义 → 定义什么 → 断言什么 → 什么算对 → 能做什么 → 做完留什么」。层序固定，层内绑定由 Profile 声明；它同时是查询路由键、图着色维度与校验分层依据。</p>
@@ -458,36 +460,41 @@
       <div class="table-wrap"><table>
         <thead><tr><th>原则</th><th>含义</th><th>反例（明确不做）</th></tr></thead>
         <tbody>
-          <tr><td><strong>Profile 驱动</strong></td><td>Profile 只承载 TTL 无法表达的接入配置（目标绑定、字段描述符、编辑范围、闸门与发布命令），且每项都有内置默认值或 TTL 推导值；常规维护经管理端配置页完成，代码只认层与描述符</td><td>在代码里写死某个领域的命名空间 IRI、具体资源编号或固定资源数量</td></tr>
+          <tr><td><strong>查看优先</strong></td><td>一切以「打开即看懂、三步内找到答案」为准；查看功能不依赖编辑权限，无编辑入口时全部功能可用</td><td>把编辑表单与查询混在一屏；默认落在编辑模式；为编辑牺牲查看的清晰度</td></tr>
+          <tr><td><strong>Profile 驱动</strong></td><td>Profile 只承载 TTL 无法表达的接入配置（目标绑定、字段描述符、配置项与可编辑范围），每项都有内置默认值或 TTL 推导值；常规维护经管理端配置页完成，代码只认层与描述符</td><td>在代码里写死某个领域的命名空间 IRI、具体资源编号或固定资源数量</td></tr>
           <tr><td><strong>协议统一</strong></td><td>六层共用同一查询请求/响应包、同一错误模型、同一字段描述符；视图只是协议的不同渲染</td><td>每层各写一套接口与返回格式</td></tr>
-          <tr><td><strong>双视图并列</strong></td><td>图化关联查看与表化明细查看都是查看的一等形态，共享同一资源标识与选中态</td><td>只给表格或只给图</td></tr>
-          <tr><td><strong>只读优先</strong></td><td>查询只发 SELECT；写入经变更集、校验、Git、发布四段隔离</td><td>页面直连三元组存储执行 Update</td></tr>
+          <tr><td><strong>双视图并列</strong></td><td>表化明细查看与图化关联查看都是查看的一等形态，共享同一资源标识与选中态</td><td>只给表格或只给图</td></tr>
           <tr><td><strong>TTL 唯一来源</strong></td><td>Git 中的 TTL 文件是定义、事实与查询的唯一来源；查看、校验、补丁与 diff 全部基于同一份 TTL 解析结果，不设端点或混合读取模式</td><td>让控制台从三元组端点或关系库取数；把运行副本当可编辑主库</td></tr>
-          <tr><td><strong>可审计、可回滚</strong></td><td>每次修改有变更集、闸门记录、diff、发布记录与回滚路径</td><td>提供「直接保存」按钮</td></tr>
+          <tr><td><strong>轻量保存</strong></td><td>默认只读；开启后只做单资源就地编辑；保存 = 自检 + diff 预览 + 块级写回 + 可选 Git 提交；版本、评审与回退交给 Git</td><td>自建变更集状态机、审批流、多道闸门与发布编排</td></tr>
         </tbody>
       </table></div>
 
-      <h3 id="s1-4">1.4 范围边界</h3>
+      <h3 id="s1-4">1.4 本期范围与后续</h3>
       <div class="grid2">
         <div class="card">
-          <strong>在范围内</strong>
+          <strong>在范围内（本期 V1）</strong>
           <ul>
-            <li>六层导航与六层目录；任意 Profile 绑定目标的表视图与跨层关联图</li>
-            <li>统一查询协议：描述、清单、明细、邻域、检索、校验</li>
-            <li>图化关联三层视图（实例图 → 归类层 → 明细层）与行动实例接入</li>
-            <li>Profile 声明范围内的受控编辑：变更集、块级补丁、校验闸门、Git 提交与发布编排</li>
-            <li>Profile 配置页：默认值、TTL 推导、发现候选与受控保存</li>
-            <li>TTL 内容指纹与工作区状态标注、显式重载、审计与回滚</li>
+            <li>六层导航与层目录（每层目标类型、计数、启用状态）</li>
+            <li>表视图：描述符驱动列、排序、筛选、分页、列显隐、密度、行展开、行内引用跳转</li>
+            <li>图视图三层：实例图 → 归类层（固定类目 + 条目数）→ 明细层（类目条目），含行动实例接入与空态</li>
+            <li>全局检索、表↔图选中态联动、URL 状态可复现、右栏详情抽屉</li>
+            <li>统一查询协议：描述、清单、明细、邻域、检索、校验（六层 × 六能力）</li>
+            <li>Profile 默认值与配置页（来源标注、恢复默认、从 TTL 发现）</li>
+            <li>轻量编辑：字段改值 / 新建 / 删除，自检 + diff 预览 + 写回 TTL（可选 Git 提交）</li>
+            <li>TTL 内容指纹、文件状态条、显式重载、解析错误定位</li>
           </ul>
         </div>
         <div class="card">
-          <strong>在范围外</strong>
+          <strong>移出本期（后续 V2 按需）</strong>
           <ul>
-            <li>面向终端用户的业务应用与业务实例数据的增删改</li>
+            <li>变更集与状态机、审批流、PR 自动化</li>
+            <li>多道校验闸门（G1–G4）与基线比对</li>
+            <li>发布 / 回滚命令编排与运行端加载（由既有部署流程负责）</li>
+            <li>审计目录（当前以 git log 为准）</li>
+            <li>多文件 / 多格式源适配、批量编辑、关系编辑器</li>
             <li>任意 SPARQL Update 执行器或通用图数据库 IDE</li>
-            <li>推理机、规则引擎与本体对齐/融合</li>
-            <li>连接 SPARQL 端点或数据库读取或写入（向运行端加载 TTL 由部署脚本负责）</li>
-            <li>多租户、互联网暴露与复杂权限体系（首版仅本机）</li>
+            <li>面向终端用户的业务应用与业务数据增删改</li>
+            <li>登录态、权限体系、多租户、推理机、端点 / 数据库直连</li>
           </ul>
         </div>
       </div>
@@ -498,141 +505,136 @@
       <div class="sec-head"><span class="no">2</span><h2>总体架构</h2></div>
 
       <h3 id="s2-1">2.1 逻辑架构</h3>
-      <p>管理端为单进程服务：前端静态资源同源托管，后端由 <code>ProfileRegistry</code> 统一注入声明，分为「标准化查询链」与「受控写链」。查询链只由本地的 <code>TtlStore</code> 供数：解析 Profile 声明的 TTL 文件并载入 RDF4J 内存仓，所有查询在同一内存仓执行同一套 SPARQL 模板；控制台不连接任何 SPARQL 端点或数据库，不存在 <code>file / endpoint / hybrid</code> 模式切换。写链只经源适配器改动 Git 工作区中的 TTL，再由 Profile 声明的发布命令作用于运行端。</p>
+      <p>管理端为单进程服务：前端静态资源同源托管，后端由 <code>ProfileRegistry</code> 统一注入声明，分「查看链（只读）」与「轻量保存链（仅可编辑目标）」。查看链只由本地 <code>TtlStore</code> 供数：解析 Profile 声明的 TTL 文件并载入 RDF4J 内存仓，所有查询在同一内存仓执行同一套 SPARQL 模板；控制台不连接任何 SPARQL 端点或数据库。保存链只经源适配器改动工作区中的 TTL，再重载内存仓；不编排发布、不对接运行端。</p>
       <figure class="fig">
         <div class="fig-no">图 2</div>
-        <svg viewBox="0 0 1040 700" role="img" aria-label="onto_console 通用逻辑架构" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
-          <text x="520" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0b3350">onto_console 通用逻辑架构</text>
-          <text x="520" y="46" text-anchor="middle" font-size="11.5" fill="#5c7185">ProfileRegistry 是唯一配置源；查询链只读、写链只落 Git 与发布命令；控制台自身不存储本体副本</text>
+        <svg viewBox="0 0 1040 660" role="img" aria-label="onto_console 本期逻辑架构：查看优先、轻量保存" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+          <text x="520" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0b3350">onto_console 本期逻辑架构（查看优先 · 轻量保存）</text>
+          <text x="520" y="46" text-anchor="middle" font-size="11.5" fill="#5c7185">ProfileRegistry 是唯一配置源；查看链只读，保存链只改工作区 TTL；无变更集、无闸门流程、无发布编排</text>
 
           <!-- left -->
           <text x="22" y="100" font-size="12" font-weight="700" fill="#0b3350">浏览器 SPA（同源托管）</text>
-          <rect x="20" y="170" width="186" height="52" rx="10" fill="#e8eef3" stroke="#0b3a57"/>
-          <text x="34" y="193" font-size="12.3" font-weight="700" fill="#0b3a57">六层导航 L1–L6</text>
-          <text x="34" y="211" font-size="10.4" fill="#31536d">层目录 · 计数 · 指纹</text>
-          <rect x="20" y="232" width="186" height="52" rx="10" fill="#eaf4fb" stroke="#1d6fa5"/>
-          <text x="34" y="255" font-size="12.3" font-weight="700" fill="#1d6fa5">表视图 · 明细</text>
-          <text x="34" y="273" font-size="10.4" fill="#31536d">字段描述符驱动列</text>
-          <rect x="20" y="294" width="186" height="52" rx="10" fill="#eaf4fb" stroke="#1d6fa5"/>
-          <text x="34" y="317" font-size="12.3" font-weight="700" fill="#1d6fa5">图视图 · 关联</text>
-          <text x="34" y="335" font-size="10.4" fill="#31536d">三层：实例 · 归类 · 明细</text>
-          <rect x="20" y="372" width="186" height="56" rx="10" fill="#fff4e5" stroke="#b45309"/>
-          <text x="34" y="395" font-size="12.3" font-weight="700" fill="#b45309">变更集 · Diff</text>
-          <text x="34" y="413" font-size="10.4" fill="#6b4a1f">预览 · 提交 · 发布 · 回滚</text>
+          <rect x="20" y="170" width="186" height="48" rx="10" fill="#e8eef3" stroke="#0b3a57"/>
+          <text x="34" y="191" font-size="12.3" font-weight="700" fill="#0b3a57">六层导航 L1–L6</text>
+          <text x="34" y="208" font-size="10.4" fill="#31536d">层目录 · 计数 · 状态条</text>
+          <rect x="20" y="226" width="186" height="48" rx="10" fill="#eaf4fb" stroke="#1d6fa5"/>
+          <text x="34" y="247" font-size="12.3" font-weight="700" fill="#1d6fa5">表视图 · 明细</text>
+          <text x="34" y="264" font-size="10.4" fill="#31536d">描述符列 · 筛选排序分页</text>
+          <rect x="20" y="282" width="186" height="48" rx="10" fill="#eaf4fb" stroke="#1d6fa5"/>
+          <text x="34" y="303" font-size="12.3" font-weight="700" fill="#1d6fa5">图视图 · 关联</text>
+          <text x="34" y="320" font-size="10.4" fill="#31536d">三层：实例 · 归类 · 明细</text>
+          <rect x="20" y="338" width="186" height="48" rx="10" fill="#eaf4fb" stroke="#1d6fa5"/>
+          <text x="34" y="359" font-size="12.3" font-weight="700" fill="#1d6fa5">检索 · 详情抽屉</text>
+          <text x="34" y="376" font-size="10.4" fill="#31536d">全局搜索 · 选中态联动</text>
+          <rect x="20" y="398" width="186" height="50" rx="10" fill="#fff4e5" stroke="#b45309"/>
+          <text x="34" y="420" font-size="12.3" font-weight="700" fill="#b45309">轻量编辑</text>
+          <text x="34" y="437" font-size="10.4" fill="#6b4a1f">仅可编辑目标 · 表单 + diff</text>
 
           <!-- center panel -->
-          <rect x="224" y="74" width="470" height="520" rx="14" fill="#f4f8fb" stroke="#1d6fa5" stroke-width="1.4"/>
+          <rect x="224" y="74" width="470" height="482" rx="14" fill="#f4f8fb" stroke="#1d6fa5" stroke-width="1.4"/>
           <text x="240" y="98" font-size="12.5" font-weight="700" fill="#0b3350">onto_console · Spring Boot 3.5.16 · 127.0.0.1:7320</text>
-          <rect x="240" y="110" width="438" height="34" rx="8" fill="#0b3a57"/>
-          <text x="252" y="132" font-size="11.2" fill="#dbeafe">REST /api/v1/* · 统一查询协议 · 同源托管前端 dist</text>
+          <rect x="240" y="108" width="438" height="32" rx="8" fill="#0b3a57"/>
+          <text x="252" y="129" font-size="11.2" fill="#dbeafe">REST /api/v1/* · 统一查询协议 · 同源托管前端 dist</text>
 
-          <rect x="240" y="152" width="438" height="38" rx="8" fill="#e6f7f5" stroke="#0f766e"/>
-          <text x="252" y="168" font-size="11.3" font-weight="700" fill="#0f5e58">ProfileRegistry · 层绑定 / 字段描述符 / 查询模板 / 校验与发布声明</text>
-          <text x="252" y="183" font-size="9.8" fill="#1f4f4a">启动与热加载时校验 Profile 合法性；所有服务只从 ProfileRegistry 取声明</text>
+          <rect x="240" y="150" width="438" height="40" rx="8" fill="#e6f7f5" stroke="#0f766e"/>
+          <text x="252" y="167" font-size="11.2" font-weight="700" fill="#0f5e58">ProfileRegistry · 层绑定 / 字段描述符 / 模板 / 可编辑目标</text>
+          <text x="252" y="182" font-size="9.6" fill="#1f4f4a">启动与保存时自检 Profile 与 TTL 一致；所有服务只从 ProfileRegistry 取声明</text>
 
-          <text x="240" y="212" font-size="11.5" font-weight="700" fill="#1d6fa5">标准化查询链（只读 · 仅 SELECT）</text>
-          <rect x="240" y="222" width="212" height="54" rx="9" fill="#fff" stroke="#7fb3d5"/>
+          <text x="240" y="212" font-size="11.5" font-weight="700" fill="#1d6fa5">查看链（只读 · 仅 SELECT）</text>
+          <rect x="240" y="222" width="212" height="50" rx="9" fill="#fff" stroke="#7fb3d5"/>
           <text x="252" y="243" font-size="12.2" font-weight="700" fill="#0b4a6f">QueryPlanner</text>
-          <text x="252" y="261" font-size="10.4" fill="#5c7185">统一协议 → 模板 / 参数化查询</text>
-          <rect x="466" y="222" width="212" height="54" rx="9" fill="#fff" stroke="#7fb3d5"/>
+          <text x="252" y="260" font-size="10.2" fill="#5c7185">统一协议 → 模板 / 参数化查询</text>
+          <rect x="466" y="222" width="212" height="50" rx="9" fill="#fff" stroke="#7fb3d5"/>
           <text x="478" y="243" font-size="12.2" font-weight="700" fill="#0b4a6f">LayerCatalog</text>
-          <text x="478" y="261" font-size="10.4" fill="#5c7185">六层目录 · Schema 自描述</text>
-          <rect x="240" y="284" width="212" height="54" rx="9" fill="#fff" stroke="#7fb3d5"/>
-          <text x="252" y="305" font-size="12.2" font-weight="700" fill="#0b4a6f">GraphService</text>
-          <text x="252" y="323" font-size="10.4" fill="#5c7185">三层图：实例 · 归类 · 明细</text>
-          <rect x="466" y="284" width="212" height="54" rx="9" fill="#fff" stroke="#7fb3d5"/>
-          <text x="478" y="305" font-size="12.2" font-weight="700" fill="#0b4a6f">TemplateRegistry</text>
-          <text x="478" y="323" font-size="10.4" fill="#5c7185">模板白名单 · 仅 SELECT 校验</text>
+          <text x="478" y="260" font-size="10.2" fill="#5c7185">六层目录 · Schema 自描述</text>
+          <rect x="240" y="280" width="212" height="50" rx="9" fill="#fff" stroke="#7fb3d5"/>
+          <text x="252" y="301" font-size="12.2" font-weight="700" fill="#0b4a6f">GraphService</text>
+          <text x="252" y="318" font-size="10.2" fill="#5c7185">三层图：实例 · 归类 · 明细</text>
+          <rect x="466" y="280" width="212" height="50" rx="9" fill="#fff" stroke="#7fb3d5"/>
+          <text x="478" y="301" font-size="12.2" font-weight="700" fill="#0b4a6f">TemplateRegistry</text>
+          <text x="478" y="318" font-size="10.2" fill="#5c7185">模板白名单 · 仅 SELECT 校验</text>
 
-          <text x="240" y="362" font-size="11.5" font-weight="700" fill="#b45309">受控写链（不连端点）</text>
-          <rect x="240" y="372" width="212" height="48" rx="9" fill="#fff" stroke="#e0a55a"/>
-          <text x="252" y="392" font-size="12.2" font-weight="700" fill="#8a4a08">ChangeService</text>
-          <text x="252" y="409" font-size="10.4" fill="#6b4a1f">草稿 · 变更集 · 状态机</text>
-          <rect x="466" y="372" width="212" height="48" rx="9" fill="#fff" stroke="#e0a55a"/>
-          <text x="478" y="392" font-size="12.2" font-weight="700" fill="#8a4a08">SourceAdapter + PatchEngine</text>
-          <text x="478" y="409" font-size="10.4" fill="#6b4a1f">块级补丁 · 语义等价兜底</text>
-          <rect x="240" y="430" width="438" height="36" rx="9" fill="#fdeeee" stroke="#b91c1c"/>
-          <text x="252" y="453" font-size="11.4" font-weight="700" fill="#b91c1c">Validator · G1 语法 / G2 元模型与引用 / G3 语义与基线 / G4 Profile 回归门禁</text>
-          <rect x="240" y="476" width="212" height="48" rx="9" fill="#fff" stroke="#e0a55a"/>
-          <text x="252" y="496" font-size="12.2" font-weight="700" fill="#8a4a08">PublishService</text>
-          <text x="252" y="513" font-size="10.4" fill="#6b4a1f">分支 / PR / 发布命令编排</text>
-          <rect x="466" y="476" width="212" height="48" rx="9" fill="#fff" stroke="#e0a55a"/>
-          <text x="478" y="496" font-size="12.2" font-weight="700" fill="#8a4a08">VersionStamp</text>
-          <text x="478" y="513" font-size="10.4" fill="#6b4a1f">TTL 内容指纹 · 工作区状态标注</text>
-          <text x="240" y="548" font-size="10.5" fill="#5c7185">审计：变更集与发布记录只追加；单写者文件锁；baseCommit 校验；写接口需显式意图头</text>
-          <text x="240" y="566" font-size="10.5" fill="#5c7185">写出口只有两个：Git 提交 与 Profile 声明的发布命令；控制台不持有 Update 客户端，也不持有端点/数据库客户端</text>
+          <text x="240" y="352" font-size="11.5" font-weight="700" fill="#b45309">轻量保存链（仅 Profile 允许的目标）</text>
+          <rect x="240" y="362" width="212" height="46" rx="9" fill="#fff" stroke="#e0a55a"/>
+          <text x="252" y="381" font-size="12.2" font-weight="700" fill="#8a4a08">EditService</text>
+          <text x="252" y="398" font-size="10.2" fill="#6b4a1f">单资源保存 · 字段级校验</text>
+          <rect x="466" y="362" width="212" height="46" rx="9" fill="#fff" stroke="#e0a55a"/>
+          <text x="478" y="381" font-size="12.2" font-weight="700" fill="#8a4a08">SourceAdapter + PatchEngine</text>
+          <text x="478" y="398" font-size="10.2" fill="#6b4a1f">块级补丁 · 只改目标块</text>
+          <rect x="240" y="416" width="438" height="38" rx="9" fill="#fdeeee" stroke="#b91c1c"/>
+          <text x="252" y="439" font-size="11.0" font-weight="700" fill="#b91c1c">SelfCheck · Diff（整文件重解析 + 必填 / 类型 / 枚举 / 引用自检 → 行级差异）</text>
+          <rect x="240" y="462" width="438" height="38" rx="9" fill="#fff" stroke="#e0a55a"/>
+          <text x="252" y="485" font-size="11.0" font-weight="700" fill="#8a4a08">FileWriter（写前指纹比对 · 可选 git commit · 写后重载）</text>
+          <text x="240" y="522" font-size="10.3" fill="#5c7185">保存出口只有一个：工作区 TTL 文件（可选 git commit）；不执行发布命令、不连接运行端</text>
+          <text x="240" y="540" font-size="10.3" fill="#5c7185">控制台不持有 Update 客户端，也不持有端点 / 数据库客户端</text>
 
           <!-- right -->
-          <rect x="726" y="170" width="294" height="96" rx="12" fill="#eaf4fb" stroke="#1d6fa5"/>
+          <rect x="726" y="170" width="294" height="92" rx="12" fill="#eaf4fb" stroke="#1d6fa5"/>
           <text x="742" y="194" font-size="12.6" font-weight="700" fill="#0b4a6f">读取源（唯一：TTL 文件）</text>
-          <text x="742" y="215" font-size="10.7" fill="#31536d">解析 TTL → RDF4J 内存仓</text>
-          <text x="742" y="234" font-size="10.7" fill="#31536d">同一套 SPARQL 模板执行；离线可用</text>
-          <text x="742" y="252" font-size="10.7" fill="#31536d">无端点 / 数据库连接；内容变更即重载</text>
+          <text x="742" y="215" font-size="10.6" fill="#31536d">解析 TTL → RDF4J 内存仓</text>
+          <text x="742" y="233" font-size="10.6" fill="#31536d">同一套 SPARQL 模板执行；离线可用</text>
+          <text x="742" y="251" font-size="10.6" fill="#31536d">无端点 / 数据库连接；文件变更即重载</text>
 
-          <rect x="726" y="300" width="294" height="108" rx="12" fill="#f3effd" stroke="#6d28d9"/>
-          <text x="742" y="324" font-size="12.6" font-weight="700" fill="#5b21b6">Git 事实源</text>
-          <text x="742" y="345" font-size="10.7" fill="#4c3575">本体文件（默认 TTL 分段；格式由适配器）</text>
-          <text x="742" y="364" font-size="10.7" fill="#4c3575">profile.yaml · 字段与模板声明</text>
-          <text x="742" y="383" font-size="10.7" fill="#4c3575">分支 + 评审合并；唯一可写真相</text>
-          <text x="742" y="400" font-size="10.7" fill="#4c3575">多文件本体由 Profile 的 source.files 声明</text>
+          <rect x="726" y="286" width="294" height="96" rx="12" fill="#e6f7f5" stroke="#0f766e"/>
+          <text x="742" y="310" font-size="12.6" font-weight="700" fill="#0f5e58">运行端（非控制台职责）</text>
+          <text x="742" y="331" font-size="10.6" fill="#1f4f4a">发布后的 TTL 由既有部署流程加载</text>
+          <text x="742" y="349" font-size="10.6" fill="#1f4f4a">（管理 CLI / 加载脚本 / 服务重载）</text>
+          <text x="742" y="367" font-size="10.6" fill="#1f4f4a">控制台不调用、不连接、不显示其状态</text>
 
-          <rect x="726" y="442" width="294" height="104" rx="12" fill="#e6f7f5" stroke="#0f766e"/>
-          <text x="742" y="466" font-size="12.6" font-weight="700" fill="#0f5e58">发布执行器（Profile 声明）</text>
-          <text x="742" y="487" font-size="10.7" fill="#1f4f4a">load / reload 命令（如管理 CLI）</text>
-          <text x="742" y="506" font-size="10.7" fill="#1f4f4a">服务重载 · 健康检查命令</text>
-          <text x="742" y="525" font-size="10.7" fill="#1f4f4a">串行执行；返回码与输出写入审计</text>
+          <rect x="726" y="406" width="294" height="116" rx="12" fill="#f3effd" stroke="#6d28d9"/>
+          <text x="742" y="430" font-size="12.6" font-weight="700" fill="#5b21b6">Git 事实源与版本控制</text>
+          <text x="742" y="451" font-size="10.6" fill="#4c3575">TTL 文件 · profile.yaml</text>
+          <text x="742" y="469" font-size="10.6" fill="#4c3575">分支 / 提交 / 评审 / 回退由 Git 承担</text>
+          <text x="742" y="487" font-size="10.6" fill="#4c3575">控制台保存后可自动 git commit</text>
+          <text x="742" y="505" font-size="10.6" fill="#4c3575">（edit.commit，默认仅写工作区）</text>
 
-          <rect x="726" y="566" width="294" height="92" rx="12" fill="#fff4e5" stroke="#b45309"/>
-          <text x="742" y="590" font-size="12.6" font-weight="700" fill="#8a4a08">回归与门禁</text>
-          <text x="742" y="611" font-size="10.7" fill="#6b4a1f">Profile.gates.G4.commands 声明命令集</text>
-          <text x="742" y="630" font-size="10.7" fill="#6b4a1f">标准检查：计数、查询校验、健康</text>
-          <text x="742" y="649" font-size="10.7" fill="#6b4a1f">失败即停，不推进发布状态</text>
+          <rect x="726" y="540" width="294" height="86" rx="12" fill="#fff4e5" stroke="#b45309"/>
+          <text x="742" y="564" font-size="12.6" font-weight="700" fill="#8a4a08">本期不做</text>
+          <text x="742" y="584" font-size="10.6" fill="#6b4a1f">变更集 · 校验闸门 · PR 自动化</text>
+          <text x="742" y="602" font-size="10.6" fill="#6b4a1f">发布 / 回滚编排 · 审计目录</text>
+          <text x="742" y="619" font-size="10.2" fill="#8a6a3f">后续版本按需再议</text>
 
           <!-- arrows -->
           <defs>
             <marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1d6fa5"/></marker>
             <marker id="a2r" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#b45309"/></marker>
           </defs>
-          <line x1="206" y1="258" x2="222" y2="258" stroke="#1d6fa5" stroke-width="1.6" marker-end="url(#a2)"/>
-          <line x1="206" y1="400" x2="222" y2="400" stroke="#b45309" stroke-width="1.6" marker-end="url(#a2r)"/>
-          <line x1="694" y1="240" x2="724" y2="240" stroke="#1d6fa5" stroke-width="1.8" marker-end="url(#a2)"/>
-          <text x="698" y="233" font-size="8.6" fill="#1d6fa5">解析/查询</text>
-          <line x1="694" y1="396" x2="724" y2="396" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#a2r)"/>
-          <text x="697" y="389" font-size="9.2" fill="#b45309">补丁</text>
-          <line x1="694" y1="500" x2="724" y2="500" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#a2r)"/>
-          <text x="697" y="493" font-size="9.2" fill="#b45309">发布</text>
-          <line x1="873" y1="546" x2="873" y2="564" stroke="#b45309" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#a2r)"/>
-          <text x="880" y="561" font-size="9.2" fill="#b45309">门禁</text>
+          <line x1="206" y1="250" x2="222" y2="250" stroke="#1d6fa5" stroke-width="1.6" marker-end="url(#a2)"/>
+          <line x1="206" y1="423" x2="222" y2="423" stroke="#b45309" stroke-width="1.6" marker-end="url(#a2r)"/>
+          <line x1="694" y1="230" x2="724" y2="230" stroke="#1d6fa5" stroke-width="1.8" marker-end="url(#a2)"/>
+          <text x="696" y="222" font-size="8.6" fill="#1d6fa5">解析/查询</text>
+          <line x1="694" y1="480" x2="724" y2="480" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#a2r)"/>
+          <text x="700" y="472" font-size="9.0" fill="#b45309">写盘</text>
 
-          <text x="20" y="684" font-size="10.6" fill="#6b8094">图例：蓝实线 = 只读访问；橙虚线 = 写入 / 发布。六层语义绑定与目标类型由 ProfileRegistry 注入；更换 Profile 即更换被管理本体，服务代码不变。</text>
+          <text x="20" y="650" font-size="10.5" fill="#6b8094">图例：蓝实线 = 只读访问；橙虚线 = 轻量保存。查看链与保存链共用同一个 TtlStore 读取源；保存后自动重载。六层绑定与目标类型由 ProfileRegistry 注入，更换 Profile 即更换被管理本体。</text>
         </svg>
       </figure>
-      <div class="mini">图 2　通用逻辑架构：ProfileRegistry 为中心配置源，查询链与写链职责分离，右列为外部系统（TTL 文件与 Git 事实源、发布执行器、回归门禁）。</div>
+      <div class="mini">图 2　本期逻辑架构：ProfileRegistry 为中心配置源；查看链只读，轻量保存链只写工作区 TTL（可选 Git 提交）；右列为外部对象（TTL 文件、运行端、Git）与本期不做清单。</div>
 
       <h3 id="s2-2">2.2 运行形态</h3>
       <div class="table-wrap"><table>
         <thead><tr><th>单元</th><th>形态</th><th>依赖</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td><code>onto_console</code></td><td>Spring Boot 3.5.16 可执行 jar，默认 <code>127.0.0.1:7320</code>（可配置）</td><td>TTL 事实源文件、Git 工作区、Profile 声明的命令</td><td>首版手工启动（<code>java -jar</code>）；部署方可按需封装为系统服务，不假定具体 OS 服务链</td></tr>
-          <tr><td>TTL 事实源文件（唯一读取源）</td><td>Profile 声明的一个或多个 TTL 文件</td><td>—</td><td>查看、校验与补丁的唯一数据源；解析进 RDF4J 内存仓后执行同一套 SPARQL，不连接任何端点</td></tr>
-          <tr><td>Git 工作区</td><td>外部已有</td><td>—</td><td>本体文件与 Profile 的事实源；写路径产生分支与提交</td></tr>
-          <tr><td>发布执行器</td><td>Profile 声明的命令（CLI / 脚本 / API）</td><td>运行端所在环境（如 Fuseki，仅由发布命令加载 TTL）</td><td>由 <code>PublishService</code> 按序执行并采集退出码与输出；控制台自身不访问该环境</td></tr>
-          <tr><td>审计目录</td><td><code>onto/console/.audit/</code>（本地、忽略入库）</td><td>—</td><td>变更集 JSON 与发布记录只追加</td></tr>
+          <tr><td><code>onto_console</code></td><td>Spring Boot 3.5.16 可执行 jar，默认 <code>127.0.0.1:7320</code>（可配置）</td><td>TTL 事实源文件、Git 工作区（可选）</td><td>首版手工启动（<code>java -jar</code>）；部署方可按需封装为系统服务，不假定具体 OS 服务链</td></tr>
+          <tr><td>TTL 事实源文件（唯一读取源）</td><td>Profile 声明的一个 TTL 文件（首版单文件分段）</td><td>—</td><td>查看、自检与补丁的唯一数据源；解析进 RDF4J 内存仓后执行同一套 SPARQL，不连接任何端点</td></tr>
+          <tr><td>Git 工作区</td><td>外部已有（可选）</td><td>—</td><td>本体文件与 Profile 的事实源；版本、评审与回退由 Git 承担；<code>edit.commit=true</code> 时保存后自动提交</td></tr>
+          <tr><td>运行端</td><td>非控制台职责</td><td>—</td><td>发布后的 TTL 由既有部署流程加载（如管理 CLI）；控制台不调用、不连接</td></tr>
           <tr><td>前端</td><td><code>onto_console.jar</code> 内静态资源</td><td>—</td><td>构建期产出，运行期无需 Node</td></tr>
         </tbody>
       </table></div>
-      <div class="note"><strong>安全基线：</strong>默认只监听回环地址；首版不设登录态，但要求写请求携带 <code>X-Console-Intent: apply</code> 并做同源校验；任何跨机访问必须先加反向代理鉴权与 TLS，不在本期范围。</div>
+      <div class="note"><strong>安全基线：</strong>默认只监听回环地址；本期不设登录态与权限体系，但写请求须携带 <code>X-Console-Intent: apply</code> 并做同源校验；任何跨机访问必须先加反向代理鉴权与 TLS，不在本期范围。</div>
 
       <h3 id="s2-3">2.3 关键决策</h3>
       <div class="table-wrap"><table>
         <thead><tr><th>决策</th><th>选择</th><th>理由与代价</th></tr></thead>
         <tbody>
-          <tr><td>可配置性边界</td><td>六层与查询协议固定；层内绑定、字段、模板、基线、发布命令声明化</td><td>既保证「通用标准」，又避免做成无约束的元编辑器；代价是接入新本体需写一份 Profile</td></tr>
-          <tr><td>读取来源</td><td><strong>唯一基于 TTL</strong>：RDF4J 解析 → 内存仓 → 同一套 SPARQL 模板；不设 endpoint / hybrid 等任何外部数据源模式</td><td>单一来源保证查看、校验、补丁与 diff 同模型，消除双源与漂移；代价是 TTL 规模决定内存占用，需以文件分层与容量预检控制（见 §9.4 R6）</td></tr>
+          <tr><td>本期重心</td><td><strong>查看优先</strong>：表 / 图 / 检索 / 联动 / 体验做深；编辑仅保留轻量就地保存</td><td>先解决「看得懂、查得到」，把编辑从流程问题降为文件问题；代价是多人协作的强流程能力后置</td></tr>
+          <tr><td>可配置性边界</td><td>六层与查询协议固定；层内绑定、字段描述符、模板、可编辑目标声明化</td><td>既保证「通用标准」，又避免做成无约束的元编辑器；代价是接入新本体需写一份 Profile</td></tr>
+          <tr><td>读取来源</td><td><strong>唯一基于 TTL</strong>：RDF4J 解析 → 内存仓 → 同一套 SPARQL 模板；不设 endpoint / hybrid 等外部数据源模式</td><td>单一来源保证查看、自检、补丁与 diff 同模型，消除双源与漂移；代价是 TTL 规模决定内存占用，需以文件分层与容量预检控制（§9.4 R6）</td></tr>
           <tr><td>查询构造</td><td>模板优先（受管 <code>.rq</code>）+ 参数化构造器（仅用于邻域 / 明细）</td><td>可审计、可复用、防注入；代价是模板需随 Profile 维护</td></tr>
-          <tr><td>写入方式</td><td>模型级操作 → 变更集 → 源适配器块级补丁 → Git 分支/PR</td><td>保留源文件注释与结构，diff 可评审；代价是适配器需按源格式实现</td></tr>
-          <tr><td>校验实现</td><td>通用校验（解析、引用、类型、计数）+ Profile 声明规则 + 外部命令</td><td>不绑定具体领域规则；代价是 Profile 需显式声明回归命令</td></tr>
-          <tr><td>发布通道</td><td>调用 Profile 声明的命令，不内嵌具体管理工具</td><td>可换部署形态；代价是命令输出格式需约定（退出码 + 文本）</td></tr>
+          <tr><td>保存方式</td><td>单资源就地编辑 → 自检 → 块级补丁 + diff → 写盘（可选 git commit）→ 重载；不建变更集、闸门、PR、发布</td><td>版本与回退由 Git 承担，首版无登录态故审批无实际意义；代价是并发只靠写前指纹锁与 Git 合并</td></tr>
+          <tr><td>校验范围</td><td>保存前整文件重解析 + 字段级检查（必填 / 类型 / 枚举 / 引用存在 / 唯一性）；错误阻断、警告提示</td><td>只拦「会写坏文件或写坏引用」的问题；不做跨文件回归与基线比对（后续按需）</td></tr>
+          <tr><td>运行端生效</td><td>不在控制台内：由既有部署流程加载 TTL</td><td>避免首版绑定具体运行端与命令编排；代价是「查看结果 = 工作区 TTL」而非运行端现状</td></tr>
           <tr><td>图视图分层</td><td>三层：实例图（主画布）/ 归类层（固定类目 + 条目数）/ 明细层（类目条目列表）</td><td>尺度单一、类目数固定、正文按需取；代价是多一次下钻交互</td></tr>
           <tr><td>已发生行动</td><td>L5 行动实例（<code>action-occurrence</code>）独立表示；未接入时给空态</td><td>「已发生」是实例断言，不能由类型信息推断；代价是接入方需导出或补录实例 TTL</td></tr>
         </tbody>
@@ -647,7 +649,7 @@
       <div class="sec-head"><span class="no">3</span><h2>Profile 与六层模型</h2></div>
 
       <h3 id="s3-1">3.1 六层定义</h3>
-      <p>六层是控制台的统一坐标系：查询按层路由、图节点按层着色、校验按层施加、编辑权限按层声明。每一层在 Profile 中绑定到一组 RDF 类型与谓词；控制台内部只引用层键（<code>L1…L6</code>）与目标键（target key），不引用领域 IRI。</p>
+      <p>六层是控制台的统一坐标系：查询按层路由、图节点按层着色、校验按层施加、编辑范围按层与目标声明。每一层在 Profile 中绑定到一组 RDF 类型与谓词；控制台内部只引用层键（<code>L1…L6</code>）与目标键（target key），不引用领域 IRI。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>层</th><th>语义角色</th><th>Profile 绑定内容</th><th>标准问法（视图入口）</th><th>着色</th></tr></thead>
         <tbody>
@@ -662,21 +664,19 @@
       <div class="note"><strong>层与 RDF 的关系：</strong>六层不是把 RDF 拆成六个图，而是对同一图按「资源在语义体系中的角色」做视图分组。一个资源默认归属一层（按 Profile 的目标类型声明），跨层关系由谓词白名单表达；同一资源被多个层引用时以「主层」着色、以边标签标注关系。</div>
 
       <h3 id="s3-2">3.2 Profile 结构</h3>
-      <p>Profile 为单文件 YAML（<code>onto/console/profiles/&lt;name&gt;.profile.yaml</code>），是 <strong>TTL 无法表达的接入配置的唯一声明处</strong>：前缀、类、谓词、标签等语义以 TTL 为准，Profile 不重复定义；除 TTL 文件位置外，各块均可省略，缺省值由管理端提供并可在配置页维护（见 §3.5）。显式声明须与 TTL 对账（§6.4 G2）。完整样本见附录 A 与 <code>profiles/reference.profile.yaml</code>。顶层块如下：</p>
+      <p>Profile 为单文件 YAML（<code>onto/console/profiles/&lt;name&gt;.profile.yaml</code>），是 <strong>TTL 无法表达的接入配置的唯一声明处</strong>：前缀、类、谓词、标签等语义以 TTL 为准，Profile 不重复定义；除 <code>source.file</code> 外，各块均可省略，缺省值由管理端提供并可在配置页维护（§3.5）。显式声明须与 TTL 对账（启动与保存时自检，§3.5）。Profile 不含 <code>gates</code>、<code>publish</code>、<code>baseline</code> 三块：三者属流程控制，本期不识别，若出现则启动警告并忽略。完整样本见附录 A 与 <code>profiles/reference.profile.yaml</code>。顶层块如下：</p>
       <div class="table-wrap"><table>
         <thead><tr><th>块</th><th>作用</th><th>关键字段</th></tr></thead>
         <tbody>
           <tr><td><code>namespace</code></td><td>前缀映射与基址；决定 IRI 的展示与校验；可省略（默认从 TTL 的 <code>@prefix</code> 推导）</td><td><code>iriBase</code>、<code>prefixes</code></td></tr>
           <tr><td><code>layers</code></td><td>声明六层的键与显示名（顺序恒定，可本地化名称）；名称可省略取标准六层名，未绑定的层视为「未启用」</td><td><code>L1…L6: {key, name, role}</code></td></tr>
-          <tr><td><code>targets</code></td><td>关键展示配置：每层可查询/可展示的目标类型及其字段描述符、关系、是否可编辑；可省略，配置页「从 TTL 发现」给出候选，确认后写入</td><td><code>key, layer, type, labelProperty, fields[], relations[], editable</code></td></tr>
+          <tr><td><code>targets</code></td><td>关键展示配置：每层可查询/可展示的目标类型及其字段描述符与关系；可省略，配置页「从 TTL 发现」给出候选，确认后写入</td><td><code>key, layer, type, labelProperty, fields[], relations[]</code></td></tr>
           <tr><td><code>read</code></td><td>读取声明：固定为 TTL 文件解析，不支持端点或混合模式</td><td><code>source</code>（固定 <code>ttl</code>）、<code>format</code>、<code>strict</code></td></tr>
           <tr><td><code>queries</code></td><td>模板目录、六能力的绑定方式、白名单开关；可省略（默认仅用内置模板）</td><td><code>templatesDir</code>、<code>standard{describe,list,get,neighbors,search,validate}</code>、<code>whitelistOnly</code></td></tr>
           <tr><td><code>graph</code></td><td>图视图的三层声明：图层 1（实例图）的事实关系白名单与已发生行动绑定；图层 2（归类层）的类目表（类目 → 来源层 / 目标 / 谓词 / 匹配方式），内置 8 类目 + 兜底「其他」；图层 3（明细层）的条目分页与参数展开；可省略（默认 <code>occurredAction: null</code>、内置类目与推导绑定、<code>factHops: 1</code>、<code>itemsPerCategory: 20</code>）</td><td><code>plane1{factRelations, occurredAction{target,onFact,ofAction}}</code>、<code>categories[{key,label,sourceLayer,target,via,match}]</code>、<code>plane3{itemsPerCategory,paramsExpand}</code>、<code>budget{factHops,fanout,nodes}</code></td></tr>
-          <tr><td><code>baseline</code></td><td>可选的计数基线（按 target 键）；留空则不做基线差提示</td><td><code>counts: {action: N, …}</code></td></tr>
-          <tr><td><code>edit</code></td><td>可编辑的目标键与允许的操作集合；省略即全只读（安全默认）</td><td><code>targets[]</code>、<code>operations[]</code></td></tr>
-          <tr><td><code>gates</code></td><td>G1–G4 启用的规则与外部命令；G1–G3 默认启用通用规则集，G4 命令默认为空</td><td><code>G1[]</code>、<code>G2[]</code>、<code>G3[]</code>、<code>G4.commands[]</code></td></tr>
-          <tr><td><code>source</code></td><td>源适配器类型、事实源文件、分段锚点（TTL 分段适配器）；<code>file</code> 为唯一必填项，适配器与分段可省略</td><td><code>adapter</code>、<code>file(s)</code>、<code>sections[]</code></td></tr>
-          <tr><td><code>publish</code></td><td>发布方式与命令模板；省略即不发布（提示人工生效），回滚默认 <code>git-revert</code></td><td><code>adapter</code>、<code>commands{load,reload,health}</code>、<code>rollback</code></td></tr>
+          <tr><td><code>source</code></td><td>源适配器类型、事实源文件、分段锚点（TTL 分段适配器）；<code>file</code> 为唯一必填项，适配器与分段可省略</td><td><code>adapter</code>、<code>file</code>、<code>sections[]</code></td></tr>
+          <tr><td><code>edit</code></td><td>轻量编辑范围与保存方式；省略即全只读（安全默认）</td><td><code>targets[]</code>、<code>commit</code>（默认 <code>false</code>）</td></tr>
+          <tr><td><code>view</code></td><td>查看默认项；可省略</td><td><code>home</code>（首屏落点 <code>layer/target</code>）、<code>pageSize</code>（默认 50）</td></tr>
         </tbody>
       </table></div>
       <pre class="code"><code>profile: generic-example
@@ -700,7 +700,6 @@ targets:
       - { key: guardedBy, path: ex:guardedBy, label: 前置判据, datatype: ref, ref: rule }
       - { key: hasPolicy, path: ex:hasPolicy, label: 策略, datatype: ref, ref: policy }
       - { key: writes, path: ex:writesProperty, label: 写入属性, datatype: ref, ref: concept, cardinality: many }
-    editable: true
 graph:                                      # 三层：实例图 → 归类层（类目 + 条目数）→ 明细层（条目列表）
   plane1:
     factRelations: [ex:relatesTo]           # 事实-事实关系白名单；省略取 fact 目标中 ref→fact 字段
@@ -719,15 +718,16 @@ read:
 queries:
   templatesDir: conf/queries
   whitelistOnly: true
-baseline:
-  counts: {}
 source:
   adapter: ttl-sections
   file: ontology.ttl
   sections: [meta, ontology, fact, rule, action, governance]
-publish:
-  adapter: cli
-  commands: { load: [], reload: [], health: [] }</code></pre>
+edit:
+  targets: [action]                         # 允许就地编辑的目标键；缺省 [] = 全只读
+  commit: false                             # 保存后是否自动 git add + commit（默认 false，仅写工作区）
+view:
+  home: { layer: L3, target: fact }         # 首屏落点；省略取 L3 首个 target，再退为第一个启用层
+  pageSize: 50                              # 表视图默认每页行数（20 / 50 / 100 可切换）</code></pre>
 
       <h3 id="s3-3">3.3 字段描述符</h3>
       <p>字段描述符是表视图列、明细行、图节点标签、编辑表单与查询响应 <code>schema</code> 的唯一来源。Profile 里写一次，五处一致；配置页的「从 TTL 发现」提供候选，确认后写入 Profile。字段对象：</p>
@@ -735,28 +735,28 @@ publish:
         <thead><tr><th>属性</th><th>取值</th><th>用途</th></tr></thead>
         <tbody>
           <tr><td><code>key</code></td><td>camelCase 键</td><td>行对象与查询响应的列键</td></tr>
-          <tr><td><code>path</code></td><td><code>@id</code> / RDF 谓词 / <code>^pred</code>（反向）/ <code>@type</code></td><td>从资源到取值的访问路径；<code>^</code> 表示反向关系</td></tr>
+          <tr><td><code>path</code></td><td><code>@id</code> / RDF 谓词 / <code>^pred</code>（反向）/ <code>@type</code></td><td>从资源到取值的访问路径；<code>^</code> 表示反向关系（只读，不可编辑）</td></tr>
           <tr><td><code>label</code></td><td>显示名（可本地化）</td><td>列头、表单标签、图例</td></tr>
           <tr><td><code>datatype</code></td><td><code>iri / string / text / decimal / integer / date / enum / ref</code></td><td>渲染控件与排序规则；<code>ref</code> 可点击跳转关联资源</td></tr>
           <tr><td><code>ref</code></td><td>target key</td><td><code>ref</code> 类型引用的目标类型，决定跳转与图标</td></tr>
           <tr><td><code>cardinality</code></td><td><code>one</code>（默认）/ <code>many</code></td><td>多值时以聚合芯片或展开行显示</td></tr>
           <tr><td><code>facet</code></td><td><code>id / enum / criterion</code></td><td>特殊渲染：等宽标识、枚举芯片、判据长文本域</td></tr>
-          <tr><td><code>filterable</code></td><td>布尔</td><td>是否允许作为检索过滤项；默认按 <code>datatype</code> 推断</td></tr>
+          <tr><td><code>filterable</code></td><td>布尔</td><td>是否允许作为筛选条件；默认按 <code>datatype</code> 推断</td></tr>
         </tbody>
       </table></div>
 
       <h3 id="s3-4">3.4 领域解耦</h3>
       <p>控制台对「当前项目」零依赖，体现在五点可验证的约束：</p>
       <ul>
-        <li><strong>代码无领域常量</strong>：源码与配置中不出现具体命名空间 IRI、动作编号或业务计数；只出现层键、target key 与描述符。</li>
+        <li><strong>代码无领域常量</strong>：源码与配置中不出现具体命名空间 IRI、资源编号或业务计数；只出现层键、target key 与描述符。</li>
         <li><strong>Profile 可替换</strong>：同一 jar 通过 <code>--console.profile=</code> 或环境变量 <code>CONSOLE_PROFILE</code> 指定不同 Profile 启动；一个实例管理一份本体，多实例互不干扰。</li>
-        <li><strong>基线可选</strong>：没有 <code>baseline.counts</code> 的 Profile 不显示基线差，也不因此报错；通用参考 Profile 的基准是「可运行」而非某个固定数字。</li>
-        <li><strong>回归可插拔</strong>：G4 与发布均只执行 Profile 声明的命令；无命令时只做标准检查（解析、计数一致性、TTL 指纹、查询自检）。</li>
-        <li><strong>配置即界面</strong>：配置项全部带默认值与来源标注，常规接入经管理端配置页完成（生成最小 Profile 并经受控写链入库），不要求手写 YAML。</li>
+        <li><strong>编辑可完全关闭</strong>：<code>edit.targets</code> 为空即全只读，界面不出现任何编辑入口；无 Git 仓库时查看与重载照常可用。</li>
+        <li><strong>配置即界面</strong>：配置项全部带默认值与来源标注，常规接入经管理端配置页完成（生成最小 Profile 并写回），不要求手写 YAML。</li>
+        <li><strong>查看不依赖编辑</strong>：只读实例上表、图、检索、下钻与配置页全部可用，不因未开启编辑而降级。</li>
       </ul>
 
-      <h3 id="s3-5">3.5 配置默认值、配置页与配置接口</h3>
-      <p>Profile 只承载 TTL 无法表达的接入配置；TTL 已有的前缀、类、谓词、标签不重复声明，也不引入第二份语义定义。配置项的生效值按固定优先级合成：<strong>内置默认 &lt; TTL 推导 &lt; Profile 显式</strong>。显式值与 TTL 冲突时由 G2 对账拒绝，不静默忽略。</p>
+      <h3 id="s3-5">3.5 配置默认值与配置页</h3>
+      <p>Profile 只承载 TTL 无法表达的接入配置；TTL 已有的前缀、类、谓词、标签不重复声明，也不引入第二份语义定义。配置项的生效值按固定优先级合成：<strong>内置默认 &lt; TTL 推导 &lt; Profile 显式</strong>。显式值与 TTL 冲突时由自检拒绝（返回 <code>422 PROFILE_TTL_MISMATCH</code> 并定位到配置键），不静默忽略。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>配置项</th><th>默认值 / 推导规则</th><th>来源</th></tr></thead>
         <tbody>
@@ -770,23 +770,20 @@ publish:
           <tr><td><code>graph.plane1.occurredAction</code></td><td><code>null</code>：未声明行动实例目标时，图层 1 只画事实网络、不臆造行动节点，图层 2 行动侧给空态提示与 L5 动作表链接；声明 <code>{target, onFact, ofAction}</code> 后只画已发生的行动，行动侧四类目经 <code>ofAction</code> 一跳参照到动作定义</td><td>内置</td></tr>
           <tr><td><code>graph.categories</code></td><td>内置 8 个类目（属性 / 规则 / 约束 / 状态依赖 / 参数 / 策略 / 事件 / 人工介入）＋兜底类目「其他」；默认绑定按字段描述符与 ref 关系推导，事实侧 <code>match: type</code>（<code>@type</code> 命中 <code>appliesTo</code>）；Profile 追加的类目视为自定义类目，归入「其他」</td><td>内置 + 推导 + 建议</td></tr>
           <tr><td><code>graph.plane3 / graph.budget</code></td><td><code>itemsPerCategory: 20</code>（单类目条目上限）/ <code>paramsExpand: field</code>（参数类目可展开字段表）；<code>factHops: 1</code>（可调 2）/ <code>fanout: 24</code> / <code>nodes: 80</code>；图层 2 固定 1 跳、类目不计入节点预算</td><td>内置</td></tr>
-          <tr><td><code>edit.targets / operations</code></td><td><code>[] / []</code>：默认全只读，不扩大能力</td><td>内置</td></tr>
-          <tr><td><code>gates</code></td><td>G1–G3 启用通用规则集；<code>G4.commands: []</code></td><td>内置</td></tr>
-          <tr><td><code>baseline.counts</code></td><td><code>{}</code>：不启用基线差提示</td><td>内置</td></tr>
           <tr><td><code>source.adapter / sections</code></td><td><code>ttl-sections</code>；<code>sections</code> 省略时自动识别标准段头，识别不出则整文件视为单段</td><td>内置</td></tr>
-          <tr><td><code>publish</code></td><td><code>commands: []</code>（不发布，提示人工生效）；<code>rollback: git-revert</code></td><td>内置</td></tr>
+          <tr><td><code>edit.targets / commit</code></td><td><code>[] / false</code>：默认全只读、保存仅写工作区不提交</td><td>内置</td></tr>
+          <tr><td><code>view.home / pageSize</code></td><td><code>L3 首个 target</code>（未启用则第一个启用层）/ <code>50</code></td><td>内置</td></tr>
         </tbody>
       </table></div>
-      <p><strong>配置页是常规维护入口（而非手写 YAML）：</strong>逐项展示「生效值 / 来源（默认 · 推导 · 显式）/ 默认值 / 说明」，提供「恢复默认」与「从 TTL 重新发现」。首次接入走向导：选择 TTL 文件 → 展示推导值 → 确认或勾选候选目标与字段 → 生成最小 Profile。手改 Profile 文件仍允许，但等价于显式声明，同样受 Git 与 G2 对账约束，不提供绕过路径。</p>
+      <p><strong>配置页是常规维护入口（而非手写 YAML）：</strong>逐项展示「生效值 / 来源（默认 · 推导 · 显式）/ 默认值 / 说明」，提供「恢复默认」与「从 TTL 重新发现」。首次接入走向导：选择 TTL 文件 → 展示推导值 → 确认或勾选候选目标与字段 → 生成最小 Profile。手改 Profile 文件仍允许，但等价于显式声明，同样受 Git 与自检约束。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>接口</th><th>语义</th></tr></thead>
         <tbody>
           <tr><td><code>GET /api/v1/profile/config</code></td><td>返回全部配置项 <code>{key, value, source, default, editable, hint}</code>；<code>source</code> 取 <code>default / derived / explicit</code></td></tr>
           <tr><td><code>POST /api/v1/profile/discover</code></td><td>只读扫描当前 TTL，返回候选目标、字段描述符与主前缀建议；不写入任何文件</td></tr>
-          <tr><td><code>PUT /api/v1/profile/config</code></td><td>显式设置配置项，传 <code>null</code> 即恢复默认；需 <code>X-Console-Intent: apply</code> 与 <code>baseCommit</code></td></tr>
+          <tr><td><code>PUT /api/v1/profile/config</code></td><td>显式设置配置项，传 <code>null</code> 即恢复默认；执行配置自检（YAML 结构 + 与 TTL 对账）→ 最小改写 <code>profiles/&lt;name&gt;.profile.yaml</code>（保留注释）→ 写盘（<code>edit.commit</code> 为真时 git commit）→ 热加载；对账失败 <code>422 PROFILE_TTL_MISMATCH</code> 并定位到配置键</td></tr>
         </tbody>
       </table></div>
-      <p><strong>配置变更也走受控写链：</strong><code>PUT</code> 产生一条 <code>kind=config</code> 的变更集（与 <code>kind=model</code> 共用状态机、审计与回滚）：G1 校验 YAML 结构 → G2 对账（<code>target.type</code> 与 <code>field.path</code> 的谓词必须存在于当前 HEAD 的 TTL；<code>ref</code> 必须指向已声明 target；前缀须覆盖全部显式引用的 IRI；<code>graph.plane1.factRelations</code> 与 <code>occurredAction.onFact</code> 的谓词须存在于 TTL，<code>occurredAction.target</code> 须为已声明的 target、<code>ofAction</code> 须指向 <code>action</code> 目标，且两端层归属与声明一致；<code>graph.categories</code> 每项的 <code>target</code> 须已声明、<code>via</code> 谓词须存在于 TTL、<code>sourceLayer</code> 须与 target 所属层一致，与内置 8 类目同名的项视为覆盖内置绑定）→ 最小改写 <code>profiles/&lt;name&gt;.profile.yaml</code>（保留注释与未改行）→ 分支 / PR → 合并后热加载。对账失败返回 <code>422 PROFILE_TTL_MISMATCH</code> 并定位到配置键；如需新增类型或谓词，先在 TTL 维护中新增，再回来声明。</p>
     </section>
 
     <!-- ==================== 4 ==================== -->
@@ -797,7 +794,7 @@ publish:
       <p>所有查看类请求走同一个入口 <code>POST /api/v1/query</code>，以「层 + 目标 + 能力」寻址；表视图、图视图与外部调用方使用同一协议，因此协议本身即可对外开放。响应自带 <code>schema</code>（字段描述符）与 <code>meta</code>（来源、指纹、耗时、截断、工作区状态），调用方只需按 schema 消费，无需感知数据来自本地 TTL 解析仓。</p>
       <pre class="code"><code>POST /api/v1/query
 {
-  "layer": "L5",                          // 必填：L1…L6
+  "layer": "L5",                          // 必填：L1…L6；全局检索时可省略
   "target": "action",                      // 可选：Profile.targets 的 key；省略则返回该层全部目标
   "verb": "list",                          // describe | list | get | neighbors | search | validate
   "id": null,                              // verb=get 时必填
@@ -809,7 +806,11 @@ publish:
   },
   "orderBy": [ { "field": "id", "dir": "asc" } ],
   "page": { "from": 0, "size": 50 },
-  "include": ["relations"]                 // 需要附带关联摘要时声明
+  "include": ["relations"],                // 需要附带关联摘要时声明；行展开时带 "reverse"
+  "plane": 1,                              // 仅 neighbors：1 | 2 | 3
+  "focus": "ex:Fact-01",                   // plane=1 的根（事实实例）
+  "inspect": null,                         // plane=2/3 的被点击节点 IRI
+  "category": null                         // plane=3 的类目键
 }</code></pre>
       <pre class="code"><code>200 OK
 {
@@ -840,7 +841,7 @@ publish:
       <div class="table-wrap"><table>
         <thead><tr><th>能力 / 层</th><th>L1 元模型</th><th>L2 本体</th><th>L3 事实</th><th>L4 事理</th><th>L5 行动</th><th>L6 治理</th></tr></thead>
         <tbody>
-          <tr><td><code>describe</code></td><td colspan="6">统一返回：层名、目标列表、字段描述符、关系白名单、当前计数（各层由 Profile 注入目标决定）</td></tr>
+          <tr><td><code>describe</code></td><td colspan="6">统一返回：层名、目标列表、字段描述符、关系白名单、当前计数、可编辑标记（由 <code>edit.targets</code> 决定）</td></tr>
           <tr><td><code>list</code></td><td>元类型 / 装配谓词清单</td><td>概念 / 属性 / 取值个体清单</td><td>实例清单</td><td>规则 / 迁移清单</td><td>动作 / 策略 / 入参模式 / 行动实例清单</td><td>事件 / 回执 / 审计清单</td></tr>
           <tr><td><code>get</code></td><td>元类型定义</td><td>概念或属性定义（含 domain/range）</td><td>实例全部断言</td><td>规则判据原文 / 迁移端点</td><td>动作完整装配 + 策略 + 入参 + HITL；行动实例全部属性</td><td>事件定义 / 关联动作</td></tr>
           <tr><td><code>neighbors</code></td><td colspan="6"><code>plane=1</code>（默认）以 L3 事实为根返回实例图：事实—事实（<code>plane1.factRelations</code>，<code>factHops</code> 默认 1）与事实—已发生行动（<code>occurredAction.onFact</code>）；<code>plane=2</code> 按 <code>inspect</code>（被点击的节点 IRI）返回归类层：每项 <code>{key, label, count, sourceLayer}</code>，<code>count=0</code> 的类目不下发（不显示），不含摘要与正文；<code>plane=3</code> 按 <code>inspect + category</code> 返回该类目的条目列表：每项含 <code>iri / label / sourceLayer / status</code>（成立 · 不成立 · 不可判定 · —），参数类目条目附 <code>fields[]</code>，超 <code>itemsPerCategory</code> 时 <code>meta.itemsTruncated=true</code>；节点带 <code>plane / layer / type</code>，边带 <code>predicate</code> 与方向；超 budget 折叠为聚合节点</td></tr>
@@ -867,48 +868,77 @@ publish:
           <tr><td>借查询接口执行写操作</td><td>协议无自由 SPARQL 文本入口；模板启动时做语法树校验，只允许 SELECT / DESCRIBE / CONSTRUCT；构造器只生成查询片段</td></tr>
           <tr><td>IRI 注入或越界访问</td><td>根 IRI 与 ref 过滤值必须落在 Profile 声明的命名空间前缀内；映射到 SPARQL 前做完整 IRI 校验与转义</td></tr>
           <tr><td>重查询拖垮进程</td><td>每请求超时（默认 10s）、单次返回行数上限、图邻域节点上限、并发信号量（默认 4）；响应 <code>meta.truncated</code> 明示截断</td></tr>
-          <tr><td>非法外连或直读数据库</td><td>控制台不持有也不接受任何 SPARQL 端点或数据库连接配置：Profile 无端点字段、无对应环境变量；出站仅有 Git 远端与 Profile 声明的发布命令；验收以静态检查确认无此类客户端依赖</td></tr>
-          <tr><td>文件源被篡改</td><td>文件源即 Git 工作区，读取前校验 git status 干净（或允许未提交改动时以文件真实内容为准并在响应 <code>meta</code> 标注 <code>worktreeDirty=true</code>）；指纹按文件内容哈希，不信任缓存</td></tr>
-          <tr><td>配置被替换</td><td>Profile 文件受 Git 管理；控制台启动时输出 Profile 路径与内容哈希，变更 Profile 需重启或显式热加载</td></tr>
+          <tr><td>非法外连或直读数据库</td><td>控制台不持有也不接受任何 SPARQL 端点或数据库连接配置：Profile 无端点字段、无对应环境变量；除本地文件读写与可选 <code>git commit</code> 外无任何出站调用；验收以静态检查确认无此类客户端依赖</td></tr>
+          <tr><td>文件源被篡改或外部改动</td><td>文件源即 Git 工作区，指纹按文件内容哈希、不信任缓存；读取前计算指纹，保存前比对写前指纹（不一致 <code>409 STALE_FILE</code> 并提示重新加载）；响应 <code>meta</code> 如实标注 <code>fingerprint / worktreeDirty</code></td></tr>
+          <tr><td>配置被替换</td><td>Profile 文件受 Git 管理；控制台启动时输出 Profile 路径与内容哈希，变更 Profile 需重启或经配置页热加载</td></tr>
         </tbody>
       </table></div>
     </section>
 
     <!-- ==================== 5 ==================== -->
     <section id="s5">
-      <div class="sec-head"><span class="no">5</span><h2>查看：六层 × 双视图</h2></div>
+      <div class="sec-head"><span class="no">5</span><h2>查看体验</h2></div>
+      <p>查看是本期主体。查看由两个维度组合：<strong>层</strong>（L1–L6，或全局检索）× <strong>视图</strong>（表化明细 / 图化关联）。两层之外的一切交互设计只服务三件事：<strong>少点几下就能找到</strong>、<strong>一眼看出结构</strong>、<strong>任何位置都能往回走或分享出去</strong>。</p>
 
-      <h3 id="s5-1">5.1 层导航与双视图</h3>
-      <p>查看固定由两个维度组合：层（L1–L6 或全部）× 视图（表化明细 / 图化关联）。顶栏切换层，右上切换视图；任何状态可由 URL 复现：<code>?layer=L3&amp;target=fact&amp;view=graph&amp;focus=ex:Fact-01&amp;plane=1</code>；下钻状态同样入 URL（<code>&amp;plane=2&amp;inspect=ex:Fact-01</code>、<code>&amp;plane=3&amp;category=constraint</code>）。层导航显示每层的目标类型与计数；未在 Profile 绑定的层显示为「未启用」而非报错。</p>
+      <h3 id="s5-1">5.1 信息架构与首屏</h3>
+      <p><strong>页面骨架（三区一栏）：</strong>左侧层导航（固定）；中间主区（目标标签页 + 表/图视图 + 工具条）；右侧详情抽屉（选中行或节点即展开，宽屏可常驻）；顶部通栏（全局搜索、视图切换、文件状态胶囊、重载）。</p>
       <div class="table-wrap"><table>
-        <thead><tr><th>维度</th><th>表化明细查看</th><th>图化关联查看</th></tr></thead>
+        <thead><tr><th>区域</th><th>内容</th><th>规则</th></tr></thead>
         <tbody>
-          <tr><td>回答的问题</td><td>字段值是什么、清单有多少、判据原文怎么写</td><td>这条事实连着哪些事实与已发生行动；它牵涉哪几类内容、每类有几条；每类具体是什么</td></tr>
-          <tr><td>组织单位</td><td>当前层的目标类型 × 字段描述符 → 表格；行展开为完整明细</td><td>图层 1（主画布）：L3 事实实例 + L5 已发生行动，边 = 事实—事实与事实—行动；图层 2（右栏归类）：固定类目，只给条目数，空类目不显示；图层 3（右栏明细）：类目下的条目列表</td></tr>
-          <tr><td>主要交互</td><td>列排序、文本检索、字段过滤、行展开、行尾「在图查看」</td><td>换根（换一条事实）、沿事实关系展开、点节点看类目、点类目看明细、双击设为根</td></tr>
-          <tr><td>数据通道</td><td><code>verb=list / get / search</code></td><td><code>verb=neighbors</code>（<code>plane=1</code> 主画布 / <code>plane=2</code> 类目 / <code>plane=3</code> 条目）+ <code>get</code>（右栏明细）</td></tr>
+          <tr><td>左侧层导航</td><td>L1–L6 六项，每项显示层名、目标数、当前计数；当前层高亮</td><td>未绑定的层显示为「未启用」（灰显，不可点），不报错；层序固定 L1→L6</td></tr>
+          <tr><td>主区头部</td><td>层名 + 颜色标签；目标标签页（同层多 target 时切换，如 L5 的动作 / 策略 / 入参模式 / 行动实例）；描述一句话</td><td>目标数与字段由 <code>describe</code> 返回；切换 target 重置筛选与分页</td></tr>
+          <tr><td>主区工具条</td><td>视图切换（表 / 图）、筛选 chips、搜索框、列管理、密度、行数统计</td><td>任一筛选/搜索状态回显计数，如「筛选 12 / 共 57」；有筛选时显示清除入口</td></tr>
+          <tr><td>右侧详情抽屉</td><td>选中资源的字段明细、反向引用、校验状态、「在图查看」、定义区（L1）、类目面板（图视图下为图层 2/3）</td><td>数据取 <code>verb=get</code>，与表中行同源；Esc 关闭；关闭后保持列表选中态</td></tr>
+          <tr><td>顶部通栏</td><td>全局搜索（<code>/</code> 或 <code>Ctrl+K</code> 聚焦）、文件状态胶囊（指纹前 8 位 · 状态色）、重载按钮</td><td>任何页面一键可达；搜索框输入即弹出结果浮层</td></tr>
         </tbody>
       </table></div>
+      <p><strong>首屏落点：</strong>取 Profile 的 <code>view.home</code>（缺省 <code>L3</code> 事实层的首个 target；若 L3 未启用则取第一个启用层），或以 URL 携带的状态为准。首屏不做欢迎页、不做图表看板，直接是「可操作的表」。</p>
+      <p><strong>三步可达原则（约定并作为验收项）：</strong></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>想做的事</th><th>路径</th><th>步数</th></tr></thead>
+        <tbody>
+          <tr><td>找某个概念 / 动作 / 事实</td><td>顶栏全局搜索 → 命中列表 → 打开详情</td><td>2</td></tr>
+          <tr><td>看某层有哪些东西、字段是什么</td><td>层导航 → 表视图 → 展开行或打开详情</td><td>2</td></tr>
+          <tr><td>明白一条事实依据什么、能做什么</td><td>事实行「在图查看」→ 点节点 → 点类目 → 看明细</td><td>3</td></tr>
+          <tr><td>沿关联资源继续看</td><td>任意引用芯片（表格或右栏）一点直达目标资源</td><td>1</td></tr>
+          <tr><td>把当前看到的内容发给同事</td><td>浏览器地址栏复制链接（状态全在 URL）</td><td>0</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><strong>空态与错误态：</strong>未启用层给出「该层未绑定目标，可在配置页从 TTL 发现」；空表给出「当前筛选无结果 + 清除筛选」；无数据的本体给出「TTL 中未找到该类型实例」；解析失败给出错误行列与「重载」入口。空态不是空白页，永远带一个下一步动作。</div>
 
-      <h3 id="s5-2">5.2 表化明细查看</h3>
-      <p>表视图完全由 Profile 的字段描述符渲染，不存在为某个本体单独编写的表。以 L5 目标 <code>action</code>（示例 Profile）为例：</p>
+      <h3 id="s5-2">5.2 表视图</h3>
+      <p>表视图完全由 Profile 的字段描述符渲染，不存在为某个本体单独编写的表。以下以 L5 目标 <code>action</code>（示例 Profile）为例说明列与取值来源：</p>
       <div class="table-wrap"><table>
         <thead><tr><th>列键</th><th>列头</th><th>取值来源（描述符 path）</th><th>渲染</th></tr></thead>
         <tbody>
           <tr><td><code>id</code></td><td>标识</td><td><code>@id</code></td><td>前缀简写等宽文本，可点击聚焦</td></tr>
-          <tr><td><code>label</code></td><td>名称</td><td><code>rdfs:label</code></td><td>文本；首列固定</td></tr>
-          <tr><td><code>appliesTo</code></td><td>适用对象</td><td><code>ex:appliesTo</code>（ref → fact）</td><td>引用芯片，点击跳至该资源明细</td></tr>
-          <tr><td><code>guardedBy</code></td><td>前置判据</td><td><code>ex:guardedBy</code>（ref → rule，多值）</td><td>多值芯片组；悬浮显示判据提示</td></tr>
+          <tr><td><code>label</code></td><td>名称</td><td><code>rdfs:label</code></td><td>文本；首列固定，长文本单行截断</td></tr>
+          <tr><td><code>appliesTo</code></td><td>适用对象</td><td><code>ex:appliesTo</code>（ref → fact）</td><td>引用芯片，点击打开目标资源详情</td></tr>
+          <tr><td><code>guardedBy</code></td><td>前置判据</td><td><code>ex:guardedBy</code>（ref → rule，多值）</td><td>多值芯片组，超出 3 个折叠为「+N」，悬浮看全</td></tr>
           <tr><td><code>hasPolicy</code></td><td>策略</td><td><code>ex:hasPolicy</code>（ref → policy）</td><td>引用芯片</td></tr>
           <tr><td><code>hasParameter</code></td><td>入参模式</td><td><code>ex:hasParameter</code>（ref → parameter-schema）</td><td>引用芯片，点击展开字段子表</td></tr>
           <tr><td><code>writes</code></td><td>写入属性</td><td><code>ex:writesProperty</code>（ref → concept，多值）</td><td>计数 + 展开芯片</td></tr>
           <tr><td><code>produces</code></td><td>产出事件</td><td><code>ex:producesEvent</code>（ref → event，多值）</td><td>引用芯片</td></tr>
-          <tr><td><code>humanInLoop</code></td><td>人工介入</td><td><code>ex:hitl</code>（enum）</td><td>枚举芯片</td></tr>
+          <tr><td><code>humanInLoop</code></td><td>人工介入</td><td><code>ex:hitl</code>（enum）</td><td>枚举芯片（语义色）</td></tr>
         </tbody>
       </table></div>
-      <p><strong>行展开</strong>后显示三块：全部描述符字段（含未在摘要列展示的长文本/判据）、反向引用（哪些资源通过哪些谓词指向本行，如「被 3 个动作 guardedBy」）、校验状态（<code>verb=validate</code> 对该行的实时结果）。判据类字段（<code>facet=criterion</code>）以只读等宽文本域展示并支持复制。事实行的「在图查看」以该事实实例为根进入图视图的图层 1（见 §5.3）。</p>
+      <p><strong>表的通用能力（全部由描述符推断，不写特判）：</strong></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>能力</th><th>规则</th></tr></thead>
+        <tbody>
+          <tr><td>列生成</td><td>按字段描述符顺序出列；<code>id</code> 列固定首列等宽；列头可排序时显示排序图标；列宽可拖拽，宽度与列显隐记入本地偏好（按「Profile + target」为键）</td></tr>
+          <tr><td>值渲染</td><td><code>iri</code> 前缀简写等宽；<code>string</code> 文本；<code>text</code> 只显示首行 + 展开；<code>decimal/integer/date</code> 右对齐并格式化；<code>enum</code> 芯片；<code>ref</code> 引用芯片（带 target 图标）；空值显示淡色「未填」，不显示 <code>null</code>；多值恒为芯片组</td></tr>
+          <tr><td>排序</td><td>点击列头三态（升 → 降 → 取消）；<code>idi</code> 按前缀后自然序（<code>A-2 &lt; A-10</code>）；字符串按本地化排序；枚举按声明顺序；ref 按 label；排序由后端执行</td></tr>
+          <tr><td>筛选</td><td>仅 <code>filterable</code> 字段可筛；控件按 datatype：枚举多选下拉、布尔（是 / 否 / 未填）、引用（带搜索的选择器，值为资源）、文本（包含）、数字与日期（区间）；生效条件以 chips 行展示，可逐个清除；多值字段按「包含」语义</td></tr>
+          <tr><td>表内搜索</td><td>作用于 <code>label</code>、描述字段与 <code>facet=criterion</code> 文本；输入防抖 250ms；与筛选叠加</td></tr>
+          <tr><td>分页</td><td>默认 50 行（20 / 50 / 100 切换）；显示「第 1–50 条 / 共 N 条」；翻页保持筛选与排序；由后端分页，不整表下发</td></tr>
+          <tr><td>行展开</td><td>点击行或展开箭头就地展开三块：① 全部描述符字段（含未在摘要列展示的长文本 / 判据原文）；② 反向引用（哪些资源通过哪些谓词指向本行，如「被 3 个动作 <code>guardedBy</code>」，每条可点击）；③ 校验状态（<code>verb=validate</code> 对该行的实时结果，成立 / 不成立 / 不可判定）</td></tr>
+          <tr><td>行操作</td><td>行尾菜单：复制 IRI、复制链接、在图查看、编辑（仅 <code>edit.targets</code> 内目标且非只读字段）</td></tr>
+        </tbody>
+      </table></div>
+      <p>判据类字段（<code>facet=criterion</code>）在展开区与右栏以等宽文本域展示并支持一键复制。事实行的「在图查看」以该事实实例为根进入图视图的图层 1（§5.3）。</p>
 
-      <h3 id="s5-3">5.3 图化关联查看</h3>
+      <h3 id="s5-3">5.3 图视图（三层）</h3>
       <p>图视图分三层，每层只回答一个更具体的问题。图层 1（实例图）是主画布：节点只有 L3 事实实例与 L5 已发生行动，边只有事实—事实（业务关系谓词白名单）与事实—行动（已发生行动的 <code>onFact</code>）。图层 2（归类层）不常驻画布：点击图层 1 的节点后，右栏把该节点牵涉的内容按固定类目归档为若干类目节点，只给条目数，不给摘要与正文；空类目不显示。图层 3（明细层）是对某个类目的下钻：以列表形态给出该类目下的具体条目（判据原文、约束条件、参数逐项、前置状态），每条标注来源层与校验状态。分层的三个理由：一是尺度单一，实例归实例、类目归类目、正文归正文；二是类目数固定（内置 8 个 + 兜底「其他」），画布与面板规模与本体规模无关；三是正文按需取，长文本不会把上层撑爆。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>项</th><th>图层 1 · 实例图（主画布）</th><th>图层 2 · 归类层（右栏）</th><th>图层 3 · 明细层（类目下钻）</th></tr></thead>
@@ -916,7 +946,7 @@ publish:
           <tr><td>回答的问题</td><td>这条事实连着哪些事实与已发生行动</td><td>它牵涉哪几类内容、各有几条</td><td>这一类具体是什么</td></tr>
           <tr><td>节点 / 内容</td><td>L3 事实实例（根为选中或表行跳转的事实）；L5 已发生行动实例</td><td>固定类目：事实侧 属性 / 规则 / 约束 / 状态依赖；行动侧 参数 / 策略 / 事件 / 人工介入；另有兜底类目「其他」。每项只带 <code>count</code>，不做状态汇总、不下发正文</td><td>类目下的条目列表：判据原文、约束条件、参数项、状态迁移、策略限制等；每条带 <code>sourceLayer</code> 与校验状态（成立 / 不成立 / 不可判定 / —）</td></tr>
           <tr><td>边</td><td>事实—事实：<code>plane1.factRelations</code> 白名单，默认 1 跳（可调 2）；事实—行动：<code>occurredAction.onFact</code>；只画已发生行动，未发生的可执行动作不进主画布</td><td>节点 → 类目：由点击触发，按 <code>graph.categories</code> 归类；类目之间不连边</td><td>类目 → 条目：列表行内引用（如「前置判据引用 Rule-01」）可点击跳转，不画边</td></tr>
-          <tr><td>交互</td><td>换根、沿事实关系展开/收起、点击节点看明细并归类、双击设为根</td><td>右栏固定展示；空类目不显示；点类目进入图层 3</td><td>点条目展开原文与引用（<code>facet=criterion</code>）；参数类目条目可再展开字段表；超 <code>itemsPerCategory</code> 给「加载更多」</td></tr>
+          <tr><td>交互</td><td>换根、沿事实关系展开 / 收起、点击节点看明细并归类、双击设为根</td><td>右栏固定展示；空类目不显示；点类目进入图层 3</td><td>点条目展开原文与引用（<code>facet=criterion</code>）；参数类目条目可再展开字段表；超 <code>itemsPerCategory</code> 给「加载更多」</td></tr>
           <tr><td>不出现的层</td><td>L1 / L2 / L4 / L6 均不出现；未发生的可执行动作不出现</td><td>L1 元模型不进任何图层，只在右栏「定义」区；类目本身不是语义层，每项以 <code>sourceLayer</code> 标明条目来源层</td><td>L2 概念以条目字段值出现（作用对象、域值域），不独立成条目</td></tr>
           <tr><td>数据通道</td><td><code>verb=neighbors&amp;plane=1&amp;focus=…</code></td><td><code>plane=2&amp;inspect=…</code></td><td><code>plane=3&amp;inspect=…&amp;category=…</code></td></tr>
         </tbody>
@@ -941,12 +971,13 @@ publish:
       <p><strong>已发生行动（行动实例）：</strong>「已发生」是实例断言，不能由动作定义的类型信息推得，因此图层 1 的行动节点以本体中真实存在的 L5 行动实例为前提。行动实例类占位名 <code>ex:ActionOccurrence</code>，属性 <code>ofAction</code>（→ 动作定义，必填 1）、<code>onFact</code>（→ 事实实例，必填 1，即 <code>occurredAction.onFact</code>）、<code>occurredAt</code>、<code>byActor</code>、<code>resultState</code>。接入分三步：</p>
       <ol>
         <li><strong>本体侧</strong>：在 TTL 的 L5 段定义行动实例类及上述属性。</li>
-        <li><strong>数据侧</strong>：一次执行一条实例。来源为业务系统执行日志时导出为 TTL 快照或归档，放入 Profile 声明的 TTL 文件（不直连数据库）；日常新增走控制台在 <code>target=action-occurrence</code> 上的受控维护（G1–G3 + 变更集）。</li>
-        <li><strong>配置侧</strong>：<code>targets</code> 增加 <code>action-occurrence</code>（<code>layer: L5</code>）；<code>graph.plane1.occurredAction</code> 设为 <code>{ target: action-occurrence, onFact: ex:onFact, ofAction: ex:ofAction }</code>；经 G2 对账（目标已声明、三谓词存在于 TTL、<code>ofAction</code> 指向 <code>action</code> 目标）后生效。完整示例见附录 D。</li>
+        <li><strong>数据侧</strong>：一次执行一条实例。来源为业务系统执行日志时导出为 TTL 快照或归档，放入 Profile 声明的 TTL 文件（不直连数据库）；日常新增可经轻量编辑新增（需 <code>action-occurrence</code> 在 <code>edit.targets</code> 中）。</li>
+        <li><strong>配置侧</strong>：<code>targets</code> 增加 <code>action-occurrence</code>（<code>layer: L5</code>）；<code>graph.plane1.occurredAction</code> 设为 <code>{ target: action-occurrence, onFact: ex:onFact, ofAction: ex:ofAction }</code>；经配置自检（目标已声明、三谓词存在于 TTL、<code>ofAction</code> 指向 <code>action</code> 目标）后生效。完整示例见附录 D。</li>
       </ol>
       <p><strong>行动侧类目的取法：</strong>点行动节点时，图层 2 先经 <code>ofAction</code> 跳一次到动作定义，再按动作定义的字段取四类——参数（<code>hasParameter</code>）、策略（<code>hasPolicy</code>）、事件（<code>producesEvent</code>）、人工介入（HITL 声明）。行动实例只承担「发生了哪次执行、作用于谁、结果如何」，类目正文不重复挂在实例上；同一动作的多次发生复用同一份类目结果。</p>
       <p><strong>未接入时的空态：</strong><code>occurredAction=null</code> 时，点事实的图层 2 只出现事实侧四类目，并在行动侧位置给出「本本体未登记已发生行动」提示与一个链接——跳到 L5 动作表按 <code>appliesTo</code> 过滤到该事实类型（可执行但尚未发生的动作在那里看）；不臆造行动节点，不报错。</p>
       <p><strong>预算、缓存与降级：</strong>事实关系默认 1 跳（<code>factHops</code>，可调 2）、单节点扇出 24（<code>fanout</code>）、总节点 80（<code>nodes</code>）；超限折叠为聚合节点，响应 <code>meta.truncated=true</code>。图层 2 固定不超 9 个类目，不计入节点预算；图层 3 每类目一次最多 <code>itemsPerCategory</code> 条（默认 20），超出给「加载更多」并置 <code>meta.itemsTruncated=true</code>。图层 2 与图层 3 结果按「节点 IRI + 类目 + 规则集指纹」缓存，同类事实复用。未绑定 <code>occurredAction</code> 时图层 1 只画事实网络，不报错；未绑定 <code>fact</code> 目标时图视图提示「事实层未启用」，仅保留表视图。未发生的可执行动作查法：L5 动作表按 <code>appliesTo</code> 过滤到该事实类型。</p>
+      <p><strong>画布操作（Cytoscape）：</strong>滚轮缩放、拖拽平移、双击节点设为根、「适应画布」一键复位；节点悬停高亮相邻边并显示边谓词；画布左上显示图例（颜色 = 语义层，线型 = 事实关系 / 已发生行动 / 展开边）；右上提供节点搜索框（按名称定位并居中）；超预算时画布底部显示「已折叠 N 个节点」与说明；空数据（该事实无任何事实关系且无已发生行动）时画布中只保留根节点并在右栏提示「该事实暂无关联」；截断与折叠永远有文字提示，不静默丢弃。</p>
       <figure class="fig">
         <div class="fig-no">图 3</div>
         <svg viewBox="0 0 1000 616" role="img" aria-label="三层图视图：图层1 实例图、图层2 归类层与图层3 明细层，联动右栏明细" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
@@ -1068,174 +1099,192 @@ publish:
       </figure>
       <div class="mini">图 3　三层图视图与表化明细联动（通用示例）：图层 1 为实例图（事实—事实、事实—已发生行动），图层 2 为点击节点后的归类（固定类目，只给条目数，空类目不显示），图层 3 为点类目后的条目明细（带来源层与校验状态）；L1 不进图；类目名与字段名均为占位，由 Profile 的 <code>graph</code> 块绑定。</div>
 
-      <h3 id="s5-4">5.4 检索、联动与文件状态</h3>
+      <h3 id="s5-4">5.4 检索与联动</h3>
       <div class="grid2">
         <div class="card">
-          <strong>检索与筛选（通用规则）</strong>
+          <strong>检索</strong>
           <ul>
-            <li>全局检索框调用跨层 <code>search</code>：按层分组显示命中；默认检索 <code>label</code>、描述字段与 <code>facet=criterion</code> 文本</li>
+            <li>顶栏全局检索框调用跨层 <code>search</code>：按层分组显示命中（每层最多 5 条 + 「查看全部」），默认检索 <code>label</code>、描述字段与 <code>facet=criterion</code> 文本</li>
+            <li>命中项显示「层标签 + 名称 + 标识」，点击直达：表视图定位到该行，或图视图以该事实为根</li>
             <li>表内筛选只允许描述符声明的 <code>filterable</code> 字段；多值字段按「包含」语义</li>
             <li>排序：<code>iri</code> 按前缀后自然序（<code>A-2 &lt; A-10</code>）；字符串按本地化排序；枚举按声明顺序</li>
           </ul>
         </div>
         <div class="card">
-          <strong>联动与文件状态</strong>
+          <strong>联动与状态</strong>
           <ul>
             <li>选中态单一来源：<code>layer + target + focus + view</code> 四元组进 URL；图与表只是渲染不同</li>
-            <li>页面顶部状态条读 <code>GET /api/v1/status</code>：TTL 指纹 / 工作区状态 / 加载时间（见下表）</li>
-            <li>查看始终以当前工作区 TTL 文件为准；运行端是否已加载 TTL 属发布环节，控制台不连接端点、也不显示运行端状态</li>
+            <li>下钻状态同样入 URL：<code>&amp;plane=2&amp;inspect=ex:Fact-01</code>、<code>&amp;plane=3&amp;category=constraint</code>；分页 <code>page</code> 亦入 URL</li>
+            <li>面包屑：层 › 目标 › 资源 › 类目；任意一级可点回退</li>
+            <li>浏览器前进 / 后退可用；复制链接即复制当前视图（含筛选与分页）</li>
+            <li>查看始终以当前工作区 TTL 文件为准；运行端是否已加载 TTL 不在控制台显示（§2.1）</li>
           </ul>
         </div>
       </div>
-      <p><strong>文件状态与版本标注（唯一基于 TTL）：</strong>控制台不比较任何外部端点，只回答三个问题：读到的 TTL 指纹是什么、工作区是否干净、磁盘内容与内存仓是否一致。</p>
+      <p><strong>键盘与可访问性：</strong><code>/</code> 或 <code>Ctrl+K</code> 聚焦全局搜索；<code>↑</code> / <code>↓</code> 在表行间移动选中，<code>Enter</code> 打开详情抽屉，<code>Esc</code> 关闭；<code>g</code> 后按 <code>1</code>–<code>6</code> 切换层。焦点样式始终可见；层与状态不只以颜色区分（层标签 L1–L6 文字 + 语义色）；正文对比度不低于 4.5:1。</p>
+
+      <h3 id="s5-5">5.5 文件状态与重载</h3>
+      <p>控制台不比较任何外部端点，只回答三个问题：读到的 TTL 指纹是什么、工作区是否干净、磁盘内容与内存仓是否一致。桌面顶部状态胶囊与 <code>GET /api/v1/status</code> 一致。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>状态</th><th>判定</th><th>界面表现</th></tr></thead>
         <tbody>
-          <tr><td>已加载 · 内容指纹</td><td>对 Profile 声明的 TTL 文件集合解析为规范三元组（N-Triples 排序、忽略空白节点编号）取 SHA-256</td><td>状态条显示短指纹与加载时间；每次响应 <code>meta.fingerprint</code> 返回完整值</td></tr>
-          <tr><td>工作区脏</td><td>TTL 文件存在未提交改动（Git 工作区不干净）</td><td>黄色状态条「工作区有未提交改动，当前显示为工作区 TTL」；<code>meta.worktreeDirty=true</code>；写接口返回 <code>409 DIRTY_WORKTREE</code></td></tr>
-          <tr><td>已变更未重载</td><td>磁盘 TTL 内容哈希与当前内存仓指纹不一致</td><td>顶部提示「TTL 已变更」并提供重载入口（<code>POST /api/v1/reload</code>）；重载成功前仍以已加载版本响应，<code>meta.stale=true</code></td></tr>
+          <tr><td>已加载 · 内容指纹</td><td>对 Profile 声明的 TTL 文件解析为规范三元组（N-Triples 排序、忽略空白节点编号）取 SHA-256</td><td>状态胶囊显示短指纹与加载时间；每次响应 <code>meta.fingerprint</code> 返回完整值</td></tr>
+          <tr><td>工作区脏</td><td>TTL 文件存在未提交改动（Git 工作区不干净）</td><td>黄色状态胶囊「工作区有未提交改动」；<code>meta.worktreeDirty=true</code>；不影响查看与保存</td></tr>
+          <tr><td>已变更未重载</td><td>磁盘 TTL 内容哈希与当前内存仓指纹不一致</td><td>胶囊变为「TTL 已变更」并出现「重载」按钮（<code>POST /api/v1/reload</code>）；重载成功前仍以已加载版本响应，<code>meta.stale=true</code></td></tr>
           <tr><td>解析失败</td><td>TTL 语法错误或文件不可读</td><td>返回 <code>422 TTL_PARSE_FAILED</code> 并定位到行列；<code>read.strict=true</code> 时拒绝启动或拒绝重载；不回退到任何其他数据源</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><strong>重载行为：</strong><code>POST /api/v1/reload</code> 重新解析 Profile 声明的 TTL → 新内存仓 → 新指纹；成功后页面保留当前 URL 状态并刷新数据；失败时保留旧内存仓与旧指纹，返回错误详情（行列）且状态胶囊变红。<code>CONSOLE_RELOAD_ON_CHANGE=true</code> 时文件变更自动重载，否则由用户点重载或重启进程。</div>
+
+      <h3 id="s5-6">5.6 体验基线</h3>
+      <p>以下为可复核的体验指标，在演示样本（约 5 万三元组、50 条/表页）上采集并写入验收记录（§9.2）：</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>项</th><th>基线</th><th>验证方式</th></tr></thead>
+        <tbody>
+          <tr><td>首屏可交互时间</td><td>≤ 2 s（本地，冷启动后首次进入）；后续切换层 / target ≤ 300 ms</td><td>浏览器性能面板在演示样本上采集 3 次取中位</td></tr>
+          <tr><td>查询响应</td><td>单层 <code>list</code>（50 行）P95 ≤ 500 ms；<code>neighbors plane=1</code>（预算内）P95 ≤ 500 ms；<code>get</code> ≤ 150 ms</td><td>后端埋点 <code>meta.elapsedMs</code> 汇总</td></tr>
+          <tr><td>操作反馈</td><td>点击 / 切换视图 / 翻页 / 展开行首帧反馈 ≤ 100 ms（骨架屏或局部加载，无整页白屏）</td><td>交互录屏或性能面板</td></tr>
+          <tr><td>默认只读</td><td><code>edit.targets</code> 为空时不出现任何编辑入口（行菜单、右栏、快捷键均无）</td><td>快照审查 + 接口返回 <code>403 EDIT_DISABLED</code></td></tr>
+          <tr><td>键盘可达</td><td>搜索、选行、打开 / 关闭详情、切层可全程键盘完成，焦点可见</td><td>手工走查清单（§9.2）</td></tr>
+          <tr><td>空态 / 错误</td><td>空结果给下一步动作；错误给原因与重试；TTL 解析错误给行列</td><td>构造空数据集、坏 TTL 各 1 例</td></tr>
+          <tr><td>开箱即体验</td><td>交付包内含演示 TTL（占位 <code>ex:</code> 命名空间）+ 参考 Profile，<code>java -jar</code> 启动即进入首屏表视图</td><td>在干净目录解压启动，全链路（搜索 / 表 / 图 / 编辑）走通</td></tr>
         </tbody>
       </table></div>
     </section>
 
     <!-- ==================== 6 ==================== -->
     <section id="s6">
-      <div class="sec-head"><span class="no">6</span><h2>维护：受控编辑</h2></div>
+      <div class="sec-head"><span class="no">6</span><h2>轻量编辑</h2></div>
+      <p>编辑在本期是辅助能力：<strong>默认关闭、按目标开启、单资源保存、错误可拦、其余交给 Git</strong>。不设审批、不设闸门流程、不编排发布。</p>
 
-      <h3 id="s6-1">6.1 可编辑对象</h3>
-      <p>维护同样由 Profile 决定：只有 <code>edit.targets</code> 列出的目标类型、且目标声明 <code>editable: true</code> 时才出现编辑入口；表单由字段描述符自动生成（文本、数字、日期、枚举、引用选择器），不针对具体本体手写页面。支持的操作集合是通用的：</p>
+      <h3 id="s6-1">6.1 原则与边界</h3>
       <div class="table-wrap"><table>
-        <thead><tr><th>操作</th><th>语义</th><th>通用校验点</th></tr></thead>
+        <thead><tr><th>原则</th><th>含义</th></tr></thead>
         <tbody>
-          <tr><td><code>create</code></td><td>按目标类型新建资源（自动建议未占用标识）</td><td>必填字段；标识格式与唯一性；引用存在</td></tr>
-          <tr><td><code>update</code></td><td>修改单个字段，带 <code>from → to</code> 乐观校验</td><td>类型与枚举域；引用存在；<code>from</code> 与当前值一致</td></tr>
-          <tr><td><code>deprecate</code></td><td>不删除，追加弃用标记（Profile 的弃用谓词/注释）</td><td>标记文本非空</td></tr>
-          <tr><td><code>delete</code></td><td>物理删除资源块</td><td>无任何反向引用；级联同步由变更集显式列出</td></tr>
-          <tr><td><code>relation.add / remove</code></td><td>增删一条白名单关系（如添加一个前置判据引用）</td><td>目标存在；基数约束；反向一致性</td></tr>
+          <tr><td>默认只读</td><td><code>edit.targets</code> 为空（缺省）时全站无编辑入口；接口对编辑请求返回 <code>403 EDIT_DISABLED</code>。查看不受任何影响</td></tr>
+          <tr><td>单资源单次保存</td><td>一次保存只作用于一个资源（一行）；无草稿箱、无批量、无跨资源事务</td></tr>
+          <tr><td>只改目标块</td><td>块级补丁只重写被修改资源的块，文件其余字节保持不变（差异可评审）</td></tr>
+          <tr><td>先检后写、先看后写</td><td>保存前整文件重解析并做字段级自检（错误阻断 / 警告提示），并给出 diff 预览；用户确认后才写盘</td></tr>
+          <tr><td>版本与回退交给 Git</td><td>控制台不实现版本库与回滚：<code>edit.commit=true</code> 时保存后自动提交，否则只写工作区由用户自行提交；回退即 <code>git checkout</code> / <code>git revert</code></td></tr>
+          <tr><td>运行端不在范围内</td><td>控制台只改 TTL 文件；让运行端生效由既有部署流程负责</td></tr>
         </tbody>
       </table></div>
-      <p>长文本字段（如判据、<code>sh:select</code> 类文本）以整段文本域编辑、整段替换提交；前端不做语法高亮之外的语义处理，语法校验由 G1 在后端完成。</p>
-      <p>接入配置（Profile）同样受控：配置页保存生成 <code>kind=config</code> 的变更集，与模型变更共用校验、评审、审计与回滚链路（见 §3.5）。</p>
 
-      <h3 id="s6-2">6.2 写入主链路</h3>
-      <p>写入不直接落盘、不连接任何端点；每次提交形成一份不可变的变更集（<code>ChangeSet</code>），静态闸门通过后才产生 Git 分支；合并后再由发布步骤把合并后的 TTL 加载到运行端。</p>
+      <h3 id="s6-2">6.2 可编辑对象与操作</h3>
+      <p>可编辑范围只由 <code>edit.targets</code> 决定（目标级开关，不设字段级开关）；表单由字段描述符自动生成（文本、数字、日期、枚举、引用选择器），不针对具体本体手写页面。操作集合仅三种：</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>操作</th><th>语义</th><th>表单与校验点</th></tr></thead>
+        <tbody>
+          <tr><td><code>update</code></td><td>修改单个资源的字段值（可一次改多个字段，仍属同一资源）</td><td>控件按 datatype：<code>string/text</code> 文本域、<code>decimal/integer</code> 数字、<code>date</code> 日期、<code>enum</code> 下拉（取值来自描述符声明或数据推断）、<code>ref</code> 引用选择器（可搜索，值为资源 IRI，多值可增删 chip）；校验必填、类型、枚举域、引用目标存在</td></tr>
+          <tr><td><code>create</code></td><td>按目标类型新建一个资源（追加到其所在段末尾）</td><td>标识自动建议（前缀 + 未占用序号，可改）并校验唯一性；必填字段齐备；引用目标存在</td></tr>
+          <tr><td><code>delete</code></td><td>删除该资源的整个块（物理删除）</td><td>存在反向引用时<strong>阻断</strong>并列出引用方（<code>409 REF_IN_USE</code>），需先解除引用；确认时要求输入该资源的名称或短标识</td></tr>
+        </tbody>
+      </table></div>
+      <p><strong>不可编辑的内容（统一规则，不做例外）：</strong><code>@id</code>；反向路径字段（<code>path</code> 以 <code>^</code> 开头）；未在 <code>edit.targets</code> 的目标；L1 元模型目标（即使误入 <code>edit.targets</code> 也拒绝，避免改动元模型定义）。长文本字段（判据、<code>sh:select</code> 类文本）以整段文本域编辑、整段替换提交，语法校验由保存自检在后端完成。</p>
+
+      <h3 id="s6-3">6.3 保存链路</h3>
+      <p>保存只有一条链路、五个步骤。确认前不写盘；写盘只落 TTL 文件；每一步失败都不进入下一步。</p>
       <figure class="fig">
         <div class="fig-no">图 4</div>
-        <svg viewBox="0 0 1040 370" role="img" aria-label="受控写入八步主链路" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
-          <text x="520" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0b3350">受控写入主链路（八步 · 全程可回退）</text>
-          <text x="520" y="46" text-anchor="middle" font-size="11.5" fill="#5c7185">静态闸门在提交前；动态回归与发布在合并后；任一步失败不推进下一态</text>
-
+        <svg viewBox="0 0 1040 300" role="img" aria-label="轻量保存链路：表单编辑、自检、补丁与 diff、写盘、重载回显" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
           <defs>
             <marker id="a4" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#b45309"/></marker>
           </defs>
+          <text x="520" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0b3350">轻量保存链路（五步 · 单资源 · 不建流程）</text>
+          <text x="520" y="46" text-anchor="middle" font-size="11.5" fill="#5c7185">确认前不写盘；写盘只落 TTL 文件；版本、评审与回退由 Git 承担</text>
 
-          <rect x="20" y="64" width="230" height="96" rx="11" fill="#fff4e5" stroke="#b45309"/>
-          <text x="34" y="90" font-size="12.6" font-weight="700" fill="#8a4a08">① 表单提交</text>
-          <text x="34" y="112" font-size="10.6" fill="#6b4a1f">描述符生成表单 · 携带 baseCommit</text>
-          <text x="34" y="130" font-size="10.6" fill="#6b4a1f">X-Console-Intent 头校验</text>
+          <rect x="20" y="76" width="186" height="104" rx="11" fill="#fff4e5" stroke="#b45309"/>
+          <text x="34" y="100" font-size="12.2" font-weight="700" fill="#8a4a08">① 表单编辑</text>
+          <text x="34" y="122" font-size="10.4" fill="#6b4a1f">描述符生成控件</text>
+          <text x="34" y="140" font-size="10.4" fill="#6b4a1f">单资源 · 单次保存</text>
+          <text x="34" y="158" font-size="10.4" fill="#6b4a1f">仅 edit.targets 内目标</text>
 
-          <rect x="276" y="64" width="230" height="96" rx="11" fill="#fff4e5" stroke="#b45309"/>
-          <text x="290" y="90" font-size="12.6" font-weight="700" fill="#8a4a08">② ChangeSet 草稿</text>
-          <text x="290" y="112" font-size="10.6" fill="#6b4a1f">模型级 operations 数组</text>
-          <text x="290" y="130" font-size="10.6" fill="#6b4a1f">不触碰源文件、不产生分支</text>
+          <rect x="221" y="76" width="186" height="104" rx="11" fill="#fdeeee" stroke="#b91c1c"/>
+          <text x="235" y="100" font-size="12.2" font-weight="700" fill="#b91c1c">② 保存自检</text>
+          <text x="235" y="122" font-size="10.4" fill="#7a2020">整文件重解析（语法）</text>
+          <text x="235" y="140" font-size="10.4" fill="#7a2020">必填 · 类型 · 枚举 · 引用</text>
+          <text x="235" y="158" font-size="10.4" fill="#7a2020">errors 阻断 · warnings 放行</text>
 
-          <rect x="532" y="64" width="230" height="96" rx="11" fill="#fdeeee" stroke="#b91c1c"/>
-          <text x="546" y="90" font-size="12.6" font-weight="700" fill="#b91c1c">③ 静态闸门 G1–G3</text>
-          <text x="546" y="112" font-size="10.6" fill="#7a2020">语法 / 元模型与引用 / 语义基线</text>
-          <text x="546" y="130" font-size="10.6" fill="#7a2020">失败 → rejected，不产出分支</text>
+          <rect x="422" y="76" width="186" height="104" rx="11" fill="#fff4e5" stroke="#b45309"/>
+          <text x="436" y="100" font-size="12.2" font-weight="700" fill="#8a4a08">③ 补丁 + diff</text>
+          <text x="436" y="122" font-size="10.4" fill="#6b4a1f">块级补丁 · 只改目标块</text>
+          <text x="436" y="140" font-size="10.4" fill="#6b4a1f">行级差异预览</text>
+          <text x="436" y="158" font-size="10.4" fill="#6b4a1f">确认前不写盘</text>
 
-          <rect x="788" y="64" width="230" height="96" rx="11" fill="#fff4e5" stroke="#b45309"/>
-          <text x="802" y="90" font-size="12.6" font-weight="700" fill="#8a4a08">④ 源适配器块级补丁</text>
-          <text x="802" y="112" font-size="10.6" fill="#6b4a1f">按 Profile 锚点定位资源块</text>
-          <text x="802" y="130" font-size="10.6" fill="#6b4a1f">补丁前后 RDF 等价兜底校验</text>
+          <rect x="623" y="76" width="186" height="104" rx="11" fill="#fff4e5" stroke="#b45309"/>
+          <text x="637" y="100" font-size="12.2" font-weight="700" fill="#8a4a08">④ 写盘</text>
+          <text x="637" y="122" font-size="10.4" fill="#6b4a1f">写前比对文件指纹</text>
+          <text x="637" y="140" font-size="10.4" fill="#6b4a1f">可选 git commit</text>
+          <text x="637" y="158" font-size="10.4" fill="#6b4a1f">默认仅写工作区</text>
 
-          <line x1="250" y1="112" x2="274" y2="112" stroke="#b45309" stroke-width="1.7" marker-end="url(#a4)"/>
-          <line x1="506" y1="112" x2="530" y2="112" stroke="#b45309" stroke-width="1.7" marker-end="url(#a4)"/>
-          <line x1="762" y1="112" x2="786" y2="112" stroke="#b45309" stroke-width="1.7" marker-end="url(#a4)"/>
-          <path d="M903,160 L903,188 L135,188 L135,214" fill="none" stroke="#b45309" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#a4)"/>
+          <rect x="824" y="76" width="186" height="104" rx="11" fill="#e6f7f5" stroke="#0f766e"/>
+          <text x="838" y="100" font-size="12.2" font-weight="700" fill="#0f5e58">⑤ 重载回显</text>
+          <text x="838" y="122" font-size="10.4" fill="#1f4f4a">重载内存仓 · 返回新指纹</text>
+          <text x="838" y="140" font-size="10.4" fill="#1f4f4a">刷新表行与右栏</text>
+          <text x="838" y="158" font-size="10.4" fill="#1f4f4a">失败保留原文件与原仓</text>
 
-          <rect x="20" y="218" width="230" height="96" rx="11" fill="#f3effd" stroke="#6d28d9"/>
-          <text x="34" y="244" font-size="12.6" font-weight="700" fill="#5b21b6">⑤ Diff → 分支 + PR</text>
-          <text x="34" y="266" font-size="10.6" fill="#4c3575">三元组级增删 + 行级差异</text>
-          <text x="34" y="284" font-size="10.6" fill="#4c3575">提交仅含目标源文件与变更集</text>
+          <line x1="206" y1="128" x2="219" y2="128" stroke="#b45309" stroke-width="1.7" marker-end="url(#a4)"/>
+          <line x1="407" y1="128" x2="420" y2="128" stroke="#b45309" stroke-width="1.7" marker-end="url(#a4)"/>
+          <line x1="608" y1="128" x2="621" y2="128" stroke="#b45309" stroke-width="1.7" marker-end="url(#a4)"/>
+          <line x1="809" y1="128" x2="822" y2="128" stroke="#b45309" stroke-width="1.7" marker-end="url(#a4)"/>
 
-          <rect x="276" y="218" width="230" height="96" rx="11" fill="#f3effd" stroke="#6d28d9"/>
-          <text x="290" y="244" font-size="12.6" font-weight="700" fill="#5b21b6">⑥ 审核合并</text>
-          <text x="290" y="266" font-size="10.6" fill="#4c3575">按仓库规则评审（可配置人数）</text>
-          <text x="290" y="284" font-size="10.6" fill="#4c3575">合并方式由仓库设置决定</text>
-
-          <rect x="532" y="218" width="230" height="96" rx="11" fill="#e6f7f5" stroke="#0f766e"/>
-          <text x="546" y="244" font-size="12.6" font-weight="700" fill="#0f5e58">⑦ 发布：G4 门禁 + 生效</text>
-          <text x="546" y="266" font-size="10.6" fill="#1f4f4a">执行 Profile 声明的回归命令</text>
-          <text x="546" y="284" font-size="10.6" fill="#1f4f4a">串行执行 load / reload / health</text>
-
-          <rect x="788" y="218" width="230" height="96" rx="11" fill="#e6f7f5" stroke="#0f766e"/>
-          <text x="802" y="244" font-size="12.6" font-weight="700" fill="#0f5e58">⑧ 生效与留痕</text>
-          <text x="802" y="266" font-size="10.6" fill="#1f4f4a">健康检查通过 · 指纹对齐</text>
-          <text x="802" y="284" font-size="10.6" fill="#1f4f4a">变更集置 published · 审计追加</text>
-
-          <line x1="250" y1="266" x2="274" y2="266" stroke="#6d28d9" stroke-width="1.7" marker-end="url(#a4)"/>
-          <line x1="506" y1="266" x2="530" y2="266" stroke="#6d28d9" stroke-width="1.7" marker-end="url(#a4)"/>
-          <line x1="762" y1="266" x2="786" y2="266" stroke="#0f766e" stroke-width="1.7" marker-end="url(#a4)"/>
-
-          <text x="20" y="342" font-size="10.6" fill="#6b8094">状态机：draft → validated → patched → in_review → merged → published（失败支：rejected / conflict / rollback）。回滚 = 按 Profile 的 rollback 策略撤销提交并重新发布，再复核指纹。</text>
+          <text x="20" y="214" font-size="10.5" fill="#5c7185">失败支：② 自检有错误 → 回填表单字段并定位（不进入 ③，不写盘）；④ 文件指纹已变化 → 409 STALE_FILE，提示重新加载；删除被引用资源 → 409 REF_IN_USE 并列出引用方。</text>
+          <text x="20" y="236" font-size="10.5" fill="#5c7185">回退 = git checkout / git revert（控制台不实现回滚编排）；提交信息模板：console: &lt;op&gt; &lt;target&gt; &lt;id&gt;；写盘后不改动未触及的行。</text>
+          <text x="20" y="258" font-size="10.5" fill="#5c7185">配置页保存走同一条链路，作用对象为 profile.yaml：自检为 YAML 结构 + Profile 与 TTL 对账；写盘后热加载。</text>
         </svg>
       </figure>
-      <div class="mini">图 4　受控写入八步主链路：通用流程，不依赖具体本体；G4 与发布命令来自 Profile。</div>
-      <p><strong>状态机：</strong><code>draft → validated → patched → in_review → merged → published</code>（失败支：<code>rejected / conflict / rollback</code>）。回滚 = 按 Profile 的 <code>rollback</code> 策略撤销提交并重新发布，再复核指纹。</p>
+      <div class="mini">图 4　轻量保存链路：五步，单资源；无变更集、无闸门状态机、无分支 / PR、无发布命令。</div>
+      <p><strong>接口语义：</strong>保存由单一接口 <code>POST /api/v1/edit</code> 承担：<code>{ target, id, op, fields, dryRun, baseFingerprint }</code>。<code>dryRun=true</code> 只执行自检与补丁推演，返回 <code>{ errors, warnings, diff }</code>，不写盘；<code>dryRun=false</code> 在自检无错误且 <code>baseFingerprint</code> 等于当前文件指纹时写盘并重载，返回 <code>{ ok, fingerprint, diff, warnings }</code>。前端默认先调 <code>dryRun</code> 展示 diff，用户确认后再以同一参数调 <code>dryRun=false</code>。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>情形</th><th>结果</th><th>界面表现</th></tr></thead>
+        <tbody>
+          <tr><td>自检有 errors</td><td><code>422 EDIT_INVALID</code>，<code>errors[{code, field, message}]</code></td><td>不进入补丁；表单单字段下方红字定位，表单保留用户输入</td></tr>
+          <tr><td>自检仅有 warnings（如引用被多处使用提示）</td><td>继续，<code>warnings[]</code> 随预览返回</td><td>diff 预览区以黄色提示展示，用户确认即可</td></tr>
+          <tr><td>文件指纹已变（他人或外部工具改了文件）</td><td><code>409 STALE_FILE</code></td><td>提示「文件已被外部修改」+「重载」按钮；不覆盖、不重放</td></tr>
+          <tr><td>删除被引用资源</td><td><code>409 REF_IN_USE</code>，附引用方列表</td><td>列出引用方（可点击跳转），提示先解除引用</td></tr>
+          <tr><td>新建标识冲突</td><td><code>409 ID_CONFLICT</code></td><td>标识字段标红并建议下一个未占用标识</td></tr>
+          <tr><td>写盘成功</td><td><code>200</code>，返回新 <code>fingerprint</code></td><td>表格行与右栏就地刷新，状态胶囊显示新指纹；提交成功时提示提交号</td></tr>
+          <tr><td>目标未开启编辑</td><td><code>403 EDIT_DISABLED</code></td><td>界面不出现入口；直接调接口亦拒绝</td></tr>
+        </tbody>
+      </table></div>
 
-      <h3 id="s6-3">6.3 源适配器与补丁引擎</h3>
-      <p>源适配器（<code>SourceAdapter</code>）隔离「文件格式」差异，补丁引擎（<code>PatchEngine</code>）在其上做模型级操作。首版实现 TTL 分段适配器：</p>
+      <h3 id="s6-4">6.4 块级补丁规则</h3>
+      <p>源适配器（<code>SourceAdapter</code>）隔离「文件格式」差异，补丁引擎（<code>PatchEngine</code>）在其上做资源级操作。首版实现 TTL 分段适配器：</p>
       <div class="flow">
-        <span>解析并建索引：段边界 + 顶级资源块边界</span><span>把 operations 映射到目标段与目标块</span><span>按片段模板改写 / 追加 / 删除块</span><span>解析新旧文本，确认期望三元组增删恰好发生且其余不变</span>
+        <span>解析并建索引：段边界 + 顶级资源块边界</span><span>把操作映射到目标段与目标块</span><span>按片段模板改写 / 追加 / 删除块</span><span>解析新旧文本，确认期望三元组增删恰好发生且其余不变</span>
       </div>
       <div class="table-wrap"><table>
         <thead><tr><th>规则</th><th>做法</th><th>失败处理</th></tr></thead>
         <tbody>
-          <tr><td>段锚点</td><td>由 Profile <code>source.sections</code> 声明的段名/正则定位（如按注释标题）；段序与段归属以 Profile 为准</td><td>找不到锚点 → 拒绝（<code>PATCH_ANCHOR_MISSING</code>），不猜测位置</td></tr>
+          <tr><td>段锚点</td><td>由 Profile <code>source.sections</code> 声明的段名 / 正则定位（如按注释标题）；段序与段归属以 Profile 为准</td><td>找不到锚点 → 拒绝（<code>PATCH_ANCHOR_MISSING</code>），不猜测位置</td></tr>
           <tr><td>资源块</td><td>段内以「主语起始至下一顶级资源或段头」为块；单行语句按行处理；空白节点块整体替换（不逐节点改写）</td><td>结构无法识别 → 拒绝并建议整块替换</td></tr>
           <tr><td>新增</td><td>追加到对应段末尾、下一段头之前，按 Profile 片段模板输出字段顺序</td><td>标识冲突 → <code>ID_CONFLICT</code></td></tr>
-          <tr><td>弃用 / 删除</td><td>有引用时只允许弃用（追加弃用标记）；物理删除需同步清除引用</td><td>被引用 → <code>REF_IN_USE</code> 并列出引用方</td></tr>
+          <tr><td>删除</td><td>删除整个资源块；不做级联</td><td>存在反向引用 → <code>REF_IN_USE</code> 并列出引用方</td></tr>
           <tr><td>编码与换行</td><td>UTF-8、保留原行尾风格与文件末尾换行；不改动未触及行</td><td>—</td></tr>
-          <tr><td>等价兜底</td><td>补丁前模型按 operations 推演期望图；与补丁后解析图做同构比较（忽略空白节点编号）</td><td>不一致 → 拒绝，保留原文</td></tr>
+          <tr><td>等价兜底</td><td>补丁前按操作推演期望图；与补丁后解析图做同构比较（忽略空白节点编号）</td><td>不一致 → 拒绝，保留原文</td></tr>
         </tbody>
       </table></div>
-      <p><strong>其他格式：</strong>多文件本体、按资源分文件（Turtle 多文件）、或其他序列化格式由适配器实现同一接口（定位、读块、写块、导出模型）；首版只交付 TTL 分段适配器，接口按 SPI 设计。</p>
+      <p><strong>其他格式：</strong>多文件本体、按资源分文件或其他序列化格式由适配器实现同一接口（定位、读块、写块、导出模型）；本期只交付 TTL 分段适配器，接口按 SPI 设计。</p>
 
-      <h3 id="s6-4">6.4 四道校验闸门</h3>
-      <div class="table-wrap"><table>
-        <thead><tr><th>闸门</th><th>时机</th><th>通用检查（内置）</th><th>Profile 可扩展</th></tr></thead>
-        <tbody>
-          <tr><td><strong>G1 语法</strong></td><td>提交后立即</td><td>源文本可被解析；长文本字段（判据类）若声明为 SPARQL，则用 SPARQL 解析器校验且只允许查询形式；操作结构与字段值类型合法</td><td>各字段的正则/格式约束</td></tr>
-          <tr><td><strong>G2 元模型</strong></td><td>提交后立即</td><td>目标类型必填字段齐备；<code>ref</code> 引用目标存在且类型兼容；标识唯一且符合 <code>idPattern</code>；多值/基数约束；反向一致性；枚举取值合法；<code>profile-ttl-consistency</code>：Profile 显式声明的目标类型、字段谓词、前缀必须存在于当前 TTL，<code>ref</code> 必须指向已声明 target；<code>graph-relation-exists</code>：<code>graph.plane1.factRelations</code> 谓词必须存在且两端均为 <code>fact</code> 目标；<code>occurredAction.target</code> 须为已声明 target，<code>onFact</code> 与 <code>ofAction</code> 谓词均须存在且 <code>ofAction</code> 指向 <code>action</code> 目标；事实侧类目 <code>match=type</code> 时至少有一个规则的 <code>appliesTo</code> 概念能命中某个事实类型；<code>graph-category-exists</code>：<code>categories[]</code> 每项的 <code>target</code> 已声明、<code>via</code> 谓词存在于 TTL、<code>sourceLayer</code> 与 target 所属层一致</td><td>必填字段集、唯一键、允许的引用范围、自定义规则列表</td></tr>
-          <tr><td><strong>G3 语义与基线</strong></td><td>提交后立即</td><td>变更集声明的期望计数（各 target 的 <code>±Δ</code>）与实际解析结果一致；Profile 声明了 <code>baseline.counts</code> 时比对基线；domain/range 与迁移端点等结构一致性</td><td>基线计数、结构规则（如「某类型的字段须落在某层目标」「迁移两端须属同一属性」）</td></tr>
-          <tr><td><strong>G4 回归门禁</strong></td><td>合并后、发布前</td><td>标准检查：TTL 解析、计数一致、只读查询自检（全部在内存仓执行）；外部回归一律走 Profile 声明的命令</td><td><code>gates.G4.commands[]</code>：任意命令（测试套件、校验脚本），按序执行，非零即失败</td></tr>
-        </tbody>
-      </table></div>
-      <p>闸门输出统一为 <code>{gate, ok, errors[{code, path, message}], durationMs}</code>；<code>path</code> 形如 <code>target.field</code> 或资源 IRI，前端据此高亮字段。错误码见附录 B。</p>
+      <h3 id="s6-5">6.5 配置页保存</h3>
+      <p>配置页修改配置项（<code>PUT /api/v1/profile/config</code>）与内容编辑共用同一条轻量保存链路，只是作用对象换成 <code>profile.yaml</code>：</p>
+      <ul>
+        <li><strong>自检</strong>：YAML 结构合法；<code>PROFILE_TTL_MISMATCH</code> 对账（<code>target.type</code> 与 <code>field.path</code> 的谓词必须存在于当前 TTL；<code>ref</code> 必须指向已声明 target；前缀须覆盖全部显式引用的 IRI；<code>graph.plane1.factRelations</code> 与 <code>occurredAction</code> 的谓词及层归属；<code>graph.categories</code> 每项的 <code>target / via / sourceLayer</code>；<code>edit.targets</code> 必须是已声明 target）。</li>
+        <li><strong>改写</strong>：最小改写 <code>profiles/&lt;name&gt;.profile.yaml</code>（保留注释与未改行）；传 <code>null</code> 即删除显式项、恢复默认。</li>
+        <li><strong>写盘与生效</strong>：写盘（<code>edit.commit</code> 为真时提交）后热加载 Profile；失败时返回 <code>422</code> 并定位到配置键，原文件不变。</li>
+        <li><strong>顺序约束</strong>：如需新增类型或谓词，先改 TTL（轻量编辑或 Git），再回配置页声明；对账以当前 TTL 为准。</li>
+      </ul>
 
-      <h3 id="s6-5">6.5 变更集、发布与回滚</h3>
+      <h3 id="s6-6">6.6 本期不做</h3>
       <div class="table-wrap"><table>
-        <thead><tr><th>对象 / 步骤</th><th>内容</th></tr></thead>
+        <thead><tr><th>项</th><th>本期处理</th><th>后续（V2 按需）</th></tr></thead>
         <tbody>
-          <tr><td>变更集文件</td><td><code>.audit/changes/&lt;id&gt;.json</code>：<code>id / kind</code>（<code>model | config</code>）<code>/ title / baseCommit / author / operations[] / expect.counts /</code> 各闸门结果 <code>/ patch</code> 片段 <code>/</code> 三元组 diff <code>/ PR</code> 或合并引用 <code>/</code> 发布结果 <code>/</code> 指纹；状态迁移只追加 <code>events[]</code></td></tr>
-          <tr><td>不可变</td><td>进入 <code>in_review</code> 后内容冻结；修改须新建变更集，确保「审的版本 = 合的版本 = 发的版本」</td></tr>
-          <tr><td>发布编排</td><td>取合并后事实源 → 标准检查 → 执行 <code>publish.commands</code>（<code>load / reload / health</code> 或 Profile 自定义序列）→ 复核指纹与健康 → 置 <code>published</code>；任一步失败即停并保留现场</td></tr>
-          <tr><td>回滚</td><td>撤销合并提交（<code>git revert</code> 或 Profile 声明的策略）→ 重新执行发布命令 → 复核指纹；变更集置 <code>rollback</code> 并记录原因</td></tr>
-        </tbody>
-      </table></div>
-      <div class="note"><strong>无命令时的降级：</strong>若 Profile 未声明 <code>G4.commands</code> 与 <code>publish.commands</code>，合并后仅执行标准检查并提示「本 Profile 未配置发布通道，需人工使运行端生效」；适用于只做查看与提案的场景。</div>
-
-      <h3 id="s6-6">6.6 并发与一致性</h3>
-      <div class="table-wrap"><table>
-        <thead><tr><th>场景</th><th>处理</th></tr></thead>
-        <tbody>
-          <tr><td>多变更集并发</td><td>写链互斥：文件锁 + 单写者队列；后到者得到 <code>409 BUSY</code></td></tr>
-          <tr><td>草稿期间主线前进</td><td>校验与提交前比对 <code>baseCommit == HEAD</code>；不一致返回 <code>409 CONFLICT</code>，基于新 HEAD 重建草稿</td></tr>
-          <tr><td>发布与重载竞态</td><td>发布全局串行且只取合并后的 HEAD 版本 TTL；发布期间 TTL 再次变更时，下次发布按最新版本；查看不受发布影响，界面仅显示发布进度</td></tr>
-          <tr><td>工作区脏</td><td>存在未提交改动时写接口拒绝（<code>409 DIRTY_WORKTREE</code>）；查看照常并提示</td></tr>
-          <tr><td>有人绕过控制台直接改 TTL 文件</td><td>查看以工作区真实文件内容为准并标注 <code>meta.worktreeDirty=true</code>；写接口返回 <code>409 DIRTY_WORKTREE</code>；界面提供该文件 <code>git diff</code> 供核对；不提供自动覆盖</td></tr>
+          <tr><td>变更集与状态机</td><td>不做；每次保存即一次写盘，记录由 <code>git log</code> 承担（提交开启时）</td><td>多人评审与追踪需求明确后再引入</td></tr>
+          <tr><td>多道校验闸门与基线</td><td>不做；保留保存前自检（错误阻断、警告提示）</td><td>可扩展为保存前可插拔检查命令</td></tr>
+          <tr><td>PR 自动化</td><td>不做；需要时用户自行按分支开 PR</td><td>可接 Git 托管平台 API</td></tr>
+          <tr><td>发布与回滚编排</td><td>不做；由既有部署流程加载 TTL</td><td>可配置发布命令与健康检查</td></tr>
+          <tr><td>审计目录</td><td>不做；以 git 历史为准</td><td>可追加本地审计日志</td></tr>
+          <tr><td>批量编辑 / 关系编辑器 / 多格式适配</td><td>不做；一次一个资源，仅 TTL 分段</td><td>按使用频率逐步补齐</td></tr>
         </tbody>
       </table></div>
     </section>
@@ -1243,18 +1292,31 @@ publish:
     <!-- ==================== 7 ==================== -->
     <section id="s7">
       <div class="sec-head"><span class="no">7</span><h2>前端设计</h2></div>
-      <p><strong>页面结构：</strong>顶栏（层导航 L1–L6 / 全局检索 / 文件状态）；主区（表 / 图二选一，右侧固定明细栏）；变更集区（列表、详情、diff、发布与回滚）；配置页（配置项列表、来源标注、恢复默认、从 TTL 发现）。<strong>渲染方式：</strong>表头、列、筛选项、表单字段、图节点标签全部由 <code>schema</code> 描述符驱动；前端只实现 datatype / facet 到控件的固定映射（iri→短标识、text→长文本域、ref→引用芯片、enum→枚举芯片、decimal/date→格式化文本），因此新增本体不产生前端特判。</p>
+      <p><strong>页面结构：</strong>顶栏（全局检索 / 状态胶囊 / 重载）；左侧层导航 L1–L6；主区（目标标签页 + 表 / 图视图 + 工具条）；右侧详情抽屉（明细、反向引用、类目面板、图层 3 明细）；配置页（配置项列表与来源标注）。<strong>渲染方式：</strong>表头、列、筛选项、表单字段、图节点标签全部由 <code>schema</code> 描述符驱动；前端只实现 datatype / facet 到控件的固定映射（iri→短标识、text→长文本域、ref→引用芯片、enum→枚举芯片、decimal/date→格式化文本），因此新增本体不产生前端特判。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>项</th><th>选型</th><th>说明</th></tr></thead>
         <tbody>
           <tr><td>框架</td><td>Vue 3 + TypeScript + Vite</td><td>构建产物为静态资源，由后端 jar 托管，运行期无 Node</td></tr>
-          <tr><td>图可视化</td><td>Cytoscape.js（MIT）+ 层次布局扩展</td><td>支持增量增删节点、点击/双击事件；对「主画布实例图 + 右栏下钻」的受控子图足够</td></tr>
+          <tr><td>图可视化</td><td>Cytoscape.js（MIT）+ 层次布局扩展</td><td>支持增量增删节点、点击 / 双击事件；对「主画布实例图 + 右栏下钻」的受控子图足够</td></tr>
           <tr><td>表格与表单</td><td>轻量自研表格与表单（或按需引入 UI 库）</td><td>列与字段由描述符生成，无需重型数据网格</td></tr>
           <tr><td>状态</td><td>组合式 API + URL 查询参数为主</td><td><code>layer / target / view / focus</code>、<code>plane / inspect / category</code>、<code>page</code> 进 URL，可分享可复原</td></tr>
-          <tr><td>可访问性</td><td>层与类型不以颜色作为唯一区分（配层标签 L1–L6）</td><td>图表与表格键盘可达</td></tr>
+          <tr><td>可访问性</td><td>层与类型不以颜色作为唯一区分（配层标签 L1–L6）</td><td>图表与表格键盘可达，焦点样式可见</td></tr>
         </tbody>
       </table></div>
-      <p><strong>关键交互：</strong>主画布单击事实或已发生行动 → 右栏刷新明细并给图层 2 类目（仅条目数）；点类目 → 图层 3 展开该类条目（带来源层与校验状态）；点条目 → 显示原文与引用；双击设为根；节点「+」沿事实关系展开下一跳、超限在画布底部提示截断；表行「在图查看」切到图并以该行事实为根；编辑入口仅在 editable 目标上出现，保存后跳转变更集详情显示闸门结果与 diff；删除、发布、回滚需输入确认短语。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>组件</th><th>职责</th><th>数据来源</th></tr></thead>
+        <tbody>
+          <tr><td><code>SearchPalette</code></td><td>顶栏全局检索浮层：按层分组、键盘选择、直达行或图</td><td><code>verb=search</code>（跨层）</td></tr>
+          <tr><td><code>SchemaTable</code></td><td>描述符驱动的表：列、排序、筛选 chips、分页、列显隐、密度、行展开</td><td><code>verb=list</code> / <code>search</code></td></tr>
+          <tr><td><code>GraphCanvas</code></td><td>图层 1 实例图画布：缩放、平移、设根、展开 / 收起、图例、节点搜索</td><td><code>verb=neighbors&amp;plane=1</code></td></tr>
+          <tr><td><code>CategoryPanel</code></td><td>右栏图层 2 类目（仅条目数）与图层 3 明细列表；点类目下钻</td><td><code>plane=2</code> / <code>plane=3</code></td></tr>
+          <tr><td><code>DetailDrawer</code></td><td>右栏详情：字段、反向引用、校验状态、定义区、「在图查看」</td><td><code>verb=get</code>、<code>validate</code></td></tr>
+          <tr><td><code>EditDialog</code></td><td>轻量编辑弹层：描述符表单 → 自检 → diff 预览 → 确认写盘</td><td><code>POST /api/v1/edit</code>（dryRun 再 apply）</td></tr>
+          <tr><td><code>StatusPill</code></td><td>文件状态胶囊：指纹短码、状态色、重载入口</td><td><code>GET /api/v1/status</code></td></tr>
+          <tr><td><code>ConfigPage</code></td><td>配置项列表、来源标注、恢复默认、从 TTL 发现、保存</td><td><code>GET/PUT /profile/config</code>、<code>/profile/discover</code></td></tr>
+        </tbody>
+      </table></div>
+      <p><strong>关键交互：</strong>主画布单击事实或已发生行动 → 右栏刷新明细并给图层 2 类目（仅条目数）；点类目 → 图层 3 展开该类条目（带来源层与校验状态）；点条目 → 显示原文与引用；双击设为根；节点「+」沿事实关系展开下一跳、超限在画布底部提示截断；表行「在图查看」切到图并以该行事实为根。编辑入口仅在 <code>edit.targets</code> 内的目标上出现：打开编辑弹层 → 修改 → 「预览差异」（<code>dryRun=true</code>）→ 确认（<code>dryRun=false</code>）→ 成功后局部刷新表格行与右栏并提示提交号（若已提交）。删除需输入资源名称确认；任何失败都在弹层内就地提示，不跳走、不丢失输入。</p>
     </section>
 
     <!-- ==================== 8 ==================== -->
@@ -1265,27 +1327,24 @@ publish:
       <pre class="code"><code>onto/console/                              # 管理端归口工程
 ├─ README.md                               # 入口说明与状态
 ├─ docs/
-│  └─ 操作本体·通用管理端架构设计-v2.0.html   # 实施基线（唯一入口文档）
+│  └─ 操作本体·通用管理端架构设计-v2.1.html   # 本期设计（唯一入口文档）
 ├─ profiles/
 │  └─ reference.profile.yaml               # 通用参考 Profile（占位命名空间 ex:）
-├─ web/                                    # 前端工程（Vue 3 + TS + Vite，落地时创建）
-└─ .audit/                                 # 变更集与发布审计（本地，忽略入库）
+└─ web/                                    # 前端工程（Vue 3 + TS + Vite，落地时创建）
 
 onto/platform/onto_console/                # 后端模块（落地时创建并加入 platform/pom.xml）
 └─ src/main/java/org/onto/console/
    ├─ profile/    ProfileRegistry · ProfileLoader · FieldDescriptor · ProfileDefaults · ProfileConsistency
    ├─ query/      QueryPlanner · LayerCatalog · GraphService · TemplateRegistry · TtlStore
-   ├─ edit/       ChangeService · SourceAdapter(SPI) · TtlSectionAdapter · PatchEngine · Validator
-   ├─ publish/    PublishService · GitGateway · CommandRunner · VersionStamp
-   └─ web/        QueryController · ChangesetController · StatusController · ProfileController</code></pre>
+   ├─ edit/       EditService · SourceAdapter(SPI) · TtlSectionAdapter · PatchEngine · SelfCheck · GitCommit
+   └─ web/        QueryController · StatusController · ProfileController · EditController</code></pre>
       <div class="table-wrap"><table>
         <thead><tr><th>包</th><th>职责</th><th>关键类型</th></tr></thead>
         <tbody>
-          <tr><td><code>profile</code></td><td>Profile 加载、默认值合成、字段描述符、与 TTL 的一致性对账</td><td><code>ProfileRegistry</code>（唯一配置源）· <code>ProfileDefaults</code>（内置 &lt; 推导 &lt; 显式）· <code>ProfileConsistency</code>（G2 对账）</td></tr>
+          <tr><td><code>profile</code></td><td>Profile 加载、默认值合成、字段描述符、与 TTL 的一致性对账</td><td><code>ProfileRegistry</code>（唯一配置源）· <code>ProfileDefaults</code>（内置 &lt; 推导 &lt; 显式）· <code>ProfileConsistency</code>（对账）</td></tr>
           <tr><td><code>query</code></td><td>唯一内存仓、模板白名单、六能力查询规划、三层图数据通道</td><td><code>TtlStore</code>（解析 TTL → RDF4J 内存仓、指纹、重载）· <code>QueryPlanner</code> · <code>GraphService</code> · <code>LayerCatalog</code> · <code>TemplateRegistry</code></td></tr>
-          <tr><td><code>edit</code></td><td>变更集状态机、源适配器 SPI、块级补丁、G1–G3 校验</td><td><code>ChangeService</code> · <code>SourceAdapter</code> · <code>TtlSectionAdapter</code> · <code>PatchEngine</code> · <code>Validator</code></td></tr>
-          <tr><td><code>publish</code></td><td>Git 分支/PR、G4 与发布命令编排、回滚、版本指纹</td><td><code>PublishService</code> · <code>GitGateway</code> · <code>CommandRunner</code> · <code>VersionStamp</code></td></tr>
-          <tr><td><code>web</code></td><td>REST 控制器与静态资源托管</td><td><code>QueryController</code> · <code>ChangesetController</code> · <code>StatusController</code> · <code>ProfileController</code></td></tr>
+          <tr><td><code>edit</code></td><td>轻量保存：字段级校验、源适配器 SPI、块级补丁、写前指纹比对、可选 Git 提交</td><td><code>EditService</code> · <code>SourceAdapter</code> · <code>TtlSectionAdapter</code> · <code>PatchEngine</code> · <code>SelfCheck</code> · <code>GitCommit</code></td></tr>
+          <tr><td><code>web</code></td><td>REST 控制器与静态资源托管</td><td><code>QueryController</code> · <code>StatusController</code> · <code>ProfileController</code> · <code>EditController</code></td></tr>
         </tbody>
       </table></div>
 
@@ -1296,71 +1355,66 @@ onto/platform/onto_console/                # 后端模块（落地时创建并�
           <tr><td><code>CONSOLE_PROFILE</code>（<code>profiles/reference.profile.yaml</code>）</td><td>当前 Profile 路径；决定被管理本体与全部绑定</td></tr>
           <tr><td><code>CONSOLE_PORT</code>（<code>7320</code>）</td><td>HTTP 端口；默认绑定 <code>127.0.0.1</code></td></tr>
           <tr><td><code>CONSOLE_REPO_ROOT</code>（自动探测工程根）、<code>CONSOLE_SOURCE_ROOT</code></td><td>Git 工作区根；事实源相对目录</td></tr>
-          <tr><td><code>CONSOLE_RELOAD_ON_CHANGE</code>（<code>false</code>）</td><td>监听 TTL 文件变更并自动重载内存仓；关闭时由 <code>POST /api/v1/reload</code> 或重启加载；<strong>无任何端点/数据库连接配置项</strong></td></tr>
-          <tr><td><code>CONSOLE_PR_MODE</code>（<code>github | local</code>）</td><td>提交后开 PR 或仅本地分支（开发演练用）；默认 <code>github</code></td></tr>
+          <tr><td><code>CONSOLE_RELOAD_ON_CHANGE</code>（<code>false</code>）</td><td>监听 TTL 文件变更并自动重载内存仓；关闭时由 <code>POST /api/v1/reload</code> 或重启加载；<strong>无任何端点 / 数据库连接配置项</strong></td></tr>
+          <tr><td><code>CONSOLE_EDIT_COMMIT</code>（<code>false</code>）</td><td>保存后是否自动 <code>git add &lt;TTL&gt; &amp;&amp; git commit</code>；缺省取 Profile 的 <code>edit.commit</code>；不自动 push、不开 PR</td></tr>
           <tr><td><code>CONSOLE_TIMEOUT_MS</code>（<code>10000</code>）、<code>CONSOLE_GRAPH_LIMIT</code>（<code>80</code>）</td><td>查询超时与图节点上限；<code>CONSOLE_GRAPH_LIMIT</code> 可被 Profile 的 <code>graph.budget.nodes</code> 覆盖，且仅作用于图层 1；图层 3 每类目条目上限由 <code>graph.plane3.itemsPerCategory</code> 控制（默认 20）</td></tr>
         </tbody>
       </table></div>
 
       <h3 id="s8-3">8.3 接口清单</h3>
-      <p>接口统一前缀 <code>/api/v1</code>，请求与响应为 JSON（UTF-8）。写请求须带 <code>X-Console-Intent: apply</code>；失败统一返回错误包（附录 B）。</p>
+      <p>接口统一前缀 <code>/api/v1</code>，请求与响应为 JSON（UTF-8）。写请求须带 <code>X-Console-Intent: apply</code>；失败统一返回错误包（附录 B）。本期共 7 个接口，无变更集 / 发布类接口。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>方法与路径</th><th>用途</th><th>请求要点</th><th>响应 / 错误</th></tr></thead>
         <tbody>
           <tr><td><code>POST /api/v1/query</code></td><td>统一只读查询（六层 × 六能力，含三层图）</td><td><code>layer / target / verb / id / select / where / orderBy / page / include / focus / plane / inspect / category</code></td><td><code>schema / rows / total / meta</code>；<code>400 / 404 / 504</code></td></tr>
-          <tr><td><code>GET /api/v1/status</code></td><td>文件状态条与加载信息</td><td>—</td><td><code>fingerprint / worktreeDirty / loadedAt / stale / parseError / profile</code></td></tr>
+          <tr><td><code>GET /api/v1/status</code></td><td>文件状态胶囊与加载信息</td><td>—</td><td><code>fingerprint / worktreeDirty / loadedAt / stale / parseError / profile</code></td></tr>
           <tr><td><code>POST /api/v1/reload</code></td><td>显式重载 TTL 内存仓</td><td><code>X-Console-Intent: apply</code></td><td><code>fingerprint / elapsedMs</code>；解析失败 <code>422 TTL_PARSE_FAILED</code></td></tr>
           <tr><td><code>GET /api/v1/profile/config</code></td><td>配置项、生效值、来源与默认值</td><td>—</td><td><code>[{key,value,source,default,editable,hint}]</code></td></tr>
           <tr><td><code>POST /api/v1/profile/discover</code></td><td>从当前 TTL 只读发现候选目标、字段与前缀</td><td>—</td><td>候选集合；不写文件</td></tr>
-          <tr><td><code>PUT /api/v1/profile/config</code></td><td>设置配置项（<code>null</code> 恢复默认）</td><td>配置项集合 + <code>baseCommit</code>；<code>X-Console-Intent: apply</code></td><td>生成 <code>kind=config</code> 变更集；对账失败 <code>422 PROFILE_TTL_MISMATCH</code></td></tr>
-          <tr><td><code>GET /api/v1/changesets</code></td><td>变更集列表</td><td>可选 <code>status / kind</code> 过滤</td><td><code>[{id,kind,title,status,updatedAt}]</code></td></tr>
-          <tr><td><code>POST /api/v1/changesets</code></td><td>创建变更集草稿（模型级操作，不改文件）</td><td><code>kind / title / operations[] / baseCommit</code>；<code>X-Console-Intent: apply</code></td><td><code>{id,status:"draft"}</code>；<code>409 DIRTY_WORKTREE / BUSY</code></td></tr>
-          <tr><td><code>GET /api/v1/changesets/{id}</code></td><td>变更集详情</td><td>—</td><td>变更集 JSON（闸门结果、patch、diff、状态事件、发布结果）</td></tr>
-          <tr><td><code>POST /api/v1/changesets/{id}/submit</code></td><td>执行 G1–G3 → 块级补丁 → diff → 分支 / PR</td><td><code>X-Console-Intent: apply</code>；须 <code>baseCommit == HEAD</code></td><td><code>{status,gates[],diff}</code>；<code>422</code> 闸门失败、<code>409 CONFLICT</code></td></tr>
-          <tr><td><code>POST /api/v1/changesets/{id}/publish</code></td><td>合并后执行 G4 与发布命令，复核指纹</td><td><code>X-Console-Intent: apply</code></td><td><code>{status,publish}</code>；<code>424 G4_REGRESSION / PUBLISH_FAILED</code></td></tr>
-          <tr><td><code>POST /api/v1/changesets/{id}/rollback</code></td><td>回滚（revert + 重新发布 + 复核指纹）</td><td><code>X-Console-Intent: apply</code>；原因</td><td><code>{status:"rollback"}</code></td></tr>
+          <tr><td><code>PUT /api/v1/profile/config</code></td><td>设置配置项（<code>null</code> 恢复默认）；自检 + 写回 + 热加载</td><td>配置项集合；<code>X-Console-Intent: apply</code></td><td>对账失败 <code>422 PROFILE_TTL_MISMATCH</code>（定位到配置键）</td></tr>
+          <tr><td><code>POST /api/v1/edit</code></td><td>轻量保存：单资源单次保存；<code>dryRun</code> 出 diff 与自检结果</td><td><code>{target, id, op: create|update|delete, fields, dryRun, baseFingerprint}</code>；<code>X-Console-Intent: apply</code></td><td><code>{errors[], warnings[], diff, fingerprint}</code>；<code>403 EDIT_DISABLED / 409 STALE_FILE|REF_IN_USE|ID_CONFLICT / 422 EDIT_INVALID</code></td></tr>
         </tbody>
       </table></div>
-      <div class="note"><strong>接口约定：</strong>变更集子资源路径（<code>/submit</code>、<code>/publish</code>、<code>/rollback</code>）为本基线约定，实现时如调整须回写本章；其余接口路径在 §3.5、§4、§5 中定义。</div>
+      <div class="note"><strong>接口约定：</strong>接口路径与字段名为本基线约定，实现时如调整须回写本章；除本表外不提供任意 SPARQL、批量写或发布接口。</div>
 
       <h3 id="s8-4">8.4 测试策略</h3>
-      <p><strong>单元测试</strong>用内嵌样本本体与临时 Git 仓库覆盖 <code>PatchEngine</code>（增/改/删/弃用/回滚）、<code>Validator</code> 各规则正反例、<code>ProfileLoader</code> 校验与 <code>TemplateRegistry</code> 只读校验；<strong>集成测试</strong>对解析后的 TTL 内存仓跑六层 × 六能力（36 组）协议一致性套件与三层图契约（<code>plane=1/2/3</code>、<code>occurredAction=null</code> 与绑定两种形态）；<strong>端到端演练</strong>只在临时分支与隔离数据上执行，不触碰运行端。</p>
+      <p><strong>单元测试</strong>用内嵌样本本体与临时目录覆盖 <code>PatchEngine</code>（create / update / delete 的最小 diff 与字节等价）、<code>SelfCheck</code> 各规则正反例、<code>ProfileLoader</code> 校验、<code>ProfileDefaults</code> 合成与 <code>TemplateRegistry</code> 只读校验；<strong>集成测试</strong>对解析后的 TTL 内存仓跑六层 × 六能力（36 组）协议一致性套件、三层图契约（<code>plane=1/2/3</code>、<code>occurredAction=null</code> 与绑定两种形态）、<code>POST /api/v1/edit</code> 的 <code>dryRun → apply</code> 往返（写后重解析等价、重载后新值可见、指纹更新）；<strong>体验与性能</strong>在演示样本上跑「首屏 → 搜索 → 表 → 行展开 → 图 → 类目 → 明细 → 编辑」脚本并按 §5.6 采集指标；<strong>安全</strong>以静态检查确认无端点 / 数据库客户端依赖、模板白名单与根 IRI 白名单有效。</p>
     </section>
 
     <!-- ==================== 9 ==================== -->
     <section id="s9">
       <div class="sec-head"><span class="no">9</span><h2>实施路线与验收</h2></div>
 
-      <h3 id="s9-1">9.1 阶段与里程碑</h3>
+      <h3 id="s9-1">9.1 里程碑与完成判据</h3>
       <div class="table-wrap"><table>
-        <thead><tr><th>阶段</th><th>里程碑</th><th>范围</th><th>完成判据（DoD）</th><th>写风险</th></tr></thead>
+        <thead><tr><th>阶段</th><th>里程碑</th><th>范围</th><th>完成判据（DoD）</th></tr></thead>
         <tbody>
-          <tr><td>阶段 0</td><td><strong>M0 协议与骨架</strong></td><td><code>ProfileLoader / Registry</code>、<code>ProfileDefaults</code>（默认值合成与 TTL 推导）、G2 对账、字段描述符、<code>/api/v1/query</code> 的 <code>describe/list/get</code>、<code>TemplateRegistry</code>、<code>TtlStore</code>、参考 Profile</td><td>仅 <code>source.file</code> 的最小 Profile 可启动；查询返回 <code>schema + rows</code>；显式声明 TTL 中不存在的类型/谓词返回 <code>422 PROFILE_TTL_MISMATCH</code></td><td>零</td></tr>
-          <tr><td>阶段 0</td><td><strong>M1 表视图与层导航</strong></td><td>六层导航、描述符驱动表格、行展开、检索过滤、<code>/api/v1/status</code></td><td>表列与筛选项全部由描述符生成；<code>/api/v1/status</code> 四态（指纹 / 脏 / 未重载 / 解析失败）判定正确</td><td>零</td></tr>
-          <tr><td>阶段 1</td><td><strong>M2 图视图</strong></td><td>三层 <code>neighbors</code> 构造（<code>plane=1</code> 实例图含已发生行动；<code>plane=2</code> 类目与条目数；<code>plane=3</code> 条目列表与参数展开）、Cytoscape 画布、右栏类目面板与下钻、图↔表联动、URL 状态</td><td>§9.2「图视图三层正确」全部满足；图↔表选中态一致、URL 可复现</td><td>零</td></tr>
-          <tr><td>阶段 2</td><td><strong>M3 补丁引擎（离线）</strong></td><td><code>TtlSectionAdapter</code> + <code>PatchEngine</code> + 等价兜底 + G1–G3；只做只读 diff 预览</td><td>单字段修改只改目标块、其余行逐字节相同；构造反例被对应闸门拒绝；不写文件</td><td>零（不写文件）</td></tr>
-          <tr><td>阶段 2</td><td><strong>M4 变更集与表单</strong></td><td>描述符驱动表单、配置页（来源标注 / 恢复默认 / 发现候选 / 保存走变更集 <code>kind=config</code>）、变更集状态机、diff 展示、审计目录</td><td>配置页修改生成 <code>kind=config</code> 变更集并含 diff 与闸门结果；未合并前不生效；审计只追加</td><td>低（只写审计）</td></tr>
-          <tr><td>阶段 2</td><td><strong>M5 提交、发布与回滚</strong></td><td>Git 分支/PR、G4 命令编排、发布命令执行、回滚、指纹复核</td><td>临时分支完成「合并 → 发布 → 指纹一致 → 回滚 → 指纹复原」，不触碰运行端</td><td>中（经闸门与评审）</td></tr>
-          <tr><td>阶段 3</td><td><strong>M6 多格式适配（按需）</strong></td><td>按资源分文件的适配器、其他序列化格式、多源事实文件</td><td>同一 <code>SourceAdapter</code> 契约下通过 M3 验收；首版不阻塞</td><td>低</td></tr>
+          <tr><td>阶段 0</td><td><strong>M0 骨架与查询协议</strong></td><td><code>ProfileLoader / Registry</code>、<code>ProfileDefaults</code>（默认值合成与 TTL 推导）、<code>ProfileConsistency</code> 对账、字段描述符、<code>/api/v1/query</code> 的 <code>describe/list/get/search/validate</code>、<code>TemplateRegistry</code>、<code>TtlStore</code>、<code>/status</code>、<code>/reload</code>、参考 Profile</td><td>仅 <code>source.file</code> 的最小 Profile 可启动；查询返回 <code>schema + rows</code>；显式声明 TTL 中不存在的类型或谓词时返回 <code>422 PROFILE_TTL_MISMATCH</code> 并定位到配置键；status 四态（指纹 / 脏 / 未重载 / 解析失败）判定正确</td></tr>
+          <tr><td>阶段 0</td><td><strong>M1 表视图与查看体验</strong></td><td>层导航、目标标签页、描述符驱动表格（排序 / 筛选 / 分页 / 列显隐 / 密度 / 行展开）、全局检索浮层、右栏详情抽屉、URL 状态、状态胶囊</td><td>表列与筛选项全部由描述符生成；§5.1 三步可达成立；URL 复制后可完整复现（层 / 目标 / 行 / 筛选 / 分页）；§5.6 首屏与查询时延达标（演示样本）</td></tr>
+          <tr><td>阶段 1</td><td><strong>M2 图视图</strong></td><td>三层 <code>neighbors</code> 构造（<code>plane=1</code> 实例图含已发生行动；<code>plane=2</code> 类目与条目数；<code>plane=3</code> 条目列表与参数展开）、Cytoscape 画布与画布操作、类目面板与下钻、图↔表联动</td><td>§9.2「图视图三层正确」全部满足；图↔表选中态一致、URL 可复现；画布操作（适配 / 缩放 / 双击设根 / 图例 / 截断提示）可用</td></tr>
+          <tr><td>阶段 2</td><td><strong>M3 轻量编辑与配置页</strong></td><td><code>EditService</code>、<code>TtlSectionAdapter</code> + <code>PatchEngine</code> + 等价兜底、<code>SelfCheck</code>、<code>EditDialog</code>（dryRun diff → 确认）、写前指纹比对、<code>GitCommit</code>（可选）、写后重载；配置页（来源 / 恢复默认 / 发现 / 保存）</td><td>单字段修改只改目标块、其余行逐字节相同；<code>dryRun</code> 不写盘；<code>apply</code> 后重解析自检通过、重载可见且指纹更新；自检错误定位到字段；未开启编辑时接口返回 <code>403 EDIT_DISABLED</code>；配置项修改可保存并热加载</td></tr>
+          <tr><td>阶段 3</td><td><strong>M4 打磨与交付包</strong></td><td>演示 TTL 样本（占位 <code>ex:</code>）、空态 / 错误态、键盘与可访问性走查、性能调优、启动脚本与使用说明</td><td>干净目录解压后 <code>java -jar</code> 启动即进入首屏表视图，全链路（搜索 / 表 / 图 / 编辑 / 配置）走通；§5.6 体验基线逐项有采集记录</td></tr>
         </tbody>
       </table></div>
 
-      <h3 id="s9-2">9.2 验收标准（通用性判据优先）</h3>
+      <h3 id="s9-2">9.2 验收标准</h3>
       <div class="table-wrap"><table>
         <thead><tr><th>验收项</th><th>判据</th></tr></thead>
         <tbody>
-          <tr><td>零代码接入两份本体</td><td>同一构建产物分别加载两份不同领域 Profile（命名空间、类型、字段均不同），六层导航、表视图、图视图、查询协议全部可用；切换 Profile 不改一行代码、不改一行前端</td></tr>
+          <tr><td>三步可达</td><td>按 §5.1 五种路径实测：全局搜索到详情 2 步；层到表 1 步；事实到依据明文 3 步（图 → 节点 → 类目 → 明细）；引用芯片 1 步直达；复制 URL 0 步复现</td></tr>
+          <tr><td>零代码接入两份本体</td><td>同一构建产物分别加载两份不同领域 Profile（命名空间、类型、字段均不同），六层导航、表视图、图视图、检索、查询协议全部可用；切换 Profile 不改一行代码、不改一行前端</td></tr>
           <tr><td>代码无领域绑定</td><td>源码、前端与默认配置中检索不到任何领域命名空间 IRI、具体资源编号或计数常量</td></tr>
-          <tr><td>默认值可启动</td><td>仅提供 TTL 文件路径的最小 Profile 即可启动并只读查看（其余取默认值：默认只读、默认不发布）；显式声明 TTL 中不存在的类型或字段时，G2 对账拒绝并定位到配置键</td></tr>
-          <tr><td>配置受控维护</td><td>配置页修改任一配置项生成 <code>kind=config</code> 变更集（含 diff 与闸门结果），未合并前不生效；「恢复默认」后行为回到默认</td></tr>
+          <tr><td>默认值可启动</td><td>仅提供 TTL 文件路径的最小 Profile 即可启动并只读查看（其余取默认值：默认只读、默认不提交）；显式声明 TTL 中不存在的类型或字段时，对账拒绝并定位到配置键</td></tr>
+          <tr><td>配置页可维护</td><td><code>GET /profile/config</code> 展示来源与默认值；<code>PUT</code> 写回 Profile 并热加载；对账失败 <code>422 PROFILE_TTL_MISMATCH</code> 定位到键；「恢复默认」后行为回到默认</td></tr>
           <tr><td>六层 × 六能力一致</td><td>对每层每能力返回同一响应包结构：<code>schema.fields</code> 与 <code>rows</code> 键一致、ref 形状一致、错误走统一错误包；契约测试覆盖 36 组合（无目标绑定的层返回空集或「未启用」而非 500）</td></tr>
+          <tr><td>表视图体验</td><td>列按描述符顺序生成；排序三态、筛选控件按 datatype 生成且 chips 可清除；分页由后端执行并回显「第 x–y 条 / 共 N 条」；列显隐与密度可切换且本地记忆；行展开含完整字段、反向引用、校验状态三块；空态带下一步动作</td></tr>
           <tr><td>图与表同源</td><td>图中节点与表中行引用同一资源 IRI 与同一标签；表行「在图查看」后焦点一致；图点节点后右栏字段与 <code>get</code> 响应一致</td></tr>
           <tr><td>图视图三层正确</td><td><code>plane=1</code>（对任一事实实例）：节点只含 L3 事实与 L5 已发生行动，未发生的可执行动作节点数为 0，事实—事实边只取 <code>factRelations</code>；<code>plane=2</code> 只返回类目与条目数（≤ 内置 8 类目 +「其他」），<code>count=0</code> 的类目不下发，响应中不含摘要与正文；<code>plane=3</code> 按类目返回条目列表，每项带 <code>sourceLayer</code> 与校验状态、参数类目条目含 <code>fields[]</code>、超 <code>itemsPerCategory</code> 时 <code>meta.itemsTruncated=true</code>；三层 L1 节点数均为 0；未绑定 <code>occurredAction</code> 时图层 1 仅剩事实网络、图层 2 行动侧给出空态提示与 L5 动作表链接且不报错；绑定 <code>occurredAction{target,onFact,ofAction}</code> 后图层 1 出现行动实例节点，点它可下钻参数 / 策略 / 事件 / 人工介入四类目（经 <code>ofAction</code> 一跳参照）；未绑定 <code>fact</code> 目标时返回「事实层未启用」</td></tr>
           <tr><td>协议只读</td><td>代码不含任何 SPARQL 端点或数据库连接，仅解析 TTL 文件；模板白名单校验拒绝任何非查询语句；构造器拒绝白名单外的根 IRI</td></tr>
-          <tr><td>补丁最小且正确</td><td>对样本本体做单字段修改：只有目标块变化，其余行逐字节相同；等价兜底校验通过；构造错误操作时补丁被拒绝</td></tr>
-          <tr><td>闸门有效</td><td>各构造 5 个反例（缺必填、引用不存在、长文本语法错误、标识冲突、声明计数不符），全部被 G1–G3 拒绝对应闸门并定位到字段</td></tr>
-          <tr><td>唯一数据源</td><td>静态检查确认无端点/数据库客户端依赖与配置项；删除或破坏 TTL 文件后返回 <code>TTL_PARSE_FAILED</code>，不回退到任何其他来源</td></tr>
-          <tr><td>发布可回滚</td><td>在临时分支与隔离数据上完成「合并 → 发布命令执行 → TTL 指纹一致 → 回滚 → 指纹复原」，不触碰运行端</td></tr>
+          <tr><td>轻量编辑正确</td><td><code>dryRun=true</code> 返回 <code>errors / warnings / diff</code> 且文件字节不变；<code>apply</code> 后仅目标块变化、其余行逐字节相同，整文件重解析通过，重载后新值可见、指纹更新；必填缺失 / 引用不存在 / 枚举越界被 <code>422 EDIT_INVALID</code> 拒绝并定位字段；删除被引用资源返回 <code>409 REF_IN_USE</code> 并列出引用方；<code>baseFingerprint</code> 过期返回 <code>409 STALE_FILE</code>；<code>edit.targets</code> 为空时无入口且接口 <code>403 EDIT_DISABLED</code></td></tr>
+          <tr><td>提交可选</td><td><code>commit=false</code> 保存后仅工作区变化（<code>git status</code> 可见）且无新提交；<code>commit=true</code> 生成一次提交，提交信息含 <code>&lt;op&gt; &lt;target&gt; &lt;id&gt;</code>，不 push、不开 PR</td></tr>
+          <tr><td>唯一数据源</td><td>静态检查确认无端点 / 数据库客户端依赖与配置项；删除或破坏 TTL 文件后返回 <code>TTL_PARSE_FAILED</code>，不回退到任何其他来源</td></tr>
+          <tr><td>体验基线可复核</td><td>按 §5.6 在演示样本上逐项采集并记录：首屏 ≤ 2 s、单层查询 P95 ≤ 500 ms、操作首帧反馈 ≤ 100 ms、键盘走查通过、空态 / 错误态达标、开箱即体验</td></tr>
         </tbody>
       </table></div>
 
@@ -1369,13 +1423,13 @@ onto/platform/onto_console/                # 后端模块（落地时创建并�
         <thead><tr><th>编号</th><th>约定</th><th>说明</th></tr></thead>
         <tbody>
           <tr><td>C1</td><td>六层命名与层序</td><td>采用 L1 元模型 / L2 本体 / L3 事实 / L4 事理 / L5 行动 / L6 治理；层键 <code>meta / ontology / fact / rule / action / governance</code> 固定。若部署方口径不同，仅改 Profile 的 <code>layers.name</code>（显示名），层键、协议与图结构不变</td></tr>
-          <tr><td>C2</td><td>PR 模式</td><td>默认 <code>github</code>（提交后开 PR）；<code>local</code> 仅用于开发演练，由 <code>CONSOLE_PR_MODE</code> 切换</td></tr>
-          <tr><td>C3</td><td>事实源文件数</td><td>首版单文件 + TTL 分段适配器；多文件 / 按资源分文件 / 多源事实作为 M6（按需），<code>source.files</code> 已在契约中预留</td></tr>
-          <tr><td>C4</td><td>运行形态</td><td>首版手工启动（<code>java -jar</code>），不假定 OS 服务链；部署方按需封装为系统服务</td></tr>
+          <tr><td>C2</td><td>保存与提交</td><td>保存默认只写工作区（<code>edit.commit=false</code>）；为真时自动 <code>git add &lt;TTL&gt; &amp;&amp; git commit</code>，<strong>不自动 push、不开 PR、不合并</strong>。配置为真的场景由部署方自行决定，控制台不感知远端</td></tr>
+          <tr><td>C3</td><td>事实源文件数</td><td>本期单文件 + TTL 分段适配器；多文件 / 按资源分文件 / 多源事实后置；<code>source.files</code> 在契约中预留</td></tr>
+          <tr><td>C4</td><td>运行形态</td><td>本期手工启动（<code>java -jar</code>），不假定 OS 服务链；部署方按需封装为系统服务</td></tr>
           <tr><td>C5</td><td>L3 事实的 TTL 来源</td><td>L3 事实必须以 TTL 快照或归档文件提供（可由业务库导出）；控制台不直连数据库、不虚拟化关系库。没有 TTL 快照的事实层视为未启用</td></tr>
           <tr><td>C6</td><td>已发生行动的表示</td><td>L5 行动实例（<code>action-occurrence</code>，属性 <code>ofAction / onFact / occurredAt / byActor / resultState</code>）；Profile 绑定 <code>occurredAction{target, onFact, ofAction}</code>；未接入时给空态提示，不臆造行动节点。示例见附录 D</td></tr>
-          <tr><td>C7</td><td>Profile 与 TTL 的维护顺序</td><td>先经 TTL 维护链加入新类型或谓词，再在配置页声明字段描述符；显式声明必须与当前 HEAD 的 TTL 对账通过</td></tr>
-          <tr><td>C8</td><td>首版不计入范围</td><td>登录态与权限体系、多租户、跨机 TLS、推理与规则引擎；如需跨机访问，先加反向代理鉴权与 TLS</td></tr>
+          <tr><td>C7</td><td>Profile 与 TTL 的维护顺序</td><td>先改 TTL（轻量编辑或 Git）加入新类型或谓词，再在配置页声明字段描述符；显式声明必须与当前 TTL 对账通过</td></tr>
+          <tr><td>C8</td><td>本期不计入范围</td><td>登录态与权限体系、多租户、跨机 TLS、推理与规则引擎；变更集 / 审批 / 闸门流程、PR 自动化、发布与回滚编排、审计目录；如需跨机访问，先加反向代理鉴权与 TLS</td></tr>
         </tbody>
       </table></div>
 
@@ -1384,11 +1438,11 @@ onto/platform/onto_console/                # 后端模块（落地时创建并�
         <thead><tr><th>编号</th><th>风险</th><th>应对</th></tr></thead>
         <tbody>
           <tr><td>R1</td><td>Profile 表达力不足：异构本体可能有特殊结构无法用字段描述符表达</td><td>Profile 预留 <code>x-*</code> 扩展位与「自定义派生字段（查询模板）」；仍无法表达时按只读自定义表降级，不改协议</td></tr>
-          <tr><td>R2</td><td>TTL 分段适配器的前提是源文件有稳定块结构；格式化后锚点变化</td><td>锚点正则来自 Profile；定位失败即拒绝，并在状态条与健康检查中提示「源文件结构不符合适配器约定」</td></tr>
-          <tr><td>R3</td><td>发布与重载窗口造成短暂不可用</td><td>发布串行、发布进度提示、避峰执行；Profile 可声明发布前/后检查命令</td></tr>
+          <tr><td>R2</td><td>TTL 分段适配器的前提是源文件有稳定块结构；格式化后锚点变化</td><td>锚点正则来自 Profile；定位失败即拒绝（<code>PATCH_ANCHOR_MISSING</code>），并在状态胶囊与健康检查中提示「源文件结构不符合适配器约定」</td></tr>
+          <tr><td>R3</td><td>轻量编辑无锁仓库，多人同时改同一文件可能互相覆盖</td><td>写前指纹比对（<code>409 STALE_FILE</code>）不覆盖他人改动；保存默认只写工作区，由 Git 合并与评审兜底；大改仍建议走分支；界面提示「建议先 <code>git pull</code>」</td></tr>
           <tr><td>R4</td><td>图视图在稠密本体上可读性下降</td><td>主画布只放实例（事实图 + 已发生行动）、规则默认不画（下钻才取）、事实关系默认 1 跳（可调 2）、扇出 24 与总节点 80 预算、超限聚合折叠；支持按层过滤与仅看某条事实的关系网</td></tr>
           <tr><td>R5</td><td>L4 事理节点的判据若不可自动评估，图中无法给出成立 / 不成立结论</td><td>仅对标记可评估（<code>facet=criterion</code> 且判据为可执行查询）的规则调用 <code>verb=validate</code> 标注成立 / 不成立；其余显式标注「不可判定 · 仅展示判据原文」，不臆造结论</td></tr>
-          <tr><td>R6</td><td>唯一 TTL 源在超大本体（含海量实例）上内存占用与解析耗时上升</td><td>按层分文件并仅解析 Profile 需要的文件；内存仓按内容指纹缓存，未变更不重解析；启动预检文件大小与三元组数阈值并告警；L3 事实以 TTL 快照/归档文件提供，不退回端点读取</td></tr>
+          <tr><td>R6</td><td>唯一 TTL 源在超大本体（含海量实例）上内存占用与解析耗时上升</td><td>按层分文件并仅解析 Profile 需要的文件；内存仓按内容指纹缓存，未变更不重解析；启动预检文件大小与三元组数阈值并告警；L3 事实以 TTL 快照 / 归档文件提供，不退回端点读取</td></tr>
         </tbody>
       </table></div>
     </section>
@@ -1398,7 +1452,7 @@ onto/platform/onto_console/                # 后端模块（落地时创建并�
       <div class="sec-head"><span class="no">附</span><h2>附录</h2></div>
 
       <h3 id="sa-1">A 参考 Profile（节选）</h3>
-      <p>完整样本见 <code>onto/console/profiles/reference.profile.yaml</code>。最小可用 Profile 只需 <code>source.file</code> 指向 TTL 文件（其余取默认值，见 §3.5）；以下为显式声明了目标与字段描述符的子集：</p>
+      <p>完整样本见 <code>onto/console/profiles/reference.profile.yaml</code>。最小可用 Profile 只需 <code>source.file</code> 指向 TTL 文件（其余取默认值，见 §3.5）；以下为显式声明了目标、图与编辑范围的子集：</p>
       <pre class="code"><code>profile: reference
 version: 1
 namespace:
@@ -1428,7 +1482,6 @@ targets:
     layer: L5
     type: "ex:Action"
     labelProperty: rdfs:label
-    editable: true
     fields:
       - { key: id, path: "@id", label: 标识, datatype: iri }
       - { key: label, path: rdfs:label, label: 名称, datatype: string }
@@ -1452,28 +1505,27 @@ read:
 queries:
   templatesDir: conf/queries
   whitelistOnly: true
-baseline:
-  counts: {}
 source:
   adapter: ttl-sections
   file: ontology.ttl
   sections: [meta, ontology, fact, rule, action, governance]
-gates:
-  G4: { commands: [] }                      # 留空 = 仅标准检查
-publish:
-  adapter: cli
-  commands: { load: [], reload: [], health: [] }</code></pre>
+edit:
+  targets: [action]                         # 允许就地编辑的目标；省略 = 全只读
+  commit: false                             # 保存后是否自动 git commit
+view:
+  home: { layer: L3, target: fact }
+  pageSize: 50</code></pre>
 
       <h3 id="sa-2">B 错误码约定</h3>
       <div class="table-wrap"><table>
         <thead><tr><th>HTTP</th><th>code</th><th>触发场景</th></tr></thead>
         <tbody>
-          <tr><td>400</td><td><code>BAD_REQUEST</code> / <code>PROFILE_INVALID</code></td><td>请求包字段非法、未知层键/target、Profile 校验失败</td></tr>
-          <tr><td>404</td><td><code>RESOURCE_NOT_FOUND</code> / <code>TARGET_NOT_FOUND</code></td><td>get 的标识不存在；Profile 未声明该目标</td></tr>
-          <tr><td>409</td><td><code>BUSY</code> / <code>CONFLICT</code> / <code>DIRTY_WORKTREE</code> / <code>ID_CONFLICT</code> / <code>REF_IN_USE</code></td><td>写锁占用、基线提交落后、工作区脏、标识冲突、被引用不可删</td></tr>
-          <tr><td>422</td><td><code>G1_SYNTAX</code> / <code>G2_MODEL</code> / <code>G3_SEMANTIC</code> / <code>TTL_PARSE_FAILED</code> / <code>PROFILE_TTL_MISMATCH</code> / <code>PATCH_ANCHOR_MISSING</code></td><td>静态闸门不通过、TTL 解析失败（附行列定位）、Profile 显式配置与 TTL 不符（定位到配置键）或补丁锚点缺失，附逐条 <code>errors[]</code></td></tr>
-          <tr><td>424</td><td><code>G4_REGRESSION</code> / <code>PUBLISH_FAILED</code></td><td>回归命令或发布命令失败，附失败步骤与输出摘要</td></tr>
-          <tr><td>502</td><td><code>GIT_FAILED</code> / <code>COMMAND_FAILED</code></td><td>Git 操作失败、Profile 声明的外部命令执行失败</td></tr>
+          <tr><td>400</td><td><code>BAD_REQUEST</code> / <code>PROFILE_INVALID</code></td><td>请求包字段非法、未知层键 / target、Profile 校验失败</td></tr>
+          <tr><td>403</td><td><code>EDIT_DISABLED</code></td><td>目标未在 <code>edit.targets</code> 中，或请求的字段不可编辑（<code>@id</code> / 反向路径 / L1 元模型）</td></tr>
+          <tr><td>404</td><td><code>RESOURCE_NOT_FOUND</code> / <code>TARGET_NOT_FOUND</code></td><td><code>get</code> 或编辑的标识不存在；Profile 未声明该目标</td></tr>
+          <tr><td>409</td><td><code>STALE_FILE</code> / <code>REF_IN_USE</code> / <code>ID_CONFLICT</code> / <code>BUSY</code></td><td>写前指纹过期（文件被外部修改）、被引用资源不可删、标识冲突、保存互斥占用</td></tr>
+          <tr><td>422</td><td><code>EDIT_INVALID</code> / <code>TTL_PARSE_FAILED</code> / <code>PROFILE_TTL_MISMATCH</code> / <code>PATCH_ANCHOR_MISSING</code></td><td>保存自检不通过（附逐条 <code>errors[{code,field,message}]</code> 定位到字段）、TTL 解析失败（附行列）、Profile 显式配置与 TTL 不符（定位到配置键）、补丁锚点缺失</td></tr>
+          <tr><td>502</td><td><code>GIT_FAILED</code></td><td><code>edit.commit=true</code> 时 Git 提交失败（附 stderr 摘要；文件已写盘，提示手动提交）</td></tr>
           <tr><td>504</td><td><code>QUERY_TIMEOUT</code></td><td>只读查询超时（默认 10s）</td></tr>
         </tbody>
       </table></div>
@@ -1485,18 +1537,20 @@ publish:
           <tr><td>六层语义模型</td><td>L1 元模型 / L2 本体 / L3 事实 / L4 事理 / L5 行动 / L6 治理 的固定分层；层内绑定由 Profile 声明</td></tr>
           <tr><td>三层视图（图层 1 / 2 / 3）</td><td>图层 1 为主画布实例图，只含 L3 事实与 L5 已发生行动，边为事实—事实（<code>factRelations</code>）与事实—行动（<code>occurredAction.onFact</code>）；图层 2 为归类层，点击节点后按固定类目（内置 8 类目 + 兜底「其他」）归类，只给条目数、空类目不显示、不做状态汇总；图层 3 为明细层，点类目后以列表给出具体条目（判据原文 / 约束条件 / 参数逐项 / 前置状态），带来源层与校验状态。图层 2、3 不常驻画布、固定 1 跳、按「节点 IRI + 类目 + 指纹」缓存</td></tr>
           <tr><td>行动实例（ActionOccurrence）</td><td>L5 中「某动作在某对象上的一次已发生执行」的资源：<code>ofAction</code> 指向动作定义、<code>onFact</code> 指向事实，另有发生时间、执行主体、结果状态；经 <code>graph.plane1.occurredAction</code> 绑定后成为图层 1 的行动节点，行动侧类目经 <code>ofAction</code> 一跳参照取得</td></tr>
-          <tr><td>Profile（接入配置）</td><td>TTL 无法表达的接入声明：目标绑定、字段描述符、编辑范围、查询模板、闸门与发布命令；缺省项由管理端默认值或 TTL 推导补齐，显式项须与 TTL 对账</td></tr>
+          <tr><td>Profile（接入配置）</td><td>TTL 无法表达的接入声明：目标绑定、字段描述符、查询模板、图视图绑定、可编辑目标、查看默认项；缺省项由管理端默认值或 TTL 推导补齐，显式项须与 TTL 对账</td></tr>
           <tr><td>配置默认值（ProfileDefaults）</td><td>按「内置默认 &lt; TTL 推导 &lt; Profile 显式」合成的生效配置；配置页按项展示来源并支持恢复默认与从 TTL 发现候选</td></tr>
-          <tr><td>字段描述符</td><td>字段级元数据（key/path/label/datatype/ref/cardinality/facet），是表、图、表单、查询 schema 的唯一来源</td></tr>
-          <tr><td>标准化查询协议</td><td>以「层 + 目标 + 能力」寻址的统一请求/响应包，覆盖 describe/list/get/neighbors/search/validate</td></tr>
-          <tr><td>变更集（ChangeSet）</td><td>一次编辑意图的不可变记录：操作、基线提交、闸门结果、补丁与 diff、发布结果</td></tr>
+          <tr><td>字段描述符</td><td>字段级元数据（key/path/label/datatype/ref/cardinality/facet/filterable），是表、图、表单、查询 schema 的唯一来源</td></tr>
+          <tr><td>标准化查询协议</td><td>以「层 + 目标 + 能力」寻址的统一请求 / 响应包，覆盖 describe/list/get/neighbors/search/validate</td></tr>
+          <tr><td>轻量保存</td><td>本期唯一的写机制：默认只读，<code>edit.targets</code> 开启后对单资源做 create/update/delete；链路为「表单 → 保存自检 → 块级补丁 + diff → 写盘（可选 git commit）→ 重载」。不建变更集、不设闸门流程、不发布</td></tr>
+          <tr><td>保存自检（SelfCheck）</td><td>保存前对整文件重新解析并做字段级检查（必填 / 类型 / 枚举 / 引用存在 / 唯一性）；errors 阻断保存并定位字段，warnings 仅提示</td></tr>
+          <tr><td>写前指纹（baseFingerprint）</td><td>打开编辑时取得当前 TTL 指纹，写盘前再次比对；不一致返回 <code>409 STALE_FILE</code>，不覆盖他人改动</td></tr>
           <tr><td>版本指纹（fingerprint）</td><td>Profile 声明的 TTL 文件集合解析规范化后的 SHA-256，随响应 <code>meta.fingerprint</code> 返回，标注当前读取版本</td></tr>
-          <tr><td>工作区脏（worktreeDirty）</td><td>TTL 文件存在未提交改动；查看仍以工作区真实内容为准并明确标注，写接口拒绝</td></tr>
+          <tr><td>工作区脏（worktreeDirty）</td><td>TTL 文件存在未提交改动；查看仍以工作区真实内容为准并明确标注</td></tr>
         </tbody>
       </table></div>
 
       <h3 id="sa-4">D 行动实例接入示例（占位）</h3>
-      <p>本体侧在 L5 段声明行动实例类与属性；实例与事实同源（TTL），由执行日志导出或控制台受控新建；Profile 侧在 <code>targets</code> 增加 <code>action-occurrence</code> 并把 <code>graph.plane1.occurredAction</code> 设为 <code>{ target: action-occurrence, onFact: ex:onFact, ofAction: ex:ofAction }</code>。</p>
+      <p>本体侧在 L5 段声明行动实例类与属性；实例与事实同源（TTL），由执行日志导出，或控制台在 <code>action-occurrence</code> 进入 <code>edit.targets</code> 时新建。Profile 侧在 <code>targets</code> 增加 <code>action-occurrence</code>，并把 <code>graph.plane1.occurredAction</code> 设为 <code>{ target: action-occurrence, onFact: ex:onFact, ofAction: ex:ofAction }</code>。</p>
       <pre class="code"><code># L5 行动实例（占位）：某动作在某条事实上的一次发生
 ex:ActionOccurrence a ex:MetaClass ;
     rdfs:label   "行动实例" ;
@@ -1516,8 +1570,8 @@ ex:occurrence-01 a ex:ActionOccurrence ;
     </section>
 
     <div class="footer">
-      通用本体管理端（onto_console）架构设计 v2.0 · 实施基线 · 2027-01-02 · 归口目录 <code>onto/console/</code><br>
-      本文只收录最终决策；接口路径、端口 7320、JSON 与 YAML 示例、里程碑与验收均为实现约定。
+      通用本体管理端（onto_console）架构设计 v2.1 · 本期设计（查看优先 · 轻量编辑）· 2027-01-02 · 归口目录 <code>onto/console/</code><br>
+      本文只收录本期最终决策；写链已收缩为轻量保存，变更集、校验闸门、PR 与发布编排移出本期（见 §6.6）。
     </div>
   </main>
 </div>
