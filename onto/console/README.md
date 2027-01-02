@@ -14,7 +14,12 @@
 onto/console/
 ├─ README.md                              # 本文件
 ├─ docs/
-│  └─ 操作本体·通用管理端架构设计-v2.3.html   # 本期设计（唯一入口文档）
+│  ├─ 操作本体·通用管理端架构设计-v2.3.html   # 设计母本（唯一架构口径）
+│  ├─ proposal.md                          # SDD 需求说明（做什么）
+│  ├─ design.md                            # SDD 技术设计（怎么做，母本摘编）
+│  ├─ layouts/                             # SDD 页面布局示意（6 页）
+│  ├─ tasks.md                             # SDD 任务清单 T1–T14
+│  └─ project_rules.md                     # SDD 执行规则
 ├─ profiles/
 │  └─ reference.profile.yaml              # 通用参考 Profile（占位命名空间 ex:）
 └─ web/                                   # 前端工程（Vue 3 + TS + Vite），落地时创建
@@ -67,7 +72,11 @@ onto/console/
 ## 状态
 
 - [x] 设计定稿：本期设计 v2.3（`docs/操作本体·通用管理端架构设计-v2.3.html`）
+- [x] SDD 规范文档集（`docs/proposal.md` / `design.md` / `layouts/` / `tasks.md` / `project_rules.md`）
 - [x] 参考 Profile（`profiles/reference.profile.yaml`）
+- [x] T1 后端模块脚手架与运行基线（`onto/platform/onto_console`，`mvn -pl onto_console -am test` 通过）
+- [ ] T2 TtlStore 与文件状态 / 重载
+- [ ] T3 Profile 加载、默认值合成与配置接口
 - [ ] 前端工程脚手架（`onto/console/web`，Vue 3 + TS + Vite）
 - [ ] M0 骨架与查询协议（`TtlStore` / `ProfileRegistry` / `ProfileDefaults` / 对账 / `describe·list·get` / `TemplateRegistry` / `status` / `reload`）
 - [ ] M1 表视图与查看体验（层导航 / 表视图 / 全局检索 / 详情抽屉 / URL 状态）

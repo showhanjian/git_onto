@@ -1,0 +1,22 @@
+server:
+  address: 127.0.0.1
+  port: ${CONSOLE_PORT:7320}
+
+spring:
+  application:
+    name: onto_console
+  main:
+    banner-mode: "off"
+
+console:
+  profile: ${CONSOLE_PROFILE:onto/console/profiles/reference.profile.yaml}
+  repo-root: ${CONSOLE_REPO_ROOT:}
+  source-root: ${CONSOLE_SOURCE_ROOT:}
+  reload-on-change: ${CONSOLE_RELOAD_ON_CHANGE:false}
+  edit-commit: ${CONSOLE_EDIT_COMMIT:false}
+  timeout-ms: ${CONSOLE_TIMEOUT_MS:10000}
+  graph-limit: ${CONSOLE_GRAPH_LIMIT:80}
+
+logging:
+  level:
+    org.onto.console: INFO

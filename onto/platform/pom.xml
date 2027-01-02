@@ -12,7 +12,7 @@
   <name>onto_platform</name>
   <description>操作本体运行栈迁移 - 全 Java 17 多模块工程</description>
 
-  <!-- 8 子模块：common + 6 服务 + tests（T0-2 修正口径） -->
+  <!-- 9 子模块：common + 6 服务 + tests + console（通用管理端） -->
   <modules>
     <module>onto_common</module>
     <module>onto_context</module>
@@ -21,6 +21,7 @@
     <module>onto_connectors</module>
     <module>onto_mcp</module>
     <module>onto_admin</module>
+    <module>onto_console</module>
     <module>onto_tests</module>
   </modules>
 
