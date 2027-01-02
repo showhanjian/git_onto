@@ -184,24 +184,7 @@ public final class ProfileLoader {
                 for (int j = 0; j < fList.size(); j++) {
                     String fKey = key + ".fields[" + j + "]";
                     Map<String, Object> fm = map(fList.get(j), fKey);
-                    String fieldKey = str(fm.get("key"));
-                    String path = str(fm.get("path"));
-                    if (fieldKey == null || path == null) {
-                        throw mismatch(fKey, "字段缺少 key 或 path");
-                    }
-                    String datatype = str(fm.get("datatype"));
-                    Boolean filterable = fm.get("filterable") == null
-                            ? null : boolVal(fm.get("filterable"), fKey + ".filterable");
-                    fields.add(new FieldDescriptor(
-                            fieldKey,
-                            path,
-                            str(fm.get("label")),
-                            datatype,
-                            str(fm.get("ref")),
-                            str(fm.get("cardinality")),
-                            str(fm.get("facet")),
-                            filterable == null ? FieldDescriptor.inferFilterable(datatype, path) : filterable
-                    ));
+                    fields.add(FieldDescriptor.parse(fm, fKey));
                 }
             }
             out.add(new TargetDef(targetKey, layer, str(m.get("type")), str(m.get("labelProperty")),
